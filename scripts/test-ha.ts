@@ -4,10 +4,10 @@ import { HaClient, HaError, normalizeUrl, type WsLike } from '../src/homeassista
 import {
   type Desired, type HaApi, type LocalItem, type RemoteTodo, MARKER,
   diffDinnerEvents, diffTodo, planMoves, plannedDinners, plannedReminders, syncCalendar, syncTodo,
-  type BoughtWhen, boughtWhen, completedDay, isDinnerTitle, noteLiveTodo,
+  type BoughtWhen, boughtWhen, completedDay, isDinnerTitle, isSharedReminder, noteLiveTodo, todoSummary,
 } from '../src/haSync'
 import { backupBody, parseBackup } from '../src/backup'
-import { haRound, otherHousehold, sendAlerts } from '../src/haRun'
+import { haRound, otherHousehold, sendAlerts, splitReminders } from '../src/haRun'
 import type { AppState } from '../src/store'
 import { newHa, sanitize, withHaTargets, HA_DEFAULTS } from '../src/store'
 import { RECIPE_BY_ID, RECIPES } from '../src/data/recipes'
@@ -770,6 +770,21 @@ const plan = (o: Record<string, [string, number]>) => Object.fromEntries(Object.
   ok(diff.create.length === 0 && diff.del.length === 0 && diff.keep?.[0]?.uid === 'g', 'Diff: Termin ohne U+FE0F wird übernommen statt doppelt angelegt')
   diff = diffDinnerEvents([], {}, [{ uid: 'g', summary: `${bare} Altes Gericht`, date: '2026-11-17' }], '2026-11-16')
   ok(diff.del.length === 1 && diff.del[0].uids[0] === 'g', 'Diff: veralteter Termin ohne U+FE0F wird aufgeräumt')
+}
+
+// ───── Einfrieren: Titel in Google Tasks, Auftau-Erinnerung (geteilt wie „läuft ab“) ─────
+{
+  const it = { key: 'Hackfleisch gemischt', name: 'Hackfleisch gemischt', cat: 'fleisch', unit: 'g', required: 300, fromPantry: 0, substitutes: [], packs: 1, product: { pack: 500, unit: 'g', price: 3.99, shelf: 3, packName: 'Pck' }, cost: 3.99, leftover: 200, bought: 0, recipes: [], freeze: true as const }
+  const title = todoSummary(it as never, 'Sa')
+  ok(/^Hackfleisch gemischt – .+ ❄️ einfrieren \(Sa\)$/.test(title), `Google Tasks: „${title}“`)
+  ok(!todoSummary({ ...it, freeze: undefined } as never, 'Sa').includes('❄️'), 'ohne Einfrieren kein ❄️')
+  const thaw = [{ day: '2026-12-03', names: ['Hackfleisch gemischt'], titles: ['Rahm-Rosenkohl mit Frikadellen'] }]
+  const rs = plannedReminders({ breakfastPicks: {}, pantry: [], thaw }, new Date('2026-12-02T09:00:00'))
+  const ice = rs.find((r) => r.key === 'rem:ice:2026-12-02')
+  ok(!!ice && ice.start === '2026-12-02 20:00:00' && ice.summary === '❄️ Auftauen: Hackfleisch gemischt' && /Gefrierfach in den Kühlschrank/.test(ice.description), 'Auftau-Erinnerung am Vorabend 20:00 im Erinnerungskalender')
+  ok(!plannedReminders({ breakfastPicks: {}, pantry: [], thaw }, new Date('2026-12-02T21:00:00')).some((r) => r.key.startsWith('rem:ice')), 'Auftauen: 20:00 vorbei → nicht mehr anlegen')
+  const sp = splitReminders(rs, 'Marc')
+  ok(sp.shared.some((r) => r.key === 'rem:ice:2026-12-02') && !sp.personal.some((r) => r.key.includes('ice')) && isSharedReminder('rem:ice:2026-12-02'), 'Auftauen aus dem Vorrat: geteilt (Schreibstab), nicht doppelt je Person')
 }
 
 console.log(fails ? `\n${fails} Test(s) fehlgeschlagen` : '\nAlle Tests OK')

@@ -14,6 +14,12 @@ export interface PantryLot {
   expires: string
   /** nur für die Einkaufsplanung: eingeplanter Einkauf, erst ab diesem Tag da (nie im gespeicherten Vorrat) */
   from?: string
+  /** Lagerung (Fleisch/Fisch/Wurst): vakuumiert oder eingefroren; fehlt = Kühlschrank (siehe storage.ts) */
+  store?: 'vacuum' | 'frozen'
+  /** an diesem Tag aufgetaut (danach kurze Kühlschrank-Haltbarkeit) */
+  thawed?: string
+  /** eingefroren gekauft, ein Teil bleibt frisch für die Kochtage bis hier („❄️ für Mi einfrieren · Sa, So frisch“) */
+  fresh?: string
 }
 
 /** weggeworfener Vorratsposten (für den Wochenrückblick und leichtes Lernen) */

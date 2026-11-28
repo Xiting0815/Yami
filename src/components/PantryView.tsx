@@ -5,7 +5,8 @@ import { SHOP_ICON, SHOP_LABEL, INGREDIENT_CATS, type CustomIngredient, type Sho
 import { searchIngredients, titleCase } from '../customIngredients'
 import { CAT_DEFAULTS } from '../data/custom-registry'
 import { formatAmount } from '../shopping'
-import { type PantryLot, addDaysIso, daysUntil, uid } from '../kitchen'
+import { type LotStore, type PantryLot, type StorePrefs, addDaysIso, canStore, daysUntil, storeOf, storeText, suggestStore, uid, withStore } from '../kitchen'
+import { StoreChoice } from './StoreChoice'
 import { eatInfo } from '../bake'
 import { SPICE_NAMES, type SpiceStatus, type StapleHint, isBrothBase, isQtyStaple, roughAmount, stapleKey } from '../staples'
 
@@ -28,6 +29,12 @@ interface Props {
   onCook: () => void
   /** „1 gegessen“ bei Selbstgebackenem (Kuchen, Brot, Dessert): Stück abziehen (zählt fürs Lernen) */
   onEat?: (lotId: string) => void
+  /** Fleisch/Fisch: Lagerung ändern (🧊/🔒/❄️, wird gelernt) */
+  onStore?: (lotId: string, store: LotStore) => void
+  /** eingefroren → aufgetaut (danach kurze Kühlschrank-Haltbarkeit) */
+  onThaw?: (lotId: string) => void
+  /** gelernte Lagerung – Standard beim Hinzufügen */
+  storePrefs?: StorePrefs
 }
 
 const NEW_UNITS = ['g', 'ml', 'Stk'] as const
@@ -58,16 +65,18 @@ function expiryText(days: number): string {
 /** Gewürze, die fast jedes Rezept braucht – zum schnellen Antippen */
 const COMMON_SPICES = ['Salz', 'Pfeffer', 'Muskatnuss', 'Paprikapulver edelsüß', 'Majoran', 'Oregano getrocknet']
 
-export function PantryView({ pantry, leftovers, today, hints = {}, spices = {}, onSpice, onChange, onAdded, onCreate, onCook, onEat }: Props) {
+export function PantryView({ pantry, leftovers, today, hints = {}, spices = {}, onSpice, onChange, onAdded, onCreate, onCook, onEat, onStore, onThaw, storePrefs }: Props) {
   const [query, setQuery] = useState('')
   const [spiceQuery, setSpiceQuery] = useState('')
   /** Formular „neue Zutat anlegen“ */
   const [creating, setCreating] = useState<{ name: string; cat: ShopCat; amount: string; unit: (typeof NEW_UNITS)[number] } | null>(null)
   const sorted = useMemo(() => [...pantry].sort((a, b) => a.expires.localeCompare(b.expires)), [pantry])
+  const cold = sorted.filter((l) => l.store !== 'frozen')
   const groups = [
-    { title: '⚠️ Bald verbrauchen', items: sorted.filter((l) => daysUntil(l.expires, today) <= 3) },
-    { title: '🥬 Diese Woche', items: sorted.filter((l) => { const d = daysUntil(l.expires, today); return d > 3 && d <= 10 }) },
-    { title: '📦 Länger haltbar', items: sorted.filter((l) => daysUntil(l.expires, today) > 10) },
+    { title: '⚠️ Bald verbrauchen', items: cold.filter((l) => daysUntil(l.expires, today) <= 3) },
+    { title: '🥬 Diese Woche', items: cold.filter((l) => { const d = daysUntil(l.expires, today); return d > 3 && d <= 10 }) },
+    { title: '📦 Länger haltbar', items: cold.filter((l) => daysUntil(l.expires, today) > 10) },
+    { title: '❄️ Gefrierfach', items: sorted.filter((l) => l.store === 'frozen') },
   ]
 
   // Was bleibt nach dem Wochenplan übrig? (zusammengefasst je Zutat, nur Frisches)
@@ -111,7 +120,9 @@ export function PantryView({ pantry, leftovers, today, hints = {}, spices = {}, 
 
   function add(name: string) {
     const p = PRODUCTS[name]
-    onChange([...pantry, { id: uid(), name, amount: p.pack, unit: p.unit, expires: addDaysIso(today, p.shelf) }])
+    // Fleisch/Fisch: so eingeräumt, wie ihr es meist macht (gelernt), sonst Kühlschrank
+    const lot = { id: uid(), name, amount: p.pack, unit: p.unit, expires: addDaysIso(today, p.shelf) }
+    onChange([...pantry, canStore(name) ? withStore(lot, suggestStore(name, today, undefined, storePrefs), today) : lot])
     onAdded?.(name)
     setQuery('')
   }
@@ -243,12 +254,19 @@ export function PantryView({ pantry, leftovers, today, hints = {}, spices = {}, 
                 const hint = isQtyStaple(l.name) && hints[key] && pantry.find((x) => stapleKey(x.name) === key)?.id === l.id ? hints[key] : undefined
                 const yields = PRODUCTS[l.name]?.yields
                 const eat = onEat ? eatInfo(l) : undefined
+                const stText = storeText(l)
                 return (
                   <li key={l.id} className={`lot ${d <= 1 ? 'urgent' : d <= 3 ? 'soon' : ''} ${eat ? 'bake' : ''}`}>
                     <span className="item-name">
                       {l.name}
-                      <small className="exp">{yields ? `${roughAmount(l.amount, l.unit)} übrig · ` : ''}{expiryText(d)}</small>
+                      <small className="exp">{stText ? `${stText} · ` : ''}{yields ? `${roughAmount(l.amount, l.unit)} übrig · ` : ''}{expiryText(d)}</small>
                       {hint && <small className={`exp ${hint.low ? 'low' : ''}`}>⏳ {key === l.name ? l.name : key} {hint.text}</small>}
+                      {onStore && canStore(l.name) && <StoreChoice compact name={l.name} value={storeOf(l)} onPick={(st) => onStore(l.id, st)} />}
+                      {onThaw && l.store === 'frozen' && (
+                        <button className="chip thaw-btn" onClick={() => onThaw(l.id)} aria-label={`aufgetaut: ${l.name}`}>
+                          💧 aufgetaut
+                        </button>
+                      )}
                       {eat && (
                         <button className="chip eat-btn" onClick={() => onEat!(l.id)} aria-label={`${eat.label}: ${l.name}`}>
                           🍽️ {eat.label}

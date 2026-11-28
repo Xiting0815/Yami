@@ -7,7 +7,7 @@ import {
   BREAKFAST_LABEL, CUISINE_LABEL, SHOP_LABEL, TYPE_LABEL,
   type BreakfastType, type Cuisine, type CustomIngredient, type CustomRecipe, type DishType, type Ingredient, type BakePlan, type PlanEntry, type ShopSection, type Snack, type WeekPlan,
 } from './types'
-import { WASTED_MAX, addDaysIso, toBase, uid, type BoughtMap, type PantryLot, type PriceOverrides, type WastedItem } from './kitchen'
+import { STORES, WASTED_MAX, addDaysIso, toBase, uid, type BoughtMap, type PantryLot, type PriceOverrides, type StorePrefs, type WastedItem } from './kitchen'
 import type { MoveEvent, PortionFeedback, Rating, RejectEvent } from './learning'
 import { type SyncLocal, sanitizeSync } from './syncLocal'
 import { type BakeHint, sanitizeBakeHints, sanitizeBakePlan } from './bakePlan'
@@ -238,6 +238,8 @@ export interface AppState {
   shopDayAsked?: number
   /** „Im Vorrat führen?“ beantwortet: Zutat → ja/nein – nur lokal */
   stockAsk: Record<string, 'yes' | 'no'>
+  /** gelernt: wie ihr Fleisch/Fisch einräumt (Kühlschrank/vakuumiert/eingefroren) je Produkt und `@Gruppe` – geteilt (siehe kitchen/storage.ts) */
+  storePrefs: StorePrefs
   /** gelöschte Vorratsposten mit Grund (vergessen/aufgebraucht/weggeworfen) – geteilt, lernt „oft vergessen“ (höchstens 300) */
   removals: PantryRemoval[]
   /** automatische Verschiebungen, weil etwas fehlt – geteilt (höchstens 40) */
@@ -399,6 +401,7 @@ const INITIAL: AppState = {
   bakeHints: [],
   trips: {},
   stockAsk: {},
+  storePrefs: {},
   removals: [],
   shifts: [],
 }
@@ -470,7 +473,27 @@ function validLot(x: unknown): PantryLot | null {
   if (!l || typeof l !== 'object' || typeof l.name !== 'string' || !l.name || typeof l.unit !== 'string') return null
   const amount = typeof l.amount === 'string' ? parseFloat(l.amount) : l.amount
   if (!isNum(amount) || amount <= 1e-6 || typeof l.expires !== 'string' || !ISO.test(l.expires)) return null
-  return { id: typeof l.id === 'string' && l.id ? l.id : uid(), name: l.name, amount, unit: l.unit, expires: l.expires }
+  // Lagerung: fehlt = Kühlschrank (alte Posten); aufgetaut nur mit gültigem Datum
+  const store = l.store === 'vacuum' || l.store === 'frozen' ? { store: l.store } : {}
+  const thawed = !store.store && typeof l.thawed === 'string' && ISO.test(l.thawed) ? { thawed: l.thawed } : {}
+  const fresh = store.store === 'frozen' && typeof l.fresh === 'string' && ISO.test(l.fresh) ? { fresh: l.fresh } : {}
+  return { id: typeof l.id === 'string' && l.id ? l.id : uid(), name: l.name, amount, unit: l.unit, expires: l.expires, ...store, ...thawed, ...fresh }
+}
+
+/** gelernte Lagerung: nur bekannte Arten mit endlichen Gewichten */
+export function sanitizeStorePrefs(x: unknown): StorePrefs {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return {}
+  const out: StorePrefs = {}
+  for (const [k, v] of Object.entries(x as Record<string, unknown>).slice(-300)) {
+    if (k.length > 60 || !v || typeof v !== 'object' || Array.isArray(v)) continue
+    const m: StorePrefs[string] = {}
+    for (const st of STORES) {
+      const n = (v as Record<string, unknown>)[st]
+      if (typeof n === 'number' && Number.isFinite(n) && n > 0) m[st] = Math.min(n, 100)
+    }
+    if (Object.keys(m).length) out[k] = m
+  }
+  return out
 }
 
 function validEntry(e: PlanEntry, defaultServings: number): PlanEntry {
@@ -699,6 +722,7 @@ export function sanitize(parsed: unknown): AppState {
   state.removals = sanitizeRemovals(state.removals)
   state.shifts = sanitizeShifts(state.shifts)
   state.stockAsk = Object.fromEntries(Object.entries(state.stockAsk).filter(([k, v]) => k.length <= 60 && (v === 'yes' || v === 'no')).slice(-200))
+  state.storePrefs = sanitizeStorePrefs(state.storePrefs)
   state.bought = Object.fromEntries(
     Object.entries(state.bought).map(([w, m]) => [w, Object.fromEntries(Object.entries(m).map(([k, b]) => [k, typeof b.at === 'string' && ISO.test(b.at) ? b : { lotId: b.lotId, amount: b.amount }]))]),
   )

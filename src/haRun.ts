@@ -4,10 +4,11 @@
  * geplant hat, landet also im selben Lauf in Google Tasks und im Kalender (siehe Kopf von src/sync.ts).
  */
 import { HaError, haErrorText } from './homeassistant'
-import { type BoughtWhen, type Desired, type HaApi, type LocalItem, listTodo, plannedDinners, plannedReminders, syncCalendar, syncReminders, syncTodo, withReminders } from './haSync'
-import type { Trip } from './kitchen'
+import { type BoughtWhen, type Desired, type HaApi, type LocalItem, isSharedReminder, listTodo, plannedDinners, plannedReminders, syncCalendar, syncReminders, syncTodo, withReminders } from './haSync'
+import { type Trip, thawNeeds } from './kitchen'
+import { portionFactor } from './learning'
 import { type AppState, type HaSettings, sharingActive } from './store'
-import { LEASE_MS, type MainDoc, PREFIX, applyRound, familySync, hashOf, leaseDecision, parseRemote, writeMain } from './sync'
+import { LEASE_MS, type MainDoc, PREFIX, applyRound, familySync, hashOf, householdFeedback, leaseDecision, parseRemote, writeMain } from './sync'
 import { haTripItems, tripReminderInput, tripsOf } from './tripState'
 import { type PushAlert, pushAlerts } from './shortage'
 import { stamp } from './haSync'
@@ -43,7 +44,7 @@ export interface HaRunResult {
 
 type Mapping = NonNullable<MainDoc['ha']>
 /** gemeinsame Zuordnungen im Schreibstab: Einkaufsliste, Abendessen-Termine, Ablauf-Erinnerungen (Vorrat ist geteilt) */
-const isShared = (k: string) => k.startsWith('dinner:') || k.startsWith('rem:exp:')
+const isShared = (k: string) => k.startsWith('dinner:') || isSharedReminder(k)
 const mappingOf = (h: Pick<HaSettings, 'items' | 'done' | 'events'>): Mapping => ({
   items: h.items,
   events: Object.fromEntries(Object.entries(h.events).filter(([k]) => isShared(k))),
@@ -64,8 +65,8 @@ const personalOf = (events: HaSettings['events'], me: string) =>
  */
 export function splitReminders(all: Desired[], me: string): { personal: Desired[]; shared: Desired[] } {
   return {
-    shared: all.filter((r) => r.key.startsWith('rem:exp:')),
-    personal: all.filter((r) => !r.key.startsWith('rem:exp:')).map((r) => ({ ...r, key: `rem:${me}:${r.key.slice(4)}` })),
+    shared: all.filter((r) => isSharedReminder(r.key)),
+    personal: all.filter((r) => !isSharedReminder(r.key)).map((r) => ({ ...r, key: `rem:${me}:${r.key.slice(4)}` })),
   }
 }
 
@@ -141,7 +142,10 @@ export async function haRound(d: HaRunDeps): Promise<HaRunResult> {
   const errText = (e?: string) => (e ? `Nicht alles ließ sich abgleichen: ${e}` : undefined)
   const remindersOf = (state: AppState, trips: Trip[]) =>
     plannedReminders(
-      { breakfastPicks: state.breakfastPicks, prepDays: state.prepDays, prepLate: state.prepLate, bfPreps: state.bfPreps, pantry: state.pantry, trips: tripReminderInput(trips, state.trips, today) },
+      {
+        breakfastPicks: state.breakfastPicks, prepDays: state.prepDays, prepLate: state.prepLate, bfPreps: state.bfPreps, pantry: state.pantry, trips: tripReminderInput(trips, state.trips, today),
+        thaw: thawNeeds(state.plan, state.pantry, today, 3, portionFactor(householdFeedback(state), today), state.bakePlan),
+      },
       now,
     )
 

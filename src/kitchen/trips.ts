@@ -4,7 +4,8 @@
  * Eingekauft wird an festen Tagen: Haupteinkauf (Standard Samstag, gelernt aus den Abhak-Tagen) und – nur wenn nötig –
  * ein Zusatzeinkauf 4 Tage später (Sa → Mi). Ein Haupteinkauf deckt alle Essen vom Einkaufstag bis zum Tag vor dem
  * nächsten Haupteinkauf ab. Was bis zum Kochtag nicht frisch bleibt (Haltbarkeit/angebrochen aus products.ts, mit
- * Sicherheitsabstand), wandert automatisch auf den Zusatzeinkauf. Fehlt etwas schon vor dem nächsten Einkauf
+ * Sicherheitsabstand), wandert automatisch auf den Zusatzeinkauf – außer Fleisch/Fisch: das kommt mit „❄️ einfrieren“
+ * auf den Haupteinkauf (src/kitchen/storage.ts), damit es nicht am leicht übersehenen Zusatzeinkauf hängt. Fehlt etwas schon vor dem nächsten Einkauf
  * (z. B. fürs Abendessen heute), steht es auf „Heute noch besorgen“.
  *
  * Gerechnet wird mit planWeek (ListScope): Einkauf für Einkauf in zeitlicher Reihenfolge; was frühere Einkäufe
@@ -17,6 +18,7 @@ import { bakeEntriesOf } from '../bakePlan'
 import { type BoughtMap, type PantryLot, type PriceOverrides, addDaysIso, daysUntil, needsOf } from './base'
 import { type BuyItem, type StapleContext, type StapleItem, planWeek } from './planWeek'
 import { entryRecipe } from './swap'
+import { canStore, freezerDays } from './storage'
 
 export const TRIP_PREFIX = 'trip:'
 /** Schlüssel für gekauft/abgehakt/eigene Artikel eines Einkaufs (Wochenlisten benutzten den Montag) */
@@ -50,6 +52,8 @@ export interface TripItem extends BuyItem {
   reason?: string
   /** gelernt: schon mal vergessen zu kaufen („⚠️ oft vergessen“, siehe src/forgot.ts) */
   forgot?: string
+  /** beim Haupteinkauf kaufen und einfrieren: hält im Kühlschrank nicht bis zum Kochtag (siehe storage.ts) */
+  freeze?: true
 }
 
 export interface Trip {
@@ -149,11 +153,14 @@ export function shoppingTrips(inp: TripInput): Trip[] {
     }
 
   // ── wem gehört welcher Bedarf ──
-  const reasons = new Map<string, Map<string, { day: string; text: string }>>()
-  const note = (trip: string, name: string, day: string, text: string) => {
-    const m = reasons.get(trip) ?? new Map<string, { day: string; text: string }>()
+  type Reason = { day: string; text: string; freeze?: string[] }
+  const reasons = new Map<string, Map<string, Reason>>()
+  const note = (trip: string, name: string, day: string, text: string, freeze?: true) => {
+    const m = reasons.get(trip) ?? new Map<string, Reason>()
     const cur = m.get(name)
-    if (!cur || day < cur.day) m.set(name, { day, text })
+    // einfrieren gewinnt (der Artikel muss bis zum spätesten Kochtag halten) und sammelt die Kochtage, sonst der früheste Grund
+    if (freeze) m.set(name, { day: cur?.freeze ? cur.day : day, text, freeze: [...new Set([...(cur?.freeze ?? []), day])].sort() })
+    else if (!cur || (!cur.freeze && day < cur.day)) m.set(name, { day, text })
     reasons.set(trip, m)
   }
   const owners = new Map<string, string>()
@@ -171,7 +178,10 @@ export function shoppingTrips(inp: TripInput): Trip[] {
       if (!fresh || !openOk) {
         const why = `${fresh ? 'angebrochen hält' : 'hält'} nicht bis ${wdShort(day)}`
         const ex = extras.filter((e) => e > def && e <= day).pop()
-        if (ex) {
+        if (canStore(name) && mains.includes(def)) {
+          // Fleisch/Fisch: gleich beim Haupteinkauf kaufen und einfrieren (nicht auf den leicht übersehenen Zusatzeinkauf)
+          note(def, name, day, '', true)
+        } else if (ex) {
           owner = ex
           note(ex, name, day, why)
         } else note(def, name, day, `${why} – einfrieren`)
@@ -234,13 +244,18 @@ export function shoppingTrips(inp: TripInput): Trip[] {
     const buy: TripItem[] = res.buy.map((b) => {
       const it: TripItem = { ...b }
       const r = why?.get(b.name)
-      if (r) it.reason = r.text
+      if (r?.freeze) {
+        // „❄️ für Mi, Fr einfrieren · Sa, So frisch“
+        const fresh = (b.days ?? []).filter((d) => !r.freeze!.includes(d))
+        it.reason = `❄️ für ${r.freeze.map(wdShort).join(', ')} einfrieren${fresh.length ? ` · ${fresh.map(wdShort).join(', ')} frisch` : ''}`
+        it.freeze = true
+      } else if (r) it.reason = r.text
       if (kind === 'now' && b.days?.length) it.forDays = b.days
       return it
     })
-    for (const b of res.buy)
+    for (const b of buy)
       if (b.packs > 0)
-        extraLots.push({ id: `v:${date}:${b.name}`, name: b.name, amount: b.packs * b.product.pack, unit: b.unit, expires: addDaysIso(date, b.product.shelf), from: date })
+        extraLots.push({ id: `v:${date}:${b.name}`, name: b.name, amount: b.packs * b.product.pack, unit: b.unit, expires: addDaysIso(date, b.freeze ? freezerDays(b.name) : b.product.shelf), from: date, ...(b.freeze ? { store: 'frozen' as const } : {}) })
 
     const mealDays = [...new Set(uses.filter((u) => defaultOf(u.day) === date).map((u) => u.day))]
     const itemDays = [...new Set(buy.flatMap((b) => b.days ?? []))].sort()

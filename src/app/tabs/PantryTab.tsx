@@ -17,6 +17,9 @@ export function PantryTab({ m }: { m: AppModel }) {
       onCreate={act.createPantryItem}
       onCook={() => ui.setPantryChooser(true)}
       onEat={act.eatPiece}
+      onStore={act.setLotStore}
+      onThaw={act.thawLot}
+      storePrefs={state.storePrefs}
     />
   )
 }

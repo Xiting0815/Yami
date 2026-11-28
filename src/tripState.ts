@@ -9,7 +9,7 @@
  */
 import { PRODUCTS } from './data/products'
 import { resolvePrepDay } from './breakfast'
-import { type BuyItem, type Trip, type TripItem, DEFAULT_SHOP_DAY, TRIP_PREFIX, addDaysIso, daysUntil, shoppingTrips, wdShort } from './kitchen'
+import { type BuyItem, type LotStore, type PantryLot, type Trip, type TripItem, DEFAULT_SHOP_DAY, TRIP_PREFIX, addDaysIso, canStore, daysUntil, shoppingTrips, suggestStore, wdShort, withStore } from './kitchen'
 import { portionFactor } from './learning'
 import { formatAmount, isBought } from './shopping'
 import { isQtyStaple, isSpice, removalUseEvents } from './staples'
@@ -148,11 +148,23 @@ export function haveAmount(it: BuyItem): number {
   return it.product.shelf >= 14 ? Math.max(miss, it.product.pack) : miss
 }
 
-/** „Habe ich“: Vorratsposten, der bis zum letzten Kochtag des Einkaufs hält */
-export function haveLot(it: BuyItem, amount: number, today: string, id: string) {
-  const byShelf = addDaysIso(today, PRODUCTS[it.name]?.shelf ?? it.product.shelf)
+/**
+ * „Habe ich“: Vorratsposten, der bis zum letzten Kochtag des Einkaufs hält. Fleisch/Fisch mit Lagerung
+ * (`store`, Standard siehe haveStore): eingefroren/vakuumiert mit deren Haltbarkeit ab heute.
+ */
+export function haveLot(it: BuyItem, amount: number, today: string, id: string, store: LotStore = 'fridge'): PantryLot {
   const last = it.days?.[it.days.length - 1]
+  if (store !== 'fridge' && canStore(it.name)) {
+    const lot = withStore({ id, name: it.name, amount, unit: it.unit, expires: today }, store, today)
+    return last && last > lot.expires ? { ...lot, expires: last } : lot
+  }
+  const byShelf = addDaysIso(today, PRODUCTS[it.name]?.shelf ?? it.product.shelf)
   return { id, name: it.name, amount, unit: it.unit, expires: last && last > byShelf ? last : byShelf }
+}
+
+/** „Habe ich“ bei Fleisch/Fisch: vorgeschlagene Lagerung (❄️, wenn der Kühlschrank den letzten Kochtag nicht erreicht, sonst gelernt) */
+export function haveStore(s: Pick<AppState, 'storePrefs'>, it: BuyItem & { freeze?: true }, today: string): LotStore {
+  return suggestStore(it.name, today, it.days?.[it.days.length - 1], s.storePrefs, it.freeze ? 'frozen' : undefined)
 }
 
 /** Antwort merken; bei „Habe ich“ mit `amount` auch die Menge, die noch da war (lernt „meist noch ~200 g da“) */

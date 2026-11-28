@@ -1,11 +1,12 @@
 import type { CustomIngredient } from '../../types'
 import type { SpiceStatus } from '../../staples'
 import { isQtyStaple } from '../../staples'
-import { type PantryLot, discardWaste, wasteOf, WASTED_MAX } from '../../kitchen'
+import { type LotStore, type PantryLot, STORE_ICON, STORE_LABEL, discardWaste, restore, thaw, wasteOf, WASTED_MAX } from '../../kitchen'
+import { applyLotStore } from './shopping'
 import type { ActionContext } from './context'
 import type { Snapshot } from '../types'
 import { eatOne } from '../../bake'
-import { type AppState, type RemovalReason, type ShiftRecord, REMOVALS_MAX, SNACKS_MAX } from '../../store'
+import { type AppState, type RemovalReason, type ShiftRecord, REMOVALS_MAX, SNACKS_MAX, shortDate } from '../../store'
 import { autoShift, shiftText } from '../../shortage'
 import { forgotLabel, forgotScores } from '../../forgot'
 
@@ -124,5 +125,25 @@ export function pantryActions({ state, setState, cal, flash, snapshot }: ActionC
     flash(`${snack.name}: 1 gegessen ✓`, snap)
   }
 
-  return { changePantry, noteRequest, createPantryItem, setSpice, eatPiece }
+  /** Fleisch/Fisch umlagern (Kühlschrank/vakuumiert/eingefroren) – Gusto lernt den Standard je Produkt */
+  function setLotStore(lotId: string, store: LotStore) {
+    const lot = state.pantry.find((l) => l.id === lotId)
+    if (!lot) return
+    const snap = snapshot()
+    setState((s) => applyLotStore(s, lotId, store, today))
+    const next = restore(lot, store, today)
+    flash(`${lot.name}: ${STORE_ICON[store]} ${STORE_LABEL[store]} – hält bis ${shortDate(next.expires)} · gemerkt ✓`, snap)
+  }
+
+  /** eingefroren → aufgetaut: ab jetzt gilt die kurze Kühlschrank-Haltbarkeit */
+  function thawLot(lotId: string) {
+    const lot = state.pantry.find((l) => l.id === lotId)
+    if (!lot) return
+    const snap = snapshot()
+    const next = thaw(lot, today)
+    setState((s) => ({ ...s, pantry: s.pantry.map((l) => (l.id === lotId ? thaw(l, today) : l)) }))
+    flash(`${lot.name} aufgetaut – bis ${shortDate(next.expires)} verbrauchen`, snap)
+  }
+
+  return { changePantry, noteRequest, createPantryItem, setSpice, eatPiece, setLotStore, thawLot }
 }

@@ -19,7 +19,7 @@ import { standInsFor } from './data/substitutes'
 import { resolvePrepDay } from './breakfast'
 import { bakeEntriesOf } from './bakePlan'
 import {
-  type IncomingLot, type ShortUse, type Trip, type UseShortage, addDaysIso, canonical, daysUntil, keepsUntil, lotsFor, simulateShortages, uid, wdShort,
+  type IncomingLot, type ShortUse, type Trip, type TripItem, type UseShortage, addDaysIso, freezerDays, canonical, daysUntil, keepsUntil, lotsFor, simulateShortages, uid, wdShort,
 } from './kitchen'
 import { portionFactor } from './learning'
 import { isBought } from './shopping'
@@ -72,7 +72,9 @@ export function incomingLots(trips: Trip[], states: Record<string, TripState>): 
       if (amount <= 1e-6) continue
       const now = t.kind === 'now'
       if (now && !committed(states, t, b.key)) continue
-      out.push({ id: `in:${t.date}:${b.name}`, name: b.name, amount, unit: b.unit, expires: addDaysIso(t.date, b.product.shelf), from: t.date, trip: t.date, ...(now ? { now } : {}) })
+      // „❄️ einfrieren“: kommt eingefroren in den Vorrat → hält bis zum späteren Kochtag
+      const frozen = (b as TripItem).freeze
+      out.push({ id: `in:${t.date}:${b.name}`, name: b.name, amount, unit: b.unit, expires: addDaysIso(t.date, frozen ? freezerDays(b.name) : b.product.shelf), from: t.date, trip: t.date, ...(frozen ? { store: 'frozen' as const } : {}), ...(now ? { now } : {}) })
     }
   return out
 }

@@ -2,14 +2,15 @@
 // Szenario des Nutzers: heute Fr 20.11.2026, Abendessen Sa 21. bis So 29.11. geplant, Einkauf samstags (optional mittwochs).
 import { RECIPE_BY_ID } from '../src/data/recipes'
 import { PRODUCTS } from '../src/data/products'
-import { type BuyItem, type PantryLot, type Trip, addDaysIso, boughtOfWeek, keepDays, needsOf, shoppingTrips, tripKey, uid } from '../src/kitchen'
+import { type BuyItem, type PantryLot, type Trip, type TripItem, addDaysIso, boughtOfWeek, freezerDays, keepDays, needsOf, shoppingTrips, thawNeeds, tripKey, uid } from '../src/kitchen'
 import { type HaApi, type RemoteTodo, plannedReminders } from '../src/haSync'
 import { HaError } from '../src/homeassistant'
 import { haLocalFor, haRound } from '../src/haRun'
 import { formatAmount, isBought } from '../src/shopping'
 import { type AppState, newHa, sanitize } from '../src/store'
 import { extract, rebuild } from '../src/sync'
-import { applyBuy } from '../src/app/actions/shopping'
+import { applyBuy, applyLotStore, boughtLotId } from '../src/app/actions/shopping'
+import { todoSummary } from '../src/haSync'
 import { coveredText } from '../src/components/ShoppingList'
 import {
   answerTrip, boughtDay, haveHint, usualHave, findHaItem, haTripItems, haveAmount, haveCounts, haveLot, isReleased, learnedShopDay, newSinceRelease, releaseTrip, reviewQueue,
@@ -54,14 +55,15 @@ ok(sa!.days.join() === '2026-11-21,2026-11-22,2026-11-23,2026-11-24,2026-11-25,2
 ok(mi?.kind === 'extra', 'Zusatzeinkauf Mi 25.11. entsteht (frische Zutaten)')
 ok(sa2?.kind === 'main' && sa2.days.join() === '2026-11-28,2026-11-29' && tripCoverText(sa2) === 'deckt Sa–So ab', 'Sa 28.11. deckt Sa/So 28./29. ab')
 ok(trips.map((t) => t.date).join() === '2026-11-21,2026-11-25,2026-11-28', 'Reihenfolge: Sa 21. · Mi 25. · Sa 28.')
-// Frische: Lachs Do, Hack Mi/Fr → Mittwoch, mit Grund
-const lachsMi = find(mi, 'Lachsfilet')
-ok(!!lachsMi && lachsMi.days!.join() === '2026-11-26' && lachsMi.reason === 'hält nicht bis Do', `Lachs für Do → Mi, Grund „${lachsMi?.reason}“`)
-const hackMi = find(mi, 'Hackfleisch gemischt')
-ok(!!hackMi && hackMi.days!.join() === '2026-11-25,2026-11-27' && /hält nicht bis Mi/.test(hackMi.reason ?? ''), `Hack für Mi/Fr → Mi (${hackMi?.reason})`)
+// Frische: Fleisch/Fisch, das nicht bis zum Kochtag hält → Samstag mit „❄️ einfrieren“ (nicht auf den Zusatzeinkauf)
+ok(!find(mi, 'Lachsfilet') && !find(mi, 'Hackfleisch gemischt'), 'Lachs/Hack nicht am Mittwoch')
 const hackSa = find(sa, 'Hackfleisch gemischt')
-ok(!!hackSa && hackSa.days!.join() === '2026-11-21,2026-11-22' && !hackSa.reason, 'Hack für Sa/So bleibt am Samstag (hält bis So)')
-ok(find(sa, 'Lachsfilet')?.reason === 'hält nicht bis Di – einfrieren', 'Lachs für Di: kein Einkauf dazwischen → Samstag, „einfrieren“')
+ok(!!hackSa && hackSa.freeze === true && hackSa.days!.join() === '2026-11-21,2026-11-22,2026-11-25,2026-11-27' && hackSa.reason === '❄️ für Mi, Fr einfrieren · Sa, So frisch', `Hack für Sa–Fr am Samstag: „${hackSa?.reason}“`)
+const lachsSa = find(sa, 'Lachsfilet')
+ok(!!lachsSa && lachsSa.freeze === true && lachsSa.reason === '❄️ für Di, Do einfrieren', `Lachs Di/Do: Samstag „${lachsSa?.reason}“`)
+// nicht einfrierbar (Kräuter) bleibt auf dem Mittwoch
+const dillMi = find(mi, 'Dill')
+ok(!!dillMi && !dillMi.freeze && dillMi.reason === 'hält nicht bis Do', `Dill für Do → Mi, Grund „${dillMi?.reason}“`)
 ok(mi!.buy.every((b) => (PRODUCTS[b.name]?.shelf ?? 99) <= 6), `Mittwoch nur kurz Haltbares (${mi!.buy.map((b) => b.name).join(', ')})`)
 ok(!find(mi, 'Zwiebel') && !find(mi, 'Kartoffeln festkochend'), 'Zwiebeln/Kartoffeln nicht am Mittwoch')
 // lange Haltbares bleibt am Samstag – und deckt auch Sa 28. mit ab
@@ -94,7 +96,7 @@ ok(keepDays(1) === 1 && keepDays(4) === 4 && keepDays(5) === 4 && keepDays(30) =
   const t2 = tripsOf(s2, '2026-11-21')
   ok(isBought(find(t2[0], 'Zwiebel')!), 'abgehakt: bleibt auf Sa 21. als gekauft stehen')
   ok(!find(t2.find((t) => t.date === '2026-11-28'), 'Zwiebel'), '… und Sa 28. braucht keine Zwiebeln')
-  ok(JSON.stringify(find(t2.find((t) => t.date === '2026-11-25'), 'Lachsfilet')?.days) === '["2026-11-26"]', 'Mittwoch unverändert')
+  ok(JSON.stringify(find(t2.find((t) => t.date === '2026-11-25'), 'Dill')?.days) === '["2026-11-26"]', 'Mittwoch unverändert')
   // Sonntag: Sa-Einkauf liegt hinter uns, abgehakte Ware ist einfach Vorrat
   const t3 = tripsOf(s2, '2026-11-22')
   ok(!t3.some((t) => t.date === '2026-11-21') && !t3.some((t) => find(t, 'Zwiebel')), 'So 22.: Samstag vorbei, Zwiebeln sind Vorrat')
@@ -310,7 +312,7 @@ ok(keepDays(1) === 1 && keepDays(4) === 4 && keepDays(5) === 4 && keepDays(30) =
   const a = applyBuy(st0, item, t0, TODAY, 'mark', { at: '2026-11-19' })
   const ba = a.bought[t0.key][item.name]
   const lotA = a.pantry.find((l) => !before.has(l.id))!
-  ok(ba.at === '2026-11-19' && !ba.late && lotA.expires === addDaysIso('2026-11-19', item.product.shelf), 'Abhak-Datum aus Google Tasks: Kauftag und Haltbarkeit ab diesem Tag')
+  ok(ba.at === '2026-11-19' && !ba.late && lotA.store === 'frozen' && lotA.expires === addDaysIso('2026-11-19', freezerDays(item.name)), 'Abhak-Datum aus Google Tasks: Kauftag und Haltbarkeit (eingefroren) ab diesem Tag')
   // nachgetragen → markiert, zählt nicht für den Einkaufstag
   const b = applyBuy(st0, item, t0, TODAY, 'mark', { late: true })
   ok(b.bought[t0.key][item.name].late === true && b.bought[t0.key][item.name].at === TODAY, 'nachgetragen: gekennzeichnet (Einkauf liegt in der Zukunft → heute)')
@@ -359,6 +361,59 @@ ok(keepDays(1) === 1 && keepDays(4) === 4 && keepDays(5) === 4 && keepDays(30) =
   ok(rb.trips['2026-11-14']?.have?.[it.key] === need * 3 || Math.abs((rb.trips['2026-11-14']?.have?.[it.key] ?? 0) - Math.round(need * 3 * 100) / 100) < 1e-9, 'Menge geht durch den Familien-Abgleich (Vorrat ist gemeinsam)')
   const ss = sanitize({ trips: { '2026-11-14': { answers: { Sahne: 'have' }, have: { Sahne: 200, Kaputt: -1, X: 'a' } } } })
   ok(ss.trips['2026-11-14'].have?.Sahne === 200 && Object.keys(ss.trips['2026-11-14'].have!).length === 1, 'Menge: Speicher prüft Werte')
+}
+
+// ───── Anlass: Rouladen Sa, Gulasch So, Frikadellen-Rosenkohl Do – Hack nicht übersehen ─────
+{
+  const today = '2026-11-28' // Samstag = Haupteinkauf
+  const pl: WeekPlan = {
+    '2026-11-28': { recipeId: 'rinderrouladen', servings: 2 },
+    '2026-11-29': { recipeId: 'rindergulasch', servings: 2 },
+    '2026-12-03': { recipeId: 'rahm-rosenkohl-frikadellen', servings: 2 },
+    '2026-12-04': { recipeId: 'cheeseburger-classic', servings: 2 },
+  }
+  for (const e of Object.values(pl)) if (!RECIPE_BY_ID[e!.recipeId]) throw new Error('Rezept fehlt: ' + e!.recipeId)
+  const st = sanitize({ plan: pl, onboarding: 'done' })
+  const tr = tripsOf(st, today)
+  const satT = tr.find((t) => t.date === today)!
+  const wedT = tr.find((t) => t.date === '2026-12-02')
+  const hack = satT.buy.find((b) => b.name === 'Hackfleisch gemischt') as TripItem | undefined
+  ok(!!hack && hack.freeze === true && /❄️ für Do einfrieren/.test(hack.reason ?? ''), `Hack für Do steht am Samstag mit ❄️ (${hack?.reason})`)
+  ok(!wedT?.buy.some((b) => b.name === 'Hackfleisch gemischt'), 'Hack nicht auf dem Mittwochs-Einkauf')
+  ok(/^Hackfleisch gemischt – .+ ❄️ einfrieren \(Sa\)$/.test(todoSummary(hack!, 'Sa')), `Google Tasks: „${todoSummary(hack!, 'Sa')}“`)
+  const rind = satT.buy.find((b) => b.name === 'Rinderhackfleisch') as TripItem | undefined
+  ok(!!rind?.freeze && !wedT?.buy.some((b) => b.name === 'Rinderhackfleisch'), 'Rinderhack (Burger Fr) ebenfalls Samstag ❄️')
+  // nicht einfrierbar: Salat und Petersilie bleiben auf dem Mittwoch
+  const salat = wedT?.buy.find((b) => b.name === 'Kopfsalat') as TripItem | undefined
+  const peter = wedT?.buy.find((b) => b.name === 'Petersilie') as TripItem | undefined
+  ok(!!salat && !salat.freeze && !satT.buy.some((b) => b.name === 'Kopfsalat'), 'Kopfsalat für Fr bleibt Mi (nicht einfrieren)')
+  ok(!!peter && !peter.freeze, 'Petersilie für Do bleibt Mi')
+  // Abhaken → eingefroren im Vorrat, deckt Do; Mittwoch braucht kein Hack
+  const after = applyBuy(st, hack!, satT, today)
+  const lotH = after.pantry.find((l) => l.id === boughtLotId(after, hack!.name, satT))!
+  ok(lotH.store === 'frozen' && lotH.expires === addDaysIso(today, freezerDays(hack!.name)), `abgehakt: ❄️ eingefroren, hält bis ${lotH.expires}`)
+  const tr2 = tripsOf(after, today)
+  ok(!tr2.some((t) => t.date !== today && t.buy.some((b) => b.name === 'Hackfleisch gemischt')), 'eingefrorenes Hack deckt Do – kein Hack auf späteren Einkäufen')
+  // Auftauen am Vorabend (Mi 20:00)
+  const tn = thawNeeds(after.plan, after.pantry, '2026-12-01', 3)
+  ok(tn.some((t) => t.day === '2026-12-03' && t.names.includes('Hackfleisch gemischt')), 'Auftauen: Hack wird Do gebraucht')
+  const rem = plannedReminders({ breakfastPicks: {}, pantry: after.pantry, thaw: tn }, new Date('2026-12-02T10:00:00'))
+  const ice = rem.find((r) => r.key === 'rem:ice:2026-12-02')
+  ok(!!ice && ice.start === '2026-12-02 20:00:00' && /Hackfleisch gemischt/.test(ice.summary) && /Frikadellen/i.test(ice.description), `Erinnerung Mi 20:00: „${ice?.summary}“`)
+  // „Sa, So frisch“: am Kauftag Gebrauchtes braucht nichts aufzutauen
+  const plB: WeekPlan = { [today]: { recipeId: 'frikadellen', servings: 2 }, '2026-12-03': { recipeId: 'frikadellen', servings: 2 } }
+  const stB = sanitize({ plan: plB, onboarding: 'done' })
+  const tB = tripsOf(stB, today).find((t) => t.date === today)!
+  const hB = tB.buy.find((b) => b.name === 'Hackfleisch gemischt') as TripItem
+  ok(hB.freeze === true && hB.reason === '❄️ für Do einfrieren · Sa frisch', `Sa + Do: „${hB.reason}“`)
+  const aB = applyBuy(stB, hB, tB, today)
+  const lB = aB.pantry.find((l) => l.name === 'Hackfleisch gemischt')!
+  ok(lB.store === 'frozen' && lB.fresh === today, 'Posten: eingefroren, Teil frisch bis Sa')
+  const tnB = thawNeeds(aB.plan, aB.pantry, today, 6)
+  ok(!tnB.some((t) => t.day === today) && tnB.some((t) => t.day === '2026-12-03'), 'Auftauen nur für Do, nicht für heute')
+  // Umlagern: von Hand auf Kühlschrank → Do nicht mehr gedeckt → Hack wieder auf der Liste (Mittwoch)
+  const fr = applyLotStore(after, lotH.id, 'fridge', today)
+  ok(fr.pantry.find((l) => l.id === lotH.id)!.store === undefined && fr.storePrefs['Hackfleisch gemischt']?.fridge === 1, 'umgelagert auf Kühlschrank (aufgetaut) und gemerkt')
 }
 
 console.log(fails ? `\n${fails} Test(s) fehlgeschlagen` : '\nAlle Tests OK')

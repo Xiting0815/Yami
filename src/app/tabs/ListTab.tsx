@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { ShoppingList } from '../../components/ShoppingList'
 import { TripReview } from '../../components/TripReview'
-import { type Trip, mainTrip } from '../../kitchen'
+import { type Trip, mainTrip, storeOf } from '../../kitchen'
+import { boughtLotId } from '../actions/shopping'
 import { isBought } from '../../shopping'
 import { isReleased, newSinceRelease, shopDaySuggestion, tripCoverText, tripDateText, weekdayAdverb } from '../../tripState'
 import type { AppModel } from '../useAppModel'
@@ -97,7 +98,8 @@ export function ListTab({ m }: { m: AppModel }) {
           today={today}
           stockAsk={state.stockAsk}
           shopOrder={state.shopOrder}
-          onHave={(it, amount) => act.answerHave(trip, it, amount)}
+          storePrefs={state.storePrefs}
+          onHave={(it, amount, store) => act.answerHave(trip, it, amount, store)}
           onNeed={(it) => act.answerNeed(trip, it)}
           onStock={act.answerStock}
           onRelease={() => {
@@ -119,6 +121,12 @@ export function ListTab({ m }: { m: AppModel }) {
         checked={checked}
         custom={custom}
         onToggleBuy={(it) => act.toggleBuy(it, list)}
+        storeOf={(it) => {
+          const id = boughtLotId(state, it.name, list)
+          const lot = id ? state.pantry.find((l) => l.id === id) : undefined
+          return lot ? storeOf(lot) : undefined
+        }}
+        onStore={(it, st) => act.setBoughtStore(it, list, st)}
         haShared={ha.live === 'ok' || ha.live === 'connecting'}
         haError={ha.live === 'error' ? state.ha?.error ?? 'Abgleich mit Home Assistant fehlgeschlagen' : undefined}
         haOnWeek={released}

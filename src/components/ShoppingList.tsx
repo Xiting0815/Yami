@@ -4,7 +4,8 @@ import { SHOP_ICON, SHOP_LABEL } from '../types'
 import { compareShop, shopOrderOf } from '../shopSection'
 import { forDaysText, formatAmount, isBought, missingPacks, packText } from '../shopping'
 import type { CustomItem } from '../store'
-import { type BuyItem, type TripItem, formatEuro } from '../kitchen'
+import { type BuyItem, type LotStore, type TripItem, canStore, formatEuro } from '../kitchen'
+import { StoreChoice } from './StoreChoice'
 
 interface Props {
   result: { buy: TripItem[]; covered: BuyItem[]; staples: { key: string; name: string; amount: string }[]; total: number }
@@ -32,6 +33,10 @@ interface Props {
   emptyText?: string
   /** Abschnitts-Reihenfolge des Haushalts (`AppState.shopOrder`); fehlt = Ladenreihenfolge */
   shopOrder?: string[]
+  /** Lagerung des gekauften Postens (Fleisch/Fisch), fehlt = nicht abgehakt bzw. nicht im Vorrat */
+  storeOf?: (item: BuyItem) => LotStore | undefined
+  /** Lagerung des gekauften Postens ändern (Gusto lernt daraus den Standard) */
+  onStore?: (item: BuyItem, store: LotStore) => void
 }
 
 export { isBought, missingPacks, packText }
@@ -40,7 +45,7 @@ export { isBought, missingPacks, packText }
 const NOTE_TEXT = { knapp: 'wird knapp', leer: 'bald leer', alle: 'ist alle' } as const
 
 export function ShoppingList(props: Props) {
-  const { result, planned, checked, custom, onToggleBuy, onToggleKey, onResetChecks, onAddCustom, onRemoveCustom, onEditPrice, onGoPlan, haShared, haError, haOnWeek, header, newKeys, emptyText, shopOrder } = props
+  const { result, planned, checked, custom, onToggleBuy, onToggleKey, onResetChecks, onAddCustom, onRemoveCustom, onEditPrice, onGoPlan, haShared, haError, haOnWeek, header, newKeys, emptyText, shopOrder, storeOf, onStore } = props
   const order = shopOrderOf(shopOrder)
   const [newName, setNewName] = useState('')
   const [newCat, setNewCat] = useState<ShopSection>('gemuese')
@@ -101,6 +106,7 @@ export function ShoppingList(props: Props) {
               {sorted.map((it) => {
                 const on = isBought(it)
                 const partly = !on && it.bought > 0
+                const stored = on && onStore && canStore(it.name) ? storeOf?.(it) : undefined
                 return (
                   <li key={it.key} className={on ? 'done' : ''}>
                     <label>
@@ -110,7 +116,7 @@ export function ShoppingList(props: Props) {
                         {it.name}
                         {it.forgot && <small className="forgot">{it.forgot}</small>}
                         {it.note && <small className="item-note">{NOTE_TEXT[it.note]}</small>}
-                        {it.reason && <small className="item-note">🕒 {it.reason}</small>}
+                        {it.reason && (it.freeze ? <small className="item-note freeze">{it.reason}</small> : <small className="item-note">🕒 {it.reason}</small>)}
                         {it.forDays && <small className="item-note">{forDaysText(it)}</small>}
                         {newKeys?.has(it.key) && <small className="item-note new">neu seit Freigabe</small>}
                       </span>
@@ -122,6 +128,12 @@ export function ShoppingList(props: Props) {
                     <button className="icon-btn tiny" onClick={() => setExpanded(expanded === it.key ? null : it.key)} aria-label="Details">
                       {it.recipes.length > 1 ? `${it.recipes.length}×` : 'ⓘ'}
                     </button>
+                    {stored && (
+                      <div className="store-row">
+                        <span className="muted small">Eingeräumt:</span>
+                        <StoreChoice name={it.name} value={stored} onPick={(st) => onStore!(it, st)} />
+                      </div>
+                    )}
                     {expanded === it.key && <ItemDetails it={it} onEditPrice={onEditPrice} />}
                   </li>
                 )

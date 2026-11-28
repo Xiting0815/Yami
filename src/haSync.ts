@@ -75,12 +75,13 @@ export function noteLiveTodo(event: unknown, open: Set<string>, live: Record<str
 }
 
 /** "Rinderhackfleisch – 500 g" */
-export function todoSummary(it: BuyItem & { forgot?: string }, trip?: string): string {
+export function todoSummary(it: BuyItem & { forgot?: string; freeze?: true }, trip?: string): string {
   const partly = !isBought(it) && it.bought > 0
   const amt = partly ? `noch ${missingPacks(it)} ${it.product.packName ?? 'Stk'}` : packText(it)
   // gelernt: oft vergessen → auffällig markieren
   const name = it.forgot ? `⚠️ ${it.name}` : it.name
-  const base = amt ? `${name} – ${amt}` : name
+  // hält im Kühlschrank nicht bis zum Kochtag → gleich einfrieren („Hackfleisch gemischt – 500 g ❄️ einfrieren (Sa)“)
+  const base = `${amt ? `${name} – ${amt}` : name}${it.freeze ? ' ❄️ einfrieren' : ''}`
   // Einkauf: Tag des Einkaufs („(Sa)“, „(Mi)“, „(heute)“)
   if (trip) return `${base} (${trip})`
   // ab Samstag: Bedarf für Sa/So der laufenden Woche kenntlich machen
@@ -347,7 +348,12 @@ export interface ReminderInput {
   pantry: PantryLot[]
   /** Einkäufe, die noch Entwurf sind (Einkaufstag, offene Artikel) – Erinnerung am Vorabend 19:00 */
   trips?: { date: string; items: number }[]
+  /** eingefrorene Vorratsposten, die an einem Kochtag gebraucht werden (siehe thawNeeds) – Auftauen am Vorabend 20:00 */
+  thaw?: { day: string; names: string[]; titles: string[] }[]
 }
+
+/** geteilte Erinnerungen (hängen am gemeinsamen Vorrat): „läuft morgen ab“, Auftauen aus dem Vorrat – pflegt der Schreibstab */
+export const isSharedReminder = (key: string) => key.startsWith('rem:exp:') || key.startsWith('rem:ice:')
 
 /** Erinnerungen, die in den nächsten 48 Stunden beginnen */
 export function plannedReminders(input: ReminderInput, now: Date): Desired[] {
@@ -384,8 +390,18 @@ export function plannedReminders(input: ReminderInput, now: Date): Desired[] {
       const title = RECIPE_BY_ID[ta.days[tm]]?.title ?? 'Frühstück'
       mk(`rem:thaw:${D}`, '❄️ Frühstück auftauen', `${title} für morgen aus dem Gefrierfach in den Kühlschrank legen.`, at(D, 20, 0))
     }
+    // Auftauen aus dem Vorrat (eingefrorenes Fleisch/Fisch für das Gericht von morgen) – Vorrat ist geteilt
+    const ice = input.thaw?.find((t) => t.day === tm)
+    if (ice?.names.length)
+      mk(
+        `rem:ice:${D}`,
+        `❄️ Auftauen: ${ice.names.join(', ')}`,
+        `${ice.names.join(', ')} für morgen (${ice.titles.join(', ')}) aus dem Gefrierfach in den Kühlschrank legen. In Gusto im Vorrat „aufgetaut“ tippen.`,
+        at(D, 20, 0),
+        ice.names.join('|'),
+      )
     const tomorrow = addDaysIso(D, 1)
-    const names = [...new Set(input.pantry.filter((l) => l.expires === tomorrow && l.amount > 0).map((l) => l.name))].sort((a, b) => a.localeCompare(b, 'de'))
+    const names = [...new Set(input.pantry.filter((l) => l.expires === tomorrow && l.amount > 0 && l.store !== 'frozen').map((l) => l.name))].sort((a, b) => a.localeCompare(b, 'de'))
     if (names.length) mk(`rem:exp:${D}`, `⏰ Läuft morgen ab: ${names.join(', ')}`, `Morgen laufen ab: ${names.join(', ')}. Heute noch verwenden oder einfrieren.`, at(D, 16, 30), names.join('|'))
   }
   // Einkauf morgen noch nicht freigegeben → heute 19:00 erinnern (nur am Vorabend selbst angelegt, damit eine

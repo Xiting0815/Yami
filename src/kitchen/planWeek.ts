@@ -10,6 +10,7 @@ import { type SpiceStatus, isSpice, type StapleMemos, STAPLE_SHOP_CAT, buyName, 
 import { type PantryLot, type PriceOverrides, type BoughtMap, addDaysIso, canonical, productFor, isTracked, needsOf, stapleNeedsOf, allNeedsOf } from './base'
 import { usableOn, lotsFor, consume, takeFromLot } from './pantry'
 import { entryRecipe } from './swap'
+import { freezerDays, suggestStore } from './storage'
 
 export interface BuyItem {
   key: string
@@ -374,7 +375,9 @@ export function planWeek(
   const free = pantry.map((l) => ({ ...l }))
   for (const b of buy) {
     if (bought[b.name]) continue
-    lots.push({ id: 'v-' + b.name, name: b.name, amount: b.packs * b.product.pack, unit: b.unit, expires: addDaysIso(today, b.product.shelf) })
+    // Fleisch/Fisch, das den letzten Kochtag im Kühlschrank nicht erreicht, wird eingefroren (siehe storage.ts)
+    const frozen = b.days?.length && suggestStore(b.name, today, b.days[b.days.length - 1]) === 'frozen'
+    lots.push({ id: 'v-' + b.name, name: b.name, amount: b.packs * b.product.pack, unit: b.unit, expires: addDaysIso(today, frozen ? freezerDays(b.name) : b.product.shelf), ...(frozen ? { store: 'frozen' as const } : {}) })
   }
   // erst die noch offenen Gerichte vor dieser Woche, dann die dieser Woche
   for (const [day, e] of [...earlier, ...entries]) {

@@ -50,7 +50,8 @@ export function consume(lots: PantryLot[], name: string, amount: number, date: s
     lot.amount -= t
     rest -= t
     taken.push({ ...lot, amount: t })
-    if (lot.amount > 1e-6 && prod?.opened != null) lot.expires = minIso(lot.expires, addDaysIso(date, prod.opened))
+    // eingefroren: der Rest bleibt (portionsweise) im Gefrierfach – keine „angebrochen“-Haltbarkeit
+    if (lot.amount > 1e-6 && prod?.opened != null && lot.store !== 'frozen') lot.expires = minIso(lot.expires, addDaysIso(date, prod.opened))
   }
   for (let i = lots.length - 1; i >= 0; i--) if (lots[i].amount <= 1e-6) lots.splice(i, 1)
   return taken

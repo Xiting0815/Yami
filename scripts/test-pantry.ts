@@ -7,7 +7,7 @@ import { SUBSTITUTE_GROUPS, interchangeable, substitutesFor } from '../src/data/
 import { searchIngredients } from '../src/customIngredients'
 import { pantryWishes } from '../src/learning'
 import { formatAmount } from '../src/shopping'
-import { addDaysIso, cookDue, takeFromLot, insight, needsOf, pantryCovering, planWeek, uncook, type PantryLot } from '../src/kitchen'
+import { addDaysIso, cookDue, takeFromLot, insight, needsOf, pantryCovering, planWeek, uncook, type PantryLot, type StorePrefs, canStore, freezerDays, learnStore, learnedStores, restore, storeText, suggestStore, thaw, thawedDays, vacuumDays } from '../src/kitchen'
 import type { WeekPlan } from '../src/types'
 import { type AppState, sanitize } from '../src/store'
 import { tripsOf, haTripItems } from '../src/tripState'
@@ -15,7 +15,7 @@ import { activeShifts, autoShift, commitBuy, findShift, pushAlerts, shiftText, s
 import { forgotLabel, forgotScores, forgottenItems } from '../src/forgot'
 import { applyRemovalReason } from '../src/app/actions/pantry'
 import { isQtyStaple, removalUseEvents } from '../src/staples'
-import { todoSummary } from '../src/haSync'
+import { plannedReminders, todoSummary } from '../src/haSync'
 import { extract, rebuild } from '../src/sync'
 
 let fails = 0
@@ -257,6 +257,69 @@ ok(!en.slice(0, 3).some((x) => x.r.title.includes('Rahmspinat') && !uses(x)), 'B
   const rb = rebuild(st({}), ex, new Set(['rm', 'shift']))
   ok(rb.removals.length === 2 && rb.shifts.length === 1 && rb.shifts[0].id === r0.id, 'Familien-Abgleich: Gründe und Verschiebungen gehen mit')
   ok(sanitize(JSON.parse(JSON.stringify(sh))).removals.length === 2 && sanitize({ removals: [{ id: 'x', reason: 'blah' }], shifts: [{ id: 'y' }] }).removals.length === 0, 'Speichern/Sicherung: geprüft')
+}
+
+// ───── Lagerung: Kühlschrank / vakuumiert / eingefroren / aufgetaut ─────
+{
+  const T = '2026-11-28'
+  const H = 'Hackfleisch gemischt'
+  const R = 'Rinderroulade'
+  ok(canStore(H) && canStore(R) && canStore('Lachsfilet') && !canStore('Kopfsalat') && !canStore('Sahne') && !canStore('Miesmuscheln'), 'Lagerung wählbar nur für Fleisch/Fisch/Wurst (nicht Salat, Sahne, lebende Muscheln)')
+  ok(freezerDays(H) === 90 && freezerDays(R) === 180 && freezerDays('Lachsfilet') === 90 && freezerDays('Hähnchenbrustfilet') === 180, 'Gefrierfach: Hack/Fisch 3 Monate, Fleisch/Geflügel 6 Monate')
+  const sh = PRODUCTS[R].shelf
+  ok(vacuumDays(R) === Math.max(sh, Math.min(10, sh * 3)) && vacuumDays(R) > sh && vacuumDays(R) <= 10, `vakuumiert: Rouladen ${sh} → ${vacuumDays(R)} Tage (×3, max. 10)`)
+  ok(vacuumDays(H) >= PRODUCTS[H].shelf && vacuumDays(H) <= 5, `vakuumiert: Hack höchstens 5 Tage (${vacuumDays(H)})`)
+  ok(thawedDays(H) === 1 && thawedDays(R) <= 2, 'aufgetaut: Hack 1 Tag, Fleisch höchstens 2 Tage')
+  const base: PantryLot = { id: 'h1', name: H, amount: 500, unit: 'g', expires: addDaysIso(T, PRODUCTS[H].shelf) }
+  const fz = restore(base, 'frozen', T)
+  ok(fz.store === 'frozen' && fz.expires === addDaysIso(T, 90), 'Kühlschrank → eingefroren: 90 Tage ab heute')
+  const th = thaw(fz, '2026-12-02')
+  ok(th.store === undefined && th.thawed === '2026-12-02' && th.expires === '2026-12-03', 'aufgetaut am Mi → bis Do (1 Tag)')
+  ok(storeText(fz) === '❄️ eingefroren' && storeText(th) === '💧 aufgetaut' && storeText(base) === '', 'Anzeige: „❄️ eingefroren“ / „💧 aufgetaut“')
+  const rl: PantryLot = { id: 'r1', name: R, amount: 2, unit: 'Stk', expires: addDaysIso(T, sh) }
+  const vac = restore(rl, 'vacuum', T)
+  ok(vac.store === 'vacuum' && vac.expires === addDaysIso(T, vacuumDays(R)), 'Kühlschrank → vakuumiert: ab Einkauf neu gerechnet')
+  ok(restore(vac, 'fridge', T).expires === addDaysIso(T, sh), 'vakuumiert → Kühlschrank: zurück auf Kühlschrank-Haltbarkeit')
+  // Migration: alte Posten ohne Feld = Kühlschrank; Felder überstehen Speichern/Sicherung
+  const sv = sanitize({ pantry: [{ id: 'a', name: H, amount: 500, unit: 'g', expires: T }, { ...fz }, { ...th }, { id: 'x', name: H, amount: 1, unit: 'g', expires: T, store: 'kaputt' }] })
+  ok(sv.pantry[0].store === undefined && sv.pantry[1].store === 'frozen' && sv.pantry[2].thawed === '2026-12-02' && sv.pantry[3].store === undefined, 'Speicher: alte Posten = Kühlschrank, Lagerung bleibt erhalten, Unsinn verworfen')
+  // eingefroren: Rest bleibt eingefroren (portionsweise), keine „angebrochen“-Haltbarkeit
+  const lots = [{ ...fz }]
+  cookDue({ '2026-12-01': { recipeId: 'frikadellen', servings: 2 } }, lots, '2026-12-02')
+  const left = cookDue({ '2026-12-01': { recipeId: 'frikadellen', servings: 2 } }, [{ ...fz }], '2026-12-02').pantry.find((l) => l.name === H)
+  ok(!left || (left.store === 'frozen' && left.expires === fz.expires), 'Kochen aus dem Gefrierfach: Rest bleibt eingefroren')
+  // Standard: ❄️ nur, wenn der Kühlschrank den Kochtag nicht erreicht
+  ok(suggestStore(H, T, '2026-12-03') === 'frozen' && suggestStore(H, T, '2026-11-29') === 'fridge' && suggestStore(H, T, undefined) === 'fridge', 'Vorschlag: ❄️ für Do, Kühlschrank für So / ohne Plan')
+  ok(suggestStore('Kopfsalat', T, '2026-12-10') === 'fridge', 'Salat nie eingefroren')
+  // Lernen: Rouladen meist vakuumiert → künftiger Standard (wenn es reicht)
+  let prefs: StorePrefs = {}
+  prefs = learnStore(prefs, R, 'vacuum')
+  prefs = learnStore(prefs, R, 'vacuum')
+  prefs = learnStore(prefs, R, 'fridge')
+  ok(learnedStores(prefs, R)[0] === 'vacuum', 'gelernt: Rouladen meist vakuumiert')
+  const kp = (d: number) => (d >= 10 ? d - 2 : d >= 5 ? d - 1 : d)
+  const later = addDaysIso(T, kp(sh) + 1)
+  ok(suggestStore(R, T, later) === 'frozen' && suggestStore(R, T, later, prefs) === (kp(vacuumDays(R)) >= kp(sh) + 1 ? 'vacuum' : 'frozen'), 'Rouladen später: gelernt vakuumiert statt einfrieren (wenn es reicht)')
+  ok(suggestStore(R, T, addDaysIso(T, 30), prefs) === 'frozen', 'reicht auch vakuumiert nicht → ❄️')
+  ok(suggestStore(R, T, T, prefs) === 'vacuum', 'gleich gebraucht: gelernt vakuumiert')
+  // Gruppe: andere Rindfleisch-Stücke erben schwach
+  ok(learnedStores(prefs, 'Rinderhüfte')[0] === 'vacuum', 'Gruppe: anderes Fleisch übernimmt die Gewohnheit')
+  // eingefroren gelernt, aber Kühlschrank reicht → nicht unnötig einfrieren
+  let fp: StorePrefs = {}
+  for (let i = 0; i < 3; i++) fp = learnStore(fp, H, 'frozen')
+  ok(suggestStore(H, T, '2026-11-29', fp) === 'fridge' && suggestStore(H, T, undefined, fp) === 'frozen', 'gelernt ❄️: nur ohne baldigen Kochtag einfrieren')
+  // geteilt: Familien-Abgleich und Sicherung
+  const st = sanitize({ storePrefs: prefs })
+  const rb = rebuild(sanitize({}), extract(st), new Set(['stor']))
+  ok(learnedStores(rb.storePrefs, R)[0] === 'vacuum', 'gelernte Lagerung geht durch den Familien-Abgleich')
+  ok(Object.keys(sanitize({ storePrefs: { X: { fridge: 'a', vacuum: -1 }, Y: 5 } }).storePrefs).length === 0, 'Speicher prüft gelernte Lagerung')
+  // Planung: eingefrorener Posten deckt spätere Kochtage, Kühlschrank-Posten nicht
+  const plan: WeekPlan = { '2026-12-03': { recipeId: 'frikadellen', servings: 2 } }
+  const hasHack = (p: PantryLot[]) => tripsOf(sanitize({ plan, pantry: p, onboarding: 'done' }), T).some((t) => t.buy.some((b) => b.name === H && b.bought <= 0))
+  ok(!hasHack([{ ...fz, amount: 1000 }]) && hasHack([{ ...base, amount: 1000 }]), 'eingefrorenes Hack deckt Do, Kühlschrank-Hack (bis Di) nicht')
+  // „läuft morgen ab“: eingefrorene Posten nicht
+  const rem = plannedReminders({ breakfastPicks: {}, pantry: [{ ...fz, expires: '2026-11-29' }] }, new Date('2026-11-28T10:00:00'))
+  ok(!rem.some((r) => r.key.startsWith('rem:exp:')), '„läuft morgen ab“ nicht für Eingefrorenes')
 }
 
 if (fails) { console.error(`${fails} Fehler`); process.exit(1) }

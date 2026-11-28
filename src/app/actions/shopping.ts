@@ -1,8 +1,8 @@
 import { type AppState, type CustomItem } from '../../store'
 import { isSpice, toggleSpiceBought } from '../../staples'
-import { type BuyItem, type Trip, addDaysIso, uid, unbuy } from '../../kitchen'
+import { type BuyItem, type LotStore, type PantryLot, type Trip, type TripItem, freshUntil, learnStore, restore, suggestStore, uid, unbuy, withStore } from '../../kitchen'
 import type { BoughtWhen } from '../../haSync'
-import { answerTrip, boughtDay, haveAmount, haveLot, releaseTrip as release, unreleaseTrip as unrelease } from '../../tripState'
+import { answerTrip, boughtDay, haveAmount, haveLot, haveStore, releaseTrip as release, unreleaseTrip as unrelease } from '../../tripState'
 import type { ActionContext } from './context'
 
 /** Liste, in die geschrieben wird: Einkauf (`trip:<Tag>`) bzw. alte Wochenliste (Montag), aus der gelesen wird */
@@ -41,7 +41,7 @@ export function applyBuy(s: AppState, item: BuyItem, list: ListRef, today: strin
     const delta = needed - b.amount
     const has = pantry.some((l) => l.id === b.lotId)
     if (has) pantry = pantry.map((l) => (l.id === b.lotId ? { ...l, amount: l.amount + delta } : l))
-    else pantry = [...pantry, { id: b.lotId, name: item.name, amount: delta, unit: item.unit, expires: addDaysIso(day, item.product.shelf) }]
+    else pantry = [...pantry, boughtLot(s, item, b.lotId, delta, day)]
     wk[item.name] = { lotId: b.lotId, amount: needed, at: day, ...late }
     checked.add(item.key)
   } else if (b) {
@@ -54,7 +54,7 @@ export function applyBuy(s: AppState, item: BuyItem, list: ListRef, today: strin
     checked.delete(item.key)
   } else {
     const amount = item.packs * item.product.pack
-    const lot = { id: uid(), name: item.name, amount, unit: item.unit, expires: addDaysIso(day, item.product.shelf) }
+    const lot = boughtLot(s, item, uid(), amount, day)
     pantry = [...pantry, lot]
     // Abhak-Tag: daraus lernt Yami, an welchem Wochentag ihr wirklich einkauft („nachgetragen“ zählt dafür nicht)
     wk[item.name] = { lotId: lot.id, amount, at: day, ...late }
@@ -63,12 +63,43 @@ export function applyBuy(s: AppState, item: BuyItem, list: ListRef, today: strin
   return { ...s, pantry, plan, breakfast, bought: { ...s.bought, [forKey]: wk }, checked: { ...s.checked, [forKey]: [...checked] } }
 }
 
+/**
+ * Gekaufter Posten mit Lagerung: Fleisch/Fisch kommt eingefroren in den Vorrat, wenn der Kühlschrank den letzten
+ * Kochtag nicht erreicht („❄️ einfrieren“ auf der Liste), sonst nach dem Gelernten (z. B. Rouladen meist vakuumiert).
+ */
+export function boughtLot(s: Pick<AppState, 'storePrefs'>, item: BuyItem & { freeze?: true }, id: string, amount: number, day: string): PantryLot {
+  const store = suggestStore(item.name, day, item.days?.[item.days.length - 1], s.storePrefs, item.freeze ? 'frozen' : undefined)
+  const lot = withStore({ id, name: item.name, amount, unit: item.unit, expires: day }, store, day)
+  // „· Sa, So frisch“: Kochtage, die der Kühlschrank ab heute noch erreicht, brauchen nichts aufzutauen
+  const fresh = store === 'frozen' ? freshUntil(item.name, day, item.days ?? []) : undefined
+  return fresh ? { ...lot, fresh } : lot
+}
+
+/** Lagerung eines Postens ändern (Kühlschrank/vakuumiert/eingefroren) und die Wahl lernen */
+export function applyLotStore(s: AppState, lotId: string, store: LotStore, today: string): AppState {
+  const lot = s.pantry.find((l) => l.id === lotId)
+  if (!lot) return s
+  return { ...s, pantry: s.pantry.map((l) => (l.id === lotId ? restore(l, store, today) : l)), storePrefs: learnStore(s.storePrefs, lot.name, store) }
+}
+
+/** Posten-Id eines abgehakten Artikels (Einkauf bzw. alte Wochenliste) */
+export const boughtLotId = (s: Pick<AppState, 'bought'>, name: string, list: ListRef): string | undefined =>
+  s.bought[list.key]?.[name]?.lotId ?? (list.legacyKey ? s.bought[list.legacyKey]?.[name]?.lotId : undefined)
+
 /** Einkaufsliste: abhaken (füllt den Vorrat), zurücksetzen, eigene Posten, Preise, prüfen & freigeben */
 export function shoppingActions({ state: s0, setState, cal, flash, snapshot }: ActionContext) {
   const { today } = cal
 
   function toggleBuy(item: BuyItem, list: ListRef) {
     setState((s) => applyBuy(s, item, list, today))
+  }
+
+  /** abgehakter Artikel: Lagerung wählen (🧊/🔒/❄️) – Gusto lernt daraus den Standard */
+  function setBoughtStore(item: BuyItem, list: ListRef, store: LotStore) {
+    setState((s) => {
+      const id = boughtLotId(s, item.name, list)
+      return id ? applyLotStore(s, id, store, today) : s
+    })
   }
 
   /** in Google Tasks abgehakt → als gekauft markieren; idempotent, entscheidet am aktuellen Stand */
@@ -134,13 +165,15 @@ export function shoppingActions({ state: s0, setState, cal, flash, snapshot }: A
    * „Habe ich“: Menge kommt in den Vorrat (Artikel verschwindet von der Liste), Antwort wird gemerkt (Lernen).
    * Mit eigener Menge („Habe ich – andere Menge“) wird auch sie gemerkt → „meist noch ~200 g da“ (usualHave).
    */
-  function answerHave(trip: Trip, item: BuyItem, given?: number) {
+  function answerHave(trip: Trip, item: TripItem, given?: number, store?: LotStore) {
     const amount = given ?? haveAmount(item)
     setState((s) => {
       const trips = answerTrip(s.trips, trip.date, item.key, 'have', given)
       if (isSpice(item.name)) return { ...s, trips, spices: { ...s.spices, [item.name]: 'da' } }
       if (!(amount > 0)) return { ...s, trips }
-      return { ...s, trips, pantry: [...s.pantry, haveLot(item, amount, today, uid())] }
+      // Lagerung von Hand gewählt (Fleisch/Fisch) → merken
+      const storePrefs = store ? learnStore(s.storePrefs, item.name, store) : s.storePrefs
+      return { ...s, trips, storePrefs, pantry: [...s.pantry, haveLot(item, amount, today, uid(), store ?? haveStore(s, item, today))] }
     })
   }
 
@@ -172,5 +205,5 @@ export function shoppingActions({ state: s0, setState, cal, flash, snapshot }: A
     setState((s) => ({ ...s, stockAsk: { ...s.stockAsk, [name]: yes ? 'yes' : 'no' } }))
   }
 
-  return { toggleBuy, markBought, resetChecks, toggleChecked, addCustomItem, removeCustomItem, editPrice, answerHave, answerNeed, releaseTrip, unreleaseTrip, setShopDay, dismissShopDay, answerStock }
+  return { toggleBuy, setBoughtStore, markBought, resetChecks, toggleChecked, addCustomItem, removeCustomItem, editPrice, answerHave, answerNeed, releaseTrip, unreleaseTrip, setShopDay, dismissShopDay, answerStock }
 }

@@ -21,7 +21,7 @@
  *                  Zuordnungen), damit dort nichts doppelt entsteht.
  *
  * GETEILT (AppState-Felder): plan, bakePlan, pantry, bought, checked, custom, wasted, customRecipes, customIngredients,
- *   prices, staples, spices, pantryRequests, trips (Einkäufe: Freigabe + „Habe ich“-Antworten), shopDay (Einkaufstag), shopOrder (Abschnitts-Reihenfolge),
+ *   prices, staples, spices, pantryRequests, storePrefs (gelernte Lagerung Fleisch/Fisch, stor:<Produkt bzw. @Gruppe>), trips (Einkäufe: Freigabe + „Habe ich“-Antworten), shopDay (Einkaufstag), shopOrder (Abschnitts-Reihenfolge),
  *   removals (gelöschte Vorratsposten mit Grund → „oft vergessen“ haushaltsweit, rm:<Posten-Id>), shifts (automatische
  *   Verschiebungen, weil etwas fehlt, shift:<Id> – so verschiebt kein anderes Gerät dasselbe Gericht noch einmal).
  * PRO PERSON veröffentlicht (person:<Name>): ratings, rejects, portionFeedback, bakeRatings, baked, bfRatings, bfSatiety
@@ -34,7 +34,7 @@
  * ZUSAMMENFÜHREN (pro Eintrag, „letzte Änderung gewinnt“)
  *   Jeder Eintrag hat `{ t: ms, by: Person }`. Schlüssel: plan:<Tag>, bplan:<Tag>|<Rezept-Id>, lot:<Posten-Id>, bought:<Woche bzw. trip:Einkaufstag>|<Artikel>,
  *   check:<Woche>|<Artikel>, cust:<Woche>|<Id>, waste:<Prüfsumme>, trip:<Einkaufstag> (Freigabe), ans:<Einkaufstag>|<Artikel>, hamt:<Einkaufstag>|<Artikel> (Menge bei „Habe ich“)
- *   (Habe ich/Brauche ich), shop:day, recipe:<Id>, ing:<Name>, price:/staple:/spice:/req:<Name>,
+ *   (Habe ich/Brauche ich), shop:day, recipe:<Id>, ing:<Name>, price:/staple:/spice:/req:/stor:<Name>,
  *   rating:<Tag:Id>, reject:<Datum>|<Id>, pf:<Tag:Id> (ältere Stände: nur <Tag>), bake:<Datum:Id>, baked:<Datum>|<Id>, bfr:<Prep-Tag:Id>, bfs:<Prep-Tag:Id>.
  *   Lokale Änderungen erkennt der Abgleich selbst: Wert ≠ Prüfsumme im letzten Abgleich-Stand (`sync.base`) → neu
  *   gestempelt; fehlt ein Eintrag, der beim letzten Mal da war → Grabstein (Löschung wandert mit). Grabsteine werden
@@ -75,7 +75,8 @@
  *   (Frühere Felder wie profile/weighIns waren nie geteilt – ältere Geräte schicken sie nicht in die Dokumente.)
  *   ERINNERUNGEN: Meal-Prep, Auftauen sind persönlich – jedes Gerät legt sie für SEINE Person an
  *   (Schlüssel `rem:<Person>:…`, Zuordnung nur lokal), unabhängig vom Stab; Yami löscht nie Erinnerungen, fremde schon gar
- *   nicht. „Läuft morgen ab“ betrifft den geteilten Vorrat → nur der Stab-Halter (Zuordnung `rem:exp:…` im Stab).
+ *   nicht. „Läuft morgen ab“ und „❄️ Auftauen“ (eingefrorenes aus dem Vorrat) betreffen den geteilten Vorrat → nur der
+ *   Stab-Halter (Zuordnung `rem:exp:…` / `rem:ice:…` im Stab).
  */
 import type { HaApi, RemoteTodo } from './haSync'
 import { listTodo } from './haSync'
@@ -84,7 +85,7 @@ import { RECIPE_BY_ID } from './data/recipes'
 import type { BakeEntry } from './types'
 import { cookDue, uid } from './kitchen'
 import { type PortionFeedback, portionFactor } from './learning'
-import { type AppState, type HaSettings, type TripState, sanitize, sharingActive, shortDate, weekdayName } from './store'
+import { type AppState, type HaSettings, type TripState, sanitize, sanitizeStorePrefs, sharingActive, shortDate, weekdayName } from './store'
 import { type BaseEntry, type ItemMeta, type PersonSignals, type SyncLocal, type SyncNotice, emptySync, sanitizePerson } from './syncLocal'
 
 export const PREFIX = 'yami:v1:'
@@ -142,7 +143,7 @@ const DOC_OF: Record<string, string> = {
   plan: 'kitchen', bplan: 'kitchen', lot: 'kitchen', bought: 'kitchen', check: 'kitchen', cust: 'kitchen', waste: 'kitchen',
   trip: 'kitchen', ans: 'kitchen', hamt: 'kitchen', rm: 'kitchen', shift: 'kitchen',
   recipe: 'recipes', ing: 'recipes',
-  price: 'prefs', staple: 'prefs', spice: 'prefs', req: 'prefs', shop: 'prefs',
+  price: 'prefs', staple: 'prefs', spice: 'prefs', req: 'prefs', shop: 'prefs', stor: 'prefs',
 }
 export function docOf(key: string, me: string): string | undefined {
   const k = kindOf(key)
@@ -167,6 +168,7 @@ export function extract(s: AppState): Record<string, unknown> {
   for (const [k, v] of Object.entries(s.staples)) o[`staple:${k}`] = v
   for (const [k, v] of Object.entries(s.spices)) o[`spice:${k}`] = v
   for (const [k, v] of Object.entries(s.pantryRequests)) o[`req:${k}`] = v
+  for (const [k, v] of Object.entries(s.storePrefs ?? {})) o[`stor:${k}`] = v
   for (const [d, t] of Object.entries(s.trips ?? {})) {
     if (t.released) o[`trip:${d}`] = { released: t.released, ...(t.sent ? { sent: t.sent } : {}) }
     for (const [k, v] of Object.entries(t.answers ?? {})) o[`ans:${d}|${k}`] = v
@@ -252,6 +254,7 @@ export function rebuild(s: AppState, live: Record<string, unknown>, kinds: Set<s
   if (kinds.has('staple')) next.staples = obj('staple') as AppState['staples']
   if (kinds.has('spice')) next.spices = obj('spice') as AppState['spices']
   if (kinds.has('req')) next.pantryRequests = obj('req') as AppState['pantryRequests']
+  if (kinds.has('stor')) next.storePrefs = sanitizeStorePrefs(obj('stor'))
   if (kinds.has('trip') || kinds.has('ans') || kinds.has('hamt')) {
     // Freigabe und Antworten zusammen neu bauen (beide Arten stehen vollständig in `live`)
     const t: Record<string, TripState> = {}
@@ -727,7 +730,7 @@ export function applyRound(cur: AppState, res: RoundResult): { state: AppState; 
       ...cur,
       plan: n.plan, bakePlan: n.bakePlan, pantry: n.pantry, bought: n.bought, checked: n.checked, custom: n.custom, wasted: n.wasted,
       customRecipes: n.customRecipes, customIngredients: n.customIngredients, prices: n.prices, staples: n.staples, spices: n.spices,
-      pantryRequests: n.pantryRequests, ratings: n.ratings, rejects: n.rejects, portionFeedback: n.portionFeedback, bakeRatings: n.bakeRatings, baked: n.baked,
+      pantryRequests: n.pantryRequests, storePrefs: n.storePrefs, ratings: n.ratings, rejects: n.rejects, portionFeedback: n.portionFeedback, bakeRatings: n.bakeRatings, baked: n.baked,
       bfRatings: n.bfRatings, bfSatiety: n.bfSatiety,
       trips: n.trips, shopDay: n.shopDay, shopOrder: n.shopOrder, removals: n.removals, shifts: n.shifts,
       onboarding: cur.onboarding ?? n.onboarding,
