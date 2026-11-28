@@ -110,11 +110,11 @@ export const bbqGrill: ExtraGroup = {
   ],
   catalog: { fleisch: ['Hähnchen ganz', 'Ribeye-Steak'], gemuese: ['Maiskolben'] },
   products: {
-    'Hähnchen ganz': prod(1400, 'g', 5.99, 3, 1, 'Stk'),
+    'Hähnchen ganz': prod(1400, 'g', 5.99, 4, 1, 'Stk'),
     // Metzger/Kaufland-Theke, ca. 30–35 €/kg
-    'Ribeye-Steak': prod(400, 'g', 12.99, 4, 1, 'Stk'),
+    'Ribeye-Steak': prod(400, 'g', 12.99, 5, 2, 'Stk'),
     // vorgegart und vakuumiert (ganzjährig), frisch August–Oktober
-    Maiskolben: prod(2, 'Stk', 1.99, 30, 2, 'Pck'),
+    Maiskolben: prod(2, 'Stk', 1.99, 7, 2, 'Pck'),
   },
   // je 100 g Einkaufsgewicht mit Knochen (essbarer Anteil ca. 70 %)
   nutrition: {

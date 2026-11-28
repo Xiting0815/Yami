@@ -653,11 +653,11 @@ export const bbqSmoker: ExtraGroup = {
     'Pulled Beef': prod(400, 'g', 5.99, 21, 3, 'Pck'),
     Apfelsaft: prod(1000, 'ml', 1.29, 365, 5, 'Flasche'),
     // St. Louis Cut, ein Rack ca. 1,3 kg (Metzger/Kaufland-Theke)
-    Spareribs: prod(1300, 'g', 11.99, 3, 1, 'Rack'),
+    Spareribs: prod(1300, 'g', 11.99, 5, 2, 'Rack'),
     // Kotelettrippen (Baby Back), ein Rack ca. 0,9 kg – beim Metzger bestellen
-    'Baby Back Ribs': prod(900, 'g', 12.99, 3, 1, 'Rack'),
+    'Baby Back Ribs': prod(900, 'g', 12.99, 5, 2, 'Rack'),
     // Rinderbrust am Stück (Metzger, vorbestellen): 2,5 kg je Stück, ganzes Brisket = 2 Stück
-    Rinderbrust: prod(2500, 'g', 44.75, 4, 1, 'Stück'),
+    Rinderbrust: prod(2500, 'g', 44.75, 5, 2, 'Stück'),
     Jalapeño: prod(6, 'Stk', 1.99, 10, 5, 'Schale'),
   },
   // je 100 g Einkaufsgewicht (Ribs mit Knochen, Rinderbrust mit Fettdeckel)

@@ -165,11 +165,11 @@ export const es2Zutaten: ExtraIngredients = {
     'Kichererbsen getrocknet': prod(500, 'g', 1.79, 365, 180, 'Pck'),
     'Sherry Pedro Ximénez': prod(750, 'ml', 12.99, 730, 60, 'Flasche'),
     // beim Metzger vorbestellen oder TK (Kaufland, Metro)
-    Ochsenschwanz: prod(1000, 'g', 14.99, 3, 1, 'Pck'),
+    Ochsenschwanz: prod(1000, 'g', 14.99, 4, 2, 'Pck'),
     // normale Bäckchen beim Metzger, Ibérico-Bäckchen bei spanischen Feinkost-Versänden/Großmarkt
-    Schweinebäckchen: prod(500, 'g', 7.99, 3, 1, 'Pck'),
+    Schweinebäckchen: prod(500, 'g', 7.99, 4, 2, 'Pck'),
     // spanische Feinkost-Versände, Metro, oft TK
-    'Secreto ibérico': prod(500, 'g', 12.99, 3, 1, 'Pck'),
+    'Secreto ibérico': prod(500, 'g', 12.99, 5, 2, 'Pck'),
   },
   // je 100 g/ml: kcal, Eiweiß, Fett, Kohlenhydrate, Ballaststoffe (BLS/USDA bzw. Herstellerangaben, gerundet)
   nutrition: {

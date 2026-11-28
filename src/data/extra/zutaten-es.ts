@@ -33,7 +33,7 @@ export const zutatenEs: ExtraIngredients = {
     Manchego: prod(150, 'g', 3.49, 60, 14, 'Stück'),
     Chorizo: prod(200, 'g', 2.99, 30, 7, 'Pck'),
     'Serrano-Schinken': prod(100, 'g', 2.49, 30, 5, 'Pck'),
-    Kaninchenkeule: prod(500, 'g', 6.99, 3, 1, 'Pck'),
+    Kaninchenkeule: prod(500, 'g', 6.99, 4, 2, 'Pck'),
     'Pulpo gekocht': prod(300, 'g', 7.99, 14, 2, 'Pck'),
     'Riesengarnelen mit Kopf TK': prod(800, 'g', 11.99, 180, 180, 'Pck'),
     'Tintenfischringe TK': prod(500, 'g', 4.99, 180, 180, 'Pck'),

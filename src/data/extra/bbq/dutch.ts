@@ -185,7 +185,7 @@ export const dutchOven: ExtraGroup = {
   },
   products: {
     // Metzger: dicke Schulter / Schaufelstück (amerikanisch „Chuck“)
-    Rinderschulter: prod(1000, 'g', 14.99, 3, 1, 'Stk'),
+    Rinderschulter: prod(1000, 'g', 14.99, 5, 2, 'Stk'),
     // online (Chili-Versand) oder Lateinamerika-/Asialaden
     'Ancho-Chili getrocknet': prod(50, 'g', 4.99, 365, 180, 'Tüte'),
     'Guajillo-Chili getrocknet': prod(50, 'g', 4.49, 365, 180, 'Tüte'),
