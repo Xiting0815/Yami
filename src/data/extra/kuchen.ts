@@ -155,6 +155,22 @@ const recipes: RawRecipe[] = [
         'Den restlichen Teig ausrollen, in Streifen schneiden und als Gitter über die Marmelade legen. Die Enden am Rand andrücken.',
         'Die Crostata 35 Minuten goldbraun backen, in der Form auskühlen lassen und in 12 Stücke schneiden.',
       ]),
+    backen('kuchen', 'tarte-au-riz', 'Tarte au riz (belgische Reistarte)',
+      {
+        time: 300,
+        yields: { name: 'Tarte au riz (selbstgebacken)', amount: 12, unit: 'Stk', shelf: 3, store: 'im Kühlschrank' },
+      },
+      '250 g Weizenmehl | 10 g Hefe frisch | 1100 ml Milch | 130 g Zucker | 3 Stk Ei | 50 g Butter | 2 Prise Salz | 150 g Milchreis | 1 Stk Vanilleschote',
+      [
+        'Für die Füllung 1 l von der Milch mit einer Prise Salz, der längs aufgeschlitzten Vanilleschote und dem ausgekratzten Mark aufkochen. Den Milchreis einrühren und bei kleiner Hitze offen 35–40 Minuten köcheln lassen, dabei oft rühren, damit nichts ansetzt, bis der Reis weich und dick-cremig ist.',
+        'Erst jetzt 100 g vom Zucker unterrühren (Zucker von Anfang an macht den Reis nicht richtig weich), die Vanilleschote herausnehmen und den Milchreis lauwarm abkühlen lassen.',
+        'Für den Hefeteig die restlichen 100 ml Milch lauwarm erwärmen und die Hefe frisch mit 1 TL vom Zucker darin auflösen. Mit dem Weizenmehl (am besten Type 550), dem restlichen Zucker, 1 Ei und einer Prise Salz verkneten, dann die weiche Butter stückweise zugeben und insgesamt 8 Minuten langsam zu einem glatten, geschmeidigen Teig kneten.',
+        'Den Teig zugedeckt an einem warmen Ort etwa 1 Stunde gehen lassen, bis er sich verdoppelt hat.',
+        'Eine Tarte- oder Springform (28 cm) fetten. Den Teig auf wenig Mehl dünn (ca. 3 mm) ausrollen, die Form damit auslegen und einen etwa 3 cm hohen Rand formen. 15 Minuten ruhen lassen. Inzwischen den Ofen auf 180 °C Ober-/Unterhitze vorheizen.',
+        'Die 2 übrigen Eier verquirlen und gründlich unter den lauwarmen Milchreis rühren. Die Füllung auf den Teig geben und glatt streichen.',
+        'Die Tarte auf der unteren Schiene 35–40 Minuten backen, bis die Oberfläche goldbraun ist. Die Mitte darf noch leicht wackeln, sie wird beim Abkühlen fest.',
+        'Die Tarte in der Form vollständig abkühlen lassen (mehrere Stunden) und in 12 Stücke schneiden. Kalt oder zimmerwarm servieren – so isst man sie in Verviers.',
+      ]),
 ]
 
 // Geräte-Schritte: gleiche Schritte wie oben, dazu die Einstellungen je Schritt-Nummer (ab 0); `texts` ersetzt einzelne Schritttexte
@@ -191,7 +207,7 @@ const schmelzen: Settings = [{ device: 'bora', mode: 'Kochzone', level: 'Schmelz
 export const kuchen: ExtraGroup = {
   recipes,
   catalog: {
-    konserven: ['Mandelblättchen', 'Vanillepuddingpulver', 'Mandeln gemahlen', 'Aprikosenmarmelade'],
+    konserven: ['Mandelblättchen', 'Vanillepuddingpulver', 'Mandeln gemahlen', 'Aprikosenmarmelade', 'Vanilleschote'],
     gemuese: ['Zwetschgen'],
   },
   products: {
@@ -200,6 +216,7 @@ export const kuchen: ExtraGroup = {
     'Mandeln gemahlen': prod(200, 'g', 1.99, 365, 90, 'Pck'),
     Aprikosenmarmelade: prod(450, 'g', 1.49, 365, 60, 'Glas'),
     Zwetschgen: prod(1000, 'g', 3.49, 5, 3, 'Kiste'),
+    Vanilleschote: prod(2, 'Stk', 2.99, 730, 730, 'Röhrchen'),
   },
   nutrition: {
     Mandelblättchen: [600, 22, 54, 6, 11],
@@ -207,9 +224,11 @@ export const kuchen: ExtraGroup = {
     'Mandeln gemahlen': [610, 22, 54, 5, 12],
     Aprikosenmarmelade: [250, 0.4, 0.1, 60, 1],
     Zwetschgen: [46, 0.7, 0.2, 10, 1.6],
+    Vanilleschote: [230, 3, 2, 50, 0],
   },
   grams: {
     Vanillepuddingpulver: { Pck: 37 },
+    Vanilleschote: { Stk: 3 },
   },
   season: {
     Zwetschgen: [8, 9, 10],
@@ -274,6 +293,22 @@ export const kuchen: ExtraGroup = {
     }),
     'torta-caprese': withDevices('torta-caprese', { 0: ouVorheizen(170), 1: schmelzen, 4: ouBacken(170, 38) }),
     'crostata-marmellata': withDevices('crostata-marmellata', { 1: ouVorheizen(180), 4: ouBacken(180, 35) }),
+    'tarte-au-riz': withDevices('tarte-au-riz', {
+      0: [
+        { device: 'bora', mode: 'Kochzone', level: '7', note: 'Milch aufkochen' },
+        { device: 'bora', mode: 'Kochzone', level: '3', minutes: 38, note: 'offen, oft rühren; setzt es an: Stufe 2' },
+      ],
+      2: [...lauwarm, famag(8, { mode: 'Kneten langsam', note: 'Butter nach 3 Min. stückweise' })],
+      3: [{ device: 'steamer', mode: 'Profi-Backen Aufgehen lassen', temp: 35, minutes: 60, note: 'Schüssel auf den Gitterrost' }],
+      4: ouVorheizen(180),
+      6: [{ device: 'combair', mode: 'Ober-/Unterhitze', temp: 180, minutes: 38, note: 'Ebene 1 (unten), Mitte darf leicht wackeln' }],
+    }, {
+      0: 'Für die Füllung 1 l von der Milch mit einer Prise Salz, der längs aufgeschlitzten Vanilleschote und dem ausgekratzten Mark auf dem BORA aufkochen. Den Milchreis einrühren und offen 35–40 Minuten köcheln lassen, dabei oft rühren, damit nichts ansetzt, bis der Reis weich und dick-cremig ist.',
+      2: 'Für den Hefeteig die restlichen 100 ml Milch lauwarm erwärmen und die Hefe frisch mit 1 TL vom Zucker darin auflösen. Mit dem Weizenmehl (am besten Type 550), dem restlichen Zucker, 1 Ei und einer Prise Salz in den Famag geben und 8 Minuten langsam kneten; nach 3 Minuten die weiche Butter stückweise zugeben, bis der Teig glatt und geschmeidig ist.',
+      3: 'Den Teig in der Schüssel abdecken und im CombiSteamer etwa 1 Stunde gehen lassen, bis er sich verdoppelt hat.',
+      4: 'Eine Tarte- oder Springform (28 cm) fetten. Den Teig auf wenig Mehl dünn (ca. 3 mm) ausrollen, die Form damit auslegen und einen etwa 3 cm hohen Rand formen. 15 Minuten ruhen lassen. Inzwischen den Combair auf 180 °C Ober-/Unterhitze vorheizen.',
+      6: 'Die Form im vorgeheizten Combair auf Ebene 1 (unten) schieben und die Tarte 35–40 Minuten backen, bis die Oberfläche goldbraun ist. Die Mitte darf noch leicht wackeln, sie wird beim Abkühlen fest.',
+    }),
   },
   imageQueries: {
     bienenstich: 'Bienenstich cake',
@@ -286,5 +321,6 @@ export const kuchen: ExtraGroup = {
     'torta-della-nonna': 'Torta della nonna',
     'torta-caprese': 'Torta caprese',
     'crostata-marmellata': 'Crostata jam tart',
+    'tarte-au-riz': 'Tarte au riz Verviers',
   },
 }

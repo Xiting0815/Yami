@@ -2,7 +2,8 @@
 import { CATALOG } from '../data/catalog'
 import type { Product } from '../data/products'
 import { RECIPE_BY_ID } from '../data/recipes'
-import { substitutesFor } from '../data/substitutes'
+import { subFactor, substitutesFor } from '../data/substitutes'
+import { isYeast } from '../yeast'
 import type { BakePlan, PlanEntry, Recipe, ShopSection, WeekPlan } from '../types'
 import { shopSection } from '../shopSection'
 import { bakeEntriesOf } from '../bakePlan'
@@ -83,6 +84,8 @@ export interface StapleContext {
   portion?: number
   /** weiterer Verbrauch von Grundzutaten außerhalb der Rezepte (im Vorrat als „Aufgebraucht“ gelöscht) */
   extraUse?: UseEvent[]
+  /** Hefe, die der Haushalt kauft (gelernt, siehe yeastPreference): fehlt Hefe, kommt diese Form umgerechnet auf die Liste */
+  yeast?: string
 }
 
 export interface WeekResult {
@@ -220,8 +223,10 @@ export function planWeek(
     const lots = lotsFor(pool, name, day, exactOnly).filter((l) => exactOnly || l.name !== name)
     for (const l of lots) {
       if (rest <= 1e-9) break
-      const t = Math.min(l.amount, rest)
-      l.amount -= t
+      // Trockenhefe für frische Hefe: Posten-Menge × 3 in Bedarfs-Einheiten (`got` zählt in Bedarfs-Einheiten)
+      const f = subFactor(name, l.name)
+      const t = Math.min(l.amount * f, rest)
+      l.amount -= t / f
       rest -= t
       // `from`: kommt erst mit einem früheren Einkauf (scope.extra), liegt also noch nicht im Vorrat
       const trip = l.from ? t : 0
@@ -294,25 +299,32 @@ export function planWeek(
   let total = 0
   for (const [name, { amount: required, recipes, forDays }] of req) {
     // Grundzutaten: gekauft wird die Form, die du führst (Brühe: zuletzt gehabte Form, sonst Pulver)
-    const itemName = isQtyStaple(name) ? stapleBuyName(name) : name
-    const product = productFor(itemName, overrides, month)!
+    let itemName = isQtyStaple(name) ? stapleBuyName(name) : name
     const h = have.get(name)!
     const subAmount = h.subs.reduce((s, x) => s + x.amount, 0)
-    const fromPantry = h.exact + subAmount
-    const missing = Math.max(0, required - fromPantry)
+    // Hefe: fehlt etwas, kommt die Form auf die Liste, die der Haushalt kauft (gelernt) – Mengen in deren Einheit (Trockenhefe = ⅓)
+    let f = 1
+    if (staple.yeast && staple.yeast !== name && required - h.exact - subAmount > 1e-6 && isYeast(name) && isYeast(staple.yeast) && productFor(staple.yeast, overrides, month)) {
+      itemName = staple.yeast
+      f = subFactor(name, itemName)
+    }
+    const product = productFor(itemName, overrides, month)!
+    const fromPantry = (h.exact + subAmount) / f
+    const need = required / f
+    const missing = Math.max(0, need - fromPantry)
     const packs = missing > 1e-6 ? Math.ceil(missing / product.pack - 1e-6) : 0
     const item: BuyItem = {
       key: itemName,
       name: itemName,
-      cat: shopSection(name, isQtyStaple(name) ? STAPLE_SHOP_CAT : (CATALOG[name] ?? 'konserven')),
+      cat: isQtyStaple(name) ? shopSection(name, STAPLE_SHOP_CAT) : shopSection(itemName, CATALOG[itemName] ?? 'konserven'),
       unit: product.unit,
-      required,
+      required: need,
       fromPantry,
       substitutes: h.subs,
       packs,
       product,
       cost: packs * product.price,
-      leftover: (availExact.get(name) ?? 0) + subAmount + packs * product.pack - required,
+      leftover: ((availExact.get(name) ?? 0) + subAmount) / f + packs * product.pack - need,
       bought: bought[itemName]?.amount ?? 0,
       recipes: [...recipes],
     }

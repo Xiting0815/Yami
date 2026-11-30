@@ -8,6 +8,7 @@
 import type { PlanEntry } from '../types'
 import { type Need, type PantryLot, needsOf } from './base'
 import { consume, lotsFor } from './pantry'
+import { subFactor } from '../data/substitutes'
 import { entryRecipe } from './swap'
 
 export type UseKind = 'breakfast' | 'dinner' | 'bake'
@@ -58,9 +59,11 @@ export function simulateShortages(uses: ShortUse[], pantry: PantryLot[], incomin
       let got = 0
       let own = 0
       for (const t of taken) {
-        got += t.amount
+        // entnommen in der Einheit des Postens (Trockenhefe) → Bedarfs-Einheit (frische Hefe)
+        const a = t.amount * subFactor(n.name, t.name)
+        got += a
         const i = inc.get(t.id)
-        if (!i) own += t.amount
+        if (!i) own += a
         else if (i.now && !res.coming.some((c) => c.name === n.name)) res.coming.push({ name: n.name, trip: i.trip })
       }
       if (own > 1e-6) res.fromPantry.push({ name: n.name, amount: own })
@@ -74,5 +77,5 @@ export function simulateShortages(uses: ShortUse[], pantry: PantryLot[], incomin
 
 /** Hält der Vorrat, den ein Gericht am alten Tag genommen hätte, bis zum neuen Tag? (frische Zutaten nicht verderben lassen) */
 export function keepsUntil(pantry: PantryLot[], used: { name: string; amount: number }[], day: string): boolean {
-  return used.every((u) => lotsFor(pantry, u.name, day).reduce((s, l) => s + l.amount, 0) >= u.amount - 1e-6)
+  return used.every((u) => lotsFor(pantry, u.name, day).reduce((s, l) => s + l.amount * subFactor(u.name, l.name), 0) >= u.amount - 1e-6)
 }

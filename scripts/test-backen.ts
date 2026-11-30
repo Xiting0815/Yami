@@ -10,7 +10,8 @@ import { eatInfo, eatOne, yieldText } from '../src/bake'
 import { buildModel, features, preference, summarize } from '../src/learning'
 import { sanitize } from '../src/store'
 import { backupBody, parseBackup } from '../src/backup'
-import { formatAmount } from '../src/shopping'
+import { formatAmount, scale } from '../src/shopping'
+import { isYeast, yeastAlt, yeastStepHint } from '../src/yeast'
 import { KIND_ICON, KIND_LABEL, isBake, type WeekPlan } from '../src/types'
 
 let fails = 0
@@ -149,6 +150,50 @@ ok(summarize(m1).liked.some((l) => l.label === 'Kuchen') || summarize(m1).favori
   ok(festiveOf(kip, '2026-11-20')?.label === '🎄 Plätzchenzeit' && festiveOf(cookie, '2026-11-20') === undefined, 'Badge nur bei Weihnachtsplätzchen, nicht bei Cookies')
   const cg = cookBasic([{ id: 'x', name: 'Butter', amount: 500, unit: 'g', expires: '2027-06-01' }], kip, 1, today, 'k')
   ok(cg.lot?.unit === 'Stk' && cg.lot.amount === 40 && cg.lot.expires === addDaysIso(today, 28), 'cookBasic: 40 Vanillekipferl, halten 28 Tage')
+}
+
+// ───── Tarte au riz (belgische Reistarte aus Verviers) ─────
+{
+  const tar = RECIPE_BY_ID['tarte-au-riz']
+  ok(!!tar && tar.kind === 'kuchen' && isBake(tar), 'Tarte au riz: Kuchen-Rezept vorhanden')
+  ok(tar.yields?.name === 'Tarte au riz (selbstgebacken)' && tar.yields.amount === 12 && tar.yields.unit === 'Stk' && tar.yields.shelf === 3 && tar.yields.store === 'im Kühlschrank', 'Tarte au riz: 12 Stück, hält 3 Tage im Kühlschrank')
+  const ing = (n: string) => tar.ingredients.find((i) => i.name === n)
+  ok(ing('Weizenmehl')?.amount === 250 && ing('Hefe frisch')?.amount === 10 && ing('Milch')?.amount === 1100 && ing('Milchreis')?.amount === 150 && ing('Vanilleschote')?.amount === 1 && ing('Ei')?.amount === 3 && ing('Butter')?.amount === 50 && ing('Zucker')?.amount === 130, 'Tarte au riz: Zutaten (Teig + Füllung zusammengezählt)')
+  ok(CATALOG['Vanilleschote'] === 'konserven' && !!PRODUCTS['Vanilleschote'] && CATALOG['Milchreis'] === 'konserven', 'Vanilleschote neu (Katalog, Produkt), Milchreis vorhanden')
+  const ds = DEVICE_STEPS['tarte-au-riz'] ?? []
+  const set = ds.flatMap((s) => s.settings ?? [])
+  ok(set.some((x) => x.device === 'bora' && x.level === '7') && set.some((x) => x.device === 'kneter' && x.mode === 'Kneten langsam' && x.minutes === 8) && set.some((x) => x.device === 'steamer' && x.mode === 'Profi-Backen Aufgehen lassen' && x.temp === 35) && set.some((x) => x.device === 'combair' && x.mode === 'Ober-/Unterhitze' && x.temp === 180 && x.minutes === 38), 'Tarte au riz: BORA 7 → köcheln, Famag langsam 8 Min., Aufgehen lassen 35 °C, Combair O/U 180 °C')
+  ok(/28 cm/.test(tar.steps.join(' ')) && /3 mm/.test(tar.steps.join(' ')) && /wackeln/.test(tar.steps.join(' ')) && /Zucker/.test(ds[1]?.text ?? ''), 'Tarte au riz: Form 28 cm, 3 mm dünn, Mitte darf wackeln, Zucker erst nach dem Kochen')
+  ok(!/kcal|Kalorien|leichter/i.test([...tar.steps, ...(tar.classicSteps ?? [])].join(' ')), 'Tarte au riz: keine kcal/Leichter-Hinweise')
+  const cl = cookBasic([], tar, 1, today, 'tar')
+  ok(cl.lot?.name === 'Tarte au riz (selbstgebacken)' && cl.lot.amount === 12 && cl.lot.expires === addDaysIso(today, 3), 'Fertig gebacken: 12 Stück Tarte au riz in den Vorrat')
+}
+
+// ───── Hefe: Trockenhefe als Option zu frischer Hefe ─────
+{
+  ok(yeastAlt('Hefe frisch', 21, 'g') === 'oder 1 Pck. (7 g) Trockenhefe', '21 g frische Hefe → „oder 1 Pck. (7 g) Trockenhefe“')
+  ok(yeastAlt('Hefe frisch', 42, 'g') === 'oder 2 Pck. (14 g) Trockenhefe', '42 g (1 Würfel) → 2 Pck. (14 g)')
+  ok(yeastAlt('Hefe frisch', 10, 'g') === 'oder 4 g (½ Pck.) Trockenhefe', '10 g → 4 g (½ Pck.) wie im Tarte-Rezept')
+  ok(yeastAlt('Hefe frisch', 15, 'g') === 'oder 5 g Trockenhefe' && /Msp/.test(yeastAlt('Hefe frisch', 1, 'g') ?? ''), '15 g → 5 g; 1 g → Messerspitze')
+  ok(yeastAlt('Trockenhefe', 7, 'g') === 'oder ½ Würfel (21 g) frische Hefe' && yeastAlt('Trockenhefe', 2, 'Pck') === 'oder 1 Würfel (42 g) frische Hefe', 'umgekehrt: Trockenhefe zeigt frische Hefe (7 g → ½ Würfel, 2 Pck. → 1 Würfel)')
+  ok(yeastAlt('Weizenmehl', 500, 'g') === undefined && yeastAlt('Hefe frisch', null, 'g') === undefined, 'keine Option bei anderen Zutaten oder ohne Menge')
+  // skaliert mit der Rezeptmenge: Butterkuchen ×2 = 42 g frisch → 2 Pck.
+  const bk = RECIPE_BY_ID['butterkuchen']
+  const h = bk.ingredients.find((i) => i.name === 'Hefe frisch')!
+  ok(yeastAlt(h.name, scale(h, bk.servings, 2), h.unit) === 'oder 2 Pck. (14 g) Trockenhefe', 'Rezeptmenge ×2: Butterkuchen zeigt 2 Pck. (14 g)')
+  // jedes Rezept mit frischer Hefe bekommt Option und Schritt-Hinweis
+  const withYeast = [...RECIPES, ...BASICS].filter((r) => r.ingredients.some((i) => isYeast(i.name)))
+  ok(withYeast.length >= 35, `${withYeast.length} Rezepte mit Hefe gefunden (Brot, Brötchen, Kuchen, Pizza, Germknödel …)`)
+  const noAlt = withYeast.filter((r) => !r.ingredients.some((i) => isYeast(i.name) && yeastAlt(i.name, i.amount, i.unit)))
+  ok(noAlt.length === 0, `jedes Hefe-Rezept zeigt die andere Hefe als Option${noAlt.length ? ` – fehlt: ${noAlt.map((r) => r.id).join(', ')}` : ''}`)
+  const noHint = withYeast.filter((r) => !yeastStepHint(r, r.steps))
+  ok(noHint.length === 0, `jedes Hefe-Rezept hat den Trockenhefe-Hinweis beim ersten Hefe-Schritt${noHint.length ? ` – fehlt: ${noHint.map((r) => r.id).join(', ')}` : ''}`)
+  const hint = yeastStepHint(RECIPE_BY_ID['tarte-au-riz'], RECIPE_BY_ID['tarte-au-riz'].steps)!
+  ok(hint.step === 2 && /direkt unters Mehl/.test(hint.text) && /nicht auflösen/.test(hint.text), 'Tarte au riz: Hinweis „nicht auflösen, direkt unters Mehl“ bei Schritt 3')
+  // Vorrat: Trockenhefe deckt die frische Hefe der Tarte (10 g frisch = 3,33 g trocken)
+  const dry: PantryLot = { id: 'th', name: 'Trockenhefe', amount: 21, unit: 'g', expires: '2027-10-01' }
+  const ct = cookBasic([dry], RECIPE_BY_ID['tarte-au-riz'], 1, today, 'tt')
+  ok(near(ct.pantry.find((l) => l.id === 'th')!.amount, 21 - 10 / 3) && near(ct.consumed.find((c) => c.id === 'th')!.amount, 10 / 3), 'Fertig gebacken: Trockenhefe im Vorrat umgerechnet abgezogen (3,3 g statt 10 g)')
 }
 
 if (fails) { console.error(`${fails} Test(s) fehlgeschlagen`); process.exit(1) }

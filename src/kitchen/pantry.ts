@@ -1,7 +1,7 @@
 /** Küchenlogik – Vorrat: Posten verbrauchen, Wegwerfen, Kochen/Zurücknehmen, Einkauf zurücknehmen. */
 import { PRODUCTS } from '../data/products'
 import { RECIPE_BY_ID } from '../data/recipes'
-import { ownTiers, substituteTiers, substitutesFor } from '../data/substitutes'
+import { ownTiers, subFactor, substituteTiers, substitutesFor } from '../data/substitutes'
 import { yieldStock } from '../data/define'
 import type { PlanEntry, Recipe, WeekPlan } from '../types'
 import { entryRecipe } from './swap'
@@ -11,10 +11,10 @@ export function pantryAmount(lots: PantryLot[], name: string): number {
   return lots.filter((l) => l.name === name).reduce((s, l) => s + l.amount, 0)
 }
 
-/** Menge im Vorrat, die den Bedarf an `name` deckt: die Zutat selbst plus austauschbare (Penne für Spaghetti) */
+/** Menge im Vorrat, die den Bedarf an `name` deckt: die Zutat selbst plus austauschbare (Penne für Spaghetti; Trockenhefe ×3 für frische) */
 export function pantryCovering(lots: PantryLot[], name: string): number {
   const subs = new Set(substitutesFor(name))
-  return lots.filter((l) => l.name === name || subs.has(l.name)).reduce((s, l) => s + l.amount, 0)
+  return lots.filter((l) => l.name === name || subs.has(l.name)).reduce((s, l) => s + l.amount * subFactor(name, l.name), 0)
 }
 
 /** Ist ein Posten an diesem Tag noch gut? (Haltbarkeit = letzter guter Tag) – Abgelaufenes zählt nicht mehr als Vorrat */
@@ -38,7 +38,7 @@ export function lotsFor<T extends PantryLot>(lots: T[], name: string, day: strin
  * Menge nach FIFO (frühestes Ablaufdatum zuerst) entnehmen – erst die Zutat selbst, dann austauschbare (z. B. Penne
  * statt Spaghetti, Olivenöl statt Sonnenblumenöl, notfalls Gemüsebrühe statt Hühnerbrühe). Am Kochtag schon
  * abgelaufene Posten werden nicht genommen. Angebrochene Posten bekommen die kürzere "angebrochen"-Haltbarkeit.
- * Gibt die entnommenen Teilmengen zurück.
+ * Gibt die entnommenen Teilmengen zurück (in der Einheit des jeweiligen Postens – bei Trockenhefe statt frischer Hefe also ⅓).
  */
 export function consume(lots: PantryLot[], name: string, amount: number, date: string): PantryLot[] {
   const taken: PantryLot[] = []
@@ -46,9 +46,11 @@ export function consume(lots: PantryLot[], name: string, amount: number, date: s
   for (const lot of lotsFor(lots, name, date)) {
     const prod = PRODUCTS[lot.name]
     if (rest <= 1e-9) break
-    const t = Math.min(lot.amount, rest)
+    // Umrechnung (Trockenhefe für frische Hefe): `rest` zählt in der Bedarfs-Einheit, entnommen wird in der des Postens
+    const f = subFactor(name, lot.name)
+    const t = Math.min(lot.amount, rest / f)
     lot.amount -= t
-    rest -= t
+    rest -= t * f
     taken.push({ ...lot, amount: t })
     // eingefroren: der Rest bleibt (portionsweise) im Gefrierfach – keine „angebrochen“-Haltbarkeit
     if (lot.amount > 1e-6 && prod?.opened != null && lot.store !== 'frozen') lot.expires = minIso(lot.expires, addDaysIso(date, prod.opened))

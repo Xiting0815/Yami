@@ -18,6 +18,7 @@ import { type AppState, type TripState, isoDate, mondayOf, parseIso, shortDate, 
 import { householdFeedback } from './sync'
 import { forgottenItems } from './forgot'
 import { type BoughtWhen, type LocalItem, todoSummary } from './haSync'
+import { yeastPreference } from './yeast'
 
 /** Einkäufe ab heute aus dem App-Zustand (wie in der Liste und für Home Assistant) */
 export function tripsOf(s: AppState, today: string): Trip[] {
@@ -34,7 +35,7 @@ export function tripsOf(s: AppState, today: string): Trip[] {
     prices: s.prices,
     formatStaple: formatAmount,
     month,
-    staple: { memo: s.staples, spices: s.spices, portion, extraUse: removalUseEvents(s.removals) },
+    staple: { memo: s.staples, spices: s.spices, portion, extraUse: removalUseEvents(s.removals), yeast: yeastPreference(s, today) },
     // Frühstück wird am Prep-Tag vorbereitet: dann braucht es die Zutaten; vorbei = schon vorbereitet
     breakfastDay: (d) => {
       const p = resolvePrepDay(s.prepDays, weekDays(mondayOf(parseIso(d))), today, { preps: s.bfPreps, late: s.prepLate, picks: s.breakfastPicks })

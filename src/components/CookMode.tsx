@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Ingredient, Recipe } from '../types'
 import { formatAmount, scale } from '../shopping'
+import { yeastAlt, yeastStepHint } from '../yeast'
 import { ingredientsForStep, unmatched } from '../cookSteps'
 import { DeviceChips } from './DeviceChip'
 import { isBake, isBbq, isTapa } from '../types'
@@ -53,9 +54,12 @@ type Wake = 'checking' | 'on' | 'off' | 'unsupported'
 /** Mengenangabe wie im Rezept, auf die gewählten Portionen umgerechnet */
 function Chip({ ing, base, servings, exact = false }: { ing: Ingredient; base: number; servings: number; exact?: boolean }) {
   const amt = formatAmount(scale(ing, base, servings), ing.unit, exact) || 'n. B.'
+  // frische Hefe: Trockenhefe-Menge gleich mit (und umgekehrt)
+  const alt = yeastAlt(ing.name, scale(ing, base, servings), ing.unit)
   return (
     <span className="cook-chip">
       <b>{amt}</b> {ing.name}
+      {alt && <small className="yeast-alt"> · {alt}</small>}
     </span>
   )
 }
@@ -65,6 +69,7 @@ export function CookMode({ recipe, servings, finish, onClose }: Props) {
   const [asking, setAsking] = useState(false)
   const [wake, setWake] = useState<Wake>('checking')
   const loose = unmatched(recipe)
+  const yeast = yeastStepHint(recipe, recipe.steps)
 
   // Zurück-Taste/Escape schließen die Ansicht über App bzw. diese Taste
   useEffect(() => {
@@ -172,6 +177,7 @@ export function CookMode({ recipe, servings, finish, onClose }: Props) {
                   <span className="cook-num">{i + 1}</span>
                   <span className="cook-text">{text}</span>
                   <DeviceChips settings={recipe.deviceSteps?.[i]?.settings} />
+                  {yeast?.step === i && <span className="yeast-hint">🍞 {yeast.text}</span>}
                   {needs.length > 0 && (
                     <span className="cook-chips">
                       {needs.map((ing, j) => (

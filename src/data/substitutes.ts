@@ -28,6 +28,8 @@ export const SUBSTITUTE_GROUPS: Record<string, string[]> = {
   'brot-scheibe': ['Vollkornbrot'],
   ciabatta: ['Ciabatta'],
   broetchen: ['Brötchen vom Vortag'],
+  /** Hefe: frische Hefe ↔ Trockenhefe – beide in g, aber 1 g Trockenhefe treibt wie 3 g frische (siehe SUBSTITUTE_STRENGTH) */
+  hefe: ['Hefe frisch', 'Trockenhefe'],
 }
 // Backen & Desserts (src/data/extra): Gruppen ergänzen bzw. neu anlegen
 for (const [g, names] of Object.entries(EXTRA_SUBSTITUTE_GROUPS)) SUBSTITUTE_GROUPS[g] = [...new Set([...(SUBSTITUTE_GROUPS[g] ?? []), ...names])]
@@ -52,6 +54,19 @@ for (const [n, prefs] of Object.entries(EXTRA_PREFERRED)) PREFERRED[n] = [...new
 export const FALLBACK_GROUPS: Record<string, string[]> = {
   'brühe-huhn': ['brühe-gemüse'],
   'brühe-rind': ['brühe-gemüse'],
+}
+
+/**
+ * Austausch mit Umrechnung: wie viel eine Einheit dieser Zutat im Vergleich zu den anderen ihrer Gruppe „wert“ ist
+ * (Standard 1). Trockenhefe 3: 1 Päckchen (7 g) ersetzt ½ Würfel (21 g) frische Hefe.
+ */
+export const SUBSTITUTE_STRENGTH: Record<string, number> = {
+  Trockenhefe: 3,
+}
+
+/** Bedarfs-Einheiten von `need`, die 1 Vorrats-Einheit von `lot` deckt (Hefe frisch ← Trockenhefe: 3, umgekehrt ⅓, sonst 1) */
+export function subFactor(need: string, lot: string): number {
+  return need === lot ? 1 : (SUBSTITUTE_STRENGTH[lot] ?? 1) / (SUBSTITUTE_STRENGTH[need] ?? 1)
 }
 
 const GROUP_OF = new Map<string, string>()

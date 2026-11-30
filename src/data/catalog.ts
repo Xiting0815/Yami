@@ -33,7 +33,7 @@ const groups: Record<ShopCat, string[]> = {
     'Rinderfond', 'Risottoreis', 'Rosinen', 'Röstzwiebeln', 'Rotwein', 'Safranfäden', 'Sake', 'Sardellenfilet',
     'Sauerkraut', 'Schälerbsen gelb', 'Sesam', 'Sesampaste', 'Shaoxing-Reiswein', 'Sojabohnenpaste gelb',
     'Steinpilze getrocknet', 'Sushireis', 'Tamarindenpaste', 'Tellerlinsen', 'Thunfisch in Olivenöl', 'Tomatenmark',
-    'Walnusskerne', 'Metaxa', 'Weinbrand', 'Lammfond', 'Morcheln getrocknet', 'Weiße Bohnen', 'Weißwein', 'Weizenmehl Tipo 00', 'Reismehl', 'Sojamehl', 'Wodka', 'Yakisoba-Sauce',
+    'Walnusskerne', 'Metaxa', 'Trockenhefe', 'Weinbrand', 'Lammfond', 'Morcheln getrocknet', 'Weiße Bohnen', 'Weißwein', 'Weizenmehl Tipo 00', 'Reismehl', 'Sojamehl', 'Wodka', 'Yakisoba-Sauce',
     'Zuckerrübensirup',
   ],
   backwaren: ['Burger-Brötchen', 'Laugenbrezel', 'Pitabrot', 'Vollkornbrot', 'Vollkorn-Knäckebrot', 'Vollkorn-Tortilla','Brötchen vom Vortag', 'Ciabatta', 'Printen', 'Toastbrot', 'Toskanisches Brot', 'Weißbrot'],

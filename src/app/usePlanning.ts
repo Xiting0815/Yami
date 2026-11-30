@@ -11,6 +11,7 @@ import { removalUseEvents, stapleHints, useEvents } from '../staples'
 import { daysUntil, insight, lastSeenMap, planWeek, PANTRY_ONLY_MAX_EURO } from '../kitchen'
 import { activeFilterCount } from '../components/FilterBar'
 import { haTripItems, tripsOf } from '../tripState'
+import { yeastPreference } from '../yeast'
 import type { Calendar } from './useCalendar'
 import type { Ui } from './useUi'
 
@@ -24,9 +25,9 @@ export function usePlanning(state: AppState, { today, days, weekKey }: Calendar,
   // Wochenzahlen (Kosten/Artikel im Wochenkopf, Vorrat danach): was die Gerichte DIESER Woche brauchen.
   // Die Einkaufsliste selbst richtet sich nach Einkäufen (trips), nicht nach Wochen.
   const week = useMemo(
-    () => planWeek(state.plan, days, state.pantry, state.bought[weekKey] ?? {}, today, state.prices, formatAmount, state.breakfast, todayMonth, { memo: state.staples, spices: state.spices, portion, extraUse: removalUseEvents(state.removals) }, state.bakePlan),
+    () => planWeek(state.plan, days, state.pantry, state.bought[weekKey] ?? {}, today, state.prices, formatAmount, state.breakfast, todayMonth, { memo: state.staples, spices: state.spices, portion, extraUse: removalUseEvents(state.removals), yeast: yeastPreference(state, today) }, state.bakePlan),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state.plan, state.bakePlan, days, state.pantry, state.bought, weekKey, today, state.prices, state.breakfast, todayMonth, state.customRecipes, state.customIngredients, state.staples, state.spices, portion, state.removals],
+    [state.plan, state.bakePlan, days, state.pantry, state.bought, weekKey, today, state.prices, state.breakfast, todayMonth, state.customRecipes, state.customIngredients, state.staples, state.spices, portion, state.removals, state.trips],
   )
   // Lernen: wie lange reichen Öl, Brühe & Co. noch (aus dem Verbrauch der gekochten Gerichte)
   const hints = useMemo(() => stapleHints([...useEvents(state.plan, state.breakfast), ...removalUseEvents(state.removals)], state.pantry, today), [state.plan, state.breakfast, state.pantry, today, state.removals])
@@ -34,7 +35,7 @@ export function usePlanning(state: AppState, { today, days, weekKey }: Calendar,
   const trips = useMemo(
     () => tripsOf(state, today),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state.plan, state.bakePlan, state.pantry, state.bought, today, state.prices, state.breakfast, state.prepDays, state.customRecipes, state.customIngredients, state.staples, state.spices, state.shopDay, portion, state.removals],
+    [state.plan, state.bakePlan, state.pantry, state.bought, today, state.prices, state.breakfast, state.prepDays, state.customRecipes, state.customIngredients, state.staples, state.spices, state.shopDay, portion, state.removals, state.trips],
   )
   // Home Assistant bekommt nur freigegebene Einkäufe
   const haLocal = useMemo(() => haTripItems(trips, state.trips, today, state.shopOrder), [trips, state.trips, today, state.shopOrder])

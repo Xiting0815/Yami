@@ -679,6 +679,10 @@ img.thumb { display: block; }
   background: var(--surface-2, var(--bg)); border: 1px solid var(--line);
 }
 .cook-chip b { color: var(--accent-text); font-weight: 700; }
+.cook-chip .yeast-alt { color: var(--muted); font-size: 13px; }
+/* frische Hefe ↔ Trockenhefe: Hinweis beim ersten Hefe-Schritt (Rezept und Kochmodus) */
+.yeast-hint { display: block; margin-top: 4px; font-size: 0.85rem; line-height: 1.35; color: var(--muted); }
+.cook-step .yeast-hint { margin-top: 0; font-size: 15px; padding: 6px 10px; border-radius: var(--r-md, 10px); background: var(--accent-soft); color: var(--text); }
 
 /* ───── Wochenrückblick ───── */
 .review-head h2 { margin: 0; font-size: 16px; line-height: 1.3; letter-spacing: -0.2px; }

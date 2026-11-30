@@ -5,6 +5,7 @@ import { leftoverText } from '../bbq'
 import { shelfText, yieldText } from '../bake'
 import { formatTime } from '../filter'
 import { formatAmount, scale } from '../shopping'
+import { yeastAlt, yeastStepHint } from '../yeast'
 import { RecipeImage } from './RecipeImage'
 import imageMap from '../data/images.json'
 import { type Insight, type PriceOverrides, formatEuro, recipeCost } from '../kitchen'
@@ -76,6 +77,9 @@ export function RecipeSheet({ recipe, servings: initial, onClose, action, insigh
   // Anstellgut → Sauerteig ansetzen, Vollkornbrot → selbstgebackenes Brot)
   const basicTips = [...new Map(recipe.ingredients.map((i) => basicFor(i.name)).filter((b): b is Recipe => !!b && b.id !== recipe.id).map((b) => [b.id, b])).values()]
   const y = recipe.yields
+  // frische Hefe ↔ Trockenhefe: Hinweis einmal, beim ersten Schritt mit Hefe
+  const stepYeast = yeastStepHint(recipe, recipe.steps)
+  const classicYeast = recipe.classicSteps ? yeastStepHint(recipe, recipe.classicSteps) : undefined
 
   useEffect(() => {
     // Escape schließt zuerst den Kochmodus (dort), nicht das Sheet
@@ -226,15 +230,19 @@ export function RecipeSheet({ recipe, servings: initial, onClose, action, insigh
 
             <h3>Zutaten</h3>
             <ul className="ingredients">
-              {recipe.ingredients.map((ing, i) => (
-                <li key={i}>
-                  <span className="amt">{formatAmount(scale(ing, recipe.servings, servings), ing.unit, !!recipe.kind && recipe.kind !== 'grundrezept') || 'n. B.'}</span>
-                  <span>
-                    {ing.name}
-                    {INGREDIENT_HINT[ing.name] && <small className="ing-hint">{INGREDIENT_HINT[ing.name]}</small>}
-                  </span>
-                </li>
-              ))}
+              {recipe.ingredients.map((ing, i) => {
+                const alt = yeastAlt(ing.name, scale(ing, recipe.servings, servings), ing.unit)
+                return (
+                  <li key={i}>
+                    <span className="amt">{formatAmount(scale(ing, recipe.servings, servings), ing.unit, !!recipe.kind && recipe.kind !== 'grundrezept') || 'n. B.'}</span>
+                    <span>
+                      {ing.name}
+                      {INGREDIENT_HINT[ing.name] && <small className="ing-hint">{INGREDIENT_HINT[ing.name]}</small>}
+                      {alt && <small className="ing-hint yeast-alt">{alt}</small>}
+                    </span>
+                  </li>
+                )
+              })}
             </ul>
 
             {basicTips.map((b) => (
@@ -262,11 +270,17 @@ export function RecipeSheet({ recipe, servings: initial, onClose, action, insigh
             )}
             <ol className="steps">
               {classic
-                ? recipe.classicSteps!.map((s, i) => <li key={i}>{s}</li>)
+                ? recipe.classicSteps!.map((s, i) => (
+                    <li key={i}>
+                      {s}
+                      {classicYeast?.step === i && <small className="yeast-hint">🍞 {classicYeast.text}</small>}
+                    </li>
+                  ))
                 : recipe.steps.map((s, i) => (
                     <li key={i}>
                       {s}
                       <DeviceChips settings={recipe.deviceSteps?.[i]?.settings} />
+                      {stepYeast?.step === i && <small className="yeast-hint">🍞 {stepYeast.text}</small>}
                     </li>
                   ))}
             </ol>

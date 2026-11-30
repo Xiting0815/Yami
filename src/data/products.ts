@@ -268,6 +268,8 @@ export const PRODUCTS: Record<string, Product> = {
   'Gouda gerieben': p(200, 'g', 1.69, 21, 5, 'Beutel'),
   Gruyère: p(200, 'g', 3.49, 30, 14, 'Stück'),
   'Hefe frisch': p(42, 'g', 0.15, 21, 7, 'Würfel'),
+  // 1 Päckchen (7 g) ≙ ½ Würfel frische Hefe (21 g), reicht für 500 g Mehl – Umrechnung in src/yeast.ts
+  Trockenhefe: p(21, 'g', 0.39, 365, 365, '3er-Pack'),
   'Joghurt natur': p(500, 'g', 0.79, 21, 5, 'Becher'),
   Kartoffelsalat: p(500, 'g', 1.49, 7, 3, 'Becher'),
   Maultaschen: p(6, 'Stk', 2.29, 21, 3, 'Pck'),
@@ -502,6 +504,7 @@ export const CONVERT: Record<string, Record<string, number>> = {
   Weizenmehl: { EL: 10 },
   Speisestärke: { EL: 10, TL: 3 },
   Backpulver: { TL: 0.3 },
+  Trockenhefe: { Pck: 7, TL: 3 },
 }
 
 // ───────────── Backen & Desserts (src/data/extra) ─────────────

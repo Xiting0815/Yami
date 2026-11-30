@@ -96,6 +96,13 @@ Betriebsarten **exakt** wie in `docs/geraete/regeln.md` („Heißluft“ mit ß)
   - Eintragen: `substitutes: { groups: { 'brot-scheibe': ['Vollkornbrot selbstgebacken'] }, preferred: { Vollkornbrot: ['Vollkornbrot selbstgebacken'] } }` – `preferred` = wird vor dem Gekauften genommen.
 - Sauerteigbrote nehmen `Anstellgut` als Zutat (z. B. `30 g Anstellgut`); das Grundrezept `sauerteig-anstellgut` steht in brot.ts.
 
+## 5a. Hefe: frisch oder trocken
+
+- Rezepte nennen **frische Hefe** (`21 g Hefe frisch`). Die Trockenhefe-Option erscheint **automatisch** in Zutatenliste und Kochmodus (`src/yeast.ts`) – nicht in die Rezepttexte schreiben. Rezepte mit `Trockenhefe` zeigen umgekehrt die frische Hefe als Option.
+- **Umrechnung**: 1 Würfel frische Hefe (42 g) ≙ 2 Päckchen Trockenhefe à 7 g, also **3 : 1 nach Gewicht**. 1 Päckchen (7 g) reicht für 500 g Mehl (≙ ½ Würfel, 21 g frisch). Angezeigt wird auf ganze Gramm aufgerundet (lieber eine Spur mehr), bei vollen Päckchen „1 Pck. (7 g)“, bei Kleinstmengen „1 Msp.“: 21 g → 1 Pck. (7 g), 10 g → 4 g (½ Pck.), 15 g → 5 g, 42 g → 2 Pck. (14 g).
+- **Zubereitung**: Trockenhefe wird nicht aufgelöst, sondern direkt unters Mehl gemischt (die Flüssigkeit bleibt lauwarm). Beim ersten Schritt mit Hefe zeigt die App diesen Hinweis einmal an.
+- **Vorrat/Einkauf**: `hefe`-Austauschgruppe (`src/data/substitutes.ts`) mit Umrechnung (`SUBSTITUTE_STRENGTH`: 1 g Trockenhefe deckt 3 g frische). Liegt Trockenhefe im Vorrat, wird sie genommen und umgerechnet abgezogen. Fehlt Hefe, kauft die Liste die Form, die der Haushalt nutzt – gelernt aus Käufen, „Habe ich“-Antworten und Vorrat (jüngste zählt doppelt, ältere weniger; Standard frische Hefe). Haltbarkeit: frisch ca. 3 Wochen (angebrochen 1 Woche), Trockenhefe ca. 1 Jahr.
+
 ## 6. Texte
 
 Deutsch, Imperativ, ein bis zwei Sätze pro Schritt, konkret (Form/Blechgröße, Gehzeit, Garprobe). Keine Emojis, keine Werbesprache. Titel ohne „selbstgemacht“ (das steht nur im Ergebnis-Namen).

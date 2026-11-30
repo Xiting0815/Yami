@@ -3,6 +3,7 @@ import { festiveWindow, seasonOf } from '../data/season'
 import type { Festive, Recipe, WeekPlan } from '../types'
 import { type PantryLot, type PriceOverrides, daysUntil, minIso, productFor, needsOf, recipeCost } from './base'
 import { lotsFor } from './pantry'
+import { subFactor } from '../data/substitutes'
 
 export interface Insight {
   /** Festtagsgericht: im Fenster (mit Badge-Text) oder außerhalb */
@@ -150,10 +151,11 @@ export function insight(
     let have = 0
     const used: PantryLot[] = []
     for (const l of cand) {
-      const a = left0(l)
+      const f = subFactor(n.name, l.name)
+      const a = left0(l) * f
       if (a <= 1e-6 || rest <= 1e-9) continue
       const t = Math.min(a, rest)
-      poolLeft.set(l.id, a - t)
+      poolLeft.set(l.id, (a - t) / f)
       rest -= t
       have += t
       used.push(l)

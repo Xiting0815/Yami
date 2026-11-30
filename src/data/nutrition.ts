@@ -265,6 +265,7 @@ export const NUTRI: Record<string, N> = {
   'Gouda gerieben': [360, 25, 29, 0, 0],
   Gruyère: [410, 29, 32, 0.4, 0],
   'Hefe frisch': [100, 12, 1.5, 3, 7],
+  Trockenhefe: [325, 40, 7.6, 41, 27],
   Hummus: [230, 7, 17, 10, 6],
   Hüttenkäse: [100, 12, 4.5, 3, 0],
   'Joghurt natur': [62, 3.5, 3.5, 4.5, 0],
@@ -488,7 +489,7 @@ export const GRAMS: Record<string, Record<string, number>> = {
   Fischsauce: { EL: 18 }, 'Kecap Manis': { EL: 18 }, Gochujang: { EL: 18 }, Doubanjiang: { EL: 18 },
   Zuckerrübensirup: { EL: 20 }, Garnelenpaste: { TL: 5 }, Sesampaste: { EL: 15 },
   'Paprikapulver edelsüß': { EL: 7, TL: 2.5 }, 'Paprikapulver rosenscharf': { EL: 7, TL: 2.5 }, Currypulver: { EL: 6, TL: 2 },
-  'Zimt gemahlen': { TL: 2.5 }, Backpulver: { TL: 4, Pck: 15 },
+  'Zimt gemahlen': { TL: 2.5 }, Backpulver: { TL: 4, Pck: 15 }, Trockenhefe: { Pck: 7, TL: 3 },
 }
 
 /** Standard-Gramm je Einheit, wenn nichts Zutatenspezifisches hinterlegt ist */
