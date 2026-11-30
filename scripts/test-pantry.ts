@@ -3,7 +3,8 @@ import { RECIPES, RECIPE_BY_ID } from '../src/data/recipes'
 import { CATALOG } from '../src/data/catalog'
 import { PRODUCTS } from '../src/data/products'
 import { NUTRI } from '../src/data/nutrition'
-import { SUBSTITUTE_GROUPS, interchangeable, substitutesFor } from '../src/data/substitutes'
+import { SUBSTITUTE_GROUPS, interchangeable, subFactor, substitutesFor } from '../src/data/substitutes'
+import { yeastPreference } from '../src/yeast'
 import { searchIngredients } from '../src/customIngredients'
 import { pantryWishes } from '../src/learning'
 import { formatAmount } from '../src/shopping'
@@ -320,6 +321,44 @@ ok(!en.slice(0, 3).some((x) => x.r.title.includes('Rahmspinat') && !uses(x)), 'B
   // „läuft morgen ab“: eingefrorene Posten nicht
   const rem = plannedReminders({ breakfastPicks: {}, pantry: [{ ...fz, expires: '2026-11-29' }] }, new Date('2026-11-28T10:00:00'))
   ok(!rem.some((r) => r.key.startsWith('rem:exp:')), '„läuft morgen ab“ nicht für Eingefrorenes')
+}
+
+// ───── Hefe: Trockenhefe im Vorrat deckt frische Hefe, Einkauf lernt die Form ─────
+{
+  const pizza = RECIPE_BY_ID['pizza-margherita']
+  const need = needsOf(pizza, 2).find((x) => x.name === 'Hefe frisch')!.amount
+  ok(interchangeable('Hefe frisch', 'Trockenhefe') && substitutesFor('Hefe frisch').includes('Trockenhefe') && subFactor('Hefe frisch', 'Trockenhefe') === 3 && subFactor('Trockenhefe', 'Hefe frisch') === 1 / 3, 'Austausch-Gruppe Hefe: 1 g Trockenhefe ≙ 3 g frische Hefe')
+  ok(PRODUCTS['Trockenhefe'].shelf >= 300 && PRODUCTS['Hefe frisch'].shelf <= 21 && CATALOG['Trockenhefe'] === 'konserven' && !!NUTRI['Trockenhefe'], 'Trockenhefe: lange haltbar (ca. 1 Jahr), frische 3 Wochen')
+  const dry = () => [lot('Trockenhefe', 7, 'g', 300)]
+  ok(Math.abs(pantryCovering(dry(), 'Hefe frisch') - 21) < 1e-9, 'pantryCovering: 7 g Trockenhefe decken 21 g frische Hefe')
+  const pz: WeekPlan = { [days[2]]: { recipeId: 'pizza-margherita', servings: 2 } }
+  const w = planWeek(pz, days, dry(), {}, today, {}, formatAmount)
+  ok(!w.buy.some((b) => /hefe/i.test(b.name)) && w.covered.some((c) => c.name === 'Hefe frisch' && c.substitutes.some((x) => x.name === 'Trockenhefe')), 'Einkauf: Trockenhefe im Vorrat → keine Hefe auf der Liste (aus Vorrat: Trockenhefe statt Hefe frisch)')
+  const cd = cookDue(pz, dry(), days[3])
+  const left = cd.pantry.find((l) => l.name === 'Trockenhefe')!.amount
+  ok(Math.abs(left - (7 - need / 3)) < 1e-9, `Kochen: Trockenhefe umgerechnet abgezogen (${need} g frisch → ${Math.round((need / 3) * 100) / 100} g trocken)`)
+  const back = uncook(cd.plan[days[2]]!, cd.pantry)
+  ok(Math.abs(back.find((l) => l.name === 'Trockenhefe')!.amount - 7) < 1e-9, '„Nicht gekocht“: Trockenhefe kommt vollständig zurück')
+  // Einkauf: fehlt Hefe ganz, kommt die bevorzugte Form auf die Liste (Standard frisch)
+  const w0 = planWeek(pz, days, [], {}, today, {}, formatAmount)
+  ok(w0.buy.some((b) => b.name === 'Hefe frisch' && b.packs === 1) && !w0.buy.some((b) => b.name === 'Trockenhefe'), 'nichts da: frische Hefe auf die Liste (Standard)')
+  const w1 = planWeek(pz, days, [], {}, today, {}, formatAmount, {}, 11, { yeast: 'Trockenhefe' })
+  const th = w1.buy.find((b) => b.name === 'Trockenhefe')
+  ok(!!th && th.packs === 1 && th.unit === 'g' && Math.abs(th.required - need / 3) < 1e-9 && !w1.buy.some((b) => b.name === 'Hefe frisch'), 'Haushalt nimmt Trockenhefe: Trockenhefe (umgerechnet) statt frischer Hefe auf der Liste')
+  // Lernen: welche Hefe kauft der Haushalt?
+  ok(yeastPreference({ pantry: [], bought: {} }, today) === 'Hefe frisch', 'Lernen Hefe: ohne Daten → frische Hefe')
+  ok(yeastPreference({ pantry: [lot('Trockenhefe', 14, 'g', 300)], bought: {} }, today) === 'Trockenhefe', 'Lernen Hefe: Trockenhefe im (gemeinsamen) Vorrat → Trockenhefe')
+  const bought = (name: string, at: string) => ({ [`trip:${at}`]: { [name]: { lotId: 'x', amount: 21, at } } })
+  ok(yeastPreference({ pantry: [], bought: bought('Trockenhefe', '2026-11-02') }, today) === 'Trockenhefe', 'Lernen Hefe: zuletzt Trockenhefe gekauft → Trockenhefe')
+  ok(yeastPreference({ pantry: [], bought: { ...bought('Trockenhefe', '2026-10-01'), ...bought('Hefe frisch', '2026-11-10') } }, today) === 'Hefe frisch', 'Lernen Hefe: danach wieder frische gekauft → frische gewinnt')
+  ok(yeastPreference({ pantry: [], bought: {}, trips: { '2026-11-09': { answers: { Trockenhefe: 'have' } } } }, today) === 'Trockenhefe', 'Lernen Hefe: „Habe ich“ bei Trockenhefe zählt')
+  // ganze App: geteilter Vorrat (Familie) mit Trockenhefe-Kauf → Liste nimmt Trockenhefe, Vorrat deckt den Rest
+  const T = '2026-11-23'
+  const st = sanitize({ onboarding: 'done', plan: { '2026-11-25': { recipeId: 'pizza-margherita', servings: 2 } }, bought: bought('Trockenhefe', '2026-11-02') })
+  const items = tripsOf(st, T).flatMap((t) => t.buy)
+  ok(items.some((b) => b.name === 'Trockenhefe') && !items.some((b) => b.name === 'Hefe frisch'), 'App: nach Trockenhefe-Kauf steht beim nächsten Hefe-Rezept Trockenhefe auf der Liste')
+  const st2 = sanitize({ onboarding: 'done', plan: { '2026-11-25': { recipeId: 'pizza-margherita', servings: 2 } }, pantry: [lot('Trockenhefe', 21, 'g', 300)] })
+  ok(!tripsOf(st2, T).flatMap((t) => t.buy).some((b) => /hefe/i.test(b.name)), 'App: Trockenhefe im Vorrat → keine Hefe auf der Liste')
 }
 
 if (fails) { console.error(`${fails} Fehler`); process.exit(1) }
