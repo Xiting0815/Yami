@@ -161,7 +161,9 @@ export function Sheets({ m }: { m: AppModel }) {
 
       {sheet?.mode === 'pick' && !sheet.recipe.breakfast && !sheet.recipe.basic && (
         <DayPicker
-          key={sheet.recipe.id}
+          // eigener Schlüssel: gleicher Schlüssel wie das RecipeSheet daneben ließ React das Rezept-Sheet beim Schließen
+          // im Bild stehen (unschließbar, App wirkte „hängen geblieben“)
+          key={`pick-${sheet.recipe.id}`}
           days={days}
           plan={state.plan}
           bakePlan={state.bakePlan}

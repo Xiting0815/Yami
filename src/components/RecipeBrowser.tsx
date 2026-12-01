@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import type { BasicKind, BbqGroup, CustomRecipe, Recipe, SalatGroup, TapasGroup } from '../types'
 import {
   BBQ_GROUP_ICON, BBQ_GROUP_LABEL, CUISINE_LABEL, KIND_ICON, KIND_LABEL, SALAT_GROUP_ICON, SALAT_GROUP_LABEL, TAPAS_GROUP_ICON, TAPAS_GROUP_LABEL,
@@ -56,6 +56,9 @@ const TAPAS_GROUPS: TapasGroup[] = ['fisch', 'fleisch', 'gemuese', 'ei', 'brot',
 const SALAT_GROUPS: SalatGroup[] = ['nudel', 'kartoffel', 'reis', 'bohnen', 'gemuese']
 
 
+/** Kacheln je Schritt: erst so viele zeigen, weitere beim Herunterscrollen (≈ 300 Kacheln auf einmal ließen das Handy stocken) */
+const CHUNK = 60
+
 /** Saison-Vorrang in der Backen-Liste (Plätzchenzeit 15. Nov. – 26. Dez.): größer als jede gelernte Vorliebe */
 const SEASON_BOOST = 1000
 
@@ -66,6 +69,17 @@ const todayIso = () => {
 
 export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, onMeal, custom, onNew, bakePref, tapasPick = [], onTapasPick, onPlanTapas, tapasIdeas = [] }: Props) {
   const [q, setQ] = useState('')
+  // Liste/Treffer rechnen mit der „nachlaufenden“ Suche: das Eingabefeld bleibt beim Tippen flüssig
+  const dq = useDeferredValue(q)
+  // gelernte Vorliebe je Rezept nur einmal ausrechnen (Sortierung und ❤️ an jeder Kachel fragen sie mehrfach)
+  const pref = useMemo(() => {
+    const cache = new Map<string, { score: number; reason?: string }>()
+    return (r: Recipe) => {
+      let v = cache.get(r.id)
+      if (!v) cache.set(r.id, (v = bakePref?.(r) ?? { score: 0 }))
+      return v
+    }
+  }, [bakePref])
   const [mine, setMine] = useState(false)
   // Grundrezepte (Fonds, Anstellgut): eigene Ansicht, unabhängig von Frühstück/Abendessen und Filtern
   const [basics, setBasics] = useState(false)
@@ -110,21 +124,21 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
     // Frühstück/Abendessen: beim Suchen entscheidet bei gleich guter Übereinstimmung die gelernte Vorliebe.
     const score = (r: Recipe) =>
       area
-        ? (bakePref?.(r).score ?? 0) + (festiveOf(r, day)?.active ? SEASON_BOOST : 0) -
+        ? (pref(r).score) + (festiveOf(r, day)?.active ? SEASON_BOOST : 0) -
           ((bbq === 'alle' && !isBbq(r)) || (tapas === 'alle' && !isTapa(r)) ? SEASON_BOOST : 0)
-        : q.trim()
-          ? bakePref?.(r).score ?? 0
+        : dq.trim()
+          ? pref(r).score
           : 0
     // Titel-Treffer vor Zutaten-Treffern; Tippfehler („Tortila“, „Spagetti“) über ähnlich geschriebene Titel/Zutaten
-    return sortedHits(pool, q, score, () => searchIngredients(q, 6))
-  }, [q, filters, perPortion, meal, mine, custom, basics, bake, bbq, tapas, salat, area, bakePref])
+    return sortedHits(pool, dq, score, () => searchIngredients(dq, 6))
+  }, [dq, filters, perPortion, meal, mine, custom, basics, bake, bbq, tapas, salat, area, pref])
   const picked = tapasPick.map((id) => BASICS.find((r) => r.id === id)).filter((r): r is Recipe => !!r)
   const togglePick = (id: string) =>
     onTapasPick?.(tapasPick.includes(id) ? tapasPick.filter((x) => x !== id) : tapasPick.length >= TAPAS_MAX ? tapasPick : [...tapasPick, id])
   // Suche über alle Bereiche: Treffer in anderen Bereichen als Hinweis („3 in Backen · 2 in Tapas“), antippen wechselt dorthin
   const view: View = area ?? (basics ? 'basics' : meal)
   const elsewhere = useMemo(() => {
-    const t = q.trim()
+    const t = dq.trim()
     if (!t) return []
     const areas: { key: View; pool: Recipe[] }[] = [
       { key: 'dinner', pool: RECIPES.filter((r) => matches(r, filters, perPortion.get(r.id))) },
@@ -138,7 +152,7 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
     return areaHits(areas, t, () => searchIngredients(t, 6))
       .filter((a) => a.key !== view)
       .sort((a, b) => b.count - a.count)
-  }, [q, filters, perPortion, custom, view])
+  }, [dq, filters, perPortion, custom, view])
   const goTo = (v: View) => {
     if (v === 'dinner' || v === 'breakfast') {
       openArea(null)
@@ -153,10 +167,25 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
   }
   // Wortvorschläge beim Tippen (Zutaten, auch bei Tippfehlern)
   const words = useMemo(() => {
-    const t = q.trim()
+    const t = dq.trim()
     if (t.length < 3) return []
     return searchIngredients(t, 5).filter((n) => norm(n) !== norm(t))
-  }, [q])
+  }, [dq])
+
+  // Kachelgitter schrittweise: neue Liste → wieder mit dem ersten Schritt beginnen, Rest beim Scrollen nachladen
+  const [shown, setShown] = useState({ list, n: CHUNK })
+  const n = shown.list === list ? shown.n : CHUNK
+  const more = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = more.current
+    if (!el || n >= list.length || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) setShown({ list, n: n + CHUNK })
+    }, { rootMargin: '1200px 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [list, n])
+  const visible = n >= list.length ? list : list.slice(0, n)
 
   return (
     <div className="browser">
@@ -272,7 +301,7 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
         <p className="muted small">Noch kein eigenes Rezept{meal === 'breakfast' ? ' fürs Frühstück' : ' fürs Abendessen'}. Tipp auf „+ Eigenes Rezept“.</p>
       )}
       <div className="grid">
-        {list.map((r) =>
+        {visible.map((r) =>
           isTapa(r) ? (
             <div key={r.id} className={`tile tapa-tile ${tapasPick.includes(r.id) ? 'picked' : ''}`}>
               <button className="tile-open" onClick={() => onOpen(r)}>
@@ -280,7 +309,7 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
                 <div className="tile-text">
                   <div className="tile-title">{shortTitle(r.title)}</div>
                   <div className="muted small">
-                    {bakePref?.(r).reason ? '❤️ ' : ''}
+                    {pref(r).reason ? '❤️ ' : ''}
                     {TAPAS_GROUP_ICON[r.tapas!]} {formatTime(r.time)} · {r.serve === 'kalt' ? 'kalt' : r.serve === 'lauwarm' ? 'lauwarm' : 'heiß'}
                   </div>
                 </div>
@@ -304,14 +333,14 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
               </div>
               {isBbq(r) ? (
                 <div className="muted small">
-                  {bakePref?.(r).reason ? '❤️ ' : ''}
+                  {pref(r).reason ? '❤️ ' : ''}
                   {r.bbq ? BBQ_GROUP_LABEL[r.bbq] : KIND_LABEL.bbq} · {formatTime(r.time)} · {r.portions ?? 2} Portionen
                   {r.yields ? ` · Rest: ${leftoverText(r)}` : ''}
                 </div>
               ) : isStockDish(r) && r.yields ? (
                 <div className="muted small">
                   {festiveOf(r, todayIso())?.active && <span className="badge eco">{festiveOf(r, todayIso())?.label}</span>}{' '}
-                  {bakePref?.(r).reason ? '❤️ ' : ''}
+                  {pref(r).reason ? '❤️ ' : ''}
                   {isSalat(r) ? `${CUISINE_LABEL[r.cuisine]} · ` : `${KIND_LABEL[r.kind!]} · `}{formatTime(r.time)} · {yieldText(r, r.servings)}
                 </div>
               ) : r.basic && r.yields ? (
@@ -331,6 +360,7 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
           ),
         )}
       </div>
+      {n < list.length && <div ref={more} className="grid-more" aria-hidden="true" style={{ height: 1 }} />}
       {tapas && picked.length > 0 && (
         <div className="tapas-bar" role="region" aria-label="Tapas-Auswahl">
           <div className="tapas-bar-text">
