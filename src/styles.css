@@ -33,28 +33,36 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #1b1411;
-    --surface: #261d19;
-    --surface-2: #30241f;
-    --text: #f6ebe3;
-    --muted: #b39f92;
-    --line: #3b2d27;
-    --accent: #ff7a4a;
-    --accent-text: #ff7a4a;
-    --green-ink: #4cc38a;
-    --amber-ink: #f0a63a;
-    --red-ink: #ff6b5e;
-    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-card: 0 0 0 1px rgba(255, 235, 220, 0.07), 0 1px 2px rgba(0, 0, 0, 0.3);
-    --bf-soft: #3d2f17;
-    --focus: #8ab4ff;
-    --accent-ink: #1b1411;
-    --accent-soft: #4a2a1e;
-    --shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-    color-scheme: dark;
-  }
+/* Dunkles Design „OLED Kontrast“: gilt bei Darstellung „Dunkel“ oder „Wie Handy“ mit dunklem Handy.
+   data-theme (light|dark) setzt src/theme.ts bzw. das kleine Skript in index.html. */
+:root[data-theme='dark'] {
+  --bg: #000000;
+  --surface: #121212;
+  --surface-2: #1e1e1e;
+  --text: #ffffff;
+  --muted: #a3a3a3;
+  --line: #262626;
+  --accent: #ff5f4a;
+  --accent-text: #ff7563;
+  --accent-ink: #160300;
+  --accent-soft: #3d1510;
+  --green: #45d483;
+  --green-ink: #4ee08d;
+  --amber-ink: #ffc53d;
+  /* Fehler/„Es fehlt“: klar anderes Rot (rosig) als der tomatenrote Akzent */
+  --red: #ff4d73;
+  --red-ink: #ff6b8e;
+  --bf-soft: #2a2412;
+  --focus: #7fb2ff;
+  --shadow-1: none;
+  --shadow: none;
+  --shadow-card: none;
+  --r-md: 18px;
+  --r-lg: 24px;
+  --radius: 24px;
+  --logo-pot: #e06a48;
+  --logo-rim: #bd4f32;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -609,11 +617,6 @@ img.thumb { display: block; }
 .sheet-hero:has(.img-fallback) { aspect-ratio: 3 / 1; }
 /* F12: Name des Tabs in der Kopfzeile */
 .top-title { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.4px; }
-/* D6: dunkles Design – gewähltes Segment heller als die Spur, Sheet mit sichtbarer Kante */
-@media (prefers-color-scheme: dark) {
-  .segmented button.on { background: color-mix(in srgb, var(--text) 18%, var(--surface-2)); }
-  .sheet { box-shadow: 0 -1px 0 color-mix(in srgb, var(--text) 22%, var(--bg)); }
-}
 
 /* ───── Lernen: Badge, Bewertung, Übersicht ───── */
 .badge.love { background: #8e2f5a; color: #fff; }
@@ -1027,3 +1030,29 @@ input:not([type='checkbox']):not([type='radio']):not([type='range']), select, te
 html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { max-width: 100%; overflow-x: clip; }
 img, svg, video, canvas { max-width: 100%; }
+
+/* ───── Dunkles Design: Details ───── */
+:root[data-theme='dark'] .segmented button.on { background: color-mix(in srgb, var(--text) 16%, var(--surface-2)); box-shadow: none; }
+:root[data-theme='dark'] .sheet { box-shadow: 0 -1px 0 color-mix(in srgb, var(--text) 14%, var(--bg)); border-radius: 28px 28px 0 0; }
+:root[data-theme='dark'] .sheet-backdrop { background: rgba(0, 0, 0, 0.6); }
+:root[data-theme='dark'] .topbar { background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(16px); box-shadow: none; }
+:root[data-theme='dark'] .tabbar { background: color-mix(in srgb, #000 80%, transparent); backdrop-filter: blur(20px) saturate(1.4); border-top: none; }
+:root[data-theme='dark'] .tabbar button.active .tab-icon { background: var(--accent); color: var(--accent-ink); }
+:root[data-theme='dark'] .tile { border-radius: 20px; background: transparent; }
+:root[data-theme='dark'] .tile-img { border-radius: 20px; }
+:root[data-theme='dark'] .tile-text { padding: 8px 2px 4px; }
+:root[data-theme='dark'] .card { border-radius: 28px; }
+:root[data-theme='dark'] .btn { border-radius: 16px; }
+:root[data-theme='dark'] .servings, :root[data-theme='dark'] .ingredients { border-radius: 18px; }
+:root[data-theme='dark'] .chip { border-color: transparent; background: var(--surface-2); }
+:root[data-theme='dark'] .chip.on { background: var(--accent); color: var(--accent-ink); }
+:root[data-theme='dark'] .toast { background: var(--surface-2); color: var(--text); box-shadow: 0 0 0 1px var(--line), 0 10px 30px rgba(0, 0, 0, 0.5); }
+:root[data-theme='dark'] .dot.filled { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+:root[data-theme='dark'] .day.today .day-card { box-shadow: 0 0 0 1.5px var(--accent); }
+:root[data-theme='dark'] .day-card { background: var(--surface); }
+:root[data-theme='dark'] .top-title, :root[data-theme='dark'] .brand { font-size: 24px; letter-spacing: -0.6px; }
+/* weiße Schrift auf hellen Signalfarben wäre zu schwach → dunkle Schrift */
+:root[data-theme='dark'] .tab-badge, :root[data-theme='dark'] .cooked-mark { color: #120a06; }
+
+.appearance { margin: 12px 0 8px; }
+.appearance h3 { margin: 0 0 8px; }

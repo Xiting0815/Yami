@@ -417,6 +417,8 @@ export function Sheets({ m }: { m: AppModel }) {
           prepWeekday={learnedPrepWeekday(state.prepDays, today, state.prepLate)}
           onResetLearning={act.resetLearning}
           lastBackup={state.lastBackup}
+          appearance={state.appearance ?? 'system'}
+          onAppearance={(v) => m.setState((s) => { const { appearance: _a, ...rest } = s; return v === 'system' ? rest : { ...rest, appearance: v } })}
           ha={state.ha}
           onHaChange={act.setHa}
           onHaSyncNow={() => void ha.syncNow()}

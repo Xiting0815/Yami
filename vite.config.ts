@@ -32,7 +32,7 @@ export default defineConfig({
         description: 'Abwechslungsreich und saisonal kochen, Vorrat aufbrauchen, günstig einkaufen – mit Original-Rezepten',
         lang: 'de',
         theme_color: '#c65a3a',
-        background_color: '#fff3e6',
+        background_color: '#000000',
         display: 'standalone',
         start_url: './',
         icons: [

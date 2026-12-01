@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { useAppState } from '../store'
 import { findHaItem } from '../tripState'
 import { useHomeAssistant } from '../useHa'
@@ -17,7 +17,20 @@ import { shoppingActions } from './actions/shopping'
 import { pantryActions } from './actions/pantry'
 import { shortageActions } from './actions/shortage'
 import { recipeActions } from './actions/recipes'
+import { type Appearance, applyAppearance } from '../theme'
 import { profileActions } from './actions/profile'
+
+/** Darstellung anwenden; bei „Wie Handy“ live mitgehen, wenn das Handy zwischen hell und dunkel wechselt */
+function useAppearance(a: Appearance) {
+  useEffect(() => {
+    applyAppearance(a)
+    if (a !== 'system') return
+    const q = window.matchMedia('(prefers-color-scheme: dark)')
+    const on = () => applyAppearance('system')
+    q.addEventListener('change', on)
+    return () => q.removeEventListener('change', on)
+  }, [a])
+}
 
 /**
  * Der ganze App-Zustand an einer Stelle: gespeicherter Zustand, Bildschirm-Zustand, abgeleitete Werte und Aktionen.
@@ -25,6 +38,7 @@ import { profileActions } from './actions/profile'
  */
 export function useAppModel() {
   const [state, setState] = useAppState()
+  useAppearance(state.appearance ?? 'system')
   const cal = useCalendar()
   const ui = useUi(cal.days, cal.weekKey)
   const { toast, setToast, flash } = useToast()

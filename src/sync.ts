@@ -29,7 +29,7 @@
  *   Persönlich bleibt bfPreps (Vorbereitungen; die Portionen selbst liegen als Posten im geteilten Vorrat).
  * PERSÖNLICH (nie geteilt): breakfast, breakfastPicks, prepDays, prepLate,
  *   prepChecked, bfPreps, bfSatietyDismissed, snacks (Gegessenes, fürs Lernen), ratingDismissed, moves, reviewDismissed, tasteSince, filters, defaultServings, onboarding*,
- *   bfOpen, showClassicSteps, lastBackup, ha (Token, Person, Gerät), sync (dieser Abgleich-Stand).
+ *   bfOpen, showClassicSteps, appearance (Darstellung hell/dunkel), lastBackup, ha (Token, Person, Gerät), sync (dieser Abgleich-Stand).
  *
  * ZUSAMMENFÜHREN (pro Eintrag, „letzte Änderung gewinnt“)
  *   Jeder Eintrag hat `{ t: ms, by: Person }`. Schlüssel: plan:<Tag>, bplan:<Tag>|<Rezept-Id>, lot:<Posten-Id>, bought:<Woche bzw. trip:Einkaufstag>|<Artikel>,

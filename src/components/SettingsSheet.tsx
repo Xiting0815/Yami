@@ -3,6 +3,7 @@ import type { LearnedSummary } from '../learning'
 import { PREP_ADVERB } from '../breakfast'
 import { parseBackup } from '../backup'
 import { type AppState, type HaSettings, parseIso } from '../store'
+import { type Appearance, APPEARANCES } from '../theme'
 import { HaSection } from './HaSection'
 
 interface Props {
@@ -24,6 +25,9 @@ interface Props {
   onResetLearning?: () => void
   /** Datum (ISO) der letzten Sicherung */
   lastBackup?: string
+  /** Darstellung (Wie Handy · Hell · Dunkel) */
+  appearance?: Appearance
+  onAppearance?: (a: Appearance) => void
   onExport: () => void
   onImport: (s: AppState) => void
   /** Home Assistant */
@@ -41,7 +45,7 @@ interface Props {
 }
 
 /** Einstellungen: Gelerntes, Wochenrückblick, Datensicherung, Home Assistant & Familie */
-export function SettingsSheet({ onClose, onReview, learned, portionNote, satietyNote, forgotten = {}, wishes = [], prepWeekday = 0, onResetLearning, lastBackup, onExport, onImport, ha, onHaChange, onHaSyncNow, haSyncing, familyStatus, haMain, learnedOthers = [], focusHa }: Props) {
+export function SettingsSheet({ onClose, onReview, learned, portionNote, satietyNote, forgotten = {}, wishes = [], prepWeekday = 0, onResetLearning, lastBackup, appearance = 'system', onAppearance, onExport, onImport, ha, onHaChange, onHaSyncNow, haSyncing, familyStatus, haMain, learnedOthers = [], focusHa }: Props) {
   const fileInput = useRef<HTMLInputElement>(null)
   const [backupError, setBackupError] = useState<string | null>(null)
 
@@ -73,6 +77,18 @@ export function SettingsSheet({ onClose, onReview, learned, portionNote, satiety
         <button className="sheet-close dark" onClick={onClose} aria-label="Schließen">✕</button>
         <div className="sheet-body">
           <h2>⚙️ Einstellungen</h2>
+          {onAppearance && (
+            <section className="appearance">
+              <h3>🌗 Darstellung</h3>
+              <div className="segmented three" role="radiogroup" aria-label="Darstellung">
+                {APPEARANCES.map((o) => (
+                  <button key={o.value} className={appearance === o.value ? 'on' : ''} onClick={() => onAppearance(o.value)} role="radio" aria-checked={appearance === o.value}>
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
           {onReview && (
             <button className="btn ghost wide review-open" onClick={onReview}>📅 Wochenrückblick ansehen</button>
           )}

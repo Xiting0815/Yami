@@ -11,6 +11,7 @@ import { STORES, WASTED_MAX, addDaysIso, toBase, uid, type BoughtMap, type Pantr
 import type { MoveEvent, PortionFeedback, Rating, RejectEvent } from './learning'
 import { type SyncLocal, sanitizeSync } from './syncLocal'
 import { type BakeHint, sanitizeBakeHints, sanitizeBakePlan } from './bakePlan'
+import { type Appearance, isAppearance } from './theme'
 import { type BfPrep, sanitizePreps } from './breakfastPrep'
 
 export interface Filters {
@@ -198,6 +199,8 @@ export interface AppState {
   bfOpen?: boolean
   /** Rezeptansicht: klassische Schritte statt der Geräte-Schritte (pro Gerät/Nutzer gemerkt) */
   showClassicSteps?: boolean
+  /** Darstellung: Wie Handy (Standard, fehlt) · Hell · Dunkel – persönlich, wird nicht mit der Familie geteilt */
+  appearance?: Appearance
   /** Datum (ISO) der letzten Sicherungsdatei */
   lastBackup?: string
   /** weggeworfene Vorratsposten (höchstens die letzten 300) */
@@ -687,6 +690,7 @@ export function sanitize(parsed: unknown): AppState {
   )
   state.prices = Object.fromEntries(Object.entries(state.prices).filter(([, p]) => !!p && isNum(p.pack) && p.pack > 0 && isNum(p.price) && p.price >= 0))
   if (typeof state.showClassicSteps !== 'boolean') delete state.showClassicSteps
+  if (!isAppearance(state.appearance) || state.appearance === 'system') delete state.appearance
   state.ha = sanitizeHa(saved.ha)
   if (!state.ha) delete state.ha
   state.sync = sanitizeSync(saved.sync)
