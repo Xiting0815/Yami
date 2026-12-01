@@ -1021,3 +1021,9 @@ textarea.ed-input { resize: vertical; line-height: 1.4; }
 .item-note.freeze { color: var(--accent-text); }
 .lot .thaw-btn { align-self: flex-start; margin-top: 4px; min-height: 36px; padding: 4px 12px; font-size: 13px; white-space: nowrap; }
 .review-store { margin: 8px 0; }
+
+/* Kein Auto-Zoom beim Fokus (Chrome Android zoomt bei < 16px), kein Doppeltipp-Zoom, kein Seitwärts-Überlauf */
+input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea { font-size: 16px !important; }
+html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { max-width: 100%; overflow-x: clip; }
+img, svg, video, canvas { max-width: 100%; }
