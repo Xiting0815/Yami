@@ -76,7 +76,7 @@ export function WeekTab({ m }: { m: AppModel }) {
 
   // höchstens ein Hinweis über dem Plan: Vorrat läuft ab > Sicherung
   const notice: Notice | undefined = status.justFinished
-    ? { text: 'Alles eingerichtet – guten Appetit!', tone: 'ok', icon: 'check' }
+    ? { text: 'Alles eingerichtet.', tone: 'ok', icon: 'check' }
     : urgentNames.size > 0
       ? { text: `${urgentNames.size} ${urgentNames.size === 1 ? 'Zutat läuft' : 'Zutaten laufen'} bald ab`, tone: 'warn', icon: 'alert', onClick: () => ui.setTab('vorrat') }
       : status.backupDue

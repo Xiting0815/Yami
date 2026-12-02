@@ -53,7 +53,7 @@ export const tapasFleisch: ExtraGroup = {
       [
         'Den Serrano-Schinken in sehr kleine Würfel (2–3 mm) schneiden. Die Butter in einem kleinen Topf bei mittlerer Hitze schmelzen, den Schinken 1 Minute darin anschwitzen.',
         'Das Weizenmehl darüberstäuben und unter Rühren 2 Minuten anschwitzen, ohne dass es Farbe nimmt – so verliert die Mehlschwitze den rohen Mehlgeschmack.',
-        'Die kalte Milch in kleinen Schlucken zugießen und jedes Mal glatt rühren, bevor der nächste Schluck kommt. Dann bei kleiner Hitze unter ständigem Rühren 10 Minuten köcheln, bis eine sehr dicke Béchamel entsteht, die sich vom Topfboden löst. Mit Muskatnuss würzen, kaum salzen – der Schinken ist salzig. Das Geheimnis guter Croquetas: so wenig Mehl wie möglich, damit sie innen fast flüssig cremig bleiben.',
+        'Die kalte Milch in kleinen Schlucken zugießen und jedes Mal glatt rühren, bevor der nächste Schluck kommt. Dann bei kleiner Hitze unter ständigem Rühren 10 Minuten köcheln, bis eine sehr dicke Béchamel entsteht, die sich vom Topfboden löst. Mit Muskatnuss würzen, kaum salzen – der Schinken ist salzig. Damit die Croquetas innen fast flüssig cremig bleiben, so wenig Mehl wie möglich verwenden.',
         'Die Masse in eine flache Form streichen, Frischhaltefolie direkt auf die Oberfläche legen (sonst bildet sich eine Haut) und mindestens 4 Stunden, besser über Nacht, im Kühlschrank fest werden lassen.',
         'Mit zwei Teelöffeln oder leicht geölten Händen 6 kleine längliche Croquetas formen. Erst im verquirlten Ei, dann im Paniermehl (in Spanien „pan rallado“) wenden und gut andrücken. Jetzt lassen sie sich einfrieren: einzeln auf einem Brett vorfrieren, dann in einen Beutel. Frische Croquetas vor dem Airfryer 30 Minuten ins Gefrierfach legen – dann platzen sie nicht.',
         'Den Airfryer auf 200 °C vorheizen. Die Croquetas mit dem Olivenöl einpinseln oder einsprühen, nebeneinander in den Korb legen und 10 Minuten goldbraun backen, nach der Hälfte vorsichtig wenden (direkt aus dem Tiefkühler 2–3 Minuten länger). Klassisch werden sie in reichlich heißem Olivenöl schwimmend ausgebacken.',
@@ -161,7 +161,7 @@ export const tapasFleisch: ExtraGroup = {
         settings: [bora('4', { minutes: 2 })],
       },
       {
-        text: 'Die kalte Milch in kleinen Schlucken zugießen und jedes Mal glatt rühren, bevor der nächste Schluck kommt. Dann unter ständigem Rühren 10 Minuten köcheln, bis eine sehr dicke Béchamel entsteht, die sich vom Topfboden löst. Mit Muskatnuss würzen, kaum salzen – der Schinken ist salzig. Das Geheimnis guter Croquetas: so wenig Mehl wie möglich, damit sie innen fast flüssig cremig bleiben.',
+        text: 'Die kalte Milch in kleinen Schlucken zugießen und jedes Mal glatt rühren, bevor der nächste Schluck kommt. Dann unter ständigem Rühren 10 Minuten köcheln, bis eine sehr dicke Béchamel entsteht, die sich vom Topfboden löst. Mit Muskatnuss würzen, kaum salzen – der Schinken ist salzig. Damit die Croquetas innen fast flüssig cremig bleiben, so wenig Mehl wie möglich verwenden.',
         settings: [bora('3', { minutes: 10 })],
       },
       { text: 'Die Masse in eine flache Form streichen, Frischhaltefolie direkt auf die Oberfläche legen (sonst bildet sich eine Haut) und mindestens 4 Stunden, besser über Nacht, im Kühlschrank fest werden lassen.' },

@@ -128,7 +128,7 @@ export function planActions({ state, setState, cal, ui, flash, setToast, snapsho
       flash(`${weekdayName(day)}: ${recipe.title} ✓`, snap)
       ui.setSwipeDay(nextEmpty)
     } else {
-      flash('Woche komplett geplant! 🎉', snap)
+      flash('Woche komplett geplant 🎉', snap)
       ui.setTab('woche')
     }
   }

@@ -239,7 +239,7 @@ export function tapasIdeas(inp: TapasInput): TapasIdea[] {
     const stock = [...new Set(list.flatMap((x) => x.hits))]
     const parts = [groups, ...(fav.length ? [`❤️ ${fav.join(', ')}`] : []), ...(stock.length ? [`🧺 aus dem Vorrat: ${stock.slice(0, 3).join(', ')}`] : [])]
     const recipes = list.map((x) => x.r)
-    return { label, reason: parts.join(' — '), recipes }
+    return { label, reason: parts.join(' – '), recipes }
   }
   const out: TapasIdea[] = []
   const a = build(false)

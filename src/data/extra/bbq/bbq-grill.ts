@@ -204,7 +204,7 @@ export const bbqGrill: ExtraGroup = {
         text: 'Die Rinderhüfte in 3 cm große Würfel schneiden. Olivenöl, Saft und abgeriebene Schale der Zitrone, 2 gepresste Zehen Knoblauch, Oregano, Kreuzkümmel, Paprikapulver, Salz und Pfeffer verrühren. Das Fleisch darin wenden und abgedeckt mindestens 2 Stunden, besser über Nacht, im Kühlschrank marinieren. So kennt man Shish Kebab aus den armenisch-griechischen Diners der USA.',
       },
       {
-        text: 'Paprika rot und grün sowie die rote Zwiebel in 3 cm große Stücke schneiden, die Champignons putzen. Fleisch, Gemüse, Champignons und Kirschtomaten abwechselnd auf 6 Metallspieße stecken (Holzspieße vorher 1 Stunde wässern). Tipp: Wer es perfekt mag, steckt Fleisch und Gemüse auf getrennte Spieße, weil das Gemüse schneller gar ist.',
+        text: 'Paprika rot und grün sowie die rote Zwiebel in 3 cm große Stücke schneiden, die Champignons putzen. Fleisch, Gemüse, Champignons und Kirschtomaten abwechselnd auf 6 Metallspieße stecken (Holzspieße vorher 1 Stunde wässern). Fleisch und Gemüse lassen sich auch auf getrennte Spieße stecken, weil das Gemüse schneller gar ist.',
       },
       {
         text: 'Für den Reis-Pilaw die Butter in einem Topf auf dem BORA zerlassen und den Langkornreis darin 2 Minuten unter Rühren glasig rösten. Mit der Hühnerbrühe aufgießen, aufkochen und zugedeckt auf kleinster Stufe 15 Minuten quellen lassen.',

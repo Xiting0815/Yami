@@ -251,7 +251,7 @@ export const beilagen: ExtraGroup = {
         settings: [bora('Schmelzen')],
       },
       {
-        text: 'Das Schweineschmalz in die heiße Pfanne geben (Grillhandschuhe!), den Teig ins zischende Fett gießen – das gibt die typische knusprige Kruste – und indirekt bei geschlossenem Deckel 22 Minuten backen, bis die Oberfläche goldbraun ist und ein Holzstäbchen sauber herauskommt.',
+        text: 'Das Schweineschmalz in die heiße Pfanne geben (mit Grillhandschuhen), den Teig ins zischende Fett gießen – das gibt die typische knusprige Kruste – und indirekt bei geschlossenem Deckel 22 Minuten backen, bis die Oberfläche goldbraun ist und ein Holzstäbchen sauber herauskommt.',
         settings: [
           gasgrill('Indirekt', 220, 'mittel', '1+4', { minutes: 22, note: 'Deckel zu' }),
           vzug('combair', 'Heißluft', 200, { minutes: 22, note: 'Ebene 2', alt: true }),

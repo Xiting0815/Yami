@@ -286,7 +286,7 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
         <p className="muted small">{list.length} Rezepte · für alle Küchen. „Einplanen für“ einen Tag als Zusatz zum Abendessen (Grillabend, Gäste, Mitbringsel) – Reste kommen in den Vorrat.</p>
       ) : bbq ? (
         <p className="muted small">
-          {list.length} Rezepte · {isBbqSeason(todayIso()) ? 'Grillsaison! ' : ''}„Einplanen für“ einen Tag setzt die Zutaten auf die Einkaufsliste und ersetzt auf Wunsch das Abendessen. Große Stücke rechnen die ganze Ladung – Reste kommen vakuumiert in den Vorrat.
+          {list.length} Rezepte · {isBbqSeason(todayIso()) ? 'Grillsaison. ' : ''}„Einplanen für“ einen Tag setzt die Zutaten auf die Einkaufsliste und ersetzt auf Wunsch das Abendessen. Große Stücke rechnen die ganze Ladung – Reste kommen vakuumiert in den Vorrat.
         </p>
       ) : bake ? (
         <p className="muted small">{list.length} Rezepte · „Fertig gebacken“ legt alles in den Vorrat – dort tippst du „1 gegessen“.</p>
