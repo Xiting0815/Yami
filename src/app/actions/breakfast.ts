@@ -1,11 +1,10 @@
 import type { Recipe } from '../../types'
 import { RECIPE_BY_ID } from '../../data/recipes'
-import { applyBreakfastPicks, assignBreakfasts, mondayIso } from '../../breakfast'
+import { applyBreakfastPicks, assignBreakfasts } from '../../breakfast'
 import { finishPrep as finishPrepState, findPrep, openPrepDays, prepWeek, preppedText, undoPrep as undoPrepState } from '../../breakfastPrep'
 import type { PortionFeedback, Rating } from '../../learning'
 import { addDaysIso } from '../../kitchen'
-import { shortDate, weekdayName } from '../../store'
-import { defaultMonday } from '../dates'
+import { shortDate, weekKeyOf, weekdayName } from '../../store'
 import type { BreakfastPlan } from '../useBreakfastPlan'
 import type { ActionContext } from './context'
 
@@ -77,7 +76,7 @@ export function breakfastActions({ state, setState, cal, ui, flash, snapshot }: 
 
   /** Woche, für die ein Frühstück gerade vorbereitet wird (angezeigte, aktuelle oder nächste) */
   function prepWeekOf(recipeId: string): string {
-    return prepWeek(state.breakfastPicks, state.breakfast, recipeId, today, [weekKey, mondayIso(today), defaultMonday(today), mondayIso(addDaysIso(today, 7))])
+    return prepWeek(state.breakfastPicks, state.breakfast, recipeId, today, [weekKey, weekKeyOf(today), weekKeyOf(addDaysIso(today, 7))])
   }
 
   /** Portionen fürs Vorbereiten: so viele offene Frühstückstage dieses Rezepts in der Prep-Woche (sonst 1) */

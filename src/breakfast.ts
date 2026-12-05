@@ -1,24 +1,28 @@
 /**
  * Meal-Prep-Frühstück: Verteilung auf die Arbeitstage nach Haltbarkeit und Prep-Liste für den Sonntag.
+ * Planungswoche Sa–Fr: Prep-Sonntag und die Arbeitstage Mo–Fr liegen in derselben Woche (Schlüssel = Samstag).
  */
 import { RECIPE_BY_ID } from './data/recipes'
 import { addDaysIso, daysUntil } from './kitchen'
-import { isoDate, mondayOf, parseIso, shortDate, weekdayName } from './store'
+import { isWorkday, parseIso, shortDate, weekdayName } from './store'
 import type { Ingredient, Recipe, WeekPlan } from './types'
 
-/** Arbeitstage Mo–Fr einer Woche (days = Mo–So) */
+/** Arbeitstage Mo–Fr einer Woche (days = Sa–Fr) */
 export function workdays(days: string[]): string[] {
-  return days.slice(0, 5)
+  return days.filter(isWorkday)
 }
 
-/** Standard: vorbereitet wird am Sonntag vor der Woche */
+const dow = (iso: string) => parseIso(iso).getDay()
+
+/** Standard: vorbereitet wird am Sonntag der Woche (Sa–Fr: vor den Arbeitstagen) */
 export function prepDay(days: string[]): string {
-  return addDaysIso(days[0], -1)
+  return days.find((d) => dow(d) === 0) ?? addDaysIso(workdays(days)[0] ?? days[0], -1)
 }
 
-/** Mögliche Prep-Tage einer Woche: Sonntag davor bis Donnerstag */
+/** Mögliche Prep-Tage einer Woche: Sonntag bis Donnerstag */
 export function prepOptions(days: string[]): string[] {
-  return Array.from({ length: 5 }, (_, i) => addDaysIso(days[0], i - 1))
+  const sun = prepDay(days)
+  return Array.from({ length: 5 }, (_, i) => addDaysIso(sun, i))
 }
 
 /** Arbeitstage, die ein Prep-Tag abdeckt: alle Mo–Fr strikt nach dem Prep-Tag */
@@ -60,7 +64,7 @@ export interface PrepExtra {
 }
 
 /**
- * Prep-Tag einer Woche, mit `late`: gespeichert (und gültig), sonst gelernter Wochentag, sonst Sonntag davor.
+ * Prep-Tag einer Woche, mit `late`: gespeichert (und gültig), sonst gelernter Wochentag, sonst Sonntag der Woche.
  * Später Einstieg: liegt dieser Tag schon zurück, ist für die Woche nichts gewählt (nichts gespeichert/gewählt) und nichts
  * vorbereitet, wird HEUTE vorbereitet (`late` = true) – nur, solange heute noch ein möglicher Prep-Tag (So–Do) ist.
  * Wurde in der Woche schon vorbereitet, gilt der Tag der Vorbereitung. Ein später Einstieg wird beim Wählen mit
@@ -91,8 +95,6 @@ export const prepDayText = (prep: string, today?: string) =>
 /** „Du bereitest meist montags vor“ – Adverb zum Wochentag */
 export const PREP_ADVERB = ['sonntags', 'montags', 'dienstags', 'mittwochs', 'donnerstags']
 
-/** Montag (ISO) der Woche, in der ein Datum liegt */
-export const mondayIso = (iso: string) => isoDate(mondayOf(parseIso(iso)))
 
 export interface BreakfastAssignment {
   /** Tag → Rezept-ID */

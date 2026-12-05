@@ -288,9 +288,9 @@ export function shoppingTrips(inp: TripInput): Trip[] {
 /** Haupteinkauf, den die Liste zuerst zeigt */
 export const mainTrip = (trips: Trip[]): Trip | undefined => trips.find((t) => t.kind === 'main') ?? trips[0]
 
-/** Ausgaben einer Woche: gekauft auf Einkäufen in dieser Woche + frühere Wochenliste */
+/** Ausgaben einer Woche: gekauft auf Einkäufen in dieser Woche + frühere Wochenliste (Schlüssel Montag, liegt in der Woche) */
 export function boughtOfWeek(bought: Record<string, BoughtMap>, days: string[]): BoughtMap {
-  const out: BoughtMap = { ...bought[days[0]] }
+  const out: BoughtMap = Object.assign({}, ...days.map((d) => bought[d] ?? {}))
   for (const [k, m] of Object.entries(bought)) {
     if (!isTripKey(k) || !days.includes(k.slice(5))) continue
     for (const [n, b] of Object.entries(m)) out[n] = out[n] ? { ...b, amount: out[n].amount + b.amount } : b

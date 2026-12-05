@@ -39,7 +39,7 @@ import { RECIPE_BY_ID } from './data/recipes'
 import { interchangeable } from './data/substitutes'
 import { gramsOf } from './data/nutrition-calc'
 import { type WastedItem, canonical, daysUntil, needsOf } from './kitchen'
-import { isWorkday, isoDate, mondayOf, parseIso } from './store'
+import { isWorkday, isoDate, parseIso, weekStartOf } from './store'
 import { BBQ_GROUP_LABEL, BREAKFAST_LABEL, CUISINE_LABEL, KIND_LABEL, SALAT_GROUP_LABEL, TAPAS_GROUP_LABEL, TYPE_LABEL, type BakePlan, type BasicKind, type BbqGroup, type Recipe, type SalatGroup, type TapasGroup, type WeekPlan } from './types'
 
 export type Rating = 'up' | 'again' | 'down'
@@ -396,10 +396,10 @@ export function buildModel(inp: TasteInput): TasteModel {
   // Weggeworfen: Gerichte derselben Woche, die die Zutat brauchen, leicht abwerten
   const hit = new Set<string>()
   for (const w of inp.wasted ?? []) {
-    const monday = mondayOf(parseIso(w.date))
+    const start = weekStartOf(parseIso(w.date))
     const name = canonical(w.name)
     for (let i = 0; i < 7; i++) {
-      const day = isoDate(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i))
+      const day = isoDate(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i))
       for (const [kind, p] of [['d', inp.plan], ['b', inp.breakfast]] as const) {
         const e = p[day]
         const r = e && e.status !== 'skipped' ? RECIPE_BY_ID[e.recipeId] : undefined

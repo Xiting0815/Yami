@@ -3,12 +3,12 @@
  * Die Entscheidungen stehen in reinen Funktionen (diffTodo, plannedReminders, diffDinnerEvents) – testbar ohne Netz.
  */
 import { RECIPE_BY_ID } from './data/recipes'
-import { assignBreakfasts, mondayIso, prepPlan, resolvePrepDay } from './breakfast'
+import { assignBreakfasts, prepPlan, resolvePrepDay } from './breakfast'
 import { HaError } from './homeassistant'
 import { addDaysIso, entryRecipe, swapText } from './kitchen'
 import type { PantryLot } from './kitchen'
 import { forDaysText, formatAmount, isBought, missingPacks, packText, scale } from './shopping'
-import { type HaSettings, isoDate, parseIso, weekDays } from './store'
+import { type HaSettings, isoDate, parseIso, weekDays, weekKeyOf } from './store'
 import type { BuyItem } from './kitchen'
 import type { BakePlan, Recipe, WeekPlan } from './types'
 import { isBbq, isSalat, isTapa, replacesDinner } from './types'
@@ -369,23 +369,22 @@ export function plannedReminders(input: ReminderInput, now: Date): Desired[] {
     const D = addDaysIso(today, i)
     const dow = parseIso(D).getDay()
 
-    // Prep-Tag: gehört zur Woche, in der D liegt, oder (Sonntag/Samstag davor) zur nächsten
+    // Prep-Tag (So–Do): gehört zur Sa–Fr-Woche, in der D liegt
     const prepDays = input.prepDays ?? {}
     const extra = { preps: input.bfPreps, late: input.prepLate, picks: input.breakfastPicks }
-    const m0 = mondayIso(D)
-    for (const monday of [m0, addDaysIso(m0, 7)]) {
-      const days = weekDays(parseIso(monday))
+    for (const week of [weekKeyOf(D)]) {
+      const days = weekDays(parseIso(week))
       if (resolvePrepDay(prepDays, days, today, extra) !== D) continue
-      const a = assignBreakfasts(input.breakfastPicks[monday] ?? [], days, D)
+      const a = assignBreakfasts(input.breakfastPicks[week] ?? [], days, D)
       if (!Object.keys(a.days).length) continue
       const parts = prepPlan(a).map((p) => `${p.portions}× ${p.recipe.title}${p.frozenDays.length ? ` (${p.frozenDays.length} einfrieren)` : ''}`)
       mk(`rem:prep:${D}`, '🥣 Meal-Prep heute', `Frühstück für die Woche vorbereiten: ${parts.join(', ')}`, at(D, dow === 0 || dow === 6 ? 10 : 18, 0))
     }
     // Auftauen: am Vorabend eines eingefrorenen Frühstücks
     const tm = addDaysIso(D, 1)
-    const tMonday = mondayIso(tm)
-    const tDays = weekDays(parseIso(tMonday))
-    const ta = assignBreakfasts(input.breakfastPicks[tMonday] ?? [], tDays, resolvePrepDay(prepDays, tDays, today, extra))
+    const tWeek = weekKeyOf(tm)
+    const tDays = weekDays(parseIso(tWeek))
+    const ta = assignBreakfasts(input.breakfastPicks[tWeek] ?? [], tDays, resolvePrepDay(prepDays, tDays, today, extra))
     if (ta.frozen.includes(tm) && ta.days[tm]) {
       const title = RECIPE_BY_ID[ta.days[tm]]?.title ?? 'Frühstück'
       mk(`rem:thaw:${D}`, '❄️ Frühstück auftauen', `${title} für morgen aus dem Gefrierfach in den Kühlschrank legen.`, at(D, 20, 0))

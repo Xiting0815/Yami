@@ -8,11 +8,11 @@ import {
 } from '../src/kitchen'
 import { applyBreakfastPicks, assignBreakfasts, prepPlan, resolvePrepDay, workdays } from '../src/breakfast'
 import { buildModel, pendingRating, preference } from '../src/learning'
-import { weekReview, defaultReviewMonday } from '../src/review'
+import { weekReview, defaultReviewWeek } from '../src/review'
 import { diffTodo, localItems } from '../src/haSync'
 import { formatAmount } from '../src/shopping'
 import { rememberStaples } from '../src/staples'
-import { sanitize, weekDays, parseIso, mondayOf, isoDate, addDays, type AppState } from '../src/store'
+import { sanitize, weekDays, parseIso, weekKeyOf, type AppState } from '../src/store'
 import type { WeekPlan } from '../src/types'
 
 let fails = 0
@@ -40,8 +40,10 @@ const pantry0: PantryLot[] = [
   lot('Olivenöl', 750, LONG),
   lot('Gemüsebrühe Würfel', 4000, LONG),
 ]
-const days1 = weekDays(parseIso(MON))
-const days2 = weekDays(parseIso('2026-11-23'))
+// Planungswochen Sa–Fr: Sa 14.11. – Fr 20.11. (enthält Mo 16.11.) und Sa 21.11. – Fr 27.11.
+const WK1 = '2026-11-14'
+const days1 = weekDays(parseIso(WK1))
+const days2 = weekDays(parseIso('2026-11-21'))
 // Frühstück wurde vorher geplant: zwei Frühstücke, Prep-Tag Montag (Di–Fr)
 const BF = ['brot-box', 'linsen-ei-salat']
 const asg = assignBreakfasts(BF, days1, MON)
@@ -50,17 +52,17 @@ for (const d of workdays(days1)) if (asg.days[d]) breakfast[d] = { recipeId: asg
 
 // gespeicherter Stand geht wie beim Laden durch sanitize (prüft gleichzeitig, dass nichts verloren geht)
 let state: AppState = sanitize({
-  plan: {}, breakfast, breakfastPicks: { [MON]: BF }, prepDays: { [MON]: MON }, pantry: pantry0,
+  plan: {}, breakfast, breakfastPicks: { [WK1]: BF }, prepDays: { [WK1]: MON }, pantry: pantry0,
   spices: { Pfeffer: 'da', Muskatnuss: 'alle' }, onboarding: 'done', defaultServings: 2,
   // älterer Stand mit Kalorienprofil: lädt, das Profil fällt weg
   profile: { sex: 'm', age: 40, heightCm: 180, weightKg: 92, activity: 1.3, deficit: 500, lunchKcal: 600 },
 })
 ok(!('profile' in state), 'altes Kalorienprofil wird beim Laden verworfen')
-ok(state.pantry.length === pantry0.length && state.breakfast[days1[1]]?.recipeId === 'brot-box', 'Stand übersteht sanitize (Vorrat, Frühstück)')
+ok(state.pantry.length === pantry0.length && state.breakfast[days1[3]]?.recipeId === 'brot-box', 'Stand übersteht sanitize (Vorrat, Frühstück)')
 ok(!!state.staples.Olivenöl && !!state.staples.Gemüsebrühe && state.staples.Gemüsebrühe.form === 'Gemüsebrühe Würfel', 'Grundzutaten gemerkt: Olivenöl, Gemüsebrühe (Würfel)')
 ok(resolvePrepDay(state.prepDays, days1, MON) === MON, 'Prep-Tag Mo 16.11.')
-ok(Object.keys(asg.days).join() === days1.slice(1, 5).join() && asg.notes.length === 0, 'Frühstück Di–Fr abgedeckt, ohne Hinweis')
-ok(asg.days[days1[1]] === 'brot-box' && asg.days[days1[4]] === 'linsen-ei-salat', 'kürzer haltbares (Brot-Box) zuerst, Linsen-Ei-Salat am Fr')
+ok(Object.keys(asg.days).join() === days1.slice(3).join() && asg.notes.length === 0, 'Frühstück Di–Fr abgedeckt, ohne Hinweis')
+ok(asg.days[days1[3]] === 'brot-box' && asg.days[days1[6]] === 'linsen-ei-salat', 'kürzer haltbares (Brot-Box) zuerst, Linsen-Ei-Salat am Fr')
 
 /** wie der Effekt in App.tsx bei jedem Tageswechsel */
 function tick(s: AppState, today: string): AppState {
@@ -174,8 +176,7 @@ ok(amt(state, 'Champignons') > 0, 'Sa 21.11.: abgelaufene Champignons noch im Vo
 
 // ───── Sa 21.11.: Einkaufstag – die nächste Woche wird geplant ─────
 ok(today === '2026-11-21', 'heute Sa 21.11.')
-const defMon = (iso: string) => { const d = parseIso(iso); const m = mondayOf(d); return isoDate(d.getDay() === 6 || d.getDay() === 0 ? addDays(m, 7) : m) }
-ok(defMon(today) === '2026-11-23', 'ab Samstag zeigt die App die nächste Woche')
+ok(weekKeyOf(today) === '2026-11-21', 'Samstag: die neue Woche Sa 21.11. – Fr 27.11. beginnt heute')
 const deck2 = pantryDeck(state, days2, '2026-11-23', today)
 ok(deck2.length > 0 && deck2[0].r.id !== DISH, 'nächste Woche: Stapel aus dem Vorrat, nicht schon wieder dasselbe Gericht oben')
 // Regression: abgelaufene (19.11.), noch nicht entfernte Champignons zählen nicht mehr als Vorrat
@@ -190,10 +191,11 @@ ok(state.pantry.some((l) => l.name === 'Champignons'), '… sie bleiben aber sic
 {
   const sun = '2026-11-22'
   const s5 = { ...state, plan: { ...state.plan, [sun]: { recipeId: 'huehnerfrikassee', servings: 2 } } }
-  const wc = week(s5, days2, today, true)
+  const days3 = weekDays(parseIso('2026-11-28'))
+  const wc = week(s5, days3, today, true)
   const sp = wc.buy.find((b) => b.name === 'Spargel weiß')
-  ok(!!sp && sp.forDays?.join() === sun, 'Sa: Spargel für So steht auf der Liste der nächsten Woche (für So)')
-  ok(!week(s5, days2, today).buy.some((b) => b.name === 'Spargel weiß'), '… nur mit carry (also nicht für Wochen weiter weg)')
+  ok(!!sp && sp.forDays?.join() === sun, 'Sa: Spargel für So (vor der gezeigten Woche) steht auf deren Liste (für So)')
+  ok(!week(s5, days3, today).buy.some((b) => b.name === 'Spargel weiß'), '… nur mit carry (also nicht für Wochen weiter weg)')
   const li = localItems(wc.buy).find((i) => i.key === 'Spargel weiß')!
   ok(/\(für So\)$/.test(li.summary), `HA-Text markiert: ${li.summary}`)
   const d = diffTodo(localItems(wc.buy), [{ uid: 'u1', summary: li.summary, status: 'needs_action', description: 'Yami' }], { 'Spargel weiß': 'u1' })
@@ -211,7 +213,7 @@ const waste = discardWaste(ch, today, state.prices)
 ok(!!waste && near(waste.amount, 150) && waste.value > 0, 'Champignons entfernt → als weggeworfen erfasst (150 g)')
 ok(waste!.date === '2026-11-19', 'weggeworfen datiert aufs Ablaufdatum (angebrochen bis 19.11.)')
 state = { ...state, pantry: state.pantry.filter((l) => l !== ch), wasted: [...state.wasted, waste!] }
-ok(defaultReviewMonday(today) === MON, 'Sonntag: Rückblick für die Woche ab 16.11.')
+ok(defaultReviewWeek('2026-11-20', 19) === WK1 && defaultReviewWeek('2026-11-21') === WK1, 'Fr 18 Uhr / Sa: Rückblick für die Woche Sa 14.11. – Fr 20.11.')
 const rev = weekReview(state, days1, today)
 console.log('  Rückblick:', JSON.stringify({ variety: rev.variety, food: rev.food, spending: rev.spending, tip: rev.tip.kind, rated: rev.highlights.rated.length }))
 ok(rev.hasData && rev.spending.dinners === 1, 'Rückblick: 1 Abendessen')
@@ -248,7 +250,7 @@ ok(!s2.pantry.some((l) => l.expires === '2026-11-20') && s2.wasted.some((w) => w
 
 // Regression: Frühstück mitten in der Woche neu wählen/zurücksetzen gibt Gegessenes nicht zurück
 {
-  const s7 = tick(sanitize({ breakfast, breakfastPicks: { [MON]: BF }, prepDays: { [MON]: MON }, pantry: pantry0, onboarding: 'done' }), '2026-11-19')
+  const s7 = tick(sanitize({ breakfast, breakfastPicks: { [WK1]: BF }, prepDays: { [WK1]: MON }, pantry: pantry0, onboarding: 'done' }), '2026-11-19')
   ok(s7.breakfast['2026-11-17']!.status === 'cooked' && s7.breakfast['2026-11-18']!.status === 'cooked', 'Do 19.11.: Frühstück Di/Mi gegessen')
   const reset = applyBreakfastPicks(s7.breakfast, [], days1, MON, '2026-11-19')
   ok(reset['2026-11-17']?.status === 'cooked' && reset['2026-11-18']?.status === 'cooked' && !reset['2026-11-19'] && !reset['2026-11-20'], 'Zurücksetzen: Di/Mi bleiben, Do/Fr leer')

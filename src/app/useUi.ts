@@ -4,7 +4,7 @@ import { useBackStack } from '../useBackStack'
 import { isoDate } from '../store'
 import type { EditorState, Meal, SheetState, Tab } from './types'
 
-/** erster Tag der Woche, der nicht schon vorbei ist (sonst Montag) – Wischen startet nie an einem vergangenen Tag */
+/** erster Tag der Woche, der nicht schon vorbei ist (sonst der erste, Samstag) – Wischen startet nie an einem vergangenen Tag */
 const firstOpenDay = (days: string[]) => {
   const t = isoDate(new Date())
   return days.find((d) => d >= t) ?? days[0]
@@ -35,8 +35,8 @@ export function useUi(days: string[], weekKey: string) {
     setProfileFocus(v ? focus : null)
     setShowProfileRaw(v)
   }
-  /** Wochenrückblick-Sheet: Montag der gezeigten Woche (null = zu) */
-  const [reviewMonday, setReviewMonday] = useState<string | null>(null)
+  /** Wochenrückblick-Sheet: Samstag (Wochenschlüssel) der gezeigten Woche (null = zu) */
+  const [reviewWeek, setReviewWeek] = useState<string | null>(null)
   /** Tag, dessen „⋯“-Aktionen offen sind */
   const [actionsDay, setActionsDay] = useState<string | null>(null)
   /** „Was koche ich damit?“: Tag wählen (Sheet) und Wischen nach Vorrat sortieren */
@@ -81,7 +81,7 @@ export function useUi(days: string[], weekKey: string) {
     [cooking, () => setCooking(false)],
     [showPrep, () => setShowPrep(false)],
     [showProfile, () => setShowProfile(false)],
-    [reviewMonday !== null, () => setReviewMonday(null)],
+    [reviewWeek !== null, () => setReviewWeek(null)],
     [pantryChooser, () => setPantryChooser(false)],
     [rateDay !== null, () => setRateDay(null)],
     [rateBake !== null, () => setRateBake(null)],
@@ -107,7 +107,7 @@ export function useUi(days: string[], weekKey: string) {
     editor, setEditor,
     showPrep, setShowPrep,
     showProfile, setShowProfile, profileFocus,
-    reviewMonday, setReviewMonday,
+    reviewWeek, setReviewWeek,
     actionsDay, setActionsDay,
     pantryChooser, setPantryChooser,
     rateDay, setRateDay,

@@ -29,7 +29,7 @@ export function ReviewCard({ review, onOpen, onDismiss }: Props) {
   return (
     <section className="review-card" aria-label="Wochenrückblick">
       <div className="review-head">
-        <h2>Dein Wochenrückblick · KW {review.kw}</h2>
+        <h2>Woche {review.range}</h2>
         <button className="icon-btn tiny" aria-label="Rückblick ausblenden" onClick={onDismiss}>
           <Icon name="close" size={18} />
         </button>

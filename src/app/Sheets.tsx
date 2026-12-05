@@ -10,7 +10,7 @@ import { dinnerToReplace, doneWord } from '../bbq'
 import { isBbq, isTapa } from '../types'
 import { shortTitle } from '../tapas'
 import { TapasEveningSheet, TapasPlanSheet } from '../components/TapasSheets'
-import { defaultReviewMonday } from '../review'
+import { defaultReviewWeek } from '../review'
 import { addDays, isoDate, parseIso, sharingActive, weekdayName } from '../store'
 import { syncStatusText } from '../sync'
 import { DayActionsSheet } from '../components/DayActionsSheet'
@@ -425,7 +425,7 @@ export function Sheets({ m }: { m: AppModel }) {
           haSyncing={ha.syncing}
           onExport={act.exportData}
           onImport={act.importData}
-          onReview={() => ui.setReviewMonday(defaultReviewMonday(today))}
+          onReview={() => ui.setReviewWeek(defaultReviewWeek(today, cal.hour))}
           onClose={() => ui.setShowProfile(false)}
         />
       )}
@@ -439,12 +439,12 @@ export function Sheets({ m }: { m: AppModel }) {
         />
       )}
 
-      {status.sheetReview && ui.reviewMonday && (
+      {status.sheetReview && ui.reviewWeek && (
         <ReviewSheet
           review={status.sheetReview}
-          canNext={ui.reviewMonday < defaultReviewMonday(today)}
-          onWeek={(delta) => ui.setReviewMonday((mon) => (mon ? isoDate(addDays(parseIso(mon), delta * 7)) : mon))}
-          onClose={() => ui.setReviewMonday(null)}
+          canNext={ui.reviewWeek < defaultReviewWeek(today, cal.hour)}
+          onWeek={(delta) => ui.setReviewWeek((w) => (w ? isoDate(addDays(parseIso(w), delta * 7)) : w))}
+          onClose={() => ui.setReviewWeek(null)}
         />
       )}
     </>

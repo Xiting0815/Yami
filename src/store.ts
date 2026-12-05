@@ -152,7 +152,7 @@ function sanitizeHa(x: unknown): HaSettings | undefined {
 
 export interface AppState {
   plan: WeekPlan
-  /** abgehakte Einträge je Woche (Schlüssel = Montag der Woche) */
+  /** abgehakte Einträge je Einkauf (`trip:<Tag>`; alte Wochenlisten: Montag) */
   checked: Record<string, string[]>
   custom: Record<string, CustomItem[]>
   filters: Filters
@@ -163,11 +163,11 @@ export interface AppState {
   prices: PriceOverrides
   /** Frühstücke: Tag → Eintrag (1 Portion) */
   breakfast: WeekPlan
-  /** gewählte Frühstücke je Woche (Schlüssel = Montag) */
+  /** gewählte Frühstücke je Woche (Schlüssel = Samstag, Wochenbeginn) */
   breakfastPicks: Record<string, string[]>
-  /** Prep-Tag (ISO) je Woche (Schlüssel = Montag); fehlt er, gilt der gelernte Wochentag, sonst der Sonntag davor */
+  /** Prep-Tag (ISO) je Woche (Schlüssel = Samstag); fehlt er, gilt der gelernte Wochentag, sonst der Sonntag der Woche */
   prepDays: Record<string, string>
-  /** Wochen (Montag), deren Prep-Tag ein später Einstieg war („heute vorbereiten“) – zählen nicht für den gelernten Wochentag */
+  /** Wochen (Samstag), deren Prep-Tag ein später Einstieg war („heute vorbereiten“) – zählen nicht für den gelernten Wochentag */
   prepLate: string[]
   /** abgehakte Prep-Schritte je Woche */
   prepChecked: Record<string, string[]>
@@ -205,7 +205,7 @@ export interface AppState {
   lastBackup?: string
   /** weggeworfene Vorratsposten (höchstens die letzten 300) */
   wasted: WastedItem[]
-  /** Wochen (Montag, ISO), deren Rückblick-Karte weggeklickt wurde */
+  /** Wochen (Samstag, ISO), deren Rückblick-Karte weggeklickt wurde */
   reviewDismissed: string[]
   /** selbst angelegte Rezepte (Id beginnt mit "my-") */
   customRecipes: CustomRecipe[]
@@ -578,6 +578,38 @@ export function migrateNames(state: AppState): AppState {
   return next
 }
 
+const isMondayKey = (k: unknown): k is string => typeof k === 'string' && ISO.test(k) && parseIso(k).getDay() === 1
+/** alter Wochenschlüssel (Montag) → Samstag davor: die Sa–Fr-Woche mit denselben Arbeitstagen Mo–Fr */
+const newWeekKey = (k: string) => (isMondayKey(k) ? addDaysIso(k, -2) : k)
+
+/**
+ * Wochenschlüssel von Montag (Mo–So-Woche, bis Dez. 2026) auf Samstag (Sa–Fr-Woche) umstellen: Frühstücks-Wahl,
+ * Prep-Tag, später Einstieg, abgehakte Prep-Schritte, Vorbereitungen, weggeklickte Rückblicke.
+ * Jede alte Woche geht auf den Samstag davor – dieselben Arbeitstage Mo–Fr und derselbe Prep-Sonntag liegen in der
+ * neuen Woche. Erkennung am Wochentag (neue Schlüssel sind nie Montage) → idempotent, gilt auch für alte Sicherungen.
+ * Gibt es beide Schlüssel schon, gewinnt der neue; Listen werden vereinigt.
+ */
+export function migrateWeekKeys(state: AppState): AppState {
+  const rekey = <T,>(o: Record<string, T>, merge: (newer: T, older: T) => T): Record<string, T> => {
+    if (!o || typeof o !== 'object' || !Object.keys(o).some(isMondayKey)) return o
+    const out: Record<string, T> = {}
+    for (const [k, v] of Object.entries(o)) if (!isMondayKey(k)) out[k] = v
+    for (const [k, v] of Object.entries(o)) if (isMondayKey(k)) out[newWeekKey(k)] = newWeekKey(k) in out ? merge(out[newWeekKey(k)], v) : v
+    return out
+  }
+  const union = <T,>(a: T[], b: T[]) => (Array.isArray(a) && Array.isArray(b) ? [...new Set([...a, ...b])] : a)
+  const list = (xs: unknown) => (Array.isArray(xs) && xs.some(isMondayKey) ? [...new Set(xs.map((k) => (typeof k === 'string' ? newWeekKey(k) : k)))] : xs)
+  const next = { ...state }
+  next.breakfastPicks = rekey(next.breakfastPicks, (a) => a)
+  next.prepDays = rekey(next.prepDays, (a) => a)
+  next.prepChecked = rekey(next.prepChecked, union)
+  next.prepLate = list(next.prepLate) as string[]
+  next.reviewDismissed = list(next.reviewDismissed) as string[]
+  if (Array.isArray(next.bfPreps) && next.bfPreps.some((p) => isMondayKey(p?.week)))
+    next.bfPreps = next.bfPreps.map((p) => (p && isMondayKey(p.week) ? { ...p, week: newWeekKey(p.week) } : p))
+  return next
+}
+
 /** Stand aus beliebigen Daten (localStorage oder Sicherungsdatei) machen: falsche Typen verwerfen, Rezepte ohne Eintrag entfernen */
 export function sanitize(parsed: unknown): AppState {
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
@@ -609,6 +641,8 @@ export function sanitize(parsed: unknown): AppState {
   }
   // zusammengeführte Zutaten (z. B. „Tomaten reif“ → „Tomate“) umbenennen, bevor eigene Rezepte geprüft werden
   Object.assign(state, migrateNames(state))
+  // Planungswoche Sa–Fr: alte Montags-Schlüssel umrechnen (vor den Prüfungen unten)
+  Object.assign(state, migrateWeekKeys(state))
   // Eigene Zutaten und Rezepte prüfen und eintragen, bevor der Plan geprüft wird (der Plan darf auf sie zeigen)
   state.customIngredients = state.customIngredients.filter(validIngredient)
   registerCustom(state.customIngredients, [])
@@ -634,7 +668,7 @@ export function sanitize(parsed: unknown): AppState {
     Object.entries(state.breakfastPicks).map(([k, ids]) => [k, (Array.isArray(ids) ? ids : []).filter((id) => RECIPE_BY_ID[id])]),
   )
   state.prepDays = Object.fromEntries(
-    Object.entries(state.prepDays).filter(([k, v]) => ISO.test(k) && typeof v === 'string' && ISO.test(v) && v < addDaysIso(k, 4) && v >= addDaysIso(k, -1)),
+    Object.entries(state.prepDays).filter(([k, v]) => ISO.test(k) && typeof v === 'string' && ISO.test(v) && v < addDaysIso(k, 6) && v >= addDaysIso(k, 1)),
   )
   state.prepLate = Array.isArray(state.prepLate) ? [...new Set(state.prepLate.filter((k): k is string => typeof k === 'string' && !!state.prepDays[k]))] : []
   const validWaste = (w: unknown): w is WastedItem => {
@@ -783,6 +817,23 @@ export function parseIso(s: string): Date {
   return new Date(y, m - 1, d)
 }
 
+/**
+ * Planungswoche: Samstag bis Freitag (Haupteinkauf samstags). Wochenschlüssel überall = Samstag (ISO).
+ * Ältere Stände benutzten den Montag – siehe migrateWeekKeys.
+ */
+export const WEEK_START = 6
+
+/** erster Tag (Samstag) der Planungswoche, in der `d` liegt */
+export function weekStartOf(d: Date): Date {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate())
+  x.setDate(x.getDate() - ((x.getDay() - WEEK_START + 7) % 7))
+  return x
+}
+
+/** Wochenschlüssel (Samstag, ISO) zu einem Tag */
+export const weekKeyOf = (iso: string): string => isoDate(weekStartOf(parseIso(iso)))
+
+/** Montag der Mo–So-Woche – nur für alte Wochenschlüssel (Migration, alte Einkaufslisten) */
 export function mondayOf(d: Date): Date {
   const x = new Date(d.getFullYear(), d.getMonth(), d.getDate())
   const dow = (x.getDay() + 6) % 7 // Mo = 0
@@ -819,18 +870,9 @@ export function shortDate(iso: string): string {
   return `${d.getDate()}.${d.getMonth() + 1}.`
 }
 
-export function weekLabel(monday: Date): string {
-  const sun = addDays(monday, 6)
-  const kw = isoWeekNumber(monday)
-  const sameMonth = monday.getMonth() === sun.getMonth()
-  const from = sameMonth ? `${monday.getDate()}.` : `${monday.getDate()}.${monday.getMonth() + 1}.`
-  return `KW ${kw} · ${from}–${sun.getDate()}.${sun.getMonth() + 1}.`
-}
-
-export function isoWeekNumber(d: Date): number {
-  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))
-  const day = t.getUTCDay() || 7
-  t.setUTCDate(t.getUTCDate() + 4 - day)
-  const yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1))
-  return Math.ceil(((t.getTime() - yearStart.getTime()) / 86400000 + 1) / 7)
+/** „Sa 5.12. – Fr 11.12.“ (Wochenkopf, Rückblick) */
+export function weekLabel(start: Date): string {
+  const end = addDays(start, 6)
+  const d = (x: Date) => `${WD_SHORT[x.getDay()]} ${x.getDate()}.${x.getMonth() + 1}.`
+  return `${d(start)} – ${d(end)}`
 }

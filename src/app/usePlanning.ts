@@ -8,7 +8,7 @@ import type { AppState } from '../store'
 import { matches } from '../filter'
 import { formatAmount } from '../shopping'
 import { removalUseEvents, stapleHints, useEvents } from '../staples'
-import { daysUntil, insight, lastSeenMap, planWeek, PANTRY_ONLY_MAX_EURO } from '../kitchen'
+import { addDaysIso, daysUntil, insight, lastSeenMap, planWeek, PANTRY_ONLY_MAX_EURO } from '../kitchen'
 import { activeFilterCount } from '../components/FilterBar'
 import { haTripItems, tripsOf } from '../tripState'
 import { yeastPreference } from '../yeast'
@@ -25,7 +25,7 @@ export function usePlanning(state: AppState, { today, days, weekKey }: Calendar,
   // Wochenzahlen (Kosten/Artikel im Wochenkopf, Vorrat danach): was die Gerichte DIESER Woche brauchen.
   // Die Einkaufsliste selbst richtet sich nach Einkäufen (trips), nicht nach Wochen.
   const week = useMemo(
-    () => planWeek(state.plan, days, state.pantry, state.bought[weekKey] ?? {}, today, state.prices, formatAmount, state.breakfast, todayMonth, { memo: state.staples, spices: state.spices, portion, extraUse: removalUseEvents(state.removals), yeast: yeastPreference(state, today) }, state.bakePlan),
+    () => planWeek(state.plan, days, state.pantry, state.bought[addDaysIso(weekKey, 2)] ?? {}, today, state.prices, formatAmount, state.breakfast, todayMonth, { memo: state.staples, spices: state.spices, portion, extraUse: removalUseEvents(state.removals), yeast: yeastPreference(state, today) }, state.bakePlan),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [state.plan, state.bakePlan, days, state.pantry, state.bought, weekKey, today, state.prices, state.breakfast, todayMonth, state.customRecipes, state.customIngredients, state.staples, state.spices, portion, state.removals, state.trips],
   )

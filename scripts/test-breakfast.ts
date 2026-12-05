@@ -1,29 +1,32 @@
 // Logiktest Meal-Prep-Frühstück:  npx vite-node scripts/test-breakfast.ts
-import { applyBreakfastPicks, assignBreakfasts, coveredDays, learnedPrepWeekday, prepDayInfo, prepDayText, prepPlan, resolvePrepDay } from '../src/breakfast'
+import { applyBreakfastPicks, assignBreakfasts, coveredDays, learnedPrepWeekday, prepDay, prepDayInfo, prepDayText, prepOptions, prepPlan, resolvePrepDay, workdays } from '../src/breakfast'
 import { containerText, finishPrep, openPrepDays, pendingSatiety, prepKey, prepRatingKey, prepWeek, preppedText, undoPrep, type PrepState } from '../src/breakfastPrep'
 import { addDaysIso, allNeedsOf, planWeek, type PantryLot } from '../src/kitchen'
 import { RECIPE_BY_ID } from '../src/data/recipes'
 import { settleDue } from '../src/app/upkeep'
 import { tripsOf } from '../src/tripState'
 import { backupBody, parseBackup } from '../src/backup'
-import { sanitize } from '../src/store'
+import { sanitize, weekDays, weekKeyOf, weekLabel, weekStartOf, parseIso, WEEK_START } from '../src/store'
 import { formatAmount } from '../src/shopping'
 import type { WeekPlan } from '../src/types'
 
 let fails = 0
 const ok = (c: boolean, m: string) => { console.log(`${c ? '✓' : '✗'} ${m}`); if (!c) fails++ }
-const days = Array.from({ length: 7 }, (_, i) => addDaysIso('2026-11-16', i))
-const show = (a: ReturnType<typeof assignBreakfasts>) => days.slice(0, 5).map((d) => `${d.slice(8)}:${a.days[d] ?? '–'}${a.frozen.includes(d) ? '❄' : ''}`).join(' ')
+// Planungswoche Sa 14.11. – Fr 20.11.: Wochenschlüssel Samstag, Arbeitstage Mo–Fr = days[2..6], Prep-Sonntag = days[1]
+const days = Array.from({ length: 7 }, (_, i) => addDaysIso('2026-11-14', i))
+const WK = days[0]
+const work = days.slice(2)
+const show = (a: ReturnType<typeof assignBreakfasts>) => work.map((d) => `${d.slice(8)}:${a.days[d] ?? '–'}${a.frozen.includes(d) ? '❄' : ''}`).join(' ')
 
 // Oats (3 Tage) + Chia (5 Tage): Oats Mo–Mi, Chia Do–Fr, nichts einfrieren
 let a = assignBreakfasts(['chia-beeren', 'oats-apfel-zimt'], days)
 console.log(' ', show(a))
-ok(a.days[days[0]] === 'oats-apfel-zimt' && a.days[days[2]] === 'oats-apfel-zimt' && a.days[days[4]] === 'chia-beeren' && !a.frozen.length && !a.notes.length, 'Oats Mo–Mi, Chia Do–Fr')
+ok(a.days[work[0]] === 'oats-apfel-zimt' && a.days[work[2]] === 'oats-apfel-zimt' && a.days[work[4]] === 'chia-beeren' && !a.frozen.length && !a.notes.length, 'Oats Mo–Mi, Chia Do–Fr')
 
 // Oats + Eiermuffins (4 Tage, einfrierbar): Fr-Muffins einfrieren
 a = assignBreakfasts(['oats-beeren', 'eiermuffins-spinat-feta'], days)
 console.log(' ', show(a), '|', a.notes.join(' '))
-ok(a.frozen.length === 1 && a.frozen[0] === days[4], 'Freitags-Muffins werden eingefroren')
+ok(a.frozen.length === 1 && a.frozen[0] === work[4], 'Freitags-Muffins werden eingefroren')
 
 // Zwei kurz haltbare (Oats + Oats): Do/Fr nicht abgedeckt → Hinweis
 a = assignBreakfasts(['oats-beeren', 'oats-apfel-zimt'], days)
@@ -51,7 +54,7 @@ console.log(`  Frühstück Mo–Fr kostet ≈ ${w.total.toFixed(2)} € Einkauf`
 
 // ───── Freier Prep-Tag ─────
 const wd = (d: string) => d.slice(8)
-const mon = days[0], tue = days[1], wed = days[2], thu = days[3], fri = days[4], sun = addDaysIso(mon, -1)
+const mon = work[0], tue = work[1], wed = work[2], thu = work[3], fri = work[4], sun = days[1]
 a = assignBreakfasts(['burrito'], days, sun)
 ok(JSON.stringify(a.days) === JSON.stringify(assignBreakfasts(['burrito'], days).days), 'Prep Sonntag = Standard (unverändert)')
 // Prep Montag: Di–Fr, Alter 1–4
@@ -92,9 +95,9 @@ ok(learnedPrepWeekday({ '2026-11-09': '2026-11-09', '2026-11-02': '2026-11-02', 
 ok(learnedPrepWeekday({ '2026-01-05': '2026-01-05', '2025-12-29': '2025-12-29' }, today) === 0, 'Lernen: alte Wochen (> 8) zählen nicht')
 const learnedDays = { '2026-11-09': '2026-11-09', '2026-11-02': '2026-11-02' }
 ok(resolvePrepDay(learnedDays, days, today) === mon, 'resolvePrepDay: gelernt Montag → Montag der Woche')
-ok(resolvePrepDay({}, days, sun) === sun, 'resolvePrepDay: Standard Sonntag davor')
-ok(resolvePrepDay({ [mon]: wed }, days, today) === wed, 'resolvePrepDay: gespeicherter Tag gewinnt')
-ok(resolvePrepDay({ [mon]: addDaysIso(mon, 5) }, days, sun) === sun, 'resolvePrepDay: ungültiger Tag (Sa) wird ignoriert')
+ok(resolvePrepDay({}, days, sun) === sun, 'resolvePrepDay: Standard Sonntag der Woche')
+ok(resolvePrepDay({ [WK]: wed }, days, today) === wed, 'resolvePrepDay: gespeicherter Tag gewinnt')
+ok(resolvePrepDay({ [WK]: addDaysIso(mon, 5) }, days, sun) === sun, 'resolvePrepDay: ungültiger Tag (Sa) wird ignoriert')
 
 // ───── Später Einstieg mitten in der Woche: vergangener Prep-Tag → heute vorbereiten ─────
 {
@@ -104,26 +107,26 @@ ok(resolvePrepDay({ [mon]: addDaysIso(mon, 5) }, days, sun) === sun, 'resolvePre
   const a2 = assignBreakfasts(['eiermuffins-spinat-feta'], days, late.day)
   ok(!a2.frozen.length && !a2.notes.some((n) => /einfrieren/.test(n)), 'später Einstieg: kein „Portionen für Fr am Sonntag einfrieren“')
   ok(prepDayText(thu, thu).startsWith('heute (') && prepDayText(sun, thu) === 'So, 15.11.', `Text: „${prepDayText(thu, thu)}“`)
-  ok(prepDayInfo({}, days, thu, { preps: [{ week: mon, date: tue }] }).day === tue, 'schon vorbereitet (Di) → Tag der Vorbereitung, kein „heute“')
+  ok(prepDayInfo({}, days, thu, { preps: [{ week: WK, date: tue }] }).day === tue, 'schon vorbereitet (Di) → Tag der Vorbereitung, kein „heute“')
   ok(prepDayInfo({}, days, addDaysIso(mon, 4)).day === sun, 'Freitag: kein Prep-Tag mehr möglich → bleibt beim üblichen Tag')
   ok(!prepDayInfo({}, days, sun).late, 'am Sonntag selbst: kein später Einstieg')
-  ok(prepDayInfo({}, days, thu, { picks: { [mon]: ['chia-beeren'] } }).day === sun, 'schon gewählt (ohne gespeicherten Tag) → üblicher Tag bleibt')
+  ok(prepDayInfo({}, days, thu, { picks: { [WK]: ['chia-beeren'] } }).day === sun, 'schon gewählt (ohne gespeicherten Tag) → üblicher Tag bleibt')
   // gemerkt als später Einstieg → bleibt stehen, zählt aber nicht fürs Lernen
-  ok(prepDayInfo({ [mon]: thu }, days, fri, { late: [mon] }).day === thu, 'gespeicherter später Einstieg bleibt (Verteilung stabil)')
-  const hist = { '2026-11-02': '2026-11-01', '2026-11-09': '2026-11-08', [mon]: thu, '2026-11-23': '2026-11-26' }
-  ok(learnedPrepWeekday(hist, '2026-11-26', [mon, '2026-11-23']) === 0, 'Lernen: späte Einstiege (Do) zählen nicht – weiter Sonntag')
+  ok(prepDayInfo({ [WK]: thu }, days, fri, { late: [WK] }).day === thu, 'gespeicherter später Einstieg bleibt (Verteilung stabil)')
+  const hist = { '2026-10-31': '2026-11-01', '2026-11-07': '2026-11-08', [WK]: thu, '2026-11-21': '2026-11-26' }
+  ok(learnedPrepWeekday(hist, '2026-11-26', [WK, '2026-11-21']) === 0, 'Lernen: späte Einstiege (Do) zählen nicht – weiter Sonntag')
   ok(learnedPrepWeekday(hist, '2026-11-26') === 4, '(Gegenprobe: ohne Vermerk würde Donnerstag gelernt)')
-  const st = sanitize({ prepDays: { [mon]: thu }, prepLate: [mon, '2026-11-30', 5] as unknown as string[] })
-  ok(st.prepLate.join() === mon, 'Speicher: prepLate nur für Wochen mit gespeichertem Prep-Tag')
+  const st = sanitize({ prepDays: { [WK]: thu }, prepLate: [WK, '2026-11-28', 5] as unknown as string[] })
+  ok(st.prepLate.join() === WK, 'Speicher: prepLate nur für Wochen mit gespeichertem Prep-Tag')
 }
 
 
 // ───── „Fertig vorbereitet“: Prep abhaken, Portionen in den Vorrat, keine Doppelbuchung ─────
 {
-  const week = '2026-11-16'
+  const week = '2026-11-14' // Samstag: Wochenbeginn
   const sunday = '2026-11-15'
   const lins = RECIPE_BY_ID['linsen-ei-salat']
-  const wk = Array.from({ length: 5 }, (_, i) => addDaysIso(week, i))
+  const wk = Array.from({ length: 5 }, (_, i) => addDaysIso(week, i + 2))
   const bf: WeekPlan = {}
   for (const d of wk.slice(0, 4)) bf[d] = { recipeId: lins.id, servings: 1 }
   bf[wk[4]] = { recipeId: 'chia-beeren', servings: 1 }
@@ -139,7 +142,7 @@ ok(resolvePrepDay({ [mon]: addDaysIso(mon, 5) }, days, sun) === sun, 'resolvePre
   ok(containerText('Glas', 4) === '4 Gläser' && containerText('Glas', 1) === '1 Glas' && containerText('Glas (ofenfest)', 2) === '2 Gläser' && containerText('Alufolie/Dose', 3) === '3 Portionen', 'Behälter: Mehrzahl (Gläser, Portionen)')
   ok(preppedText(lins, 4) === '4 Gläser Herzhafter Linsensalat mit Ei und Feta', `Vorrat-Text: ${preppedText(lins, 4)}`)
   ok(openPrepDays(bf, lins.id, week, sunday).length === 4, 'offene Tage: Mo–Do')
-  ok(prepWeek({ [week]: [lins.id, 'chia-beeren'] }, bf, lins.id, sunday, ['2026-11-09', week]) === week, 'Prep-Woche: die Woche, in der das Rezept gewählt ist')
+  ok(prepWeek({ [week]: [lins.id, 'chia-beeren'] }, bf, lins.id, sunday, ['2026-11-07', week]) === week, 'Prep-Woche: die Woche, in der das Rezept gewählt ist')
 
   const { state: s1, prep } = finishPrep(s0, lins, 4, week, sunday, 'jar1')
   const jar = s1.pantry.find((l) => l.id === 'jar1')
@@ -218,6 +221,53 @@ ok(resolvePrepDay({ [mon]: addDaysIso(mon, 5) }, days, sun) === sun, 'resolvePre
   ok(back.bfPreps.length === 1 && back.bfPreps[0].lotId === 'jar1' && back.bfPreps[0].consumed.length === prep.consumed.length, 'Sicherung: Vorbereitung bleibt (mit entnommenen Zutaten)')
   ok(Object.keys(back.bfRatings).join() === prepRatingKey(prep) && back.bfSatiety[prepRatingKey(prep)] === -1 && Object.keys(back.bfSatiety).length === 1, 'Sicherung: Bewertung & Sättigung bleiben, kaputte fallen weg')
   ok(back.breakfast[wk[0]]?.prep === 'jar1', 'Sicherung: Verknüpfung der Tage bleibt')
+}
+
+
+// ───── Planungswoche Sa–Fr ─────
+{
+  ok(WEEK_START === 6, 'Wochenbeginn: Samstag')
+  // Sa 5.12.2026 … Fr 11.12.2026 gehören alle zur Woche ab Sa 5.12.
+  const all = Array.from({ length: 7 }, (_, i) => addDaysIso('2026-12-05', i))
+  ok(all.every((d) => weekKeyOf(d) === '2026-12-05'), `Wochenbeginn für jeden Wochentag Sa–Fr = Sa 5.12. (${all.map(weekKeyOf).join(',')})`)
+  ok(weekKeyOf('2026-12-04') === '2026-11-28' && weekKeyOf('2026-12-12') === '2026-12-12', 'Fr 4.12. → Woche ab 28.11., Sa 12.12. → neue Woche')
+  ok(weekKeyOf('2027-01-01') === '2026-12-26', 'Jahreswechsel: Fr 1.1.2027 → Woche ab Sa 26.12.2026')
+  ok(weekDays(weekStartOf(parseIso('2026-12-08'))).join() === all.join(), 'Wochentage: Sa So Mo Di Mi Do Fr')
+  ok(weekLabel(parseIso('2026-12-05')) === 'Sa 5.12. – Fr 11.12.', `Kopf: ${weekLabel(parseIso('2026-12-05'))}`)
+  ok(weekLabel(parseIso('2026-11-28')) === 'Sa 28.11. – Fr 4.12.', `Monatswechsel: ${weekLabel(parseIso('2026-11-28'))}`)
+  ok(weekLabel(parseIso('2026-12-26')) === 'Sa 26.12. – Fr 1.1.', `Jahreswechsel: ${weekLabel(parseIso('2026-12-26'))}`)
+
+  // Frühstück: Prep-Sonntag und Mo–Fr liegen in derselben Woche
+  const wk = weekDays(parseIso('2026-12-05'))
+  ok(workdays(wk).join() === wk.slice(2).join(), 'Frühstückstage Mo–Fr der Sa–Fr-Woche')
+  ok(prepDay(wk) === '2026-12-06' && weekKeyOf(prepDay(wk)) === wk[0], 'Prep-Tag So 6.12. liegt in derselben Woche')
+  ok(prepOptions(wk).join() === wk.slice(1, 6).join(), 'mögliche Prep-Tage So–Do')
+  const asg = assignBreakfasts(['chia-beeren', 'oats-apfel-zimt'], wk)
+  ok(Object.keys(asg.days).sort().join() === wk.slice(2).join(), 'Verteilung: Mo–Fr, nicht Sa/So')
+  ok(resolvePrepDay({}, wk, '2026-12-05') === '2026-12-06', 'Samstag: Prep morgen (So) für diese Woche')
+
+  // Migration alter Montags-Schlüssel (Mo–So-Woche → Sa davor, gleiche Arbeitstage)
+  const lins = 'linsen-ei-salat'
+  const old = {
+    breakfastPicks: { '2026-12-07': [lins], '2026-11-30': ['chia-beeren'] },
+    prepDays: { '2026-12-07': '2026-12-06' },
+    prepLate: ['2026-12-07'],
+    prepChecked: { '2026-12-07': [`${lins}:0`], '2026-12-05': [`${lins}:1`] },
+    bfPreps: [{ week: '2026-11-30', recipeId: 'chia-beeren', date: '2026-11-29', portions: 4, lotId: 'j1', days: ['2026-11-30'], consumed: [] }],
+    reviewDismissed: ['2026-11-23', '2026-11-28'],
+  }
+  const m1 = sanitize(old)
+  ok(m1.breakfastPicks['2026-12-05']?.join() === lins && m1.breakfastPicks['2026-11-28']?.join() === 'chia-beeren' && !m1.breakfastPicks['2026-12-07'], 'Migration: Frühstücks-Wahl Mo 7.12. → Sa 5.12.')
+  ok(m1.prepDays['2026-12-05'] === '2026-12-06' && Object.keys(m1.prepDays).length === 1, 'Migration: Prep-Tag So 6.12. bleibt, Schlüssel Sa 5.12.')
+  ok(m1.prepLate.join() === '2026-12-05', 'Migration: später Einstieg')
+  ok(m1.prepChecked['2026-12-05']?.sort().join() === [`${lins}:0`, `${lins}:1`].join() && !m1.prepChecked['2026-12-07'], 'Migration: Prep-Häkchen zusammengeführt, nichts verloren')
+  ok(m1.bfPreps[0]?.week === '2026-11-28' && m1.bfPreps[0].date === '2026-11-29', 'Migration: Vorbereitung gehört zur Woche ab Sa 28.11.')
+  ok(m1.reviewDismissed.join() === '2026-11-21,2026-11-28', 'Migration: weggeklickte Rückblicke')
+  ok(resolvePrepDay(m1.prepDays, wk, '2026-12-05') === '2026-12-06' && assignBreakfasts(m1.breakfastPicks[wk[0]], wk, '2026-12-06').days['2026-12-07'] === lins, 'Migration: laufende Woche zeigt dieselben Frühstückstage')
+  const m2 = sanitize(JSON.parse(JSON.stringify(m1)))
+  ok(JSON.stringify([m2.breakfastPicks, m2.prepDays, m2.prepLate, m2.prepChecked, m2.bfPreps, m2.reviewDismissed]) === JSON.stringify([m1.breakfastPicks, m1.prepDays, m1.prepLate, m1.prepChecked, m1.bfPreps, m1.reviewDismissed]), 'Migration: zweimal laden ändert nichts (idempotent)')
+  const both = sanitize({ breakfastPicks: { '2026-12-07': ['chia-beeren'], '2026-12-05': [lins] } })
+  ok(both.breakfastPicks['2026-12-05'].join() === lins && Object.keys(both.breakfastPicks).length === 1, 'Migration: neuer Schlüssel gewinnt, wenn beide da sind')
 }
 
 if (fails) { console.error(`${fails} Test(s) fehlgeschlagen`); process.exit(1) }

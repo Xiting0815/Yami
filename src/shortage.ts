@@ -23,7 +23,7 @@ import {
 } from './kitchen'
 import { portionFactor } from './learning'
 import { isBought } from './shopping'
-import { type AppState, type ShiftRecord, type TripState, SHIFTS_MAX, isWorkday, mondayOf, parseIso, weekDays, weekdayName } from './store'
+import { type AppState, type ShiftRecord, type TripState, SHIFTS_MAX, isWorkday, parseIso, weekDays, weekStartOf, weekdayName } from './store'
 import { householdFeedback } from './sync'
 import { releaseTrip, tripsOf } from './tripState'
 import type { Recipe, WeekPlan } from './types'
@@ -50,7 +50,7 @@ export function shortUses(s: AppState, today: string, end = addDaysIso(today, SH
   }
   for (const [d, e] of Object.entries(s.breakfast)) {
     if (!e || e.status || e.prep || d < today || d > end || !RECIPE_BY_ID[e.recipeId]) continue
-    const p = resolvePrepDay(s.prepDays, weekDays(mondayOf(parseIso(d))), today, { preps: s.bfPreps, late: s.prepLate, picks: s.breakfastPicks })
+    const p = resolvePrepDay(s.prepDays, weekDays(weekStartOf(parseIso(d))), today, { preps: s.bfPreps, late: s.prepLate, picks: s.breakfastPicks })
     if (p < today) continue
     out.push({ day: p, kind: 'breakfast', recipeId: e.recipeId, servings: e.servings })
   }

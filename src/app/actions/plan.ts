@@ -4,7 +4,7 @@ import { tapasMeal } from '../../tapas'
 import { RECIPE_BY_ID } from '../../data/recipes'
 import { type PortionFeedback, type Rating, MOVES_MAX, addReject, dropDish, moveDish, portionFactor, rekeyDish, setDishValue } from '../../learning'
 import { cookTarget, futureDuplicate } from '../../cookDone'
-import { addDays, isoDate, mondayOf, parseIso, weekdayName } from '../../store'
+import { addDays, isoDate, parseIso, weekStartOf, weekdayName } from '../../store'
 import { cookBasic, cookDue, cookNow, uncook } from '../../kitchen'
 import { householdFeedback } from '../../sync'
 import { yieldText } from '../../bake'
@@ -88,7 +88,7 @@ export function moveTargets(plan: AppState['plan'], bakePlan: AppState['bakePlan
 
 /** Abendessen planen: Wischen, Nehmen/Wegwischen, Tage leeren, gekocht/nicht gekocht, Bewertung, Woche wechseln */
 export function planActions({ state, setState, cal, ui, flash, setToast, snapshot }: ActionContext) {
-  const { today, days, monday, setMonday } = cal
+  const { today, days, weekStart, setWeekStart } = cal
 
   function setEntry(day: string, entry: PlanEntry | undefined) {
     setState((s) => withDinner(s, day, entry))
@@ -104,7 +104,7 @@ export function planActions({ state, setState, cal, ui, flash, setToast, snapsho
   function startPantrySwipe(day: string) {
     ui.setPantryChooser(false)
     ui.setMeal('dinner')
-    setMonday(mondayOf(parseIso(day)))
+    setWeekStart(weekStartOf(parseIso(day)))
     ui.setSwipeDay(day)
     ui.setRejected([])
     ui.setPantryMode(true)
@@ -160,8 +160,8 @@ export function planActions({ state, setState, cal, ui, flash, setToast, snapsho
   function changeWeek(delta: number) {
     // ein Snapshot gehört zur angezeigten Woche
     setToast((t) => (t?.undo ? null : t))
-    const m = addDays(monday, delta * 7)
-    setMonday(m)
+    const m = addDays(weekStart, delta * 7)
+    setWeekStart(m)
     ui.setSwipeDay(isoDate(m))
   }
 

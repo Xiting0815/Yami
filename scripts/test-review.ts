@@ -2,7 +2,7 @@
 import { RECIPES as DINNERS } from '../src/data/recipes'
 import { amountValue, discardWaste, moveExpired, needsOf, type PantryLot } from '../src/kitchen'
 import { buildModel, preference } from '../src/learning'
-import { defaultReviewMonday, weekReview } from '../src/review'
+import { defaultReviewWeek, reviewCardDue, weekReview } from '../src/review'
 import { reviewStats } from '../src/components/ReviewCard'
 import { RECIPE_BY_ID, BREAKFASTS } from '../src/data/recipes'
 import { sanitize, weekDays, parseIso, type AppState } from '../src/store'
@@ -11,9 +11,10 @@ import { PRODUCTS } from '../src/data/products'
 let fails = 0
 const ok = (c: boolean, m: string) => { console.log(`${c ? '✓' : '✗'} ${m}`); if (!c) fails++ }
 
-const MON = '2026-11-16' // KW 47
-const DAYS = weekDays(parseIso(MON))
-const TODAY = DAYS[6] // Sonntag
+const SAT = '2026-11-14' // Planungswoche Sa 14.11. – Fr 20.11.
+const MON = '2026-11-16' // alte Wochenliste (Montag) liegt in der Woche
+const DAYS = weekDays(parseIso(SAT))
+const TODAY = DAYS[6] // Freitag
 // fünf Abendessen aus verschiedenen Küchen bzw. fünf aus nur einer Küche
 const mixed = (['de', 'it', 'as', 'gr', 'es'] as const).map((c) => DINNERS.find((r) => r.cuisine === c)!)
 const oneCuisine = DINNERS.filter((r) => r.cuisine === 'de').slice(0, 5)
@@ -37,8 +38,8 @@ function build(dinners: typeof high, extra: Partial<AppState> = {}): AppState {
 
 const base = build(high)
 const r = weekReview(base, DAYS, TODAY)
-console.log(`  KW ${r.kw}: ${r.variety.cuisines} Küchen, ${r.variety.newDishes} neu, ${r.spending.total} €`)
-ok(r.kw === 47, 'KW 47')
+console.log(`  Woche ${r.range}: ${r.variety.cuisines} Küchen, ${r.variety.newDishes} neu, ${r.spending.total} €`)
+ok(r.weekKey === SAT && r.range === 'Sa 14.11. – Fr 20.11.', `Titel: Woche ${r.range}`)
 ok(r.hasData, 'Woche hat Daten')
 ok(r.spending.total > 0 && r.spending.items === needsOf(high[0], 2).length, 'Ausgaben > 0 (Einkäufe × Preis)')
 const expect = needsOf(high[0], 2).reduce((s, n) => s + amountValue(n.name, PRODUCTS[n.name].pack * 2), 0)
@@ -89,7 +90,7 @@ const m2 = model([{ name: ing.name, amount: 1, unit: ing.unit, date: '2026-11-30
 ok(preference(m2, high[0]).score === preference(m0, high[0]).score, 'Lernen: andere Woche → keine Wirkung')
 
 // Woche ohne Daten
-const empty = weekReview(sanitize({}), weekDays(parseIso('2026-10-05')), TODAY)
+const empty = weekReview(sanitize({}), weekDays(parseIso('2026-10-03')), TODAY)
 ok(!empty.hasData && empty.tip.kind === 'empty' && empty.spending.total === 0 && empty.variety.cuisines === 0 && empty.food.waste.count === 0, 'Leere Woche → neutral, ohne Fehler')
 {
   const st = reviewStats(empty)
@@ -99,12 +100,16 @@ ok(!empty.hasData && empty.tip.kind === 'empty' && empty.spending.total === 0 &&
 ok(reviewStats(empty).cuisines === '–' && empty.highlights.rated.length === 0, 'Leere Woche: keine Abwechslungs-/Bewertungsangaben')
 
 // Standard-Woche für den Link
-ok(defaultReviewMonday('2026-11-22') === MON, 'Sonntag → Woche, die heute endet')
-ok(defaultReviewMonday('2026-11-18') === '2026-11-09', 'Mittwoch → vergangene Woche')
+ok(defaultReviewWeek('2026-11-20', 18) === SAT, 'Freitag 18 Uhr → Woche, die heute endet (Sa 14.11.)')
+ok(defaultReviewWeek('2026-11-20', 17) === '2026-11-07', 'Freitag 17 Uhr → noch die Woche davor')
+ok(defaultReviewWeek('2026-11-21', 7) === SAT, 'Samstag früh → die gestern beendete Woche')
+ok(defaultReviewWeek('2026-11-18', 20) === '2026-11-07', 'Mittwoch → vergangene Woche')
+ok(!reviewCardDue('2026-11-20', 17) && reviewCardDue('2026-11-20', 18) && reviewCardDue('2026-11-21', 8), 'Karte: Freitag ab 18 Uhr und Samstag')
+ok(!reviewCardDue('2026-11-22', 10) && !reviewCardDue('2026-11-18', 20), 'Karte: nicht sonntags oder unter der Woche')
 
 // Sanitize
 const s = sanitize({ wasted: [{ name: 'x', amount: 1, unit: 'g', date: '2026-11-01', value: 1 }, { bad: 1 }], reviewDismissed: ['2026-11-16', 5] })
-ok(s.wasted.length === 1 && s.reviewDismissed.length === 1, 'sanitize: ungültige Einträge verworfen')
+ok(s.wasted.length === 1 && s.reviewDismissed.join() === '2026-11-14', 'sanitize: ungültige Einträge verworfen, alter Montag → Samstag davor')
 ok(sanitize({ wasted: Array.from({ length: 400 }, () => ({ name: 'x', amount: 1, unit: 'g', date: '2026-11-01', value: 1 })) }).wasted.length === 300, 'sanitize: höchstens 300 Einträge')
 void RECIPE_BY_ID
 

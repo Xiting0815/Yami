@@ -30,6 +30,8 @@
  * PERSÖNLICH (nie geteilt): breakfast, breakfastPicks, prepDays, prepLate,
  *   prepChecked, bfPreps, bfSatietyDismissed, snacks (Gegessenes, fürs Lernen), ratingDismissed, moves, reviewDismissed, tasteSince, filters, defaultServings, onboarding*,
  *   bfOpen, showClassicSteps, appearance (Darstellung hell/dunkel), lastBackup, ha (Token, Person, Gerät), sync (dieser Abgleich-Stand).
+ *   Wochenschlüssel (Planungswoche Sa–Fr, Schlüssel = Samstag) stecken nur in persönlichen Feldern; Geteiltes hängt an Tagen
+ *   bzw. Einkaufstagen – Geräte mit alter Mo–So-Version stören den Abgleich nicht (store.ts migrateWeekKeys).
  *
  * ZUSAMMENFÜHREN (pro Eintrag, „letzte Änderung gewinnt“)
  *   Jeder Eintrag hat `{ t: ms, by: Person }`. Schlüssel: plan:<Tag>, bplan:<Tag>|<Rezept-Id>, lot:<Posten-Id>, bought:<Woche bzw. trip:Einkaufstag>|<Artikel>,

@@ -12,6 +12,8 @@ interface Props {
   warnings: UseShortage[]
   /** automatische Verschiebung auf diesen Tag */
   shift?: ShiftRecord
+  /** automatische Verschiebung von diesem Tag in eine andere (nicht gezeigte) Woche */
+  shiftOut?: ShiftRecord
   /** angenommener Ersatz des Abendessens (Zutat → Ersatz) */
   swap?: Record<string, string>
   standIns: StandIn[]
@@ -29,11 +31,11 @@ const what = (w: UseShortage) => {
 }
 
 /** „⚠️ Es fehlt: Sahne 200 ml“ unter der Tageskarte – mit Noch kaufen / Verschieben / Ersatz; Hinweis nach automatischem Verschieben */
-export function DayAlert({ day, today, warnings, shift, swap, standIns, onBuy, onShift, onStandIn, onDropStandIn, onUndoShift, onBuyBack }: Props) {
+export function DayAlert({ day, today, warnings, shift, shiftOut, swap, standIns, onBuy, onShift, onStandIn, onDropStandIn, onUndoShift, onBuyBack }: Props) {
   const missing = warnings.filter((w) => w.missing.length)
   const coming = warnings.flatMap((w) => w.coming.map((c) => c.name))
   const swaps = Object.entries(swap ?? {})
-  if (!missing.length && !coming.length && !shift && !swaps.length) return null
+  if (!missing.length && !coming.length && !shift && !shiftOut && !swaps.length) return null
   const dinnerShort = missing.some((w) => w.kind === 'dinner')
   return (
     <li className={`day-alert ${missing.length ? 'warn' : ''}`}>
@@ -43,6 +45,15 @@ export function DayAlert({ day, today, warnings, shift, swap, standIns, onBuy, o
           <span className="alert-btns">
             <button className="chip" onClick={() => onUndoShift(shift.id)}>Rückgängig</button>
             <button className="chip" onClick={() => onBuyBack(shift.id)}>Doch {shift.from === today ? 'heute' : wdShort(shift.from)} – noch kaufen</button>
+          </span>
+        </div>
+      )}
+      {shiftOut && (
+        <div className="alert-line shift">
+          <span>↪️ {RECIPE_BY_ID[shiftOut.recipeId]?.title ?? 'Gericht'} auf {wdShort(shiftOut.to)} verschoben (nächste Woche) – {shiftOut.missing.join(', ')} {shiftOut.missing.length > 1 ? 'fehlten' : 'fehlte'}</span>
+          <span className="alert-btns">
+            <button className="chip" onClick={() => onUndoShift(shiftOut.id)}>Rückgängig</button>
+            <button className="chip" onClick={() => onBuyBack(shiftOut.id)}>Doch {day === today ? 'heute' : wdShort(day)} – noch kaufen</button>
           </span>
         </div>
       )}

@@ -138,7 +138,10 @@ const amt = (s, name) => s.pantry.filter((l) => l.name === name).reduce((a, l) =
     const s = await st()
     ok(amt(s, 'Ei') === 3 && amt(s, 'Tellerlinsen') === 450, 'Sa: alle Frühstücke abgezogen (Ei 3, Linsen 450)')
     const label = await page.locator('.week-label').innerText()
-    ok(/KW 48/.test(label), `Sa zeigt nächste Woche (${label.replace(/\n/g, ' ')})`)
+    ok(label.trim() === 'Sa 21.11. – Fr 27.11.', `Sa: neue Woche beginnt (${label.replace(/\n/g, ' ')})`)
+    // Wochenrückblick für die gestern beendete Woche Sa 14.11. – Fr 20.11.
+    const rc = page.locator('.review-card')
+    ok(await rc.isVisible() && /Woche Sa 14\.11\. – Fr 20\.11\./.test(await rc.innerText()), 'Sa: Rückblick-Karte „Woche Sa 14.11. – Fr 20.11.“')
     // Sonntag (laufende Woche) noch ein Gericht, dessen Zutaten fehlen → Liste der nächsten Woche nimmt sie mit
     await page.evaluate((k) => {
       const s = JSON.parse(localStorage.getItem(k))
@@ -176,17 +179,17 @@ const amt = (s, name) => s.pantry.filter((l) => l.name === name).reduce((a, l) =
     await tab(page, 'Woche')
     await page.waitForTimeout(200)
     await page.screenshot({ path: `${SHOT}/8-so-woche-rueckblick.png`, fullPage: true })
-    const card = page.locator('[aria-label*="Rückblick"], .review-card').first()
-    ok(await card.isVisible(), 'So: Rückblick-Karte sichtbar')
-    await card.locator(".btn.primary").click()
+    ok(!(await page.locator('.review-card').isVisible()), 'So: keine Rückblick-Karte mehr (kommt Fr ab 18 Uhr / Sa)')
+    await page.getByRole('button', { name: 'Einstellungen' }).click()
+    await page.locator('.review-open').click()
     await page.waitForTimeout(300)
     await page.screenshot({ path: `${SHOT}/9-so-rueckblick-sheet.png`, fullPage: true })
     const t = await page.locator('.sheet').last().innerText()
-    ok(/Champignons/.test(t), 'Rückblick nennt Champignons')
+    ok(/Champignons/.test(t) && /Woche Sa 14\.11\. – Fr 20\.11\./.test(t), 'Rückblick (Woche Sa 14.11. – Fr 20.11.) nennt Champignons')
     // Zurück-Taste schließt das Sheet
     await page.goBack()
     await page.waitForTimeout(300)
-    ok((await page.locator('.sheet').count()) === 0, 'Zurück-Taste schließt den Rückblick')
+    ok((await page.locator('.sheet.review').count()) === 0, 'Zurück-Taste schließt den Rückblick')
   })
 
   await day('2026-11-24', '08:00', async (page) => {
@@ -223,8 +226,9 @@ const amt = (s, name) => s.pantry.filter((l) => l.name === name).reduce((a, l) =
     ok(s.plan['2026-11-27'].recipeId === 'frikadellen' && s.plan['2026-11-28'].recipeId === 'haehnchen-rahm-bandnudeln' && s.shifts.length === 1, 'automatisch verschoben: Hähnchen auf Sa, Frikadellen auf Fr')
     await tab(page, 'Woche')
     await page.waitForTimeout(200)
-    const alert = page.locator('.day-alert').filter({ hasText: 'hierher verschoben' })
-    ok(await alert.isVisible() && /Von Fr hierher verschoben – Sahne fehlte/.test(await alert.innerText()), 'Woche: Hinweis „Von Fr hierher verschoben – Sahne fehlte“')
+    // Sa 28.11. gehört schon zur nächsten Woche (Sa–Fr) → Hinweis steht am Freitag
+    const alert = page.locator('.day-alert').filter({ hasText: 'verschoben' })
+    ok(await alert.isVisible() && /auf Sa verschoben \(nächste Woche\) – Sahne fehlte/.test(await alert.innerText()), `Woche: Hinweis am Fr „${(await alert.innerText()).split('\n')[0]}“`)
     await page.screenshot({ path: `${SHOT}/15-do-verschoben.png`, fullPage: true })
     await alert.getByRole('button', { name: 'Rückgängig' }).click()
     await page.waitForTimeout(300)
@@ -283,7 +287,7 @@ const amt = (s, name) => s.pantry.filter((l) => l.name === name).reduce((a, l) =
     ok(jar && jar.amount === 4 && jar.unit === 'Glas' && jar.expires === '2026-12-03', 'Vorrat: 4 Gläser, haltbar bis Do 3.12.')
     ok(amt(s, 'Tellerlinsen') === 0 && amt(s, 'Ei') === 0 && amt(s, 'Feta') === 0, 'Vorrat: Zutaten beim Fertig-Klick abgezogen')
     ok(W.every((d) => s.breakfast[d].prep === jar.id), 'Frühstückstage Mo–Do mit den Gläsern verknüpft')
-    ok((s.prepChecked['2026-11-30'] || []).filter((k) => k.startsWith('linsen-ei-salat:')).length >= 3, 'Prep-Liste abgehakt')
+    ok((s.prepChecked['2026-11-28'] || []).filter((k) => k.startsWith('linsen-ei-salat:')).length >= 3, 'Prep-Liste abgehakt (Woche ab Sa 28.11.; alter Montags-Schlüssel umgerechnet)')
     ok(s.bfRatings['2026-11-29:linsen-ei-salat'] === 'up' && Object.keys(s.ratings).length === 0, 'Bewertung im Frühstücks-Profil (nicht als Abendessen)')
     ok(/Prep ✓/.test(await page.locator('.bf-card').innerText()), 'Wochenansicht: „Prep ✓“')
   })

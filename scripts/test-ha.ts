@@ -375,10 +375,10 @@ const base = { breakfastPicks: {} as Record<string, string[]>, pantry: [] as { i
 {
   // Wiegen gibt es nicht mehr: keine Wiege-Erinnerung, auch nicht am früheren Standardtag Montag
   ok(!plannedReminders(base, at('2026-11-15 20:00:00')).some((x) => x.key.startsWith('rem:weigh')), 'keine Wiege-Erinnerung mehr')
-  ok(!plannedReminders({ ...base, breakfastPicks: { '2026-11-16': ['oats-apfel-zimt', 'eiermuffins-schinken'] } }, at('2026-11-14 18:00:00')).some((x) => x.start > '2026-11-16 18:00:00'), 'Erinnerungen: nur innerhalb von 48 h')
+  ok(!plannedReminders({ ...base, breakfastPicks: { '2026-11-14': ['oats-apfel-zimt', 'eiermuffins-schinken'] } }, at('2026-11-14 18:00:00')).some((x) => x.start > '2026-11-16 18:00:00'), 'Erinnerungen: nur innerhalb von 48 h')
 
-  // Meal-Prep Sonntag 10:00 (Frühstück für die Woche ab 16.11.)
-  const picks = { '2026-11-16': ['oats-apfel-zimt', 'eiermuffins-schinken'] }
+  // Meal-Prep Sonntag 10:00 (Frühstück der Woche Sa 14.11. – Fr 20.11.)
+  const picks = { '2026-11-14': ['oats-apfel-zimt', 'eiermuffins-schinken'] }
   const rp = plannedReminders({ ...base, breakfastPicks: picks }, at('2026-11-14 18:00:00'))
   const prep = rp.find((x) => x.key === 'rem:prep:2026-11-15')
   ok(!!prep && prep.summary === '🥣 Meal-Prep heute' && prep.start === '2026-11-15 10:00:00' && /Overnight|Oats|oats/i.test(prep.description) && /einfrieren/.test(prep.description), `Prep: Sonntag 10:00 mit Zusammenfassung (${prep?.description})`)
@@ -387,13 +387,13 @@ const base = { breakfastPicks: {} as Record<string, string[]>, pantry: [] as { i
   const rt = plannedReminders({ ...base, breakfastPicks: picks }, at('2026-11-19 10:00:00'))
   const thaw = rt.find((x) => x.key === 'rem:thaw:2026-11-19')
   ok(!!thaw && thaw.summary === '❄️ Frühstück auftauen' && thaw.start === '2026-11-19 20:00:00', 'Auftauen: Donnerstag 20:00')
-  ok(!plannedReminders({ ...base, breakfastPicks: { '2026-11-16': ['oats-apfel-zimt'] } }, at('2026-11-19 10:00:00')).some((x) => x.key.startsWith('rem:thaw')), 'Auftauen: nichts, wenn nichts eingefroren wird')
+  ok(!plannedReminders({ ...base, breakfastPicks: { '2026-11-14': ['oats-apfel-zimt'] } }, at('2026-11-19 10:00:00')).some((x) => x.key.startsWith('rem:thaw')), 'Auftauen: nichts, wenn nichts eingefroren wird')
   // Prep am Montag 16.11. (Di–Fr): Erinnerung Montag 18:00, Auftauen Donnerstag 20:00 für Freitag
-  const rpm = plannedReminders({ ...base, breakfastPicks: picks, prepDays: { '2026-11-16': '2026-11-16' } }, at('2026-11-16 09:00:00'))
+  const rpm = plannedReminders({ ...base, breakfastPicks: picks, prepDays: { '2026-11-14': '2026-11-16' } }, at('2026-11-16 09:00:00'))
   const prepM = rpm.find((x) => x.key === 'rem:prep:2026-11-16')
   ok(!!prepM && prepM.start === '2026-11-16 18:00:00', 'Prep Montag: Erinnerung 18:00')
-  ok(!plannedReminders({ ...base, breakfastPicks: picks, prepDays: { '2026-11-16': '2026-11-16' } }, at('2026-11-14 18:00:00')).some((x) => x.key === 'rem:prep:2026-11-15'), 'Prep Montag: keine Sonntags-Erinnerung')
-  ok(!plannedReminders({ ...base, breakfastPicks: picks, prepDays: { '2026-11-16': '2026-11-16' } }, at('2026-11-19 10:00:00')).some((x) => x.key === 'rem:thaw:2026-11-19'), 'Prep Montag: Muffins halten bis Fr (Alter 4) – kein Auftauen nötig')
+  ok(!plannedReminders({ ...base, breakfastPicks: picks, prepDays: { '2026-11-14': '2026-11-16' } }, at('2026-11-14 18:00:00')).some((x) => x.key === 'rem:prep:2026-11-15'), 'Prep Montag: keine Sonntags-Erinnerung')
+  ok(!plannedReminders({ ...base, breakfastPicks: picks, prepDays: { '2026-11-14': '2026-11-16' } }, at('2026-11-19 10:00:00')).some((x) => x.key === 'rem:thaw:2026-11-19'), 'Prep Montag: Muffins halten bis Fr (Alter 4) – kein Auftauen nötig')
   // Ablauf: Mo 16.11. ab 16:30 für Dienstag-Ablauf
   const pantry = [
     { id: 'a', name: 'Skyr', amount: 450, unit: 'g', expires: '2026-11-17' },
@@ -612,7 +612,7 @@ const plan = (o: Record<string, [string, number]>) => Object.fromEntries(Object.
   ok(b.s.ha!.otherShare?.person === 'Marc', 'zweites Gerät: Hinweis „anderes Gerät teilt“ gespeichert')
   ok(sanitize(JSON.parse(JSON.stringify(b.s))).ha?.otherShare?.person === 'Marc', 'Hinweis übersteht Neuladen')
   // persönliche Erinnerung (Meal-Prep heute) darf es weiter anlegen
-  const withPrep = { ...mkState(), breakfastPicks: { '2026-11-23': ['oats-apfel-zimt', 'eiermuffins-schinken'] }, prepDays: { '2026-11-23': '2026-11-24' } }
+  const withPrep = { ...mkState(), breakfastPicks: { '2026-11-21': ['oats-apfel-zimt', 'eiermuffins-schinken'] }, prepDays: { '2026-11-21': '2026-11-24' } }
   const fam2 = new FakeHa()
   fam2.syncTodos = fam.syncTodos
   const c = await runOnce(fam2, withPrep)

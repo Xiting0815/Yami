@@ -22,7 +22,7 @@ import type { Recipe, WeekPlan } from './types'
 
 /** Eine erledigte Frühstücks-Vorbereitung */
 export interface BfPrep {
-  /** Woche (Montag, ISO) */
+  /** Woche (Samstag, ISO – Wochenbeginn) */
   week: string
   recipeId: string
   /** Tag der Vorbereitung (ISO) */
@@ -69,8 +69,8 @@ export function preppedKeep(r: Recipe): string {
   return `hält ${b.fridgeDays} ${b.fridgeDays === 1 ? 'Tag' : 'Tage'} im Kühlschrank${b.freezer ? ', lässt sich einfrieren' : ''}`
 }
 
-/** Mo–Fr einer Woche (Montag ISO) */
-const workdaysOf = (week: string) => Array.from({ length: 5 }, (_, i) => addDaysIso(week, i))
+/** Mo–Fr einer Woche (Wochenschlüssel = Samstag, ISO) */
+const workdaysOf = (week: string) => Array.from({ length: 5 }, (_, i) => addDaysIso(week, i + 2))
 
 /** Noch offene (nicht gegessene, nicht vorbereitete) Frühstückstage dieses Rezepts in der Woche, nach dem Prep-Tag */
 export function openPrepDays(breakfast: WeekPlan, recipeId: string, week: string, today: string): string[] {

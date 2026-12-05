@@ -21,7 +21,7 @@ import { activeShifts, standInsOf, warningsOf } from '../../shortage'
 import { dayRangeText } from '../dates'
 import type { AppModel } from '../useAppModel'
 
-/** Tab „Woche“: Plan Mo–So mit Hinweis, Start-Checkliste, Rückblick, Bewertung und Frühstückskarte */
+/** Tab „Woche“: Plan Sa–Fr mit Hinweis, Start-Checkliste, Rückblick, Bewertung und Frühstückskarte */
 export function WeekTab({ m }: { m: AppModel }) {
   const { state, setState, cal, ui, plan, bf, status, act, flash } = m
   const { today, days } = cal
@@ -121,6 +121,8 @@ export function WeekTab({ m }: { m: AppModel }) {
             today={today}
             warnings={warnings.filter((w) => w.day === day)}
             shift={shifts.find((x) => x.to === day)}
+            // in die nächste Woche verschoben (z. B. Fr → Sa): Hinweis am alten Tag, sonst sähe man ihn erst eine Woche weiter
+            shiftOut={shifts.find((x) => x.from === day && !days.includes(x.to))}
             swap={state.plan[day] && !state.plan[day]!.status ? state.plan[day]!.swap : undefined}
             standIns={standIns.get(day) ?? []}
             onBuy={act.buyMissing}
@@ -217,9 +219,9 @@ export function WeekTab({ m }: { m: AppModel }) {
         status.showReviewCard && status.cardReview ? (
           <ReviewCard
             review={status.cardReview}
-            onOpen={() => ui.setReviewMonday(status.cardMonday)}
+            onOpen={() => ui.setReviewWeek(status.cardWeek)}
             onDismiss={() => {
-              setState((s) => ({ ...s, reviewDismissed: [...s.reviewDismissed, status.cardMonday].slice(-60) }))
+              setState((s) => ({ ...s, reviewDismissed: [...s.reviewDismissed, status.cardWeek].slice(-60) }))
               flash('Rückblick ausgeblendet – du findest ihn oben rechts unter „Einstellungen“')
             }}
           />

@@ -7,7 +7,7 @@ import { type HaApi, type RemoteTodo, plannedReminders } from '../src/haSync'
 import { HaError } from '../src/homeassistant'
 import { haLocalFor, haRound } from '../src/haRun'
 import { formatAmount, isBought } from '../src/shopping'
-import { type AppState, newHa, sanitize } from '../src/store'
+import { type AppState, newHa, parseIso, sanitize, weekDays, weekKeyOf } from '../src/store'
 import { extract, rebuild } from '../src/sync'
 import { applyBuy, applyLotStore, boughtLotId } from '../src/app/actions/shopping'
 import { todoSummary } from '../src/haSync'
@@ -52,6 +52,7 @@ ok(trips[0] === sa && sa?.kind === 'main', 'nächster Einkauf: Sa 21.11. (heute 
 ok(!trips.some((t) => t.kind === 'now'), 'nichts fehlt vor Samstag → keine „Heute noch“-Liste')
 ok(sa!.from === '2026-11-21' && sa!.to === '2026-11-27' && tripCoverText(sa!) === 'deckt Sa–Fr ab', `Sa 21.11. deckt Sa–Fr ab (${sa!.from}–${sa!.to})`)
 ok(sa!.days.join() === '2026-11-21,2026-11-22,2026-11-23,2026-11-24,2026-11-25,2026-11-26,2026-11-27', 'Sa 21.11.: Essen Sa 21. – Fr 27.')
+ok(weekKeyOf(sa!.date) === sa!.date && sa!.days.join() === weekDays(parseIso(sa!.date)).join(), 'Haupteinkauf Sa = Wochenbeginn: deckt genau die Planungswoche Sa–Fr ab')
 ok(mi?.kind === 'extra', 'Zusatzeinkauf Mi 25.11. entsteht (frische Zutaten)')
 ok(sa2?.kind === 'main' && sa2.days.join() === '2026-11-28,2026-11-29' && tripCoverText(sa2) === 'deckt Sa–So ab', 'Sa 28.11. deckt Sa/So 28./29. ab')
 ok(trips.map((t) => t.date).join() === '2026-11-21,2026-11-25,2026-11-28', 'Reihenfolge: Sa 21. · Mi 25. · Sa 28.')

@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { formatEuro } from '../kitchen'
 import { type WeekReview } from '../review'
-import { addDays, isoDate, parseIso, shortDate } from '../store'
 import { reviewStats } from './ReviewCard'
 
 interface Props {
@@ -20,8 +19,6 @@ export function ReviewSheet({ review: r, canNext, onWeek, onClose }: Props) {
     }
   }, [])
   const s = reviewStats(r)
-  const mon = parseIso(r.weekKey)
-  const range = `${shortDate(r.weekKey)}–${shortDate(isoDate(addDays(mon, 6)))}`
 
   return (
     <div className="sheet-backdrop" onClick={onClose}>
@@ -32,7 +29,7 @@ export function ReviewSheet({ review: r, canNext, onWeek, onClose }: Props) {
           <div className="review-nav">
             <button className="icon-btn" onClick={() => onWeek(-1)} aria-label="Woche davor">‹</button>
             <span>
-              <b>KW {r.kw}</b> <small>{range}</small>
+              <b>Woche {r.range}</b>
             </span>
             <button className="icon-btn" onClick={() => onWeek(1)} disabled={!canNext} aria-label="Woche danach">›</button>
           </div>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { defaultReviewMonday, weekReview } from '../review'
+import { defaultReviewWeek, reviewCardDue, weekReview } from '../review'
 import { type AppState, addDays, isoDate, parseIso, sharingActive, weekDays } from '../store'
 import { daysUntil } from '../kitchen'
 import { eveningOn } from '../bbq'
@@ -11,8 +11,8 @@ import type { Ui } from './useUi'
 export function useStatus(
   state: AppState,
   setState: SetAppState,
-  { today, days }: Calendar,
-  { tab, reviewMonday }: Pick<Ui, 'tab' | 'reviewMonday'>,
+  { today, hour, days }: Calendar,
+  { tab, reviewWeek }: Pick<Ui, 'tab' | 'reviewWeek'>,
   picks: string[],
 ) {
   // ───── Start-Checkliste (nur beim allerersten Benutzen) ─────
@@ -51,18 +51,18 @@ export function useStatus(
     return !state.lastBackup || state.lastBackup < isoDate(addDays(parseIso(today), -28))
   })()
 
-  // ───── Wochenrückblick: sonntags als Karte oben in der Woche (für die Woche, die heute endet) ─────
-  const isSunday = parseIso(today).getDay() === 0
-  const cardMonday = defaultReviewMonday(today)
+  // ───── Wochenrückblick: Freitagabend (ab 18 Uhr) und samstags als Karte oben in der Woche (für die Sa–Fr-Woche, die endet) ─────
+  const cardDue = reviewCardDue(today, hour)
+  const cardWeek = defaultReviewWeek(today, hour)
   const cardReview = useMemo(
-    () => (isSunday && !onboarding ? weekReview(state, weekDays(parseIso(cardMonday)), today) : null),
+    () => (cardDue && !onboarding ? weekReview(state, weekDays(parseIso(cardWeek)), today) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isSunday, onboarding, state, cardMonday, today],
+    [cardDue, onboarding, state, cardWeek, today],
   )
-  const showReviewCard = !!cardReview && cardReview.hasData && !state.reviewDismissed.includes(cardMonday)
+  const showReviewCard = !!cardReview && cardReview.hasData && !state.reviewDismissed.includes(cardWeek)
   const sheetReview = useMemo(
-    () => (reviewMonday ? weekReview(state, weekDays(parseIso(reviewMonday)), today) : null),
-    [reviewMonday, state, today],
+    () => (reviewWeek ? weekReview(state, weekDays(parseIso(reviewWeek)), today) : null),
+    [reviewWeek, state, today],
   )
 
   const urgentNames = new Set(state.pantry.filter((l) => daysUntil(l.expires, today) <= 2).map((l) => l.name))
@@ -76,7 +76,7 @@ export function useStatus(
     listDone,
     justFinished,
     backupDue,
-    cardMonday,
+    cardWeek,
     cardReview,
     showReviewCard,
     sheetReview,

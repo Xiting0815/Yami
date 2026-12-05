@@ -7,15 +7,14 @@ import { Logo } from '../components/Logo'
 export function TopBar({ m }: { m: AppModel }) {
   const { cal, ui, act } = m
   const { tab } = ui
-  const { monday } = cal
+  const { weekStart } = cal
   const tabTitle = tab === 'vorrat' ? 'Vorrat' : tab === 'rezepte' ? 'Rezepte' : tab === 'liste' ? 'Einkauf' : null
 
   const weekNav = (
     <div className="weeknav">
       <button className="icon-btn" onClick={() => act.changeWeek(-1)} aria-label="Vorige Woche"><Icon name="chevronLeft" size={20} /></button>
       <span className="week-label">
-        <b>{weekLabel(monday).split(' · ')[0]}</b>
-        <small>{weekLabel(monday).split(' · ')[1]}</small>
+        <b>{weekLabel(weekStart)}</b>
       </span>
       <button className="icon-btn" onClick={() => act.changeWeek(1)} aria-label="Nächste Woche"><Icon name="chevron" size={20} /></button>
     </div>

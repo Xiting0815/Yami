@@ -14,7 +14,7 @@ import { portionFactor } from './learning'
 import { formatAmount, isBought } from './shopping'
 import { isQtyStaple, isSpice, removalUseEvents } from './staples'
 import { compareShop, shopOrderOf } from './shopSection'
-import { type AppState, type TripState, isoDate, mondayOf, parseIso, shortDate, weekDays } from './store'
+import { type AppState, type TripState, isoDate, parseIso, shortDate, weekDays, weekStartOf } from './store'
 import { householdFeedback } from './sync'
 import { forgottenItems } from './forgot'
 import { type BoughtWhen, type LocalItem, todoSummary } from './haSync'
@@ -38,7 +38,7 @@ export function tripsOf(s: AppState, today: string): Trip[] {
     staple: { memo: s.staples, spices: s.spices, portion, extraUse: removalUseEvents(s.removals), yeast: yeastPreference(s, today) },
     // Frühstück wird am Prep-Tag vorbereitet: dann braucht es die Zutaten; vorbei = schon vorbereitet
     breakfastDay: (d) => {
-      const p = resolvePrepDay(s.prepDays, weekDays(mondayOf(parseIso(d))), today, { preps: s.bfPreps, late: s.prepLate, picks: s.breakfastPicks })
+      const p = resolvePrepDay(s.prepDays, weekDays(weekStartOf(parseIso(d))), today, { preps: s.bfPreps, late: s.prepLate, picks: s.breakfastPicks })
       return p < today ? null : p
     },
     shopDay: s.shopDay,

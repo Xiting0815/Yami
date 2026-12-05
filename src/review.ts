@@ -1,11 +1,11 @@
 /**
- * Wochenrückblick: eine Woche (Mo–So) auf einen Blick – Abwechslung, Ausgaben, Lebensmittel, Highlights, ein Tipp.
+ * Wochenrückblick: eine Planungswoche (Sa–Fr) auf einen Blick – Abwechslung, Ausgaben, Lebensmittel, Highlights, ein Tipp.
  * Reine Berechnung ohne Oberfläche (testbar).
  */
 import { RECIPE_BY_ID } from './data/recipes'
 import { amountValue, boughtOfWeek } from './kitchen'
 import { type Rating, buildModel, dishValue, summarize } from './learning'
-import { type AppState, addDays, isoWeekNumber, mondayOf, parseIso } from './store'
+import { type AppState, addDays, isoDate, parseIso, weekLabel, weekStartOf } from './store'
 import { TYPE_LABEL, type DishType } from './types'
 
 export interface ReviewVariety {
@@ -24,7 +24,8 @@ export interface ReviewWaste {
 
 export interface WeekReview {
   weekKey: string
-  kw: number
+  /** „Sa 28.11. – Fr 4.12.“ */
+  range: string
   /** gibt es überhaupt etwas zu berichten? */
   hasData: boolean
   variety: ReviewVariety
@@ -39,12 +40,23 @@ export interface WeekReview {
   tip: { kind: 'variety' | 'waste' | 'ok' | 'empty'; text: string }
 }
 
-/** Montag der Woche, die der Rückblick „zuletzt“ betrifft: sonntags diese Woche, sonst die vergangene */
-export function defaultReviewMonday(today: string): string {
+/** ab dieser Stunde am Freitag (letzter Tag der Woche) gilt die laufende Woche als „gelaufen“ */
+export const REVIEW_HOUR = 18
+
+/**
+ * Samstag (Wochenschlüssel) der Woche, die der Rückblick „zuletzt“ betrifft: freitags ab 18 Uhr die laufende Woche,
+ * sonst die vergangene (samstags also die gestern beendete).
+ */
+export function defaultReviewWeek(today: string, hour = 0): string {
   const d = parseIso(today)
-  const monday = mondayOf(d)
-  const target = d.getDay() === 0 ? monday : addDays(monday, -7)
-  return `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}-${String(target.getDate()).padStart(2, '0')}`
+  const start = weekStartOf(d)
+  return isoDate(d.getDay() === 5 && hour >= REVIEW_HOUR ? start : addDays(start, -7))
+}
+
+/** Rückblick-Karte zeigen: Freitagabend (ab 18 Uhr) und den ganzen Samstag */
+export const reviewCardDue = (today: string, hour: number) => {
+  const dow = parseIso(today).getDay()
+  return (dow === 5 && hour >= REVIEW_HOUR) || dow === 6
 }
 
 export function weekReview(state: AppState, weekDays: string[], today: string): WeekReview {
@@ -150,7 +162,7 @@ export function weekReview(state: AppState, weekDays: string[], today: string): 
 
   return {
     weekKey,
-    kw: isoWeekNumber(parseIso(weekKey)),
+    range: weekLabel(parseIso(weekKey)),
     hasData,
     variety,
     spending,

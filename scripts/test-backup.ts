@@ -25,7 +25,7 @@ ok(a.defaultServings === 2 && Array.isArray(a.rejects), 'Hülle: fehlende Felder
 
 // Prep-Tage: gültige bleiben, ungültige (Samstag, kaputtes Datum) fliegen raus
 const pd = parseBackup(JSON.stringify({ app: 'yami', version: 1, state: { ...state, prepDays: { '2026-11-16': '2026-11-16', '2026-11-23': '2026-11-28', '2026-11-30': 'x' } } }))
-ok(pd.prepDays['2026-11-16'] === '2026-11-16' && Object.keys(pd.prepDays).length === 1, 'Hülle: prepDays bleiben erhalten, ungültige werden verworfen')
+ok(pd.prepDays['2026-11-14'] === '2026-11-16' && Object.keys(pd.prepDays).length === 1, 'Hülle: prepDays bleiben erhalten (alte Montags-Woche → Samstag davor), ungültige werden verworfen')
 ok(Object.keys(a.prepDays).length === 0, 'Hülle: ohne prepDays leer')
 
 // nackter Stand

@@ -53,7 +53,7 @@ export function ShoppingList(props: Props) {
   const [showCovered, setShowCovered] = useState(false)
   const checkedSet = new Set(checked)
 
-  // leer nur, wenn auch nichts für Sa/So der laufenden Woche fehlt (ab Samstag zeigt die Liste schon die nächste Woche)
+  // leer nur, wenn auch sonst nichts fehlt
   if (planned === 0 && custom.length === 0 && !result.buy.length) {
     return (
       <div className="empty-state">
