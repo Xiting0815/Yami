@@ -56,6 +56,8 @@ export function useUi(days: string[], weekKey: string) {
   const [tapasDay, setTapasDay] = useState<string | null>(null)
   /** Aktionen zum Tapas-Abend (Antippen in der Wochenansicht): Tag, `move` = gleich den Tag zum Verschieben wählen */
   const [tapasSheet, setTapasSheet] = useState<{ day: string; move?: boolean } | null>(null)
+  /** Sheet „Woche vorschlagen“ (Worauf habt ihr Lust?) */
+  const [weekWishOpen, setWeekWishOpen] = useState(false)
   const [pantryChooser, setPantryChooser] = useState(false)
   const [pantryMode, setPantryMode] = useState(false)
 
@@ -82,6 +84,7 @@ export function useUi(days: string[], weekKey: string) {
     [showPrep, () => setShowPrep(false)],
     [showProfile, () => setShowProfile(false)],
     [reviewWeek !== null, () => setReviewWeek(null)],
+    [weekWishOpen, () => setWeekWishOpen(false)],
     [pantryChooser, () => setPantryChooser(false)],
     [rateDay !== null, () => setRateDay(null)],
     [rateBake !== null, () => setRateBake(null)],
@@ -109,6 +112,7 @@ export function useUi(days: string[], weekKey: string) {
     showProfile, setShowProfile, profileFocus,
     reviewWeek, setReviewWeek,
     actionsDay, setActionsDay,
+    weekWishOpen, setWeekWishOpen,
     pantryChooser, setPantryChooser,
     rateDay, setRateDay,
     rateBake, setRateBake,

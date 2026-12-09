@@ -2,6 +2,7 @@
 import { RECIPES, RECIPE_BY_ID } from '../src/data/recipes'
 import { addDaysIso, insight, lastSeenMap } from '../src/kitchen'
 import type { BakePlan, Recipe, WeekPlan } from '../src/types'
+import { applySuggestion } from '../src/app/actions/plan'
 import { defaultWish, freeDays, suggestWeek, swapDay, wishKindsOf, type SuggestInput, type Suggestion, type WeekWish } from '../src/weekSuggest'
 
 let fails = 0
@@ -197,6 +198,21 @@ function mainProteinIsFish(r: Recipe) { return wishKindsOf(r).includes('fisch') 
   ok(k.kinds.join() === 'fleisch', `deutliches Muster → Art vorgewählt (${k.kinds.join(',')})`)
   const v = defaultWish({ plan, today, cuisineAffinity: {}, kindAffinity: { veggie: 3 } })
   ok(!(v.kinds.length === 1 && v.kinds[0] === 'veggie'), 'nie nur „Veggie“ vorgewählt')
+}
+
+// 12) applySuggestion: schreibt nur noch freie Tage
+{
+  const s = suggestWeek(input({ cuisines: ['it'], kinds: [] }))
+  const tapa = Object.values(RECIPE_BY_ID).find((r) => r.kind === 'tapas' && r.tapas !== 'sauce')!
+  // inzwischen belegt: Tag 2 (Abendessen), Tag 3 (Tapas-Abend); Tag 0 ist vergangen, wenn heute = Tag 1
+  const st = { plan: { [days[2]]: { recipeId: 'rinderrouladen', servings: 2 } } as WeekPlan }
+  const bake: BakePlan = { [days[3]]: [{ recipeId: tapa.id, amount: 1 }] }
+  const r = applySuggestion(st as never, s, 2, bake, days[1])
+  ok(r.plan[days[2]].recipeId === 'rinderrouladen', 'applySuggestion überschreibt keinen belegten Tag')
+  ok(!r.plan[days[3]] && !r.plan[days[0]], 'kein Eintrag auf Tapas-Abend und vergangenem Tag')
+  ok(r.written.join() === [days[1], days[4], days[5], days[6]].join(), `written = nur freie Tage (${r.written.join(',')})`)
+  ok(r.written.every((d) => r.plan[d].recipeId === s.days.find((x) => x.day === d)!.recipeId && r.plan[d].servings === 2), 'Einträge entsprechen dem Vorschlag, mit Portionen')
+  ok(!st.plan[days[1]], 'Eingabe-Plan bleibt unverändert')
 }
 
 if (fails) { console.error(`${fails} Test(s) fehlgeschlagen`); process.exit(1) }

@@ -54,6 +54,8 @@ interface Props {
   onTapas?: (day: string) => void
   /** Nachfrage „Gebacken?“ und sanfter Backvorschlag */
   bakeSlot?: ReactNode
+  /** „✨ Woche vorschlagen“ (nur wenn freie Abende da sind) und Karte „Neue Woche“ */
+  suggestSlot?: ReactNode
   /** Warnung unter einem Tag („⚠️ Es fehlt: Sahne“, Hinweis nach automatischem Verschieben) */
   dayAlert?: (day: string) => ReactNode
 }
@@ -74,7 +76,7 @@ export function NoticeRow({ notice }: { notice: Notice }) {
 }
 
 export function WeekView(props: Props) {
-  const { days, plan, today, total, prices, notice, reviewSlot, startSlot, hideDays, onSwipeDay, onOpen, onMore, onShop, breakfastSlot, ratingSlot, planBy, syncSlot, bakes = {}, onBake, onTapas, bakeSlot, dayAlert } = props
+  const { days, plan, today, total, prices, notice, reviewSlot, startSlot, hideDays, onSwipeDay, onOpen, onMore, onShop, breakfastSlot, ratingSlot, planBy, syncSlot, bakes = {}, onBake, onTapas, bakeSlot, dayAlert, suggestSlot } = props
   // ein Grillabend oder Tapas-Abend (im Backplan) zählt als Abendessen des Tages
   const planned = days.filter((d) => plan[d] || eveningOn(bakes, d)).length
   // nur der nächste freie Tag bekommt die Akzentfarbe – die übrigen leeren Tage bleiben ruhig
@@ -98,6 +100,8 @@ export function WeekView(props: Props) {
           )}
         </div>
       )}
+
+      {suggestSlot}
 
       {syncSlot}
 

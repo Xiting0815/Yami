@@ -16,8 +16,10 @@ import { pendingSatiety, prepRatingKey } from '../../breakfastPrep'
 import { ReviewCard } from '../../components/ReviewCard'
 import { StartCard, type StartStep } from '../../components/StartCard'
 import { type Notice, WeekView } from '../../components/WeekView'
+import { Icon } from '../../components/Icon'
 import { DayAlert } from '../../components/DayAlert'
 import { activeShifts, standInsOf, warningsOf } from '../../shortage'
+import { freeDays } from '../../weekSuggest'
 import { dayRangeText } from '../dates'
 import type { AppModel } from '../useAppModel'
 
@@ -111,6 +113,19 @@ export function WeekTab({ m }: { m: AppModel }) {
     [warnings],
   )
   const shifts = activeShifts(state, today)
+  // Wochenvorschlag: nur sichtbar, wenn die gezeigte Woche freie Abende hat; samstags bei leerer neuer Woche als Karte
+  const free = freeDays(state.plan, state.bakePlan, days, today).length
+  const newWeek = !onboarding && today === days[0] && free >= 4
+  const suggestSlot =
+    free === 0 || (onboarding && plannedCount === 0) ? undefined : newWeek ? (
+      <button className="notice week-suggest-card" onClick={() => ui.setWeekWishOpen(true)}>
+        <span className="notice-icon">✨</span>
+        <span className="notice-text"><b>Neue Woche</b> – vorschlagen lassen?</span>
+        <Icon name="chevron" size={18} />
+      </button>
+    ) : (
+      <button className="btn ghost week-suggest" onClick={() => ui.setWeekWishOpen(true)}>✨ Woche vorschlagen</button>
+    )
 
   return (
     <WeekView
@@ -134,6 +149,7 @@ export function WeekTab({ m }: { m: AppModel }) {
           />
         )
       }
+      suggestSlot={suggestSlot}
       bakes={state.bakePlan}
       onBake={(day, recipeId) => ui.setBakeSheet({ day, recipeId })}
       onTapas={(day) => ui.setTapasSheet({ day })}

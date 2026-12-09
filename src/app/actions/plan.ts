@@ -1,10 +1,12 @@
-import { finishable, isBake, isTapa, type PlanEntry, type Recipe } from '../../types'
+import { type BakePlan, finishable, isBake, isTapa, type PlanEntry, type Recipe, type WeekPlan } from '../../types'
+import { type Suggestion, type WeekWish, freeDays } from '../../weekSuggest'
+import { WISH_LOG_MAX, SWAPS_MAX } from '../../syncLocal'
 import { bbqMeal, doneWord, eveningOn } from '../../bbq'
 import { tapasMeal } from '../../tapas'
 import { RECIPE_BY_ID } from '../../data/recipes'
 import { type PortionFeedback, type Rating, MOVES_MAX, addReject, dropDish, moveDish, portionFactor, rekeyDish, setDishValue } from '../../learning'
 import { cookTarget, futureDuplicate } from '../../cookDone'
-import { addDays, isoDate, parseIso, weekStartOf, weekdayName } from '../../store'
+import { addDays, isoDate, parseIso, weekKeyOf, weekStartOf, weekdayName } from '../../store'
 import { cookBasic, cookDue, cookNow, uncook } from '../../kitchen'
 import { householdFeedback } from '../../sync'
 import { yieldText } from '../../bake'
@@ -56,6 +58,22 @@ export function movedDinner<S extends Pick<AppState, 'plan' | 'ratings' | 'porti
     .concat(dismissed.has(from) ? [to] : [], b && dismissed.has(to) ? [from] : [])
   const moves = [...(s.moves ?? []), { date: today, recipeId: a.recipeId, from, to }].slice(-MOVES_MAX)
   return { ...s, plan, ratings, portionFeedback, ratingDismissed, moves }
+}
+
+/**
+ * Wochenvorschlag übernehmen: schreibt nur Tage, die jetzt noch frei sind (kein Abendessen, kein Tapas-/Grillabend,
+ * nicht vergangen) – was zwischen Vorschau und „Übernehmen“ belegt wurde, bleibt unberührt.
+ */
+export function applySuggestion(state: Pick<AppState, 'plan'>, s: Suggestion, servings: number, bakePlan: BakePlan, today: string): { plan: WeekPlan; written: string[] } {
+  const free = new Set(freeDays(state.plan, bakePlan, s.days.map((d) => d.day), today))
+  const plan: WeekPlan = { ...state.plan }
+  const written: string[] = []
+  for (const d of s.days) {
+    if (!free.has(d.day) || !RECIPE_BY_ID[d.recipeId]) continue
+    plan[d.day] = { recipeId: d.recipeId, servings }
+    written.push(d.day)
+  }
+  return { plan, written }
 }
 
 /** Zieltag für „↔ Verschieben/Tauschen“ */
@@ -314,5 +332,27 @@ export function planActions({ state, setState, cal, ui, flash, setToast, snapsho
     setState((s) => ({ ...s, ratingDismissed: [...s.ratingDismissed, day].slice(-60) }))
   }
 
-  return { undoSyncNotice, dismissSyncNotice, setEntry, moveDinner, startSwipe, startPantrySwipe, take, planOn, reject, removeEntry, changeWeek, uncookDay, recookDay, rate, setRating, setPortionFeedback, finishCooking, finishBasic, setBakeRating, dismissRating }
+  /** Wochenvorschlag übernehmen: ein Zustandswechsel, ein Rückgängig; die Wünsche der Woche gehen ins Lernen (`wishLog`) */
+  function applyWeekSuggestion(s: Suggestion, wish: WeekWish) {
+    const { written } = applySuggestion(state, s, state.defaultServings, state.bakePlan, today)
+    if (!written.length) {
+      flash('Kein Tag mehr frei – nichts geplant')
+      return
+    }
+    const snap = snapshot()
+    const week = weekKeyOf(written[0])
+    setState((cur) => {
+      const r = applySuggestion(cur, s, cur.defaultServings, cur.bakePlan, today)
+      const wishLog = [...cur.wishLog.filter((e) => e.week !== week), { week, wish }].slice(-WISH_LOG_MAX)
+      return { ...cur, plan: r.plan, wishLog }
+    })
+    flash(`Woche geplant (${written.length} ${written.length === 1 ? 'Abend' : 'Abende'})`, snap)
+  }
+
+  /** 🔄 im Wochenvorschlag: leichtes „passt nicht“-Signal für das getauschte Gericht */
+  function logSwap(day: string, id: string) {
+    setState((s) => (s.swaps.some((x) => x.day === day && x.id === id) ? s : { ...s, swaps: [...s.swaps, { day, id }].slice(-SWAPS_MAX) }))
+  }
+
+  return { applyWeekSuggestion, logSwap, undoSyncNotice, dismissSyncNotice, setEntry, moveDinner, startSwipe, startPantrySwipe, take, planOn, reject, removeEntry, changeWeek, uncookDay, recookDay, rate, setRating, setPortionFeedback, finishCooking, finishBasic, setBakeRating, dismissRating }
 }

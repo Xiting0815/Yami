@@ -1056,3 +1056,24 @@ img, svg, video, canvas { max-width: 100%; }
 
 .appearance { margin: 12px 0 8px; }
 .appearance h3 { margin: 0 0 8px; }
+
+/* Wochenvorschlag */
+.week-suggest { align-self: flex-start; }
+.week-suggest-card .notice-icon { font-size: 18px; }
+.sheet.ww { max-height: 92dvh; }
+.ww-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 14px 0 18px; }
+.ww-head h2 { margin: 0; font-size: 21px; line-height: 1.2; }
+.ww-body { padding: 4px 18px 20px; }
+.ww-body h3 { margin: 16px 0 8px; font-size: 15px; }
+.ww-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ww-chips .chip { min-height: var(--tap); }
+.ww-note { margin: 10px 0 0; padding: 8px 12px; border-radius: var(--r-sm); background: var(--surface-2); font-size: 13.5px; }
+.ww-list { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ww-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ww-day { width: 34px; flex-shrink: 0; display: flex; flex-direction: column; font-size: 12px; color: var(--muted); }
+.ww-day b { color: var(--text); font-size: 14px; }
+.ww-row .thumb { width: 52px; height: 52px; }
+.ww-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ww-text b { font-size: 14.5px; line-height: 1.25; overflow-wrap: anywhere; }
+.ww-text small { color: var(--muted); font-size: 12.5px; }
+.ww-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }

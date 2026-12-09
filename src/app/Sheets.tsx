@@ -2,8 +2,9 @@ import { RECIPE_BY_ID } from '../data/recipes'
 import { forgottenItems } from '../forgot'
 import { learnedPrepWeekday } from '../breakfast'
 import { findPrep, preppedKeep, preppedText } from '../breakfastPrep'
-import { dishValue, pantryWishes, portionNote, satietyNote, summarize } from '../learning'
+import { dishValue, householdPreference, pantryWishes, wishAffinity, portionNote, satietyNote, summarize } from '../learning'
 import { moveTargets } from './actions/plan'
+import { defaultWish } from '../weekSuggest'
 import { cookTarget } from '../cookDone'
 import { bakesOn } from '../bakePlan'
 import { dinnerToReplace, doneWord } from '../bbq'
@@ -25,6 +26,7 @@ import { lazyNamed } from './lazy'
 // selten gebraucht → erst beim Öffnen laden (schnellerer Start)
 const TapasCook = lazyNamed(() => import('../components/TapasCook').then((m) => m.TapasCook))
 const PantryDaySheet = lazyNamed(() => import('../components/PantryDaySheet').then((m) => m.PantryDaySheet))
+const WeekWishSheet = lazyNamed(() => import('../components/WeekWishSheet').then((m) => m.WeekWishSheet))
 const PrepSheet = lazyNamed(() => import('../components/PrepSheet').then((m) => m.PrepSheet))
 const SettingsSheet = lazyNamed(() => import('../components/SettingsSheet').then((m) => m.SettingsSheet))
 const RecipeEditor = lazyNamed(() => import('../components/RecipeEditor').then((m) => m.RecipeEditor))
@@ -174,6 +176,33 @@ export function Sheets({ m }: { m: AppModel }) {
           }}
         />
       )}
+
+      {ui.weekWishOpen && (() => {
+        // Ranking wie beim Wischen (Vorrat, Preis, Saison, gelernte Vorliebe); der Geschmack wird je Wochentag neu gerechnet
+        const score = (r: Parameters<typeof householdPreference>[2], day: string) => {
+          const ins = plan.insights.get(r.id)
+          if (!ins) return 0
+          return ins.score - householdPreference(plan.taste, plan.others, r, ui.swipeDay).score + householdPreference(plan.taste, plan.others, r, day).score
+        }
+        const aff = wishAffinity(plan.taste, state.wishLog)
+        return (
+          <WeekWishSheet
+            days={days}
+            plan={state.plan}
+            bakePlan={state.bakePlan}
+            today={today}
+            pantry={state.pantry}
+            score={score}
+            initial={defaultWish({ plan: state.plan, today, cuisineAffinity: aff.cuisine, kindAffinity: aff.kind })}
+            onClose={() => ui.setWeekWishOpen(false)}
+            onApply={(sug, wish) => {
+              ui.setWeekWishOpen(false)
+              act.applyWeekSuggestion(sug, wish)
+            }}
+            onSwap={act.logSwap}
+          />
+        )
+      })()}
 
       {ui.bakeSheet && (() => {
         const { day, recipeId, move } = ui.bakeSheet
