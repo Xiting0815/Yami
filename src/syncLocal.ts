@@ -3,6 +3,7 @@
  * Bewusst ohne Import aus store.ts, damit store.ts das hier beim Laden prüfen kann.
  */
 import type { PortionFeedback, Rating, RejectEvent } from './learning'
+import type { WeekWish } from './weekSuggest'
 
 /** Metadaten eines geteilten Eintrags: Zeitpunkt der letzten Änderung, wer, (Plan) wer das Gericht ausgesucht hat */
 export interface ItemMeta {
@@ -31,6 +32,52 @@ export interface PersonSignals {
   bfRatings: Record<string, Rating>
   /** Frühstück: „bis mittags satt?“ −1 zu wenig · 0 passt · 1 zu viel, Schlüssel `Prep-Tag:Rezept-Id` */
   bfSatiety: Record<string, PortionFeedback>
+  /** Wochenvorschlag: gewählte Wünsche je Woche (Schlüssel = Samstag der Woche) */
+  wishLog: WishEntry[]
+  /** Wochenvorschlag: getauschte Vorschläge (Tag + Gericht) */
+  swaps: SwapEntry[]
+}
+
+export interface WishEntry {
+  week: string
+  wish: WeekWish
+}
+export interface SwapEntry {
+  day: string
+  id: string
+}
+export const WISH_LOG_MAX = 26
+export const SWAPS_MAX = 60
+const WISH_CUISINE_IDS = ['de', 'it', 'as', 'gr', 'us', 'es']
+const WISH_KIND_IDS = ['fleisch', 'fisch', 'suppe', 'pasta', 'auflauf', 'veggie']
+
+/** Wunsch-Verlauf prüfen: kaputte Einträge fallen weg, je Woche nur der letzte, höchstens 26 */
+export function sanitizeWishLog(x: unknown): WishEntry[] {
+  if (!Array.isArray(x)) return []
+  const byWeek = new Map<string, WishEntry>()
+  for (const e of x) {
+    if (!obj(e) || typeof e.week !== 'string' || !ISO.test(e.week) || !obj(e.wish)) continue
+    const w = e.wish
+    const cuisines = (Array.isArray(w.cuisines) ? w.cuisines : []).filter((c): c is WeekWish['cuisines'][number] => WISH_CUISINE_IDS.includes(c as string))
+    const kinds = (Array.isArray(w.kinds) ? w.kinds : []).filter((k): k is WeekWish['kinds'][number] => WISH_KIND_IDS.includes(k as string))
+    byWeek.set(e.week, { week: e.week, wish: { cuisines: [...new Set(cuisines)], kinds: [...new Set(kinds)] } })
+  }
+  return [...byWeek.values()].sort((a, b) => a.week.localeCompare(b.week)).slice(-WISH_LOG_MAX)
+}
+
+/** Tausch-Verlauf prüfen: ohne Doppelte, höchstens 60 */
+export function sanitizeSwaps(x: unknown): SwapEntry[] {
+  if (!Array.isArray(x)) return []
+  const seen = new Set<string>()
+  const out: SwapEntry[] = []
+  for (const e of x) {
+    if (!obj(e) || typeof e.day !== 'string' || !ISO.test(e.day) || typeof e.id !== 'string' || !e.id) continue
+    const k = `${e.day}|${e.id}`
+    if (seen.has(k)) continue
+    seen.add(k)
+    out.push({ day: e.day, id: e.id })
+  }
+  return out.sort((a, b) => a.day.localeCompare(b.day)).slice(-SWAPS_MAX)
 }
 
 /** Hinweis „Lisa hat Montag geändert: Gulasch → Lasagne · Rückgängig“ */
@@ -86,7 +133,7 @@ export function sanitizePerson(x: unknown): PersonSignals {
   if (obj(p.bfRatings)) for (const [k, v] of Object.entries(p.bfRatings)) if (/^\d{4}-\d{2}-\d{2}:.+/.test(k) && isRating(v)) bfRatings[k] = v
   const bfSatiety: Record<string, PortionFeedback> = {}
   if (obj(p.bfSatiety)) for (const [k, v] of Object.entries(p.bfSatiety)) if (/^\d{4}-\d{2}-\d{2}:.+/.test(k) && (v === -1 || v === 0 || v === 1)) bfSatiety[k] = v
-  return { ratings, rejects, portionFeedback, bakeRatings, baked, bfRatings, bfSatiety }
+  return { ratings, rejects, portionFeedback, bakeRatings, baked, bfRatings, bfSatiety, wishLog: sanitizeWishLog(p.wishLog), swaps: sanitizeSwaps(p.swaps) }
 }
 
 /** gespeicherten Sync-Zustand prüfen (kaputte Teile fallen weg, nie Absturz) */

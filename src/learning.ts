@@ -21,6 +21,8 @@
  * Verschieben/Tauschen (Woche „↔ Verschieben“) ist KEIN negatives Signal – das Gericht wurde ja gewählt. Gelernt wird nur:
  *   der neue Tag zählt fürs Zeit-Muster (aufwendig → Wochenende geschoben lehrt „aufwendig am Wochenende“), und wer
  *   dasselbe Gericht innerhalb von 14 Tagen MEHRMALS nach hinten schiebt, hat wohl wenig Lust darauf: ab dem 2. Mal je −0,2.
+ * Wochenvorschlag („Worauf habt ihr Lust?“): Tausch eines Vorschlags −0,3 aufs Gericht (schwächer als Wegwischen) ·
+ *   gewählter Küchen-/Art-Chip +0,2 aufs passende Muster (`cuisine:it` …). `wishAffinity` liefert daraus die Vorbelegung der Chips.
  * Bewertung und Portions-Rückmeldung gehören zum GERICHT: Schlüssel `Tag:Rezept-Id` (ältere Stände nur `Tag` → beim Laden
  *   dem dort geplanten Gericht zugeordnet, siehe `rekeyDish`). So ordnen Tauschen und Familien-Abgleich nichts falsch zu.
  *
@@ -38,9 +40,11 @@ import { CATALOG } from './data/catalog'
 import { RECIPE_BY_ID } from './data/recipes'
 import { interchangeable } from './data/substitutes'
 import { gramsOf } from './data/nutrition-calc'
+import type { WishKind } from './weekSuggest'
 import { type WastedItem, canonical, daysUntil, needsOf } from './kitchen'
 import { isWorkday, isoDate, parseIso, weekStartOf } from './store'
-import { BBQ_GROUP_LABEL, BREAKFAST_LABEL, CUISINE_LABEL, KIND_LABEL, SALAT_GROUP_LABEL, TAPAS_GROUP_LABEL, TYPE_LABEL, type BakePlan, type BasicKind, type BbqGroup, type Recipe, type SalatGroup, type TapasGroup, type WeekPlan } from './types'
+import type { AppState } from './store'
+import { BBQ_GROUP_LABEL, BREAKFAST_LABEL, CUISINE_LABEL, KIND_LABEL, SALAT_GROUP_LABEL, TAPAS_GROUP_LABEL, TYPE_LABEL, type BakePlan, type BasicKind, type BbqGroup, type Cuisine, type Recipe, type SalatGroup, type TapasGroup, type WeekPlan } from './types'
 
 export type Rating = 'up' | 'again' | 'down'
 
@@ -131,7 +135,7 @@ export function addReject(rejects: RejectEvent[], id: string, date: string): Rej
 }
 
 const HALF_LIFE = 60
-const W = { waste: -0.3, take: 1, reject: -0.4, cooked: 0.8, skipped: -1, up: 2, again: 2.5, down: -3, eaten: 0.3, postponed: -0.2 }
+const W = { waste: -0.3, take: 1, reject: -0.4, cooked: 0.8, skipped: -1, up: 2, again: 2.5, down: -3, eaten: 0.3, postponed: -0.2, swap: -0.3, chip: 0.2 }
 /** „mehrmals nach hinten geschoben“: zählt, wenn dasselbe Gericht innerhalb so vieler Tage schon einmal nach hinten kam */
 const POSTPONE_WINDOW = 14
 /** Frühstück: Sättigung „bis mittags satt?“ (−1 zu wenig · 0 passt · 1 zu viel) als Signal fürs Rezept */
@@ -302,6 +306,10 @@ export interface TasteInput {
   bfSatiety?: Record<string, PortionFeedback>
   /** Abendessen von Hand verschoben (mehrmals nach hinten → leichtes Minus) */
   moves?: MoveEvent[]
+  /** Wochenvorschlag: getauschte Vorschläge (−0,3 aufs Gericht) */
+  swaps?: { day: string; id: string }[]
+  /** Wochenvorschlag: gewählte Chips je Woche (+0,2 aufs Küchen-/Art-Muster) */
+  wishLog?: AppState['wishLog']
 }
 
 /** Ruheabstand-Signale (nur Abendessen): weggewischt verlängert, 🔁/👍 verkürzt; Kochen allein ändert nichts (sonst Dauerschleife) */
@@ -369,6 +377,14 @@ export function buildModel(inp: TasteInput): TasteModel {
   back.forEach((x, i) => {
     if (back.slice(0, i).some((y) => y.recipeId === x.recipeId && -daysUntil(y.date, x.date) <= POSTPONE_WINDOW)) add(x.recipeId, x.date, W.postponed, x.to)
   })
+  // Wochenvorschlag: Tausch = leichtes Minus (schwächer als Wegwischen), gewählte Chips = leichtes Plus aufs Muster
+  for (const x of inp.swaps ?? []) add(x.id, x.day, W.swap, x.day)
+  for (const { week, wish } of inp.wishLog ?? []) {
+    if (inp.since && week < inp.since) continue
+    const decay = decayOf(week)
+    const feats = [...wish.cuisines.map((c) => `cuisine:${c}`), ...wish.kinds.flatMap((k) => KIND_FEATURES[k])]
+    for (const f of feats) bumpAcc(m.feature, f, W.chip * decay, decay)
+  }
   // Frühstück: pro Woche gewählt (nicht 5× pro Tag zählen)
   for (const [week, ids] of Object.entries(inp.breakfastPicks)) for (const id of ids ?? []) add(id, week, W.take)
   // Selbst angelegt: ein eigenes Rezept zeigt, was man gern isst
@@ -415,6 +431,82 @@ export function buildModel(inp: TasteInput): TasteModel {
 }
 
 const aff = (a: Acc | undefined, prior: number) => (a ? a.sum / (a.n + prior) : 0)
+
+/** Muster, die zu einem Art-Chip des Wochenvorschlags passen */
+const KIND_FEATURES: Record<WishKind, string[]> = {
+  fleisch: ['protein:Hackfleisch', 'protein:Schwein', 'protein:Rind', 'protein:Geflügel', 'protein:Kaninchen', 'protein:Fleisch'],
+  fisch: ['protein:Fisch'],
+  suppe: ['type:suppe', 'type:eintopf'],
+  pasta: ['type:pasta'],
+  auflauf: ['type:auflauf'],
+  veggie: ['protein:vegetarisch'],
+}
+const WISH_CUISINE_KEYS = ['de', 'it', 'as', 'gr', 'us', 'es'] as const
+/** Gewicht eines früher gewählten Chips in der Vorbelegung (Skala wie Vorliebe: 3 = ganz oben) */
+const CHIP_WEIGHT = 0.6
+/** Chips verlieren je Woche Gewicht (Halbwertszeit ≈ 8 Wochen, wie die übrigen Signale) */
+const CHIP_HALF_LIFE_WEEKS = 8.5
+
+/**
+ * Vorbelegung der Wunsch-Chips: Vorliebe je Küche und Art (Skala etwa −3…+3; `defaultWish` wählt Küchen ab 1 und
+ * Arten ab 1,5 vor). Aus den gelernten Mustern (Küche, Hauptzutat, Gerichtart), abzüglich des Durchschnitts aller
+ * Küchen bzw. Arten (alles Gewählte zählt +1, sonst läge „Fleisch“ immer vorn), plus früher gewählte Chips
+ * (abklingend, die neueste Woche zählt voll).
+ */
+export function wishAffinity(m: TasteModel, log: AppState['wishLog']): { cuisine: Partial<Record<Cuisine, number>>; kind: Partial<Record<WishKind, number>> } {
+  const clamp = (x: number) => Math.max(-3, Math.min(3, x))
+  const newest = log.reduce((mx, e) => (e.week > mx ? e.week : mx), '')
+  const chips = (pick: (w: AppState['wishLog'][number]['wish']) => string[]) => {
+    const out = new Map<string, number>()
+    for (const e of log) {
+      const weeksAgo = Math.max(0, -daysUntil(e.week, newest) / 7)
+      const d = Math.pow(0.5, weeksAgo / CHIP_HALF_LIFE_WEEKS)
+      for (const k of pick(e.wish)) out.set(k, (out.get(k) ?? 0) + d)
+    }
+    return out
+  }
+  const combine = (keys: string[]): Acc | undefined => {
+    const accs = keys.map((k) => m.feature.get(k)).filter((a): a is Acc => !!a)
+    return accs.length ? { sum: accs.reduce((s, a) => s + a.sum, 0), n: accs.reduce((s, a) => s + a.n, 0) } : undefined
+  }
+  const center = (raw: Record<string, number>, extra: Map<string, number>) => {
+    const keys = Object.keys(raw)
+    const mean = keys.reduce((s, k) => s + raw[k], 0) / keys.length
+    return Object.fromEntries(keys.map((k) => [k, clamp(raw[k] - mean + CHIP_WEIGHT * (extra.get(k) ?? 0))]))
+  }
+  const cuisine = center(
+    Object.fromEntries(WISH_CUISINE_KEYS.map((c) => [c, 3 * aff(m.feature.get(`cuisine:${c}`), PRIOR_FEATURE)])),
+    chips((w) => w.cuisines),
+  ) as Partial<Record<Cuisine, number>>
+  const kindKeys = Object.keys(KIND_FEATURES) as WishKind[]
+  const kind = center(
+    Object.fromEntries(kindKeys.map((k) => [k, 3 * aff(combine(KIND_FEATURES[k]), PRIOR_FEATURE)])),
+    chips((w) => w.kinds),
+  ) as Partial<Record<WishKind, number>>
+  return { cuisine, kind }
+}
+
+/** So viele Tage ohne Gericht einer Küche ergeben den vollen Rotationsbonus */
+export const ROTATION_FULL_DAYS = 14
+/**
+ * Rotation: Bonus 0…3 je Küche nach den Tagen seit dem letzten geplanten Gericht (ab 14 Tagen 3; nie geplant = 3;
+ * heute oder in Zukunft geplant = 0). Fließt als kleiner Bonus in die Reihenfolge des Wischstapels.
+ */
+export function cuisineRotation(plan: WeekPlan, today: string): Partial<Record<Cuisine, number>> {
+  const last: Partial<Record<Cuisine, string>> = {}
+  for (const [day, e] of Object.entries(plan)) {
+    if (!e || e.status === 'skipped') continue
+    const c = RECIPE_BY_ID[e.recipeId]?.cuisine
+    if (c && (!last[c] || day > last[c]!)) last[c] = day
+  }
+  return Object.fromEntries(
+    WISH_CUISINE_KEYS.map((c) => {
+      const l = last[c]
+      const days = l ? Math.max(0, -daysUntil(l, today)) : ROTATION_FULL_DAYS
+      return [c, Math.min(3, (3 * days) / ROTATION_FULL_DAYS)]
+    }),
+  ) as Partial<Record<Cuisine, number>>
+}
 
 export interface Preference {
   /** Beitrag zur Sortierung */

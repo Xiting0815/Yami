@@ -1,6 +1,6 @@
 /** Küchenlogik – Empfehlungen: Bewertung eines Rezepts nach Vorrat, Preis, Saison und Abwechslung. */
 import { festiveWindow, seasonOf } from '../data/season'
-import type { Festive, Recipe, WeekPlan } from '../types'
+import type { Cuisine, Festive, Recipe, WeekPlan } from '../types'
 import { type PantryLot, type PriceOverrides, daysUntil, minIso, productFor, needsOf, recipeCost } from './base'
 import { lotsFor } from './pantry'
 import { subFactor } from '../data/substitutes'
@@ -83,7 +83,12 @@ export interface InsightOptions {
    * hinten (Standard 21), und nach dem Wegwischen ruht es `reject` Tage (abklingend). Ohne Angabe: feste 21 Tage, kein Wegwisch-Ruhen.
    */
   rest?: { repeat: number; reject: number; rejectedAgo?: number }
+  /** Küchen-Rotation (siehe `cuisineRotation` in src/learning.ts): Bonus 0…3 je Küche, wie lange sie nicht dran war */
+  rotation?: Partial<Record<Cuisine, number>>
 }
+
+/** Score-Punkte je Rotationspunkt (volle 3 Punkte ≈ +2,1: klein gegenüber Wiederholung −12 und Vorliebe ±6) */
+export const ROTATION_WEIGHT = 0.7
 
 /** Standard-Ruhezeit nach dem Planen (ohne Gelerntes) */
 export const REPEAT_DAYS = 21
@@ -214,6 +219,8 @@ export function insight(
   // Saison: Gerichte mit Zutaten außerhalb der Saison nach hinten, saisonale leicht nach vorne
   const season = opts.month != null ? seasonOf(recipe, opts.month) : undefined
   const seasonScore = season ? (season.out.length > 0 ? -3 : season.peak.length > 0 ? 1 : 0) : 0
+  // Küchen-Rotation: lange nicht dran → kleiner Bonus
+  const rotationScore = isBreakfast ? 0 : (opts.rotation?.[recipe.cuisine] ?? 0) * ROTATION_WEIGHT
   const festive = festiveOf(recipe, opts.day ?? today)
   // im Fenster: der Preis des Festessens zählt nur noch halb – es kommt nach vorn, ohne den Stapel zu dominieren
   const festiveScore = festive ? (festive.active ? FESTIVE_BOOST + buyCost * 0.18 : -FESTIVE_PENALTY) : 0
@@ -235,7 +242,8 @@ export function insight(
     (isBreakfast ? 0 : vegPenalty(recipe, weekRecipes)) -
     wastePenalty -
     freshPenalty +
-    longBonus
+    longBonus +
+    rotationScore
   const cost = recipeCost(recipe, servings, overrides)
   return { season, festive, fromPantry, urgent, substitutes, needCount: needs.length, haveCount, pantryShare, modeScore, buyCost, cost, perPortion: cost / servings, lastSeenDays, waste, wasteEuro, stale, longLasting, score }
 }

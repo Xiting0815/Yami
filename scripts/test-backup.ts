@@ -46,6 +46,19 @@ try {
   ok(e instanceof Error && /[äöüß]|Datei/.test(e.message), 'Fehlermeldung ist deutsch')
 }
 
+// Wochenvorschlag: alte Sicherung ohne wishLog/swaps lädt mit Startwerten; kaputte Einträge fallen weg
+ok(Array.isArray(a.wishLog) && a.wishLog.length === 0 && Array.isArray(a.swaps) && a.swaps.length === 0, 'Hülle: alte Sicherung ohne Wochenvorschlag-Felder bekommt leere Listen')
+{
+  const w = sanitize({
+    wishLog: [null, { week: 'x', wish: {} }, { week: '2026-11-14', wish: { cuisines: ['it', 'xx'], kinds: ['pasta', 'kaputt'] } }],
+    swaps: [null, { day: '2026-11-16', id: rid }, { day: '2026-11-16', id: rid }, { day: 'x', id: rid }],
+  })
+  ok(w.wishLog.length === 1 && w.wishLog[0].wish.cuisines.join() === 'it' && w.wishLog[0].wish.kinds.join() === 'pasta', 'Wunsch-Verlauf: kaputte Einträge/Werte verworfen')
+  ok(w.swaps.length === 1, 'Tausch-Verlauf: kaputte und doppelte Einträge verworfen')
+  const many = sanitize({ wishLog: Array.from({ length: 40 }, (_, i) => ({ week: `2026-01-${String(i % 28 + 1).padStart(2, '0')}`, wish: { cuisines: [], kinds: [] } })).concat(Array.from({ length: 30 }, (_, i) => ({ week: `2027-01-${String(i + 1).padStart(2, '0')}`, wish: { cuisines: [], kinds: [] } }))) })
+  ok(many.wishLog.length <= 26, 'Wunsch-Verlauf: höchstens 26')
+}
+
 // sanitize: null-Felder und unbekannte Rezepte
 const s = sanitize({ plan: null, breakfast: { '2026-11-16': { recipeId: 'gibt-es-nicht', servings: 1 } }, lastBackup: 'kaputt' })
 ok(Object.keys(s.plan).length === 0, 'plan: null wird verworfen (leerer Plan)')

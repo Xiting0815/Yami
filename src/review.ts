@@ -142,6 +142,8 @@ export function weekReview(state: AppState, weekDays: string[], today: string): 
     bfRatings: state.bfRatings,
     bfSatiety: state.bfSatiety,
     moves: state.moves,
+    swaps: state.swaps,
+    wishLog: state.wishLog,
   })
   const learned = summarize(model).liked.slice(0, 2).map((l) => l.label)
 

@@ -24,7 +24,8 @@
  *   prices, staples, spices, pantryRequests, storePrefs (gelernte Lagerung Fleisch/Fisch, stor:<Produkt bzw. @Gruppe>), trips (Einkäufe: Freigabe + „Habe ich“-Antworten), shopDay (Einkaufstag), shopOrder (Abschnitts-Reihenfolge),
  *   removals (gelöschte Vorratsposten mit Grund → „oft vergessen“ haushaltsweit, rm:<Posten-Id>), shifts (automatische
  *   Verschiebungen, weil etwas fehlt, shift:<Id> – so verschiebt kein anderes Gerät dasselbe Gericht noch einmal).
- * PRO PERSON veröffentlicht (person:<Name>): ratings, rejects, portionFeedback, bakeRatings, baked, bfRatings, bfSatiety
+ * PRO PERSON veröffentlicht (person:<Name>): ratings, rejects, portionFeedback, bakeRatings, baked, bfRatings, bfSatiety,
+ *   wishLog (Wochenvorschlag-Wünsche, wish:<Woche>), swaps (getauschte Vorschläge, swap:<Tag>|<Id>)
  *   (Frühstück: Bewertung/Sättigung nach dem Vorbereiten – zählt nur fürs eigene Profil, nie als Haushalts-Abendessen).
  *   Persönlich bleibt bfPreps (Vorbereitungen; die Portionen selbst liegen als Posten im geteilten Vorrat).
  * PERSÖNLICH (nie geteilt): breakfast, breakfastPicks, prepDays, prepLate,
@@ -140,7 +141,7 @@ const split2 = (s: string): [string, string] => {
   const i = s.indexOf('|')
   return [s.slice(0, i), s.slice(i + 1)]
 }
-const PERSON_KINDS = new Set(['rating', 'reject', 'pf', 'bake', 'baked', 'bfr', 'bfs'])
+const PERSON_KINDS = new Set(['rating', 'reject', 'pf', 'bake', 'baked', 'bfr', 'bfs', 'wish', 'swap'])
 const DOC_OF: Record<string, string> = {
   plan: 'kitchen', bplan: 'kitchen', lot: 'kitchen', bought: 'kitchen', check: 'kitchen', cust: 'kitchen', waste: 'kitchen',
   trip: 'kitchen', ans: 'kitchen', hamt: 'kitchen', rm: 'kitchen', shift: 'kitchen',
@@ -187,6 +188,8 @@ export function extract(s: AppState): Record<string, unknown> {
   for (const b of s.baked) o[`baked:${b.date}|${b.recipeId}`] = 1
   for (const [k, v] of Object.entries(s.bfRatings ?? {})) o[`bfr:${k}`] = v
   for (const [k, v] of Object.entries(s.bfSatiety ?? {})) o[`bfs:${k}`] = v
+  for (const w of s.wishLog ?? []) o[`wish:${w.week}`] = w.wish
+  for (const x of s.swaps ?? []) o[`swap:${x.day}|${x.id}`] = 1
   return o
 }
 
@@ -294,15 +297,17 @@ export function rebuild(s: AppState, live: Record<string, unknown>, kinds: Set<s
   if (kinds.has('baked')) next.baked = p.baked
   if (kinds.has('bfr')) next.bfRatings = p.bfRatings
   if (kinds.has('bfs')) next.bfSatiety = p.bfSatiety
+  if (kinds.has('wish')) next.wishLog = p.wishLog
+  if (kinds.has('swap')) next.swaps = p.swaps
   return next
 }
 
 /** Lernsignale einer Person aus ihren Einträgen */
 export function personFrom(live: Record<string, unknown>): PersonSignals {
-  const raw: Record<string, unknown> = { ratings: {}, portionFeedback: {}, bakeRatings: {}, rejects: [], baked: [], bfRatings: {}, bfSatiety: {} }
+  const raw: Record<string, unknown> = { ratings: {}, portionFeedback: {}, bakeRatings: {}, rejects: [], baked: [], bfRatings: {}, bfSatiety: {}, wishLog: [], swaps: [] }
   const r = raw as {
     ratings: Record<string, unknown>; portionFeedback: Record<string, unknown>; bakeRatings: Record<string, unknown>; rejects: unknown[]; baked: unknown[]
-    bfRatings: Record<string, unknown>; bfSatiety: Record<string, unknown>
+    bfRatings: Record<string, unknown>; bfSatiety: Record<string, unknown>; wishLog: unknown[]; swaps: unknown[]
   }
   for (const [k, v] of Object.entries(live)) {
     const kind = kindOf(k)
@@ -312,6 +317,11 @@ export function personFrom(live: Record<string, unknown>): PersonSignals {
     else if (kind === 'bake') r.bakeRatings[rest] = v
     else if (kind === 'bfr') r.bfRatings[rest] = v
     else if (kind === 'bfs') r.bfSatiety[rest] = v
+    else if (kind === 'wish') r.wishLog.push({ week: rest, wish: v })
+    else if (kind === 'swap') {
+      const [day, id] = split2(rest)
+      r.swaps.push({ day, id })
+    }
     else if (kind === 'reject') {
       const [date, id] = split2(rest)
       r.rejects.push({ id, date })
@@ -733,7 +743,7 @@ export function applyRound(cur: AppState, res: RoundResult): { state: AppState; 
       plan: n.plan, bakePlan: n.bakePlan, pantry: n.pantry, bought: n.bought, checked: n.checked, custom: n.custom, wasted: n.wasted,
       customRecipes: n.customRecipes, customIngredients: n.customIngredients, prices: n.prices, staples: n.staples, spices: n.spices,
       pantryRequests: n.pantryRequests, storePrefs: n.storePrefs, ratings: n.ratings, rejects: n.rejects, portionFeedback: n.portionFeedback, bakeRatings: n.bakeRatings, baked: n.baked,
-      bfRatings: n.bfRatings, bfSatiety: n.bfSatiety,
+      bfRatings: n.bfRatings, bfSatiety: n.bfSatiety, wishLog: n.wishLog, swaps: n.swaps,
       trips: n.trips, shopDay: n.shopDay, shopOrder: n.shopOrder, removals: n.removals, shifts: n.shifts,
       onboarding: cur.onboarding ?? n.onboarding,
       sync,

@@ -1,7 +1,7 @@
 // Logiktest lernende Vorlieben:  npx vite-node scripts/test-learning.ts
 import { BREAKFASTS, RECIPES, RECIPE_BY_ID } from '../src/data/recipes'
 import { addDaysIso } from '../src/kitchen'
-import { addReject, buildModel, hintOk, satietyBonus, satietyIndex, satietyLean, satietyNote, mainProtein, pendingRating, portionFactor, portionNote, preference, summarize, type PortionFeedback, type RejectEvent } from '../src/learning'
+import { addReject, buildModel, hintOk, satietyBonus, satietyIndex, satietyLean, satietyNote, mainProtein, wishAffinity, cuisineRotation, pendingRating, portionFactor, portionNote, preference, summarize, type PortionFeedback, type RejectEvent } from '../src/learning'
 import type { WeekPlan } from '../src/types'
 import { movedDinner, moveTargets, withDinner } from '../src/app/actions/plan'
 import { insight, lastSeenMap } from '../src/kitchen'
@@ -301,6 +301,42 @@ ok(portionNote(1) === undefined && portionNote(1.1) === 'ihr braucht eher etwas 
   ok(preference(liked, k).score > 0, `gekocht & 👍 → Abzug weg, kommt nach vorn (${preference(liked, k).score.toFixed(2)})`)
   const p = RECIPE_BY_ID['kartoffelpuffer']
   ok(preference(liked, p).score > fresh, 'Muster „Süße Hauptgerichte“: auch Kartoffelpuffer rücken etwas nach vorn')
+}
+
+// Wochenvorschlag: Tausch, Chips, Rotation
+{
+  const base = { plan: {} as WeekPlan, breakfast: {}, breakfastPicks: {}, rejects: [] as RejectEvent[], ratings: {} as Record<string, 'up' | 'again' | 'down'>, today }
+  const r = RECIPE_BY_ID['carbonara']
+  const d = addDaysIso(today, -3)
+  const neutral = preference(buildModel(base), r).score
+  const swapped = preference(buildModel({ ...base, swaps: [{ day: d, id: r.id }] }), r).score
+  const rejected = preference(buildModel({ ...base, rejects: [{ id: r.id, date: d }] }), r).score
+  ok(swapped < neutral, `Tausch senkt die Vorliebe leicht (${neutral.toFixed(2)} → ${swapped.toFixed(2)})`)
+  ok(swapped > rejected, `Tausch senkt weniger als Wegwischen (${swapped.toFixed(2)} > ${rejected.toFixed(2)})`)
+
+  const log = (n: number) => Array.from({ length: n }, (_, i) => ({ week: addDaysIso('2026-10-03', i * 7), wish: { cuisines: ['it' as const], kinds: ['pasta' as const] } }))
+  const m0 = buildModel(base)
+  const a0 = wishAffinity(m0, [])
+  const a1 = wishAffinity(buildModel({ ...base, wishLog: log(1) }), log(1))
+  const a3 = wishAffinity(buildModel({ ...base, wishLog: log(3) }), log(3))
+  ok((a0.cuisine.it ?? 0) === 0 && (a0.kind.pasta ?? 0) === 0, 'wishAffinity: ohne Signale alles 0')
+  ok((a1.cuisine.it ?? 0) > 0 && (a3.cuisine.it ?? 0) > (a1.cuisine.it ?? 0), `wishAffinity: mehrfach gewählte Küche steigt (${a1.cuisine.it?.toFixed(2)} → ${a3.cuisine.it?.toFixed(2)})`)
+  ok((a3.kind.pasta ?? 0) > (a1.kind.pasta ?? 0), 'wishAffinity: mehrfach gewählte Art steigt')
+  ok(Object.values({ ...a3.cuisine, ...a3.kind }).every((v) => Math.abs(v as number) <= 3), 'wishAffinity: Skala −3…+3')
+  const older = wishAffinity(buildModel({ ...base, wishLog: log(1) }), [{ week: '2026-10-03', wish: { cuisines: ['it'], kinds: [] } }, { week: '2026-12-26', wish: { cuisines: ['de'], kinds: [] } }])
+  ok((older.cuisine.de ?? 0) > (older.cuisine.it ?? 0), 'wishAffinity: ältere Wünsche klingen ab')
+
+  // Rotation
+  const usId = RECIPES.find((x) => x.cuisine === 'us' && !x.breakfast && !x.basic)!.id
+  const itId = RECIPES.find((x) => x.cuisine === 'it' && !x.breakfast && !x.basic)!.id
+  const rotPlan: WeekPlan = { [addDaysIso(today, -21)]: { recipeId: usId, servings: 2, status: 'cooked' }, [addDaysIso(today, -2)]: { recipeId: itId, servings: 2, status: 'cooked' } }
+  const rot = cuisineRotation(rotPlan, today)
+  ok(rot.us === 3, 'Rotation: Küche seit 3 Wochen nicht geplant → Bonus 3')
+  ok((rot.it ?? 9) < 1, `Rotation: Küche von vor 2 Tagen → kaum Bonus (${rot.it?.toFixed(2)})`)
+  ok(cuisineRotation({}, today).gr === 3, 'Rotation: nie geplant → 3')
+  ok(cuisineRotation({ [addDaysIso(today, 2)]: { recipeId: usId, servings: 2 } }, today).us === 0, 'Rotation: schon geplante Küche → 0')
+  const ins = (c?: Partial<Record<'us', number>>) => insight(RECIPE_BY_ID[usId], 2, [], today, {}, new Map(), 0, [], { rotation: c }).score
+  ok(ins({ us: 3 }) > ins(undefined) && ins({ us: 3 }) - ins(undefined) < 4, 'Rotation: kleiner Score-Bonus im Stapel')
 }
 
 if (fails) { console.error(`${fails} Test(s) fehlgeschlagen`); process.exit(1) }

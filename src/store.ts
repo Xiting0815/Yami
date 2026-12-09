@@ -9,7 +9,7 @@ import {
 } from './types'
 import { STORES, WASTED_MAX, addDaysIso, toBase, uid, type BoughtMap, type PantryLot, type PriceOverrides, type StorePrefs, type WastedItem } from './kitchen'
 import type { MoveEvent, PortionFeedback, Rating, RejectEvent } from './learning'
-import { type SyncLocal, sanitizeSync } from './syncLocal'
+import { type SwapEntry, type SyncLocal, type WishEntry, sanitizeSwaps, sanitizeSync, sanitizeWishLog } from './syncLocal'
 import { type BakeHint, sanitizeBakeHints, sanitizeBakePlan } from './bakePlan'
 import { type Appearance, isAppearance } from './theme'
 import { type BfPrep, sanitizePreps } from './breakfastPrep'
@@ -189,6 +189,10 @@ export interface AppState {
   portionFeedback: Record<string, PortionFeedback>
   /** Abendessen von Hand verschoben/getauscht (nur lokal, fürs Lernen: mehrmals nach hinten → leichtes Minus) */
   moves: MoveEvent[]
+  /** Wochenvorschlag: gewählte Wünsche je Woche (höchstens 26; eigenes Profil, Personen-Dokument `wish:<Woche>`) */
+  wishLog: WishEntry[]
+  /** Wochenvorschlag: getauschte Vorschläge (höchstens 60; eigenes Profil, Personen-Dokument `swap:<Tag>|<Id>`) */
+  swaps: SwapEntry[]
   /** gelernte Vorlieben gelten erst ab diesem Datum (nach „Zurücksetzen“) */
   tasteSince?: string
   /** Start-Checkliste: fehlt = läuft noch, 'done' = erledigt, 'dismissed' = ausgeblendet */
@@ -390,6 +394,8 @@ const INITIAL: AppState = {
   ratingDismissed: [],
   portionFeedback: {},
   moves: [],
+  wishLog: [],
+  swaps: [],
   wasted: [],
   reviewDismissed: [],
   customRecipes: [],
@@ -710,6 +716,8 @@ export function sanitize(parsed: unknown): AppState {
     .filter((x) => !!x && typeof x.recipeId === 'string' && [x.date, x.from, x.to].every((d) => typeof d === 'string' && ISO.test(d)))
     .map((x) => ({ date: x.date, recipeId: x.recipeId, from: x.from, to: x.to }))
     .slice(-100)
+  state.wishLog = sanitizeWishLog(state.wishLog)
+  state.swaps = sanitizeSwaps(state.swaps)
   state.bought = Object.fromEntries(
     Object.entries(state.bought)
       .filter(([, m]) => m && typeof m === 'object' && !Array.isArray(m))

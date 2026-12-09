@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import type { Recipe } from '../types'
 import { RECIPES, RECIPE_BY_ID } from '../data/recipes'
-import { type PersonModel, buildModel, householdPreference, householdRest, portionFactor } from '../learning'
+import { type PersonModel, buildModel, cuisineRotation, householdPreference, householdRest, portionFactor } from '../learning'
 import { householdFeedback } from '../sync'
 import { sharingActive } from '../store'
 import type { AppState } from '../store'
@@ -70,9 +70,13 @@ export function usePlanning(state: AppState, { today, days, weekKey }: Calendar,
         bfRatings: state.bfRatings,
         bfSatiety: state.bfSatiety,
         moves: state.moves,
+        swaps: state.swaps,
+        wishLog: state.wishLog,
       }),
-    [state.plan, state.breakfast, state.breakfastPicks, state.rejects, state.ratings, state.wasted, today, state.tasteSince, state.customRecipes, state.baked, state.snacks, state.bakeRatings, state.bakePlan, state.bfPreps, state.bfRatings, state.bfSatiety, state.moves],
+    [state.plan, state.breakfast, state.breakfastPicks, state.rejects, state.ratings, state.wasted, today, state.tasteSince, state.customRecipes, state.baked, state.snacks, state.bakeRatings, state.bakePlan, state.bfPreps, state.bfRatings, state.bfSatiety, state.moves, state.swaps, state.wishLog],
   )
+  // Küchen-Rotation: lange nicht geplante Küchen bekommen einen kleinen Bonus im Stapel
+  const rotation = useMemo(() => cuisineRotation(state.plan, today), [state.plan, today])
 
   // ───── Familie: Geschmack der anderen Personen (eigene Bewertungen/Wischen, gemeinsamer Plan) ─────
   const household = sharingActive(state.ha) ? state.sync?.household : undefined
@@ -95,6 +99,8 @@ export function usePlanning(state: AppState, { today, days, weekKey }: Calendar,
             baked: p.baked,
             bakeRatings: p.bakeRatings,
             bakePlan: state.bakePlan,
+            swaps: p.swaps,
+            wishLog: p.wishLog,
           }),
         })),
     [household, state.ha?.me, state.plan, state.bakePlan, state.wasted, today, state.tasteSince, state.customRecipes],
@@ -113,13 +119,14 @@ export function usePlanning(state: AppState, { today, days, weekKey }: Calendar,
             day: swipeDay,
             // gelernter Ruheabstand (nach dem Planen / nach dem Wegwischen) statt fester 21 Tage
             rest: householdRest(taste, others, r, today),
+            rotation,
           })
           const pref = householdPreference(taste, others, r, swipeDay)
           // Vorrats-Modus: Vorrat zuerst, gelernte Vorliebe nur als Tie-Breaker (×0,3)
           return [r.id, { ...ins, score: ins.score + pref.score, modeScore: ins.modeScore + pref.score * 0.3, taste: pref.reason }]
         }),
       ),
-    [week.leftovers, week.pantryLeft, pantryMode, today, state.prices, lastSeen, jitter, state.defaultServings, weekRecipes, freshDays, taste, others, swipeDay, swipeMonth, state.customRecipes, state.customIngredients],
+    [week.leftovers, week.pantryLeft, pantryMode, today, state.prices, lastSeen, jitter, state.defaultServings, weekRecipes, freshDays, taste, others, rotation, swipeDay, swipeMonth, state.customRecipes, state.customIngredients],
   )
   const perPortion = useMemo(() => new Map([...insights].map(([id, i]) => [id, i.perPortion])), [insights])
 
