@@ -41,7 +41,7 @@ export const BLOCK_DAYS = 21
 /** Abzug, wenn die Sperre gelockert werden musste */
 const BLOCK_PENALTY = 12
 /** eine Küche gilt als „länger nicht dran“ nach so vielen Tagen */
-export const ROTATION_DAYS = 14
+export const ROTATION_DAYS = 21
 const BONUS_CUISINE = 6
 const BONUS_KIND = 4
 const MALUS_SAME_CUISINE = 5
@@ -136,6 +136,8 @@ interface Pick {
   /** deckte eine noch offene gewählte Küche bzw. Art ab */
   newCuisine: boolean
   newKind?: WishKind
+  /** tatsächlich gelockert: gesperrtes Gericht, Art-Chips bzw. Küchen-Chips nicht getroffen */
+  loosened: { repeat: boolean; kinds: boolean; cuisines: boolean }
 }
 
 /** bestes Gericht für `day`; `remaining` = freie Tage ab hier (inkl.), `tried` = nicht nehmen */
@@ -206,7 +208,13 @@ function pickDay(ctx: Ctx, day: string, remaining: number, tried: Set<string>): 
     }
     if (best) {
       const rk = wishKindsOf(best)
-      return { recipe: best, stage, newCuisine: openC.includes(best.cuisine), newKind: rk.find((k) => openK.includes(k)) }
+      return {
+        recipe: best,
+        stage,
+        newCuisine: openC.includes(best.cuisine),
+        newKind: rk.find((k) => openK.includes(k)),
+        loosened: { repeat: ctx.blocked.has(best.id), kinds: !matchesK(best), cuisines: !matchesC(best) },
+      }
     }
   }
   return undefined
@@ -258,8 +266,14 @@ function stageNote(inp: SuggestInput, stage: Stage, n: number): string {
 
 function collectNotes(inp: SuggestInput, picks: Pick[]): string[] {
   const notes: string[] = []
-  for (const stage of [Stage.Repeat, Stage.Kinds, Stage.Cuisines] as const) {
-    const n = picks.filter((p) => p.stage === stage).length
+  // je Lockerung, die das gewählte Gericht wirklich braucht (Stufen sind kumulativ: Stufe 4 kann auch Art und Sperre brechen)
+  const checks = [
+    [Stage.Repeat, (p: Pick) => p.loosened.repeat],
+    [Stage.Kinds, (p: Pick) => p.loosened.kinds],
+    [Stage.Cuisines, (p: Pick) => p.loosened.cuisines],
+  ] as const
+  for (const [stage, hit] of checks) {
+    const n = picks.filter(hit).length
     if (n) notes.push(stageNote(inp, stage, n))
   }
   return notes

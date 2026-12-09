@@ -137,6 +137,20 @@ function mainProteinIsFish(r: Recipe) { return wishKindsOf(r).includes('fisch') 
   ok(g.notes.length >= 1, `Hinweis auf abgeschwächte Sperre (${g.notes.join(' | ')})`)
 }
 
+// 9b) Lockerungen sind kumulativ: Hinweise nennen alles, was das gewählte Gericht wirklich bricht
+{
+  const allowed = dinners.filter((r) => r.cuisine === 'de' && r.type === 'haupt' && !r.vegetarian).slice(0, 7)
+  const exclude = new Set(dinners.filter((r) => !allowed.includes(r)).map((r) => r.id))
+  const plan: WeekPlan = {}
+  allowed.forEach((r, i) => { plan[addDaysIso(today, -2 - i)] = { recipeId: r.id, servings: 2, status: 'cooked' } })
+  const s = suggestWeek(input({ cuisines: ['gr'], kinds: ['pasta'] }, plan, { exclude }))
+  ok(s.days.length === 7, `7 Tage gefüllt, obwohl nur gesperrte deutsche Gerichte übrig sind (${s.days.length})`)
+  ok(s.notes.some((n) => n.startsWith('Nicht genug neue Gerichte')), 'Hinweis auf die Wiederholungssperre')
+  ok(s.notes.some((n) => n.startsWith('Zu wenig passende Gerichte')), 'Hinweis auf die Art-Chips')
+  ok(s.notes.some((n) => n.startsWith('Nicht genug Gerichte (Griechisch)')), 'Hinweis auf die Küchen-Chips')
+  ok(s.notes.length === 3, `jeder Hinweis nur einmal (${s.notes.join(' | ')})`)
+}
+
 // 10) swapDay
 {
   const inp = input({ cuisines: ['it', 'us'], kinds: ['fleisch'] })
@@ -177,7 +191,7 @@ function mainProteinIsFish(r: Recipe) { return wishKindsOf(r).includes('fisch') 
   const usOld = dinners.find((r) => r.cuisine === 'us')!
   plan[addDaysIso(today, -30)] = { recipeId: usOld.id, servings: 2, status: 'cooked' }
   const w = defaultWish({ plan, today, cuisineAffinity: { de: 2, it: 1.5 }, kindAffinity: {} })
-  ok(w.cuisines.includes('us'), `Amerikanisch (seit 3+ Wochen nicht dran) ist vorgewählt (${w.cuisines.join(',')})`)
+  ok(w.cuisines.includes('us'), `Amerikanisch (seit 4 Wochen nicht dran) ist vorgewählt (${w.cuisines.join(',')})`)
   ok(w.cuisines.includes('de'), 'gelernte Lieblingsküche ist vorgewählt')
   const k = defaultWish({ plan, today, cuisineAffinity: {}, kindAffinity: { fleisch: 3, pasta: 0.2 } })
   ok(k.kinds.join() === 'fleisch', `deutliches Muster → Art vorgewählt (${k.kinds.join(',')})`)
