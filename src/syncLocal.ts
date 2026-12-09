@@ -32,7 +32,7 @@ export interface PersonSignals {
   bfRatings: Record<string, Rating>
   /** Frühstück: „bis mittags satt?“ −1 zu wenig · 0 passt · 1 zu viel, Schlüssel `Prep-Tag:Rezept-Id` */
   bfSatiety: Record<string, PortionFeedback>
-  /** Wochenvorschlag: gewählte Wünsche je Woche (Schlüssel = Samstag der Woche) */
+  /** Wochenvorschlag: geänderte Wünsche je Woche (Schlüssel = Samstag der Woche): `wish` zugeschaltet, `off` abgewählt */
   wishLog: WishEntry[]
   /** Wochenvorschlag: getauschte Vorschläge (Tag + Gericht) */
   swaps: SwapEntry[]
@@ -40,7 +40,10 @@ export interface PersonSignals {
 
 export interface WishEntry {
   week: string
+  /** gegenüber der Vorbelegung zugeschaltete Chips */
   wish: WeekWish
+  /** gegenüber der Vorbelegung abgewählte Chips */
+  off?: WeekWish
 }
 export interface SwapEntry {
   day: string
@@ -51,16 +54,20 @@ export const SWAPS_MAX = 60
 const WISH_CUISINE_IDS = ['de', 'it', 'as', 'gr', 'us', 'es']
 const WISH_KIND_IDS = ['fleisch', 'fisch', 'suppe', 'pasta', 'auflauf', 'veggie']
 
+function wishOf(w: Record<string, unknown>): WeekWish {
+  const cuisines = (Array.isArray(w.cuisines) ? w.cuisines : []).filter((c): c is WeekWish['cuisines'][number] => WISH_CUISINE_IDS.includes(c as string))
+  const kinds = (Array.isArray(w.kinds) ? w.kinds : []).filter((k): k is WeekWish['kinds'][number] => WISH_KIND_IDS.includes(k as string))
+  return { cuisines: [...new Set(cuisines)], kinds: [...new Set(kinds)] }
+}
+
 /** Wunsch-Verlauf prüfen: kaputte Einträge fallen weg, je Woche nur der letzte, höchstens 26 */
 export function sanitizeWishLog(x: unknown): WishEntry[] {
   if (!Array.isArray(x)) return []
   const byWeek = new Map<string, WishEntry>()
   for (const e of x) {
     if (!obj(e) || typeof e.week !== 'string' || !ISO.test(e.week) || !obj(e.wish)) continue
-    const w = e.wish
-    const cuisines = (Array.isArray(w.cuisines) ? w.cuisines : []).filter((c): c is WeekWish['cuisines'][number] => WISH_CUISINE_IDS.includes(c as string))
-    const kinds = (Array.isArray(w.kinds) ? w.kinds : []).filter((k): k is WeekWish['kinds'][number] => WISH_KIND_IDS.includes(k as string))
-    byWeek.set(e.week, { week: e.week, wish: { cuisines: [...new Set(cuisines)], kinds: [...new Set(kinds)] } })
+    const off = obj(e.off) ? wishOf(e.off) : undefined
+    byWeek.set(e.week, { week: e.week, wish: wishOf(e.wish), ...(off && (off.cuisines.length || off.kinds.length) ? { off } : {}) })
   }
   return [...byWeek.values()].sort((a, b) => a.week.localeCompare(b.week)).slice(-WISH_LOG_MAX)
 }

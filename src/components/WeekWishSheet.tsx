@@ -15,12 +15,15 @@ interface Props {
   bakePlan: BakePlan
   today: string
   pantry: PantryLot[]
+  /** Portionen je Abend */
+  servings: number
   /** bestehendes Ranking (Vorrat, Preis, Saison, gelernte Vorliebe) */
   score: SuggestInput['score']
   /** vorbelegte Chips (gelernte Vorlieben + Küchen-Rotation) */
   initial: WeekWish
   onClose: () => void
-  onApply: (s: Suggestion, wish: WeekWish) => void
+  /** `initial` mitgeben: gelernt wird nur, was an der Vorbelegung geändert wurde */
+  onApply: (s: Suggestion, wish: WeekWish, initial: WeekWish) => void
   /** 🔄: das getauschte Gericht war an diesem Tag nicht gewünscht (Lernsignal) */
   onSwap: (day: string, recipeId: string) => void
 }
@@ -28,7 +31,9 @@ interface Props {
 const toggle = <T,>(list: T[], x: T): T[] => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x])
 
 /** „✨ Woche vorschlagen“: Chips „Worauf habt ihr Lust?“, dann Vorschau Sa–Fr zum Tauschen und Übernehmen */
-export function WeekWishSheet({ days, plan, bakePlan, today, pantry, score, initial, onClose, onApply, onSwap }: Props) {
+export function WeekWishSheet({ days, plan, bakePlan, today, pantry, servings, score, initial, onClose, onApply, onSwap }: Props) {
+  // Vorbelegung beim Öffnen festhalten (🔄 ändert das Gelernte und damit die berechnete Vorbelegung)
+  const [init] = useState<WeekWish>(initial)
   const [wish, setWish] = useState<WeekWish>(initial)
   const [sug, setSug] = useState<Suggestion | null>(null)
   const tried = useRef(new Map<string, Set<string>>())
@@ -42,7 +47,7 @@ export function WeekWishSheet({ days, plan, bakePlan, today, pantry, score, init
     }
   }, [onClose])
 
-  const input = (): SuggestInput => ({ days, plan, bakePlan, today, wish, score, pantry })
+  const input = (): SuggestInput => ({ days, plan, bakePlan, today, wish, score, pantry, servings })
   const propose = () => {
     tried.current = new Map()
     setSug(suggestWeek(input()))
@@ -85,7 +90,7 @@ export function WeekWishSheet({ days, plan, bakePlan, today, pantry, score, init
                 </button>
               ))}
             </div>
-            <p className="muted small">Gusto hat nach euren Vorlieben und danach vorbelegt, was länger nicht dran war. Ohne Auswahl entscheidet Gusto allein.</p>
+            <p className="muted small">Vorbelegt nach euren Vorlieben und dem, was länger nicht dran war. Ohne Auswahl entscheidet Gusto.</p>
             <button className="btn primary wide big" onClick={propose}>Vorschlagen</button>
           </div>
         ) : (
@@ -117,7 +122,7 @@ export function WeekWishSheet({ days, plan, bakePlan, today, pantry, score, init
             </ul>
             <div className="ww-actions">
               {sug.days.length > 0 && (
-                <button className="btn primary wide" onClick={() => onApply(sug, wish)}>
+                <button className="btn primary wide" onClick={() => onApply(sug, wish, init)}>
                   Übernehmen ({sug.days.length} {sug.days.length === 1 ? 'Abend' : 'Abende'})
                 </button>
               )}

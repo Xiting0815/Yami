@@ -188,7 +188,7 @@ export function extract(s: AppState): Record<string, unknown> {
   for (const b of s.baked) o[`baked:${b.date}|${b.recipeId}`] = 1
   for (const [k, v] of Object.entries(s.bfRatings ?? {})) o[`bfr:${k}`] = v
   for (const [k, v] of Object.entries(s.bfSatiety ?? {})) o[`bfs:${k}`] = v
-  for (const w of s.wishLog ?? []) o[`wish:${w.week}`] = w.wish
+  for (const w of s.wishLog ?? []) o[`wish:${w.week}`] = w.off ? { ...w.wish, off: w.off } : w.wish
   for (const x of s.swaps ?? []) o[`swap:${x.day}|${x.id}`] = 1
   return o
 }
@@ -317,7 +317,7 @@ export function personFrom(live: Record<string, unknown>): PersonSignals {
     else if (kind === 'bake') r.bakeRatings[rest] = v
     else if (kind === 'bfr') r.bfRatings[rest] = v
     else if (kind === 'bfs') r.bfSatiety[rest] = v
-    else if (kind === 'wish') r.wishLog.push({ week: rest, wish: v })
+    else if (kind === 'wish') r.wishLog.push({ week: rest, wish: v, off: (v as { off?: unknown } | null)?.off })
     else if (kind === 'swap') {
       const [day, id] = split2(rest)
       r.swaps.push({ day, id })

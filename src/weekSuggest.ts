@@ -13,7 +13,7 @@
  */
 import { eveningOn } from './bbq'
 import { RECIPES, RECIPE_BY_ID } from './data/recipes'
-import { addDaysIso, daysUntil, insight, type PantryLot } from './kitchen'
+import { addDaysIso, consume, daysUntil, insight, needsOf, type PantryLot } from './kitchen'
 import { mainProtein } from './learning'
 import { CUISINE_ICON, CUISINE_LABEL, type BakePlan, type Cuisine, type Recipe, type WeekPlan } from './types'
 
@@ -47,6 +47,11 @@ const BONUS_KIND = 4
 const MALUS_SAME_CUISINE = 5
 const MALUS_SAME_PROTEIN = 4
 const MALUS_OFF_WISH = 3
+/** Abwechslung: je Gericht derselben Küche bzw. Gerichtart, das in der Woche schon steht */
+const MALUS_REPEAT_CUISINE = 2
+const MALUS_REPEAT_TYPE = 1.5
+/** höchstens so viele Pasta-Abende pro Woche (außer „nur Pasta“ gewünscht) */
+const PASTA_MAX = 2
 /** Vorbelegung: ab dieser gelernten Vorliebe ist eine Küche bzw. Art vorgewählt */
 const CUISINE_LIKE = 1
 const KIND_STRONG = 1.5
@@ -80,6 +85,8 @@ export interface SuggestInput {
   exclude?: Set<string>
   /** nur für die Begründung („nutzt Hackfleisch aus dem Vorrat“) */
   pantry?: PantryLot[]
+  /** Portionen je Abend (für den Vorrat in der Begründung), Standard 2 */
+  servings?: number
 }
 
 export interface SuggestedDay {
@@ -156,6 +163,11 @@ function pickDay(ctx: Ctx, day: string, remaining: number, tried: Set<string>): 
   const next = week.get(addDaysIso(day, 1))
   const neighbours = [prev, next].filter((r): r is Recipe => !!r)
 
+  const countCuisine = (c: Cuisine) => weekList.filter((w) => w.cuisine === c).length
+  const countType = (t: Recipe['type']) => weekList.filter((w) => w.type === t).length
+  const capCuisine = Math.ceil(inp.days.length / Math.max(2, cuisines.length || 3))
+  const onlyPasta = kinds.length === 1 && kinds[0] === 'pasta'
+
   const base = ctx.pool.filter((r) => !used.has(r.id) && !tried.has(r.id) && !(vegCapped && r.vegetarian))
   if (!base.length) return undefined
   const scores = new Map<string, number>()
@@ -185,6 +197,10 @@ function pickDay(ctx: Ctx, day: string, remaining: number, tried: Set<string>): 
     if (openK.length && openK.length >= remaining) narrow((r) => wishKindsOf(r).some((k) => openK.includes(k)))
     // keine gleiche Küche am Nachbartag, solange es anders geht
     narrow((r) => !neighbours.some((n) => n.cuisine === r.cuisine))
+    // Abwechslung über die Woche: keine Küche öfter als ihr Anteil (bei 7 Tagen und 3 Küchen höchstens 3×),
+    // höchstens 2× Pasta – beides nur, solange es Alternativen gibt
+    narrow((r) => countCuisine(r.cuisine) < capCuisine)
+    if (!onlyPasta) narrow((r) => r.type !== 'pasta' || countType('pasta') < PASTA_MAX)
 
     let best: Recipe | undefined
     let bestPts = -Infinity
@@ -199,7 +215,9 @@ function pickDay(ctx: Ctx, day: string, remaining: number, tried: Set<string>): 
         (p !== 'vegetarisch' && neighbours.some((n) => mainProtein(n) === p) ? MALUS_SAME_PROTEIN : 0) -
         (matchesC(r) ? 0 : MALUS_OFF_WISH) -
         (matchesK(r) ? 0 : MALUS_OFF_WISH) -
-        (ctx.blocked.has(r.id) ? BLOCK_PENALTY : 0)
+        (ctx.blocked.has(r.id) ? BLOCK_PENALTY : 0) -
+        countCuisine(r.cuisine) * MALUS_REPEAT_CUISINE -
+        countType(r.type) * MALUS_REPEAT_TYPE
       // bei Gleichstand stabil nach Id (deterministisch)
       if (pts > bestPts || (pts === bestPts && best && r.id < best.id)) {
         best = r
@@ -230,11 +248,22 @@ function lastCuisineDay(plan: WeekPlan, c: Cuisine, before: string): string | un
   return last
 }
 
+/** Vorrat für die Begründung: abzüglich dessen, was die übrigen (noch nicht gekochten) Gerichte der Woche brauchen */
+function pantryLeft(ctx: Ctx, day: string): PantryLot[] {
+  const { inp } = ctx
+  const lots = (inp.pantry ?? []).map((l) => ({ ...l }))
+  for (const [d, r] of [...ctx.week.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    if (d === day || inp.plan[d]?.status) continue
+    for (const n of needsOf(r, inp.servings ?? 2)) consume(lots, n.name, n.amount, d)
+  }
+  return lots
+}
+
 function reasonFor(ctx: Ctx, day: string, pick: Pick): string {
   const { inp } = ctx
   const r = pick.recipe
   if (inp.pantry?.length) {
-    const ins = insight(r, r.servings, inp.pantry, inp.today, {}, new Map(), 0, [], { day })
+    const ins = insight(r, r.servings, pantryLeft(ctx, day), inp.today, {}, new Map(), 0, [], { day })
     const urgent = ins.urgent[0]
     if (urgent) return `nutzt ${urgent} aus dem Vorrat (bald fällig)`
     if (ins.fromPantry.length) return `nutzt ${ins.fromPantry.slice(0, 2).join(' und ')} aus dem Vorrat`
@@ -316,6 +345,17 @@ export function swapDay(inp: SuggestInput, current: Suggestion, day: string, tri
   const notes = [...current.notes]
   for (const n of collectNotes(inp, [pick])) if (!notes.includes(n)) notes.push(n)
   return { days, notes }
+}
+
+/**
+ * Lernsignal der Chips: nur, was gegenüber der Vorbelegung geändert wurde (zugeschaltet = `on`, abgewählt = `off`).
+ * Unverändert übernommene Vorbelegung zählt nicht – sonst bestätigt sie sich jede Woche selbst.
+ */
+export function wishDelta(initial: WeekWish, wish: WeekWish): { on: WeekWish; off: WeekWish } {
+  return {
+    on: { cuisines: wish.cuisines.filter((c) => !initial.cuisines.includes(c)), kinds: wish.kinds.filter((k) => !initial.kinds.includes(k)) },
+    off: { cuisines: initial.cuisines.filter((c) => !wish.cuisines.includes(c)), kinds: initial.kinds.filter((k) => !wish.kinds.includes(k)) },
+  }
 }
 
 export interface WishDefaultsInput {

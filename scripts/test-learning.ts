@@ -3,6 +3,7 @@ import { BREAKFASTS, RECIPES, RECIPE_BY_ID } from '../src/data/recipes'
 import { addDaysIso } from '../src/kitchen'
 import { addReject, buildModel, hintOk, satietyBonus, satietyIndex, satietyLean, satietyNote, mainProtein, wishAffinity, cuisineRotation, pendingRating, portionFactor, portionNote, preference, summarize, type PortionFeedback, type RejectEvent } from '../src/learning'
 import type { WeekPlan } from '../src/types'
+import { wishDelta } from '../src/weekSuggest'
 import { movedDinner, moveTargets, withDinner } from '../src/app/actions/plan'
 import { insight, lastSeenMap } from '../src/kitchen'
 import { sanitize } from '../src/store'
@@ -317,14 +318,26 @@ ok(portionNote(1) === undefined && portionNote(1.1) === 'ihr braucht eher etwas 
   const log = (n: number) => Array.from({ length: n }, (_, i) => ({ week: addDaysIso('2026-10-03', i * 7), wish: { cuisines: ['it' as const], kinds: ['pasta' as const] } }))
   const m0 = buildModel(base)
   const a0 = wishAffinity(m0, [])
-  const a1 = wishAffinity(buildModel({ ...base, wishLog: log(1) }), log(1))
-  const a3 = wishAffinity(buildModel({ ...base, wishLog: log(3) }), log(3))
+  const a1 = wishAffinity(buildModel(base), log(1))
+  const a3 = wishAffinity(buildModel(base), log(3))
   ok((a0.cuisine.it ?? 0) === 0 && (a0.kind.pasta ?? 0) === 0, 'wishAffinity: ohne Signale alles 0')
   ok((a1.cuisine.it ?? 0) > 0 && (a3.cuisine.it ?? 0) > (a1.cuisine.it ?? 0), `wishAffinity: mehrfach gewählte Küche steigt (${a1.cuisine.it?.toFixed(2)} → ${a3.cuisine.it?.toFixed(2)})`)
   ok((a3.kind.pasta ?? 0) > (a1.kind.pasta ?? 0), 'wishAffinity: mehrfach gewählte Art steigt')
   ok(Object.values({ ...a3.cuisine, ...a3.kind }).every((v) => Math.abs(v as number) <= 3), 'wishAffinity: Skala −3…+3')
-  const older = wishAffinity(buildModel({ ...base, wishLog: log(1) }), [{ week: '2026-10-03', wish: { cuisines: ['it'], kinds: [] } }, { week: '2026-12-26', wish: { cuisines: ['de'], kinds: [] } }])
+  const older = wishAffinity(buildModel(base), [{ week: '2026-10-03', wish: { cuisines: ['it'], kinds: [] } }, { week: '2026-12-26', wish: { cuisines: ['de'], kinds: [] } }])
   ok((older.cuisine.de ?? 0) > (older.cuisine.it ?? 0), 'wishAffinity: ältere Wünsche klingen ab')
+  // abgewählte Vorbelegung zählt −, unverändert übernommene gar nicht (sonst bestätigt sich die Vorbelegung selbst)
+  const offLog = [{ week: '2026-12-05', wish: { cuisines: [], kinds: [] }, off: { cuisines: ['it' as const], kinds: [] } }]
+  ok((wishAffinity(m0, offLog).cuisine.it ?? 0) < 0, 'wishAffinity: abgewählter Chip senkt die Vorbelegung')
+  const initial = { cuisines: ['it' as const, 'us' as const], kinds: ['fleisch' as const] }
+  const same = Array.from({ length: 5 }, (_, i) => {
+    const d = wishDelta(initial, initial)
+    return { week: addDaysIso('2026-11-07', i * 7), wish: d.on, ...(d.off.cuisines.length || d.off.kinds.length ? { off: d.off } : {}) }
+  })
+  const aSame = wishAffinity(m0, same)
+  ok(JSON.stringify(aSame) === JSON.stringify(a0), '5× Übernehmen mit unveränderter Vorbelegung ändert wishAffinity nicht')
+  const d2 = wishDelta(initial, { cuisines: ['us', 'gr'], kinds: ['fleisch'] })
+  ok(d2.on.cuisines.join() === 'gr' && d2.off.cuisines.join() === 'it' && !d2.on.kinds.length && !d2.off.kinds.length, 'wishDelta: zugeschaltet gr, abgewählt it')
 
   // Rotation
   const usId = RECIPES.find((x) => x.cuisine === 'us' && !x.breakfast && !x.basic)!.id

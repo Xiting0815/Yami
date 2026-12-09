@@ -117,7 +117,7 @@ export function WeekTab({ m }: { m: AppModel }) {
   const free = freeDays(state.plan, state.bakePlan, days, today).length
   const newWeek = !onboarding && today === days[0] && free >= 4
   const suggestSlot =
-    free === 0 || (onboarding && plannedCount === 0) ? undefined : newWeek ? (
+    free === 0 ? undefined : newWeek ? (
       <button className="notice week-suggest-card" onClick={() => ui.setWeekWishOpen(true)}>
         <span className="notice-icon">✨</span>
         <span className="notice-text"><b>Neue Woche</b> – vorschlagen lassen?</span>

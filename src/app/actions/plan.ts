@@ -1,5 +1,5 @@
 import { type BakePlan, finishable, isBake, isTapa, type PlanEntry, type Recipe, type WeekPlan } from '../../types'
-import { type Suggestion, type WeekWish, freeDays } from '../../weekSuggest'
+import { type Suggestion, type WeekWish, freeDays, wishDelta } from '../../weekSuggest'
 import { WISH_LOG_MAX, SWAPS_MAX } from '../../syncLocal'
 import { bbqMeal, doneWord, eveningOn } from '../../bbq'
 import { tapasMeal } from '../../tapas'
@@ -332,21 +332,31 @@ export function planActions({ state, setState, cal, ui, flash, setToast, snapsho
     setState((s) => ({ ...s, ratingDismissed: [...s.ratingDismissed, day].slice(-60) }))
   }
 
-  /** Wochenvorschlag übernehmen: ein Zustandswechsel, ein Rückgängig; die Wünsche der Woche gehen ins Lernen (`wishLog`) */
-  function applyWeekSuggestion(s: Suggestion, wish: WeekWish) {
-    const { written } = applySuggestion(state, s, state.defaultServings, state.bakePlan, today)
-    if (!written.length) {
+  /**
+   * Wochenvorschlag übernehmen: ein Zustandswechsel, ein Rückgängig. Ins Lernen (`wishLog`) geht nur, was an der
+   * Vorbelegung `initial` geändert wurde (zugeschaltet/abgewählt).
+   */
+  function applyWeekSuggestion(s: Suggestion, wish: WeekWish, initial: WeekWish) {
+    const pre = applySuggestion(state, s, state.defaultServings, state.bakePlan, today).written
+    if (!pre.length) {
       flash('Kein Tag mehr frei – nichts geplant')
       return
     }
     const snap = snapshot()
-    const week = weekKeyOf(written[0])
+    const week = weekKeyOf(pre[0])
+    const { on, off } = wishDelta(initial, wish)
+    const hasOff = off.cuisines.length > 0 || off.kinds.length > 0
+    // gezählt wird im Updater (aktueller Stand, z. B. nach Familien-Abgleich); React rechnet ihn hier sofort aus
+    let n = pre.length
     setState((cur) => {
       const r = applySuggestion(cur, s, cur.defaultServings, cur.bakePlan, today)
-      const wishLog = [...cur.wishLog.filter((e) => e.week !== week), { week, wish }].slice(-WISH_LOG_MAX)
+      n = r.written.length
+      if (!n) return cur
+      const entry = { week, wish: on, ...(hasOff ? { off } : {}) }
+      const wishLog = [...cur.wishLog.filter((e) => e.week !== week), entry].slice(-WISH_LOG_MAX)
       return { ...cur, plan: r.plan, wishLog }
     })
-    flash(`Woche geplant (${written.length} ${written.length === 1 ? 'Abend' : 'Abende'})`, snap)
+    flash(`Woche geplant (${n} ${n === 1 ? 'Abend' : 'Abende'})`, snap)
   }
 
   /** 🔄 im Wochenvorschlag: leichtes „passt nicht“-Signal für das getauschte Gericht */

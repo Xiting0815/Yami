@@ -2,9 +2,11 @@ import { RECIPE_BY_ID } from '../data/recipes'
 import { forgottenItems } from '../forgot'
 import { learnedPrepWeekday } from '../breakfast'
 import { findPrep, preppedKeep, preppedText } from '../breakfastPrep'
-import { dishValue, householdPreference, pantryWishes, wishAffinity, portionNote, satietyNote, summarize } from '../learning'
+import { cuisineRotation, dishValue, pantryWishes, wishAffinity, portionNote, satietyNote, summarize } from '../learning'
 import { moveTargets } from './actions/plan'
 import { defaultWish } from '../weekSuggest'
+import { lastSeenMap } from '../kitchen'
+import { makeWeekScore } from './weekScore'
 import { cookTarget } from '../cookDone'
 import { bakesOn } from '../bakePlan'
 import { dinnerToReplace, doneWord } from '../bbq'
@@ -178,12 +180,20 @@ export function Sheets({ m }: { m: AppModel }) {
       )}
 
       {ui.weekWishOpen && (() => {
-        // Ranking wie beim Wischen (Vorrat, Preis, Saison, gelernte Vorliebe); der Geschmack wird je Wochentag neu gerechnet
-        const score = (r: Parameters<typeof householdPreference>[2], day: string) => {
-          const ins = plan.insights.get(r.id)
-          if (!ins) return 0
-          return ins.score - householdPreference(plan.taste, plan.others, r, ui.swipeDay).score + householdPreference(plan.taste, plan.others, r, day).score
-        }
+        // Ranking wie beim Wischen, aber je Zieltag (Frische, Saison, Geschmack) und mit den schon vorgeschlagenen Gerichten
+        const score = makeWeekScore({
+          days,
+          today,
+          plan: state.plan,
+          leftovers: plan.week.leftovers,
+          servings: state.defaultServings,
+          prices: state.prices,
+          lastSeen: lastSeenMap(state.plan, days[0]),
+          jitter: plan.jitter,
+          taste: plan.taste,
+          others: plan.others,
+          rotation: cuisineRotation(state.plan, today),
+        })
         const aff = wishAffinity(plan.taste, state.wishLog)
         return (
           <WeekWishSheet
@@ -192,12 +202,13 @@ export function Sheets({ m }: { m: AppModel }) {
             bakePlan={state.bakePlan}
             today={today}
             pantry={state.pantry}
+            servings={state.defaultServings}
             score={score}
             initial={defaultWish({ plan: state.plan, today, cuisineAffinity: aff.cuisine, kindAffinity: aff.kind })}
             onClose={() => ui.setWeekWishOpen(false)}
-            onApply={(sug, wish) => {
+            onApply={(sug, wish, initial) => {
               ui.setWeekWishOpen(false)
-              act.applyWeekSuggestion(sug, wish)
+              act.applyWeekSuggestion(sug, wish, initial)
             }}
             onSwap={act.logSwap}
           />

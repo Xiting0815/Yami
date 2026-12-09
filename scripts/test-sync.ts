@@ -586,7 +586,7 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
 // ───── Wochenvorschlag: Wünsche und Tausch → Personen-Dokument, nie `kitchen` ─────
 {
   const h = new FakeHa()
-  const wish = { week: '2026-11-14', wish: { cuisines: ['it' as const, 'us' as const], kinds: ['pasta' as const] } }
+  const wish = { week: '2026-11-14', wish: { cuisines: ['it' as const, 'us' as const], kinds: ['pasta' as const] }, off: { cuisines: ['de' as const], kinds: [] } }
   let phone = dev('Marc', { onboarding: 'done', wishLog: [wish], swaps: [{ day: '2026-11-17', id: RECIPES[0].id }] })
   const keys = Object.keys(extract(phone))
   ok(keys.includes('wish:2026-11-14') && keys.some((k) => k.startsWith('swap:2026-11-17|')), 'Wochenvorschlag: Wunsch/Tausch werden extrahiert')
@@ -597,7 +597,7 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
   ok(kitchen.every((i) => !i.description.includes('wish:') && !i.description.includes('swap:')), 'Wochenvorschlag: nichts davon im Haushalts-Dokument kitchen')
   let mac = dev('Marc', { onboarding: 'done' })
   mac = await sync(h, mac)
-  ok(mac.wishLog.length === 1 && mac.wishLog[0].wish.cuisines.join() === 'it,us' && mac.swaps.length === 1, 'Wochenvorschlag: zweites Gerät derselben Person übernimmt Wünsche & Tausch')
+  ok(mac.wishLog.length === 1 && mac.wishLog[0].wish.cuisines.join() === 'it,us' && mac.wishLog[0].off?.cuisines.join() === 'de' && mac.swaps.length === 1, 'Wochenvorschlag: zweites Gerät derselben Person übernimmt Wünsche & Tausch')
   let wife = dev('Lisa', { onboarding: 'done' })
   wife = await sync(h, wife)
   ok(wife.wishLog.length === 0 && wife.swaps.length === 0 && wife.sync!.household.Marc?.wishLog.length === 1, 'Wochenvorschlag: bei Lisa nur unter Marc im Haushalt, nicht als eigene')

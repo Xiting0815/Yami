@@ -1,7 +1,10 @@
 // Logiktest für den Wochenvorschlag („Worauf habt ihr Lust?“):  npx vite-node scripts/test-weekplan.ts
 import { RECIPES, RECIPE_BY_ID } from '../src/data/recipes'
 import { addDaysIso, insight, lastSeenMap } from '../src/kitchen'
-import type { BakePlan, Recipe, WeekPlan } from '../src/types'
+import type { BakePlan, Cuisine, Recipe, WeekPlan } from '../src/types'
+import type { PantryLot } from '../src/kitchen'
+import { buildModel } from '../src/learning'
+import { makeWeekScore } from '../src/app/weekScore'
 import { applySuggestion } from '../src/app/actions/plan'
 import { defaultWish, freeDays, suggestWeek, swapDay, wishKindsOf, type SuggestInput, type Suggestion, type WeekWish } from '../src/weekSuggest'
 
@@ -213,6 +216,42 @@ function mainProteinIsFish(r: Recipe) { return wishKindsOf(r).includes('fisch') 
   ok(r.written.join() === [days[1], days[4], days[5], days[6]].join(), `written = nur freie Tage (${r.written.join(',')})`)
   ok(r.written.every((d) => r.plan[d].recipeId === s.days.find((x) => x.day === d)!.recipeId && r.plan[d].servings === 2), 'Einträge entsprechen dem Vorschlag, mit Portionen')
   ok(!st.plan[days[1]], 'Eingabe-Plan bleibt unverändert')
+}
+
+// 13) Abwechslung: ohne Wunsch nicht nur zwei Küchen im Wechsel, höchstens 2× Pasta; bei 3 Küchen keine öfter als 3×
+{
+  const count = (xs: string[]) => xs.reduce((m, x) => m.set(x, (m.get(x) ?? 0) + 1), new Map<string, number>())
+  const free = suggestWeek(input({ cuisines: [], kinds: [] }))
+  const rf = recipesOf(free)
+  ok(rf.length === 7 && new Set(rf.map((r) => r.cuisine)).size >= 3, `ohne Wunsch mindestens 3 Küchen (${rf.map((r) => r.cuisine).join(' ')})`)
+  ok(rf.filter((r) => r.type === 'pasta').length <= 2, `ohne Wunsch höchstens 2× Pasta (${rf.map((r) => r.type).join(' ')})`)
+  const three = recipesOf(suggestWeek(input({ cuisines: ['it', 'us', 'de'], kinds: [] })))
+  ok(Math.max(...count(three.map((r) => r.cuisine)).values()) <= 3, `3 Küchen: keine öfter als 3× (${three.map((r) => r.cuisine).join(' ')})`)
+  ok(three.filter((r) => r.type === 'pasta').length <= 2, '3 Küchen: höchstens 2× Pasta')
+  const onlyPasta = recipesOf(suggestWeek(input({ cuisines: [], kinds: ['pasta'] })))
+  ok(onlyPasta.filter((r) => r.type === 'pasta').length >= 5, `nur „Pasta“ gewünscht: Pasta-Grenze gilt nicht (${onlyPasta.filter((r) => r.type === 'pasta').length}×)`)
+}
+
+// 14) Ranking je Zieltag (makeWeekScore): Frische, schon Vorgeschlagenes, Vorrat
+{
+  const base = { plan: {} as WeekPlan, breakfast: {}, breakfastPicks: {}, rejects: [], ratings: {}, today }
+  const taste = buildModel(base)
+  const ws = (leftovers: PantryLot[] = [], rotation: Partial<Record<Cuisine, number>> = {}) => makeWeekScore({
+    days, today, plan: {}, leftovers, servings: 2, prices: {}, lastSeen: new Map(), jitter: new Map(), taste, others: [], rotation,
+  })
+  const fish = dinners.find((r) => r.id === 'merluza-en-salsa-verde')!
+  const score = ws()
+  ok(score(fish, days[6], []) < score(fish, days[0], []), `Fisch am Freitag hinter Fisch am Samstag (Frische: ${score(fish, days[6], []).toFixed(1)} < ${score(fish, days[0], []).toFixed(1)})`)
+  const p2 = dinners.filter((r) => r.type === 'pasta' && r.cuisine === 'it')
+  ok(score(p2[0], days[2], [p2[1], p2[2]]) < score(p2[0], days[2], []), 'schon vorgeschlagene Pasta/Italienisch senkt das Ranking')
+  const rot = ws([], { us: 3 })
+  const us = dinners.filter((r) => r.cuisine === 'us')
+  ok(rot(us[0], days[3], [us[1]]) < rot(us[0], days[3], []), 'Rotationsbonus nur, bis die Küche einmal in der Woche vorkommt')
+  // Vorrat: ein schon vorgeschlagenes Gericht verbraucht das Hackfleisch
+  const hack = [RECIPE_BY_ID['frikadellen'], RECIPE_BY_ID['kohlrouladen']]
+  const lots: PantryLot[] = [{ id: 'h1', name: 'Hackfleisch gemischt', amount: 500, unit: 'g', expires: addDaysIso(today, 3) }]
+  const pv = ws(lots)
+  ok(pv(hack[0], days[2], [hack[1]]) < pv(hack[0], days[2], []), 'Vorrat: Hackfleisch zählt nur einmal für die Woche')
 }
 
 if (fails) { console.error(`${fails} Test(s) fehlgeschlagen`); process.exit(1) }

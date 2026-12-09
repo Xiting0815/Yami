@@ -22,7 +22,7 @@
  *   der neue Tag zählt fürs Zeit-Muster (aufwendig → Wochenende geschoben lehrt „aufwendig am Wochenende“), und wer
  *   dasselbe Gericht innerhalb von 14 Tagen MEHRMALS nach hinten schiebt, hat wohl wenig Lust darauf: ab dem 2. Mal je −0,2.
  * Wochenvorschlag („Worauf habt ihr Lust?“): Tausch eines Vorschlags −0,3 aufs Gericht (schwächer als Wegwischen) ·
- *   gewählter Küchen-/Art-Chip +0,2 aufs passende Muster (`cuisine:it` …). `wishAffinity` liefert daraus die Vorbelegung der Chips.
+ *   geänderte Chips (zugeschaltet +, abgewählt −) fließen nur in `wishAffinity` (Vorbelegung der Chips).
  * Bewertung und Portions-Rückmeldung gehören zum GERICHT: Schlüssel `Tag:Rezept-Id` (ältere Stände nur `Tag` → beim Laden
  *   dem dort geplanten Gericht zugeordnet, siehe `rekeyDish`). So ordnen Tauschen und Familien-Abgleich nichts falsch zu.
  *
@@ -135,7 +135,7 @@ export function addReject(rejects: RejectEvent[], id: string, date: string): Rej
 }
 
 const HALF_LIFE = 60
-const W = { waste: -0.3, take: 1, reject: -0.4, cooked: 0.8, skipped: -1, up: 2, again: 2.5, down: -3, eaten: 0.3, postponed: -0.2, swap: -0.3, chip: 0.2 }
+const W = { waste: -0.3, take: 1, reject: -0.4, cooked: 0.8, skipped: -1, up: 2, again: 2.5, down: -3, eaten: 0.3, postponed: -0.2, swap: -0.3 }
 /** „mehrmals nach hinten geschoben“: zählt, wenn dasselbe Gericht innerhalb so vieler Tage schon einmal nach hinten kam */
 const POSTPONE_WINDOW = 14
 /** Frühstück: Sättigung „bis mittags satt?“ (−1 zu wenig · 0 passt · 1 zu viel) als Signal fürs Rezept */
@@ -308,8 +308,6 @@ export interface TasteInput {
   moves?: MoveEvent[]
   /** Wochenvorschlag: getauschte Vorschläge (−0,3 aufs Gericht) */
   swaps?: { day: string; id: string }[]
-  /** Wochenvorschlag: gewählte Chips je Woche (+0,2 aufs Küchen-/Art-Muster) */
-  wishLog?: AppState['wishLog']
 }
 
 /** Ruheabstand-Signale (nur Abendessen): weggewischt verlängert, 🔁/👍 verkürzt; Kochen allein ändert nichts (sonst Dauerschleife) */
@@ -377,14 +375,9 @@ export function buildModel(inp: TasteInput): TasteModel {
   back.forEach((x, i) => {
     if (back.slice(0, i).some((y) => y.recipeId === x.recipeId && -daysUntil(y.date, x.date) <= POSTPONE_WINDOW)) add(x.recipeId, x.date, W.postponed, x.to)
   })
-  // Wochenvorschlag: Tausch = leichtes Minus (schwächer als Wegwischen), gewählte Chips = leichtes Plus aufs Muster
+  // Wochenvorschlag: Tausch = leichtes Minus (schwächer als Wegwischen). Die Chips wirken nur über `wishAffinity`
+  // (Vorbelegung), nicht zusätzlich hier – sonst zählten sie doppelt.
   for (const x of inp.swaps ?? []) add(x.id, x.day, W.swap, x.day)
-  for (const { week, wish } of inp.wishLog ?? []) {
-    if (inp.since && week < inp.since) continue
-    const decay = decayOf(week)
-    const feats = [...wish.cuisines.map((c) => `cuisine:${c}`), ...wish.kinds.flatMap((k) => KIND_FEATURES[k])]
-    for (const f of feats) bumpAcc(m.feature, f, W.chip * decay, decay)
-  }
   // Frühstück: pro Woche gewählt (nicht 5× pro Tag zählen)
   for (const [week, ids] of Object.entries(inp.breakfastPicks)) for (const id of ids ?? []) add(id, week, W.take)
   // Selbst angelegt: ein eigenes Rezept zeigt, was man gern isst
@@ -442,7 +435,7 @@ const KIND_FEATURES: Record<WishKind, string[]> = {
   veggie: ['protein:vegetarisch'],
 }
 const WISH_CUISINE_KEYS = ['de', 'it', 'as', 'gr', 'us', 'es'] as const
-/** Gewicht eines früher gewählten Chips in der Vorbelegung (Skala wie Vorliebe: 3 = ganz oben) */
+/** Gewicht eines früher geänderten Chips in der Vorbelegung (Skala wie Vorliebe: 3 = ganz oben) */
 const CHIP_WEIGHT = 0.6
 /** Chips verlieren je Woche Gewicht (Halbwertszeit ≈ 8 Wochen, wie die übrigen Signale) */
 const CHIP_HALF_LIFE_WEEKS = 8.5
@@ -450,18 +443,20 @@ const CHIP_HALF_LIFE_WEEKS = 8.5
 /**
  * Vorbelegung der Wunsch-Chips: Vorliebe je Küche und Art (Skala etwa −3…+3; `defaultWish` wählt Küchen ab 1 und
  * Arten ab 1,5 vor). Aus den gelernten Mustern (Küche, Hauptzutat, Gerichtart), abzüglich des Durchschnitts aller
- * Küchen bzw. Arten (alles Gewählte zählt +1, sonst läge „Fleisch“ immer vorn), plus früher gewählte Chips
- * (abklingend, die neueste Woche zählt voll).
+ * Küchen bzw. Arten (alles Gewählte zählt +1, sonst läge „Fleisch“ immer vorn), plus früher geänderte Chips
+ * (zugeschaltet +, abgewählt −; abklingend, die neueste Woche zählt voll).
  */
 export function wishAffinity(m: TasteModel, log: AppState['wishLog']): { cuisine: Partial<Record<Cuisine, number>>; kind: Partial<Record<WishKind, number>> } {
   const clamp = (x: number) => Math.max(-3, Math.min(3, x))
   const newest = log.reduce((mx, e) => (e.week > mx ? e.week : mx), '')
+  // zugeschaltete Chips zählen +, abgewählte − (unverändert übernommene Vorbelegung wird gar nicht erst gespeichert)
   const chips = (pick: (w: AppState['wishLog'][number]['wish']) => string[]) => {
     const out = new Map<string, number>()
     for (const e of log) {
       const weeksAgo = Math.max(0, -daysUntil(e.week, newest) / 7)
       const d = Math.pow(0.5, weeksAgo / CHIP_HALF_LIFE_WEEKS)
       for (const k of pick(e.wish)) out.set(k, (out.get(k) ?? 0) + d)
+      if (e.off) for (const k of pick(e.off)) out.set(k, (out.get(k) ?? 0) - d)
     }
     return out
   }
