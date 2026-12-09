@@ -380,7 +380,11 @@ export function defaultWish(inp: WishDefaultsInput): WeekWish {
     return !l || daysUntil(inp.today, l) >= ROTATION_DAYS
   })
   // die am längsten nicht geplante (nie = am längsten); bei Gleichstand die beliebtere
-  const rot = [...stale].sort((a, b) => (lastOf(a) ?? '').localeCompare(lastOf(b) ?? ''))[0]
+  const sortedStale = [...stale].sort((a, b) => (lastOf(a) ?? '').localeCompare(lastOf(b) ?? ''))
+  // Gleichstand (z. B. mehrere nie geplante Küchen): Woche für Woche reihum, damit nicht immer dieselbe drankommt
+  const ties = sortedStale.filter((c) => (lastOf(c) ?? '') === (lastOf(sortedStale[0]) ?? ''))
+  const weekNo = Math.floor(Date.parse(`${inp.today}T12:00:00Z`) / (7 * 86_400_000))
+  const rot = ties.length ? ties[weekNo % ties.length] : undefined
   if (rot && !cuisines.includes(rot)) cuisines.push(rot)
   for (const c of byAff) if (cuisines.length < 2 && !cuisines.includes(c)) cuisines.push(c)
 

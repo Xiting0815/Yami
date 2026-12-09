@@ -256,3 +256,15 @@ function mainProteinIsFish(r: Recipe) { return wishKindsOf(r).includes('fisch') 
 
 if (fails) { console.error(`${fails} Test(s) fehlgeschlagen`); process.exit(1) }
 console.log('Alle Tests OK')
+
+// Rotation reihum: bei mehreren nie geplanten Küchen wechselt die vorbelegte Rotations-Küche von Woche zu Woche
+{
+  const { defaultWish: dw } = await import('../src/weekSuggest')
+  const picks = new Set<string>()
+  for (let w = 0; w < 6; w++) {
+    const d = new Date(Date.UTC(2026, 11, 12 + w * 7)).toISOString().slice(0, 10)
+    const wish = dw({ plan: {}, today: d, cuisineAffinity: {}, kindAffinity: {} })
+    picks.add(wish.cuisines.join(','))
+  }
+  if (picks.size < 3) { console.log('✗ Rotation wechselt nicht über die Wochen', [...picks]); process.exitCode = 1 } else console.log('✓ Rotation wechselt über die Wochen', [...picks].join(' | '))
+}
