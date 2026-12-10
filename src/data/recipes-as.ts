@@ -440,4 +440,141 @@ export const recipesAs = [
       'Öl im Wok stark erhitzen, Pute 3 Minuten anbraten, herausnehmen. Gemüse mit Knoblauch 4 Minuten braten.',
       'Pute, restliche Sojasauce, Hoisinsauce und 3 EL Wasser zugeben, 1 Minute schwenken, Cashewkerne unterheben und mit dem Reis servieren.',
     ], 'turkey cashew bell pepper stir fry'),
+
+  // ───────────── China, weitere Regionen (Sichuan, Hunan, Shaanxi, Dongbei, Shanghai, Kanton, Hangzhou, Peking) ─────────────
+  r('shui-zhu-rou', 'Shui Zhu Rou (Sichuan: Schweinefleisch in scharfer Chiliöl-Brühe)', 'as', 'haupt', 35,
+    '300 g Schweinefilet | 1 EL Speisestärke | 1 EL Shaoxing-Reiswein | 1 EL Sojasauce | 200 g Chinakohl | 100 g Sojasprossen | 2 EL Doubanjiang | 10 Stk Chili getrocknet | 1 EL Szechuanpfeffer | 3 Zehe Knoblauch | 15 g Ingwer | 300 ml Hühnerbrühe | 4 EL Sonnenblumenöl | 150 g Jasminreis',
+    [
+      'Schweinefilet in dünne Scheiben schneiden und mit Stärke, Reiswein und Sojasauce marinieren. Reis kochen.',
+      'Chinakohl und Sojasprossen kurz braten und in eine tiefe Schüssel legen.',
+      'Doubanjiang mit Knoblauch und Ingwer anbraten, Brühe angießen und aufkochen.',
+      'Fleischscheiben einzeln in die siedende Brühe geben, garen und mit der Brühe über das Gemüse geben.',
+      'Chilis und Szechuanpfeffer im heißen Öl rösten und darübergießen. Mit Reis servieren. Schärfe: scharf (4 von 5).',
+    ], 'Shui zhu rou boiled pork chili oil'),
+
+  r('la-zi-ji', 'La Zi Ji (Chongqing: Chili-Huhn mit Sichuanpfeffer)', 'as', 'haupt', 40,
+    '400 g Hähnchenschenkelfilet | 2 EL Shaoxing-Reiswein | 1 EL Sojasauce | 2 TL Speisestärke | 20 Stk Chili getrocknet | 1 EL Szechuanpfeffer | 4 Zehe Knoblauch | 20 g Ingwer | 3 Stk Frühlingszwiebel | 1 EL Sesam | 1 TL Zucker | 3 EL Sonnenblumenöl | 150 g Jasminreis | Salz',
+    [
+      'Hähnchen in 2 cm große Würfel schneiden, mit Reiswein, Sojasauce, Stärke und 1 EL Öl mischen. Reis kochen.',
+      'Hähnchenwürfel im Airfryer knusprig garen.',
+      'Chilis und Szechuanpfeffer im Öl kurz rösten, bis sie duften.',
+      'Knoblauch, Ingwer und Hähnchen zugeben, mit Zucker und Salz schwenken. Frühlingszwiebel und Sesam darüberstreuen. Schärfe: sehr scharf (5 von 5), die Chilis werden nicht mitgegessen.',
+    ], 'La zi ji Chongqing chili chicken'),
+
+  r('yu-xiang-rou-si', 'Yu Xiang Rou Si (Schweinestreifen mit Fischaroma)', 'as', 'haupt', 30,
+    '300 g Schweinenacken | 1 EL Speisestärke | 1 EL Shaoxing-Reiswein | 10 g Mu-Err-Pilze getrocknet | 100 g Bambussprossen | 1 Stk Möhre | 2 EL Doubanjiang | 3 Zehe Knoblauch | 15 g Ingwer | 3 Stk Frühlingszwiebel | 1 EL Chinkiang-Essig | 1 EL Zucker | 2 EL Sojasauce | 3 EL Sonnenblumenöl | 150 g Jasminreis',
+    [
+      'Mu-Err-Pilze in warmem Wasser einweichen. Nacken in Streifen schneiden und mit Stärke und Reiswein marinieren. Reis kochen.',
+      'Pilze, Bambussprossen und Möhre in feine Streifen schneiden. Essig, Zucker, Sojasauce und 3 EL Wasser verrühren.',
+      'Fleisch im Wok braten und herausnehmen. Doubanjiang, Knoblauch und Ingwer anbraten, bis das Öl rot wird.',
+      'Gemüse und Fleisch zugeben, Sauce angießen und eindicken lassen. Mit Frühlingszwiebeln und Reis servieren. Schärfe: mittel (2 von 5).',
+    ], 'Yuxiang rou si pork strips'),
+
+  r('dongpo-rou', 'Dongpo Rou (Hangzhou: gedämpfter Schweinebauch in Reiswein)', 'as', 'haupt', 190,
+    '600 g Schweinebauch mit Schwarte | 4 Stk Frühlingszwiebel | 40 g Ingwer | 6 EL Shaoxing-Reiswein | 3 EL Sojasauce | 1 EL Sojasauce dunkel | 40 g Kandiszucker | 2 EL Sonnenblumenöl | 200 g Pak Choi | 150 g Jasminreis',
+    [
+      'Schweinebauch in 5 cm große Blöcke schneiden, blanchieren und abtropfen lassen.',
+      'Blöcke im Öl rundum anbraten.',
+      'Mit Reiswein, Sojasaucen, Kandiszucker, Ingwer und Frühlingszwiebeln in eine Schale mit Deckel geben, im CombiSteamer 150 Minuten dämpfen.',
+      'Sud einkochen, Fleisch glasieren, Pak Choi dämpfen. Mit Reis servieren. Schärfe: mild.',
+    ], 'Dongpo pork braised Hangzhou'),
+
+  r('bai-qie-ji', 'Bai Qie Ji (Kanton: Hühnchen mit Ingwer-Frühlingszwiebel-Öl)', 'as', 'haupt', 50,
+    '4 Stk Hähnchenschenkel | 40 g Ingwer | 6 Stk Frühlingszwiebel | 3 EL Sonnenblumenöl | 2 EL Shaoxing-Reiswein | 1 EL Sojasauce | 1 TL Zucker | 200 g Pak Choi | 150 g Jasminreis | Salz',
+    [
+      'Hähnchenschenkel mit Salz und Reiswein einreiben und im CombiSteamer dämpfen. Reis kochen.',
+      'Ingwer und Frühlingszwiebeln fein hacken, mit Salz und Zucker mischen.',
+      'Öl erhitzen und über die Ingwer-Zwiebel-Mischung gießen.',
+      'Hähnchen in Stücke schneiden, Pak Choi dämpfen und mit Öl und Sojasauce servieren. Schärfe: mild.',
+    ], 'White cut chicken ginger scallion oil'),
+
+  r('zi-ran-yang-rou', 'Zi Ran Yang Rou (Xi\'an: Lamm mit Kreuzkümmel)', 'as', 'haupt', 25,
+    '350 g Lammkeule ohne Knochen | 1 EL Kreuzkümmel | 1 TL Szechuanpfeffer | 2 TL Chiliflocken | 1 Stk Zwiebel | 4 Zehe Knoblauch | 3 Stk Frühlingszwiebel | 0.5 Bund Koriander | 2 EL Sojasauce | 1 EL Shaoxing-Reiswein | 1 EL Speisestärke | 3 EL Sonnenblumenöl | 150 g Jasminreis | Salz',
+    [
+      'Lamm quer zur Faser in dünne Scheiben schneiden und mit Sojasauce, Reiswein und Stärke marinieren. Reis kochen.',
+      'Kreuzkümmel und Szechuanpfeffer trocken rösten und im Mörser grob zerstoßen.',
+      'Lamm im sehr heißen Wok anbraten, Zwiebel und Knoblauch zugeben.',
+      'Gewürze, Chiliflocken und Frühlingszwiebeln zugeben, schwenken, mit Koriander und Reis servieren. Schärfe: mittel bis scharf (3 von 5).',
+    ], 'Cumin lamb Xi\'an stir fry'),
+
+  r('nong-jia-xiao-chao-rou', 'Nong Jia Xiao Chao Rou (Hunan: Bauernpfanne mit Schwein und Chili)', 'as', 'haupt', 25,
+    '300 g Schweinebauch dünn geschnitten | 4 Stk Spitzpaprika grün | 3 Stk Chili rot | 3 Zehe Knoblauch | 1 EL Fermentierte schwarze Bohnen | 2 EL Sojasauce | 1 TL Sojasauce dunkel | 1 EL Shaoxing-Reiswein | 1 TL Zucker | 1 EL Sonnenblumenöl | 150 g Jasminreis',
+    [
+      'Schweinebauch in Streifen schneiden. Spitzpaprika und Chilis in Ringe, Knoblauch in Scheiben schneiden. Reis kochen.',
+      'Den Bauch im Wok ohne viel Fett braten, bis er am Rand knusprig ist.',
+      'Schwarze Bohnen, Knoblauch und Chilis zugeben, dann den Spitzpaprika kräftig mitbraten.',
+      'Mit Sojasaucen, Reiswein und Zucker ablöschen und mit Reis servieren. Schärfe: scharf (4 von 5).',
+    ], 'Hunan stir fried pork chili farmhouse'),
+
+  r('mala-xiang-guo', 'Mala Xiang Guo (Sichuan: Trockentopf mit Rind und Gemüse)', 'as', 'haupt', 40,
+    '250 g Rinderhüfte | 250 g Kartoffeln festkochend | 200 g Tofu natur | 150 g Brokkoli | 100 g Sojasprossen | 10 g Mu-Err-Pilze getrocknet | 2 EL Doubanjiang | 8 Stk Chili getrocknet | 1 EL Szechuanpfeffer | 4 Zehe Knoblauch | 20 g Ingwer | 2 EL Sojasauce | 1 TL Zucker | 1 EL Chiliöl | 4 EL Sonnenblumenöl | 1 EL Sesam | 0.5 Bund Koriander | 150 g Jasminreis',
+    [
+      'Rind in dünne Scheiben schneiden und mit 1 EL Sojasauce und 1 EL Öl marinieren. Mu-Err einweichen. Reis kochen.',
+      'Kartoffelscheiben und Tofuwürfel im Airfryer garen.',
+      'Doubanjiang, Chilis, Szechuanpfeffer, Knoblauch und Ingwer im Öl anbraten, Rind zugeben.',
+      'Brokkoli, Mu-Err, Sojasprossen und Kartoffeln zugeben, mit Sojasauce, Zucker und Chiliöl würzen. Sesam und Koriander darüber. Schärfe: sehr scharf (5 von 5).',
+    ], 'Mala xiang guo dry pot'),
+
+  r('di-san-xian', 'Di San Xian (Dongbei: Kartoffel, Aubergine und grüne Paprika)', 'as', 'haupt', 35,
+    '300 g Kartoffeln festkochend | 1 Stk Aubergine | 2 Stk Paprika grün | 3 Zehe Knoblauch | 2 EL Sojasauce | 1 TL Zucker | 2 TL Speisestärke | 100 ml Gemüsebrühe | 3 EL Sonnenblumenöl | 150 g Jasminreis',
+    [
+      'Kartoffeln und Aubergine in Stücke schneiden, mit Öl mischen und im Airfryer garen. Reis kochen.',
+      'Paprika in Stücke schneiden, Knoblauch hacken. Sojasauce, Zucker, Stärke und Brühe verrühren.',
+      'Knoblauch und Paprika im Wok braten, Kartoffeln und Aubergine zugeben.',
+      'Sauce angießen, eindicken lassen und mit Reis servieren. Schärfe: mild. Vegetarisch.',
+    ], 'Di san xian potato eggplant pepper'),
+
+  r('guo-bao-rou', 'Guo Bao Rou (Dongbei: knuspriges Schwein in süß-saurer Sauce)', 'as', 'haupt', 40,
+    '350 g Schweinefilet | 6 EL Speisestärke | 1 Stk Möhre | 15 g Ingwer | 2 Stk Frühlingszwiebel | 0.5 Bund Koriander | 3 EL Reisessig | 3 EL Zucker | 1 EL Sojasauce | 500 ml Frittieröl | 150 g Jasminreis | Salz',
+    [
+      'Filet in dünne Scheiben schneiden, salzen und in einen dicken Stärketeig tauchen. Reis kochen.',
+      'Im 175 °C heißen Öl 3 Minuten frittieren, herausnehmen und 1 Minute nochmals knusprig frittieren.',
+      'Essig, Zucker, Sojasauce und 3 EL Wasser aufkochen und eindicken. Möhre, Ingwer und Frühlingszwiebel kurz mitgaren.',
+      'Fleisch in der Sauce wenden, Koriander darüber. Sofort mit Reis servieren. Schärfe: mild.',
+    ], 'Guo bao rou Dongbei sweet sour pork'),
+
+  r('shizi-tou', 'Shizi Tou (Shanghai: Löwenkopf-Fleischbällchen auf Chinakohl)', 'as', 'haupt', 70,
+    '400 g Schweinehackfleisch | 1 Stk Ei | 15 g Ingwer | 3 Stk Frühlingszwiebel | 2 EL Shaoxing-Reiswein | 3 EL Sojasauce | 1 EL Speisestärke | 400 g Chinakohl | 300 ml Hühnerbrühe | 1 TL Zucker | 2 EL Sonnenblumenöl | 150 g Jasminreis | Salz | Pfeffer weiß',
+    [
+      'Ingwer und Frühlingszwiebeln mit Wasser zerdrücken. Hack mit Ei, Reiswein, 1 EL Sojasauce, Stärke und dem Ingwerwasser kräftig durchkneten.',
+      'Vier große Bällchen formen und rundum anbraten.',
+      'Chinakohl in einen Topf schichten, Bällchen darauf legen, Brühe, restliche Sojasauce und Zucker angießen und zugedeckt 45 Minuten schmoren.',
+      'Mit Reis servieren. Schärfe: mild.',
+    ], 'Lion\'s head meatballs Shanghai'),
+
+  r('bang-bang-ji', 'Bang Bang Ji (Sichuan: kaltes Hühnchen mit Sesam-Erdnuss-Sauce)', 'as', 'haupt', 40,
+    '400 g Hähnchenbrustfilet | 1 Stk Salatgurke | 2 EL Sesampaste | 1 EL Erdnussmus | 2 EL Sojasauce | 1 EL Chinkiang-Essig | 1 TL Zucker | 1 EL Chiliöl | 0.5 TL Szechuanpfeffer | 1 Zehe Knoblauch | 2 Stk Frühlingszwiebel | 15 g Ingwer | 1 EL Shaoxing-Reiswein | 150 g Jasminreis',
+    [
+      'Hähnchen mit Reiswein und Ingwer im CombiSteamer dämpfen, abkühlen lassen. Reis kochen.',
+      'Gurke in Stifte schneiden. Hähnchen in Fasern zupfen.',
+      'Sesampaste, Erdnussmus, Sojasauce, Essig, Zucker, Chiliöl, gemörserten Szechuanpfeffer und Knoblauch zur Sauce verrühren.',
+      'Hähnchen auf Gurke anrichten, Sauce darübergeben und mit Frühlingszwiebeln und Reis servieren. Schärfe: mittel (2 von 5), der Szechuanpfeffer kribbelt auf der Zunge.',
+    ], 'Bang bang chicken sesame sauce'),
+
+  r('cong-bao-niu-rou', 'Cong Bao Niu Rou (Peking: Rindfleisch mit Frühlingszwiebeln)', 'as', 'haupt', 25,
+    '300 g Rinderhüfte | 6 Stk Frühlingszwiebel | 1 Stk Zwiebel | 10 g Ingwer | 2 EL Sojasauce | 1 TL Sojasauce dunkel | 1 EL Shaoxing-Reiswein | 1 TL Zucker | 2 TL Speisestärke | 1 TL Sesamöl | 3 EL Sonnenblumenöl | 150 g Jasminreis',
+    [
+      'Rind quer zur Faser in dünne Scheiben schneiden und mit Sojasauce, Reiswein und Stärke marinieren. Reis kochen.',
+      'Frühlingszwiebeln schräg in lange Stücke, Zwiebel in Streifen schneiden.',
+      'Rind im sehr heißen Wok kurz anbraten und herausnehmen. Zwiebel, Ingwer und Frühlingszwiebel braten.',
+      'Rind, dunkle Sojasauce, Zucker zugeben, schwenken und mit Sesamöl und Reis servieren. Schärfe: mild.',
+    ], 'Scallion beef Beijing stir fry'),
+
+  r('peking-entenbrust', 'Entenbrust Peking-Art mit Pfannkuchen und Hoisinsauce', 'as', 'haupt', 75,
+    '500 g Entenbrust | 1 TL Fünf-Gewürze-Pulver | 1 EL Honig | 1 EL Sojasauce | 1 EL Shaoxing-Reiswein | 150 g Weizenmehl | 1 TL Sesamöl | 1 Stk Salatgurke | 4 Stk Frühlingszwiebel | 4 EL Hoisinsauce | Salz',
+    [
+      'Mehl mit kochendem Wasser zu Teig kneten, 20 Minuten ruhen lassen. Dünne Fladen ausrollen und trocken backen.',
+      'Entenbrust einritzen, mit Salz, Fünf-Gewürze-Pulver und Reiswein einreiben.',
+      'Haut abwärts in der kalten Pfanne braten, wenden, mit Honig und Sojasauce bestreichen und im Combair fertig garen.',
+      'Gurke und Frühlingszwiebeln in Stifte schneiden. Ente aufschneiden und mit Pfannkuchen, Hoisinsauce, Gurke und Frühlingszwiebel servieren. Schärfe: mild.',
+    ], 'Peking duck pancakes hoisin'),
+
+  r('tang-cu-pai-gu', 'Tang Cu Pai Gu (Shanghai: Rippchen in Zucker und Schwarzessig)', 'as', 'haupt', 90,
+    '700 g Spareribs | 3 EL Chinkiang-Essig | 3 EL Zucker | 2 EL Sojasauce | 1 EL Sojasauce dunkel | 2 EL Shaoxing-Reiswein | 20 g Ingwer | 2 Stk Frühlingszwiebel | 2 EL Sonnenblumenöl | 200 g Pak Choi | 150 g Jasminreis',
+    [
+      'Rippchen in 4 cm lange Stücke teilen und blanchieren.',
+      'Im Öl anbraten, mit Reiswein, Sojasaucen, Essig, Zucker, Ingwer und Frühlingszwiebeln und Wasser 45 Minuten schmoren.',
+      'Deckel abnehmen, Sud zu einer klebrigen Glasur einkochen. Reis kochen, Pak Choi dämpfen.',
+      'Mit Reis und Pak Choi servieren. Schärfe: mild.',
+    ], 'Tang cu pai gu Shanghai sweet sour ribs'),
 ]
