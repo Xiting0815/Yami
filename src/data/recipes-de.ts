@@ -1249,4 +1249,151 @@ export const recipesDe = [
       'Die Schnitzel mit Öl einsprühen oder einpinseln und im Airfryer bei 180 °C 12 bis 14 Minuten goldbraun backen, nach der Hälfte wenden. Innen darf nichts mehr rosa sein.',
       'Die Brötchen kurz aufbacken. Unterseite mit Salat, Tomatenscheiben, Hähnchenschnitzel und etwas Coleslaw belegen, Deckel darauf. Den übrigen Coleslaw dazu servieren.',
     ], 'Chicken burger'),
+
+  // ───────────── Deutsche Regionalgerichte (Teil 2) ─────────────
+  r('saumagen-sauerkraut', 'Pfälzer Saumagen mit Sauerkraut und Kartoffelpüree', 'de', 'haupt', 60,
+    '600 g Saumagen | 500 g Sauerkraut | 1 Stk Zwiebel | 50 g Speckwürfel | 2 EL Butterschmalz | 150 ml Weißwein | 1 Blatt Lorbeerblatt | 4 Stk Wacholderbeere | 700 g Kartoffeln mehligkochend | 150 ml Milch | 40 g Butter | Muskatnuss | Salz | Pfeffer',
+    [
+      'Die Kartoffeln schälen, vierteln und in Salzwasser 20 Minuten weich kochen.',
+      'Die Zwiebel würfeln und mit den Speckwürfeln in 1 EL Butterschmalz andünsten. Das Sauerkraut lockern, mit Weißwein, Lorbeerblatt und Wacholderbeeren zugeben und zugedeckt 30 Minuten köcheln lassen.',
+      'Den Saumagen (beim Metzger küchenfertig gegart) in 2 cm dicke Scheiben schneiden und im restlichen Butterschmalz bei mittlerer Hitze 4 Minuten je Seite braten, bis die Ränder braun sind.',
+      'Die Kartoffeln abgießen und mit heißer Milch und Butter stampfen. Mit Muskat, Salz und Pfeffer abschmecken und zum Saumagen und Kraut servieren.',
+    ], 'Pfälzer Saumagen Sauerkraut'),
+
+  r('doeppekooche', 'Rheinischer Döppekooche mit Speck und Apfelmus', 'de', 'auflauf', 110,
+    '900 g Kartoffeln mehligkochend | 2 Stk Zwiebel | 100 g Speckwürfel | 250 g Schweinehackfleisch | 2 Stk Ei | 100 ml Milch | 1 TL Majoran | 1 EL Butterschmalz | 0.3 Glas Apfelmus | Muskatnuss | Salz | Pfeffer',
+    [
+      'Die Kartoffeln schälen, fein reiben und in einem Tuch kräftig ausdrücken. Den Saft 5 Minuten stehen lassen, vorsichtig abgießen und die weiße Stärke vom Boden wieder zu den Kartoffeln geben.',
+      'Die Speckwürfel in einer Pfanne auslassen, die gewürfelten Zwiebeln darin glasig dünsten.',
+      'Kartoffeln, Speck mit Zwiebeln, Hackfleisch, Eier, Milch, Majoran, Muskat, 2 TL Salz und Pfeffer zu einem zähen Teig verrühren.',
+      'Eine Auflaufform oder einen Bräter mit Butterschmalz fetten, den Teig einfüllen und glatt streichen. Bei 180 °C etwa 75 Minuten backen, bis die Oberfläche dunkelbraun und knusprig ist und eine Messerspitze ohne Teig herauskommt.',
+      'In Stücke schneiden und mit Apfelmus servieren.',
+    ], 'Döppekooche Kartoffelkuchen'),
+
+  r('berliner-eisbein', 'Berliner Eisbein mit Sauerkraut und Erbspüree', 'de', 'haupt', 160,
+    '2 Stk Eisbein gepökelt | 2 Stk Zwiebel | 1 Stk Möhre | 2 Blatt Lorbeerblatt | 1 TL Pfefferkörner | 4 Stk Wacholderbeere | 250 g Schälerbsen gelb | 40 g Butter | 1 TL Majoran | 500 g Sauerkraut | 1 EL Schweineschmalz | 2 EL Senf mittelscharf | Salz | Pfeffer',
+    [
+      'Die Eisbeine kalt abspülen und in einen großen Topf legen. Eine halbierte Zwiebel, die Möhre, Lorbeerblätter, Pfefferkörner und Wacholderbeeren zugeben und mit kaltem Wasser bedecken. Nicht salzen, das Fleisch ist gepökelt.',
+      'Langsam aufkochen, den Schaum abschöpfen und die Eisbeine bei kleinster Hitze 100 bis 120 Minuten ziehen lassen. Das Wasser soll kaum blubbern. Garprobe: Der Knochen lässt sich leicht drehen und das Fleisch löst sich fast von selbst.',
+      'Die Schälerbsen (ohne Einweichen) in 750 ml Wasser 45 Minuten weich kochen, dabei gelegentlich umrühren. Mit Butter und Majoran fein pürieren und mit Salz und Pfeffer abschmecken.',
+      'Die zweite Zwiebel würfeln und im Schweineschmalz andünsten. Das Sauerkraut lockern, zugeben und zugedeckt 25 Minuten köcheln lassen.',
+      'Die Eisbeine mit Kraut und Erbspüree anrichten, Senf dazu reichen.',
+    ], 'Eisbein Sauerkraut Erbspüree'),
+
+  r('pfefferpotthast', 'Sauerländer Pfefferpotthast mit Salzkartoffeln', 'de', 'haupt', 150,
+    '700 g Rinderbrust | 4 Stk Zwiebel | 2 EL Butterschmalz | 2 Blatt Lorbeerblatt | 1 TL Pfefferkörner | 3 Stk Nelke | 500 ml Rinderfond | 40 g Paniermehl | 2 EL Kapern | 1 EL Weißweinessig | 700 g Kartoffeln festkochend | Salz | Pfeffer',
+    [
+      'Die Rinderbrust in 3 cm große Würfel schneiden und salzen. Die Zwiebeln in Ringe schneiden.',
+      'Das Fleisch im Butterschmalz portionsweise kräftig anbraten und herausnehmen. Die Zwiebeln im Bratfett 5 Minuten anrösten.',
+      'Fleisch, Lorbeerblätter, die grob zerstoßenen Pfefferkörner und Nelken zugeben, mit Rinderfond aufgießen und zugedeckt 100 Minuten sanft schmoren, bis das Fleisch weich ist.',
+      'Die Kartoffeln schälen, halbieren und in Salzwasser 20 Minuten garen.',
+      'Das Paniermehl einrühren und 5 Minuten köcheln lassen, bis die Sauce bindet. Mit Kapern, Essig, Salz und Pfeffer abschmecken. Die Lorbeerblätter und Nelken herausnehmen und mit den Kartoffeln servieren.',
+    ], 'Pfefferpotthast Rindfleisch Zwiebeln'),
+
+  r('thueringer-rostbraetel', 'Thüringer Rostbrätel mit Röstzwiebeln und Bratkartoffeln', 'de', 'haupt', 45,
+    '400 g Schweinenacken | 2 Stk Zwiebel | 2 Zehe Knoblauch | 150 ml Bier hell | 2 EL Senf mittelscharf | 1 TL Paprikapulver edelsüß | 1 TL Majoran | 2 EL Sonnenblumenöl | 600 g Kartoffeln festkochend | 50 g Speckwürfel | 1 EL Butterschmalz | 0.5 Bund Petersilie | Salz | Pfeffer',
+    [
+      'Den Schweinenacken in 4 Scheiben von 1,5 cm schneiden. Die Zwiebeln in Ringe schneiden, den Knoblauch pressen. Beides mit Bier, Senf, Paprikapulver, Majoran, Öl und Pfeffer mischen, die Scheiben darin wenden und mindestens 4 Stunden, besser über Nacht, zugedeckt kühl stellen.',
+      'Die Kartoffeln mit Schale garen, pellen und in Scheiben schneiden.',
+      'Die Speckwürfel im Butterschmalz auslassen, die Kartoffeln zugeben und 12 Minuten braun braten. Mit Salz, Pfeffer und Petersilie abschmecken.',
+      'Die Fleischscheiben abtupfen, die Zwiebelringe abstreifen. Das Fleisch in einer sehr heißen Pfanne 4 Minuten je Seite braten, die Zwiebelringe in den letzten 3 Minuten mitbraten. Salzen und mit den Bratkartoffeln servieren.',
+    ], 'Thüringer Rostbrätel Zwiebeln'),
+
+  r('kalbsrahmgulasch', 'Kalbsrahmgulasch mit Champignons und Bandnudeln', 'de', 'haupt', 80,
+    '500 g Kalbsgulasch | 2 Stk Zwiebel | 150 g Champignons | 2 EL Butterschmalz | 1 EL Tomatenmark | 2 TL Paprikapulver edelsüß | 1 EL Weizenmehl | 100 ml Weißwein | 250 ml Kalbsfond | 150 ml Sahne | 1 TL Majoran | 250 g Bandnudeln | Salz | Pfeffer',
+    [
+      'Das Gulasch trocken tupfen, salzen und mit dem Mehl bestäuben. Im Butterschmalz portionsweise kräftig anbraten und herausnehmen.',
+      'Die gewürfelten Zwiebeln im Bratfett glasig dünsten, Tomatenmark und Paprikapulver kurz mitrösten und mit Weißwein ablöschen. Fast ganz einkochen lassen.',
+      'Fleisch, Kalbsfond und Majoran zugeben und zugedeckt 40 Minuten sanft schmoren. Die Champignons in Scheiben schneiden, zugeben und weitere 10 Minuten garen.',
+      'Die Sahne einrühren, 5 Minuten offen einkochen und mit Salz und Pfeffer abschmecken.',
+      'Die Bandnudeln in reichlich Salzwasser bissfest kochen und mit dem Gulasch servieren.',
+    ], 'Kalbsrahmgulasch Bandnudeln'),
+
+  r('rinderbraten-biersosse', 'Rinderbraten in Biersoße mit Kartoffelknödeln und Apfelrotkohl', 'de', 'haupt', 210,
+    '800 g Rinderbraten aus der Keule | 2 Stk Zwiebel | 1 Stk Möhre | 100 g Knollensellerie | 2 EL Butterschmalz | 1 EL Tomatenmark | 500 ml Dunkelbier | 200 ml Rinderfond | 1 EL Senf mittelscharf | 2 Blatt Lorbeerblatt | 4 Stk Wacholderbeere | 1 EL Zuckerrübensirup | 1 EL Speisestärke | 1 Pck Kartoffelknödel halb und halb | 0.5 Glas Apfelrotkohl | Salz | Pfeffer',
+    [
+      'Den Braten salzen, pfeffern und rundum mit dem Senf bestreichen. Zwiebeln, Möhre und Sellerie grob würfeln.',
+      'Das Butterschmalz im Bräter erhitzen und den Braten rundum kräftig anbraten. Herausnehmen, das Gemüse im Bratfett anrösten, Tomatenmark kurz mitrösten und mit der Hälfte des Biers ablöschen.',
+      'Den Braten zurücklegen, restliches Bier, Rinderfond, Lorbeerblätter und Wacholderbeeren zugeben. Zugedeckt bei 150 °C etwa 150 Minuten schmoren, bis der Kern 85 °C erreicht und sich eine Gabel leicht einstechen lässt.',
+      'Den Braten herausnehmen und warm halten. Den Sud durch ein Sieb gießen, mit dem Sirup einkochen und mit der in kaltem Wasser angerührten Stärke binden. Mit Salz und Pfeffer abschmecken.',
+      'Die Kartoffelknödel nach Packungsanweisung zubereiten, den Apfelrotkohl erwärmen. Den Braten in Scheiben schneiden und mit Soße, Knödeln und Rotkohl servieren.',
+    ], 'Rinderbraten Biersoße Knödel'),
+
+  r('kasseler-im-brotteig', 'Kasseler im Brotteig mit Sauerkraut und Senfsoße', 'de', 'haupt', 150,
+    '700 g Kasseler Nacken | 250 g Weizenmehl | 150 g Roggenmehl | 7 g Trockenhefe | 1 TL Kümmel | 2 EL Senf mittelscharf | 1 Stk Ei | 500 g Sauerkraut | 1 Stk Zwiebel | 1 EL Butterschmalz | 150 ml Sahne | 2 EL Senf grobkörnig | 100 ml Rinderfond | Salz | Pfeffer',
+    [
+      'Weizenmehl, Roggenmehl, Hefe, 2 TL Salz und Kümmel mit 260 ml lauwarmem Wasser 8 Minuten zu einem glatten Teig kneten. Zugedeckt 45 Minuten gehen lassen.',
+      'Das Kasseler trocken tupfen und rundum mit dem mittelscharfen Senf bestreichen.',
+      'Den Teig auf 5 mm ausrollen, das Kasseler darin einschlagen und die Naht fest zudrücken. Mit der Naht nach unten auf ein Blech legen, 15 Minuten ruhen lassen und mit verquirltem Ei bestreichen.',
+      'Bei 190 °C etwa 50 Minuten backen, bis die Kruste dunkelbraun ist und der Kern 65 °C erreicht.',
+      'Die Zwiebel würfeln und im Butterschmalz andünsten, das Sauerkraut zugeben und 25 Minuten köcheln lassen.',
+      'Rinderfond, Sahne und grobkörnigen Senf 8 Minuten einkochen lassen und mit Pfeffer abschmecken. Das Kasseler in Scheiben schneiden und mit Kraut und Soße servieren.',
+    ], 'Kasseler im Brotteig'),
+
+  r('schlesisches-himmelreich', 'Schlesisches Himmelreich mit Räucherbauch und Klößen', 'de', 'haupt', 100,
+    '500 g Schweinebauch geräuchert | 2 Blatt Lorbeerblatt | 150 g Backpflaumen | 2 Stk Apfel | 1 Stk Zimtstange | 1 EL Honig | 1 EL Speisestärke | 1 Pck Kartoffelklöße fertig | Salz',
+    [
+      'Den Räucherbauch mit den Lorbeerblättern in einen Topf legen, knapp mit Wasser bedecken und 60 Minuten sanft simmern lassen, bis er weich ist.',
+      'Den Bauch herausnehmen und warm halten. 400 ml vom Sud abmessen und aufkochen.',
+      'Die Backpflaumen, die gewürfelten Äpfel, die Zimtstange und den Honig in den Sud geben und 15 Minuten köcheln lassen, bis das Obst weich ist.',
+      'Die Speisestärke in 3 EL kaltem Wasser anrühren, einrühren und kurz aufkochen, bis die Soße bindet. Zimtstange herausnehmen.',
+      'Die Klöße nach Packungsanweisung garen. Den Bauch in Scheiben schneiden und mit Klößen und dem Backobst anrichten.',
+    ], 'Schlesisches Himmelreich Backobst Klöße'),
+
+  r('schwarzwurzeln-kalbsschnitzel', 'Kalbsschnitzel mit Schwarzwurzeln in Rahm und Petersilienkartoffeln', 'de', 'haupt', 55,
+    '2 Stk Kalbsschnitzel | 60 g Weizenmehl | 2 EL Butterschmalz | 600 g Schwarzwurzeln | 1 Stk Zitrone | 40 g Butter | 100 ml Gemüsebrühe | 100 ml Sahne | 500 g Kartoffeln festkochend | 0.5 Bund Petersilie | Muskatnuss | Salz | Pfeffer',
+    [
+      'Einen Topf mit 1 l Wasser und dem Saft der Zitrone bereitstellen. Die Schwarzwurzeln mit Handschuhen unter fließendem Wasser schälen (sie färben und kleben), in 4 cm lange Stücke schneiden und sofort ins Zitronenwasser legen.',
+      'Die Kartoffeln schälen, halbieren und in Salzwasser 20 Minuten garen. Die Schwarzwurzeln abtropfen und in Salzwasser 15 Minuten bissfest kochen.',
+      '20 g Butter schmelzen, 1 EL Mehl kurz anschwitzen, mit Brühe und Sahne aufgießen und 5 Minuten köcheln lassen. Die Schwarzwurzeln zugeben und mit Muskat, Salz und Pfeffer abschmecken.',
+      'Die Schnitzel zwischen Folie dünn klopfen, salzen, pfeffern und im restlichen Mehl wenden. Im Butterschmalz 2 Minuten je Seite braten.',
+      'Die Kartoffeln in der restlichen Butter schwenken, mit gehackter Petersilie bestreuen und mit Schnitzel und Schwarzwurzeln servieren.',
+    ], 'Kalbsschnitzel Schwarzwurzeln Rahm'),
+
+  r('blaue-zipfel', 'Fränkische Blaue Zipfel mit Brezen und Meerrettich', 'de', 'haupt', 35,
+    '8 Stk Nürnberger Rostbratwürstchen | 3 Stk Zwiebel | 1 Stk Möhre | 150 ml Weißweinessig | 150 ml Weißwein | 2 Blatt Lorbeerblatt | 1 TL Pfefferkörner | 4 Stk Wacholderbeere | 1 TL Zucker | 2 Stk Laugenbrezel | 2 EL Meerrettich gerieben | 1 EL Butter | Salz',
+    [
+      'Zwiebeln in Ringe, die Möhre in Scheiben schneiden. Mit 350 ml Wasser, Essig, Weißwein, Lorbeerblättern, Pfefferkörnern, Wacholderbeeren, Zucker und 1 TL Salz aufkochen und 10 Minuten köcheln lassen.',
+      'Die Hitze auf kleinste Stufe stellen, die rohen Bratwürste einlegen und 15 Minuten ziehen lassen. Der Sud darf nicht kochen, sonst platzen die Würste.',
+      'Die Würste mit einem Teil der Zwiebeln und etwas Sud anrichten. Dazu die Brezen mit Butter und den Meerrettich reichen.',
+    ], 'Blaue Zipfel Bratwurst Zwiebelsud'),
+
+  r('weisswurst-brezn', 'Weißwurstfrühstück mit Brezn und süßem Senf', 'de', 'brotzeit', 20,
+    '4 Stk Weißwurst | 2 Stk Laugenbrezel | 3 EL Senf süß | 20 g Butter | 3 Stk Gewürzgurke',
+    [
+      'Wasser auf etwa 80 °C erhitzen. Es darf nicht kochen, sonst platzen die Würste.',
+      'Die Weißwürste einlegen und 12 Minuten ziehen lassen. Die Haut ist nicht essbar: Die Wurst der Länge nach aufschneiden und das Brät herauslösen oder die Wurst aussaugen.',
+      'Die Würste mit Brezen, Butter, süßem Senf und Gewürzgurken anrichten.',
+    ], 'Weißwurst Brezn süßer Senf'),
+
+  r('brathering-bratkartoffeln', 'Gebratene Heringe mit Bratkartoffeln und Gurkensalat', 'de', 'haupt', 45,
+    '400 g Heringsfilet frisch | 60 g Weizenmehl | 3 EL Butterschmalz | 600 g Kartoffeln festkochend | 1 Stk Zwiebel | 50 g Speckwürfel | 3 Stk Gewürzgurke | 1 Stk Zwiebel rot | 100 g Saure Sahne | 0.5 Bund Dill | 1 Stk Zitrone | Salz | Pfeffer',
+    [
+      'Die Kartoffeln mit Schale garen, pellen und in Scheiben schneiden.',
+      'Gewürzgurken in Scheiben, die rote Zwiebel in feine Ringe schneiden. Mit saurer Sahne und gehacktem Dill mischen und mit Salz und Pfeffer abschmecken.',
+      'Die Speckwürfel in 1 EL Butterschmalz auslassen, die Kartoffeln und die gewürfelte Zwiebel zugeben und 12 Minuten braun braten.',
+      'Die Heringsfilets mit Küchenpapier trocken tupfen, salzen, pfeffern und im Mehl wenden. Im restlichen Butterschmalz bei mittlerer Hitze 3 Minuten je Seite braten, bis die Haut knusprig ist und das Fleisch sich an der dicksten Stelle leicht teilen lässt.',
+      'Mit Zitronenspalten, Bratkartoffeln und Gurkensalat servieren.',
+    ], 'Gebratener Hering Bratkartoffeln'),
+
+  r('pfaelzer-leberknoedel', 'Pfälzer Leberknödel mit Sauerkraut und Kartoffelpüree', 'de', 'haupt', 65,
+    '250 g Rinderleber | 3 Stk Brötchen vom Vortag | 100 ml Milch | 1 Stk Ei | 2 Stk Zwiebel | 50 g Speckwürfel | 1 TL Majoran | 0.5 Bund Petersilie | 500 ml Rinderbrühe | 500 g Sauerkraut | 1 EL Butterschmalz | 600 g Kartoffeln mehligkochend | 40 g Butter | 100 ml Milch | Muskatnuss | Salz | Pfeffer',
+    [
+      'Die Brötchen würfeln und mit 100 ml warmer Milch übergießen. Die Leber häuten und sehr fein hacken oder pürieren.',
+      'Eine Zwiebel würfeln und mit den Speckwürfeln in einer Pfanne anbraten. Mit Leber, Brötchen, Ei, Majoran, gehackter Petersilie, Salz und Pfeffer zu einer Masse verkneten und 15 Minuten ruhen lassen. Daraus 6 Knödel formen.',
+      'Die Rinderbrühe erhitzen, die Knödel einlegen und 15 Minuten knapp unter dem Siedepunkt ziehen lassen. Garprobe: Ein aufgeschnittener Knödel ist innen durchgehend graubraun.',
+      'Die zweite Zwiebel würfeln und im Butterschmalz andünsten, das Sauerkraut zugeben und 25 Minuten köcheln lassen.',
+      'Die Kartoffeln schälen, vierteln und in Salzwasser 20 Minuten garen. Mit heißer Milch und Butter stampfen, mit Muskat abschmecken und mit Knödeln und Kraut servieren.',
+    ], 'Leberknödel Sauerkraut Kartoffelpüree'),
+
+  r('hirschgulasch-semmelknoedel', 'Hirschgulasch mit Semmelknödeln und Preiselbeeren', 'de', 'haupt', 160,
+    '500 g Hirschgulasch | 2 Stk Zwiebel | 1 Stk Möhre | 2 EL Butterschmalz | 1 EL Tomatenmark | 200 ml Rotwein | 300 ml Rinderfond | 4 Stk Wacholderbeere | 2 Blatt Lorbeerblatt | 1 TL Thymian getrocknet | 1 EL Weizenmehl | 2 EL Preiselbeeren | 4 Stk Brötchen vom Vortag | 200 ml Milch | 2 Stk Ei | 0.5 Bund Petersilie | Salz | Pfeffer',
+    [
+      'Das Gulasch trocken tupfen, salzen und mit Mehl bestäuben. Im Butterschmalz portionsweise kräftig anbraten und herausnehmen.',
+      'Zwiebeln und Möhre würfeln, im Bratfett anrösten, Tomatenmark kurz mitrösten und mit Rotwein ablöschen. Fast ganz einkochen lassen.',
+      'Fleisch, Rinderfond, Wacholderbeeren, Lorbeerblätter und Thymian zugeben. Zugedeckt bei 150 °C etwa 90 Minuten schmoren, bis das Fleisch zart ist.',
+      'Für die Knödel die Brötchen würfeln, mit warmer Milch übergießen und 15 Minuten ziehen lassen. Eier, gehackte Petersilie und Salz untermischen und 6 Knödel formen.',
+      'Die Knödel in siedendem Salzwasser 20 Minuten ziehen lassen, ohne dass es sprudelt.',
+      'Das Gulasch mit Salz, Pfeffer und den Preiselbeeren abschmecken und mit den Knödeln servieren.',
+    ], 'Hirschgulasch Semmelknödel Preiselbeeren'),
 ]
