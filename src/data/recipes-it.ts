@@ -717,4 +717,142 @@ export const recipesIt = [
       'Rosenkohl zugeben, 5 Minuten braten und mit Weißwein ablöschen. Salzen und pfeffern.',
       'Orecchiette in Salzwasser bissfest kochen, abgießen und mit einer Kelle Nudelwasser in die Pfanne geben. Schwenken, bis eine leichte Sauce entsteht, und mit geriebenem Parmigiano Reggiano servieren.',
     ], 'Orecchiette Rosenkohl Salsiccia'),
+
+  // ───────────── Secondi & regionale Klassiker (Fleisch) ─────────────
+  r('brasato-barolo', 'Brasato al Barolo mit Polenta (Piemont)', 'it', 'haupt', 220,
+    '800 g Rinderbraten aus der Keule | 400 ml Rotwein | 1 Stk Zwiebel | 1 Stk Möhre | 1 Stk Staudensellerie | 2 Zehe Knoblauch | 2 Zweig Rosmarin | 2 Blatt Lorbeerblatt | 1 EL Tomatenmark | 300 ml Rinderfond | 2 EL Olivenöl | 1 EL Butter | 150 g Polenta | 30 g Parmigiano Reggiano | Salz | Pfeffer',
+    [
+      'Das Fleisch salzen, pfeffern und in einem ofenfesten Bräter im Olivenöl rundum kräftig anbraten, bis es dunkle Röstaromen hat. Herausnehmen.',
+      'Zwiebel, Möhre und Sellerie grob würfeln, Knoblauch zerdrücken. Alles im Bratfett 5 Minuten anrösten, Tomatenmark kurz mitrösten und mit dem Rotwein ablöschen. Den Bratensatz lösen und den Wein auf etwa die Hälfte einkochen.',
+      'Rosmarin, Lorbeer und Rinderfond zugeben, das Fleisch zurück in den Bräter legen. Zugedeckt etwa 2,5 Stunden schmoren, bis eine Gabel ohne Widerstand eindringt (Garprobe, Kerntemperatur etwa 85 °C).',
+      'Das Fleisch herausnehmen und warm halten. Die Sauce samt Gemüse pürieren und, falls sie zu dünn ist, bei starker Hitze einkochen. Mit Salz und Pfeffer abschmecken und die kalte Butter einrühren.',
+      'Polenta nach Packungsangabe in Salzwasser unter Rühren zu einem weichen Brei kochen und Parmigiano unterrühren. Das Fleisch quer zur Faser in Scheiben schneiden und mit Sauce und Polenta servieren.',
+    ], 'brasato al barolo'),
+
+  r('arista-toscana', 'Arista di Maiale alla Toscana mit Rosmarinkartoffeln', 'it', 'haupt', 120,
+    '700 g Schweinenacken | 4 Zehe Knoblauch | 3 Zweig Rosmarin | 4 Blatt Salbei | 3 EL Olivenöl | 600 g Kartoffeln festkochend | 100 ml Weißwein | Salz | Pfeffer',
+    [
+      'Knoblauch, Rosmarinnadeln und Salbei fein hacken und mit der Hälfte des Olivenöls, 1,5 TL Salz und reichlich Pfeffer zu einer Paste verrühren. Den Schweinenacken ringsum einreiben, nach Möglichkeit 1 Stunde (oder über Nacht im Kühlschrank) durchziehen lassen.',
+      'Das Fleisch in einem Bräter bei 170 °C etwa 40 Minuten braten. Die Kartoffeln in Spalten schneiden, mit dem restlichen Olivenöl und Salz mischen und um das Fleisch verteilen.',
+      'Weitere 50 Minuten garen, bis das Fleisch eine Kerntemperatur von etwa 78 °C hat. Zwischendurch die Kartoffeln wenden und die Hälfte des Weißweins angießen.',
+      'Das Fleisch 10 Minuten abgedeckt ruhen lassen. Den Bratensatz mit dem restlichen Weißwein lösen, kurz einkochen und das Fleisch in Scheiben mit Kartoffeln und Bratensaft servieren.',
+    ], 'arista di maiale toscana'),
+
+  r('pollo-diavola', 'Pollo alla Diavola mit Zitronenkartoffeln', 'it', 'haupt', 60,
+    '4 Stk Hähnchenschenkel | 1 Stk Zitrone | 3 Zehe Knoblauch | 2 TL Chiliflocken | 2 Zweig Rosmarin | 3 EL Olivenöl | 500 g Kartoffeln festkochend | Salz | Pfeffer',
+    [
+      'Knoblauch und Rosmarinnadeln fein hacken. Mit Olivenöl, Chiliflocken, Salz, Pfeffer und dem Saft der halben Zitrone zur Marinade rühren. Die Hähnchenschenkel damit einreiben und mindestens 20 Minuten ziehen lassen.',
+      'Die Kartoffeln in Spalten schneiden, mit Salz und etwas Öl mischen und mit den Schenkeln (Haut nach oben) auf ein Blech legen.',
+      'Bei 210 °C Heißluft 40 bis 45 Minuten garen, bis die Haut dunkel und knusprig ist und die Kerntemperatur bei etwa 85 °C liegt.',
+      'Die restliche Zitrone in Spalten schneiden und mit dem Hähnchen servieren.',
+    ], 'pollo alla diavola grilled chicken'),
+
+  r('bollito-misto', 'Bollito Misto mit Salsa Verde (Piemont)', 'it', 'haupt', 180,
+    '400 g Tafelspitz | 2 Stk Hähnchenschenkel | 1 Stk Zwiebel | 2 Stk Möhre | 1 Stk Staudensellerie | 2 Blatt Lorbeerblatt | 300 g Kartoffeln festkochend | 1 Bund Petersilie | 1 EL Kapern | 2 Stk Sardellenfilet | 1 Zehe Knoblauch | 1 Scheibe Weißbrot | 2 EL Weißweinessig | 6 EL Olivenöl | Pfefferkörner | Salz',
+    [
+      'Zwiebel halbieren und in einer trockenen Pfanne auf der Schnittfläche dunkel rösten. Mit einer Möhre, dem Sellerie, Lorbeer, einigen Pfefferkörnern und 1,5 Teelöffeln Salz in 2 Liter kaltes Wasser geben und das Fleisch (Tafelspitz) einlegen. Langsam aufkochen und abschäumen.',
+      'Den Tafelspitz bei kleinster Hitze, das Wasser darf nur zittern, 1,5 Stunden ziehen lassen. Die Hähnchenschenkel zugeben und weitere 45 Minuten garen. Garprobe: das Fleisch muss sich mit einer Gabel leicht einstechen lassen.',
+      'Für die Salsa verde das Weißbrot im Essig einweichen. Petersilie, Kapern, Sardellenfilets und Knoblauch fein hacken, mit dem ausgedrückten Brot und dem Olivenöl mischen, mit Salz abschmecken.',
+      'Die Kartoffeln und die zweite Möhre in der Brühe oder in Salzwasser etwa 20 Minuten garen. Das Fleisch in Scheiben schneiden, mit Gemüse, etwas Brühe und der Salsa verde anrichten.',
+    ], 'bollito misto salsa verde'),
+
+  r('peposo', 'Peposo dell\'Impruneta (Toskana)', 'it', 'haupt', 230,
+    '700 g Rinderbeinscheibe | 5 Zehe Knoblauch | 2 EL Pfeffer schwarz grob | 400 ml Rotwein | 2 EL Tomatenmark | 100 g Passierte Tomaten | 4 Scheibe Toskanisches Brot | Salz',
+    [
+      'Die Rinderbeinscheibe in 4 cm große Würfel schneiden, dabei Sehnen am Fleisch lassen, sie machen die Sauce sämig. Mit Salz würzen.',
+      'Knoblauchzehen ungeschält leicht andrücken. Den Pfeffer in einer trockenen Pfanne kurz anrösten und grob zerstoßen.',
+      'Fleisch, Knoblauch, Pfeffer, Tomatenmark, passierte Tomaten und Rotwein in einen Schmortopf mit Deckel geben und aufkochen.',
+      'Zugedeckt bei etwa 140 °C 3,5 Stunden schmoren, bis das Fleisch zerfällt. Kein Wasser zugeben, nur bei Bedarf einen Schluck Wein. Die Sauce soll am Ende dick und stark nach Pfeffer schmecken.',
+      'Mit dem Toskanischen Brot servieren.',
+    ], 'peposo toscano stewed beef pepper'),
+
+  r('salsiccia-friarielli', 'Salsiccia e Friarielli (Neapel)', 'it', 'haupt', 30,
+    '300 g Salsiccia | 500 g Cime di Rapa | 3 Zehe Knoblauch | 1 Stk Chili rot | 3 EL Olivenöl | 4 Scheibe Toskanisches Brot | Salz',
+    [
+      'Die Cime di rapa verlesen, dicke Stiele schälen oder entfernen, Blätter und Röschen grob schneiden. In reichlich Salzwasser 3 Minuten blanchieren und abgießen.',
+      'Knoblauch in Scheiben, Chili in Ringe schneiden. In einer großen Pfanne in 2 Esslöffeln Olivenöl bei kleiner Hitze anschwitzen. Das Gemüse zugeben und 8 bis 10 Minuten bei mittlerer Hitze schmoren, bis es weich ist und etwas Röstaroma hat.',
+      'Die Salsiccia in einer zweiten Pfanne im restlichen Olivenöl rundum 12 bis 15 Minuten bei mittlerer Hitze braten, bis sie durchgegart ist.',
+      'Die Würste in Stücke schneiden, auf dem Gemüse anrichten und mit dem Toskanischen Brot servieren.',
+    ], 'salsiccia e friarielli'),
+
+  r('polpettone-ripieno', 'Polpettone Ripieno mit Schinken und Provolone', 'it', 'haupt', 80,
+    '400 g Hackfleisch gemischt | 2 Scheibe Weißbrot | 80 ml Milch | 1 Stk Ei | 30 g Parmigiano Reggiano | 1 Zehe Knoblauch | 0.5 Bund Petersilie | 4 Scheibe Kochschinken | 80 g Provolone | 1 Stk Zwiebel | 400 g Passierte Tomaten | 1 EL Olivenöl | 2 EL Paniermehl | Salz | Pfeffer',
+    [
+      'Das Weißbrot in der Milch einweichen und ausdrücken. Mit Hackfleisch, Ei, Parmigiano, gepresstem Knoblauch, gehackter Petersilie, Salz und Pfeffer gut verkneten.',
+      'Die Hackmasse auf Backpapier zu einem Rechteck von etwa 1,5 cm Dicke formen. Mit Kochschinken belegen, den Provolone in Streifen darauflegen und mit Hilfe des Papiers fest zu einer Rolle aufrollen. Die Enden zudrücken und die Rolle im Paniermehl wenden.',
+      'Zwiebel fein würfeln und im Olivenöl in einer Auflaufform glasig dünsten. Passierte Tomaten und etwas Salz zugeben. Den Polpettone hineinlegen.',
+      'Bei 180 °C Heißluft etwa 50 Minuten garen (Kerntemperatur 72 °C). 10 Minuten ruhen lassen, in dicke Scheiben schneiden und mit der Tomatensauce servieren.',
+    ], 'polpettone ripieno'),
+
+  r('agnello-scottadito', 'Agnello Scottadito mit Bohnen alla Toscana', 'it', 'haupt', 35,
+    '500 g Lammkotelett | 2 Zweig Rosmarin | 2 Zehe Knoblauch | 1 Stk Zitrone | 3 EL Olivenöl | 1 Dose Cannellini-Bohnen | 100 g Passierte Tomaten | 3 Blatt Salbei | Salz | Pfeffer',
+    [
+      'Rosmarinnadeln und eine Zehe Knoblauch fein hacken, mit 2 Esslöffeln Olivenöl und dem Saft der halben Zitrone mischen. Die Lammkoteletts damit einreiben und 15 Minuten ziehen lassen.',
+      'Die zweite Knoblauchzehe in Scheiben schneiden und mit Salbei im restlichen Olivenöl anbraten. Die abgespülten Cannellini-Bohnen und die passierten Tomaten zugeben, salzen und 10 Minuten leise köcheln.',
+      'Die Koteletts salzen und in einer sehr heißen Pfanne je Seite 2 bis 3 Minuten braten, sie sollen innen rosa bleiben. Zwei Minuten ruhen lassen.',
+      'Mit den Bohnen und Zitronenspalten servieren.',
+    ], 'agnello scottadito lamb chops'),
+
+  r('risotto-radicchio-salsiccia', 'Risotto al Radicchio e Salsiccia (Venetien)', 'it', 'haupt', 40,
+    '160 g Risottoreis | 200 g Salsiccia | 1 Stk Radicchio | 1 Stk Zwiebel | 100 ml Rotwein | 700 ml Hühnerbrühe | 30 g Butter | 40 g Parmigiano Reggiano | 1 EL Olivenöl | Salz | Pfeffer',
+    [
+      'Die Hühnerbrühe erhitzen und heiß halten. Radicchio vierteln, den Strunk entfernen und in Streifen schneiden. Zwiebel fein würfeln.',
+      'Salsiccia aus der Haut drücken und im Olivenöl krümelig anbraten. Zwiebel zugeben und 3 Minuten mitdünsten. Den Radicchio zugeben und zusammenfallen lassen.',
+      'Den Reis zugeben und 1 bis 2 Minuten glasig rösten. Mit dem Rotwein ablöschen und einkochen lassen. Dann kellenweise heiße Brühe angießen, unter häufigem Rühren in etwa 17 Minuten garen. Garprobe: Die Körner sollen innen noch einen leichten Biss haben.',
+      'Vom Herd nehmen, Butter und Parmigiano kräftig unterrühren und 2 Minuten zugedeckt ruhen lassen. Mit Salz und Pfeffer abschmecken.',
+    ], 'risotto al radicchio e salsiccia'),
+
+  r('pizzoccheri', 'Pizzoccheri della Valtellina (Lombardei)', 'it', 'pasta', 45,
+    '200 g Pizzoccheri | 250 g Wirsing | 200 g Kartoffeln festkochend | 60 g Butter | 3 Blatt Salbei | 2 Zehe Knoblauch | 100 g Bergkäse | 40 g Parmigiano Reggiano | Salz | Pfeffer',
+    [
+      'Kartoffeln in 1,5 cm große Würfel schneiden, den Wirsing vom Strunk befreien und in 2 cm breite Streifen schneiden. Bergkäse würfeln, Parmigiano reiben.',
+      'In reichlich Salzwasser zuerst die Kartoffeln 5 Minuten kochen, dann Wirsing und Pizzoccheri zugeben und weitere 10 bis 12 Minuten garen, bis die Nudeln bissfest sind. Eine halbe Tasse Kochwasser aufheben und alles abgießen.',
+      'Die Butter mit Knoblauch und Salbei in einer Pfanne leicht bräunen.',
+      'Nudeln und Gemüse in eine Form oder zurück in den Topf schichten, dabei jede Lage mit Bergkäse und Parmigiano bestreuen. Die Salbeibutter darübergeben, mit Pfeffer würzen und 2 Minuten zugedeckt ziehen lassen, bis der Käse schmilzt.',
+    ], 'pizzoccheri della valtellina'),
+
+  r('gnocchi-romana', 'Gnocchi alla Romana (Grießgnocchi, überbacken)', 'it', 'haupt', 60,
+    '500 ml Milch | 125 g Hartweizengrieß | 2 Stk Eigelb | 60 g Parmigiano Reggiano | 50 g Butter | 3 Blatt Salbei | Muskatnuss | Salz',
+    [
+      'Die Milch mit 1 Teelöffel Salz, einer Prise Muskatnuss und 20 g Butter aufkochen. Den Hartweizengrieß unter ständigem Rühren einrieseln lassen und bei kleiner Hitze etwa 8 Minuten zu einem festen Brei rühren.',
+      'Vom Herd nehmen, die Eigelbe und die Hälfte des Parmigiano unterrühren. Die Masse 1 cm dick auf ein mit Backpapier belegtes Blech streichen und mindestens 30 Minuten (oder über Nacht) auskühlen lassen.',
+      'Mit einem Glas oder Ausstecher Kreise von 5 cm Durchmesser ausstechen und dachziegelartig in eine gebutterte Form legen. Mit der restlichen Butter in Flocken und dem restlichen Parmigiano belegen, den Salbei in Streifen darüberstreuen.',
+      'Bei 220 °C Ober-/Unterhitze etwa 15 Minuten überbacken, bis die Oberfläche goldbraun ist.',
+    ], 'gnocchi alla romana semolina baked'),
+
+  r('orata-forno', 'Orata al Forno mit Kartoffeln, Oliven und Kapern', 'it', 'haupt', 40,
+    '2 Stk Doradenfilet | 400 g Kartoffeln festkochend | 60 g Oliven schwarz | 1 EL Kapern | 1 Zehe Knoblauch | 1 Stk Zitrone | 2 Zweig Thymian | 50 ml Weißwein | 2 EL Olivenöl | Salz | Pfeffer',
+    [
+      'Die Kartoffeln in dünne Scheiben schneiden, mit Knoblauch, Thymian, der Hälfte des Olivenöls und Salz mischen und in einer Form verteilen.',
+      'Bei 200 °C Heißluft 20 Minuten vorgaren. Oliven, Kapern und Weißwein zugeben.',
+      'Die Doradenfilets salzen, pfeffern und mit der Hautseite nach oben auf die Kartoffeln legen. Mit dem restlichen Olivenöl beträufeln und 10 bis 12 Minuten garen, bis das Fleisch milchig weiß und gerade gar ist.',
+      'Mit Zitronenspalten servieren.',
+    ], 'orata al forno patate olive'),
+
+  r('cotechino-lenticchie', 'Cotechino con Lenticchie (Emilia-Romagna)', 'it', 'haupt', 60,
+    '400 g Cotechino | 200 g Alblinsen | 1 Stk Zwiebel | 1 Stk Möhre | 1 Stk Staudensellerie | 1 Zweig Rosmarin | 1 EL Tomatenmark | 1 EL Olivenöl | 500 ml Hühnerbrühe | Salz | Pfeffer',
+    [
+      'Zwiebel, Möhre und Sellerie fein würfeln und im Olivenöl 8 Minuten sanft andünsten. Tomatenmark kurz mitrösten.',
+      'Die Alblinsen mit dem Rosmarin und der Hühnerbrühe zugeben und zugedeckt 25 bis 30 Minuten köcheln, bis sie weich sind, aber noch Form haben. Bei Bedarf Wasser nachgießen, mit Salz und Pfeffer abschmecken.',
+      'Den vorgegarten Cotechino laut Packung im Wasserbad erwärmen (Wasser knapp unter dem Siedepunkt, etwa 20 bis 30 Minuten), nicht kochen, sonst platzt die Haut.',
+      'Den Cotechino in dicke Scheiben schneiden und auf den Linsen servieren.',
+    ], 'cotechino con lenticchie'),
+
+  r('maiale-al-latte', 'Maiale al Latte (Emilia-Romagna)', 'it', 'haupt', 130,
+    '700 g Schweinenacken | 500 ml Milch | 3 Zehe Knoblauch | 4 Blatt Salbei | 1 Stk Zitrone unbehandelt | 30 g Butter | 1 EL Olivenöl | 400 g Kartoffeln mehligkochend | Salz | Pfeffer',
+    [
+      'Den Schweinenacken salzen und pfeffern. In einem Schmortopf in Butter und Olivenöl rundum goldbraun anbraten.',
+      'Knoblauch andrücken und mit Salbei und einigen Streifen Zitronenschale zugeben. Die Milch angießen und aufkochen.',
+      'Zugedeckt bei kleiner Hitze 1,5 bis 2 Stunden schmoren, dabei gelegentlich wenden. Die Milch flockt aus und wird zu einer braunen, nussigen Sauce. Kerntemperatur etwa 80 °C.',
+      'Die Kartoffeln schälen, vierteln und in Salzwasser 20 Minuten garen. Das Fleisch aufschneiden und mit der Sauce und den Kartoffeln servieren.',
+    ], 'maiale al latte pork braised in milk'),
+
+  r('vitello-tonnato', 'Vitello Tonnato (Piemont)', 'it', 'haupt', 100,
+    '600 g Kalbsbraten | 1 Stk Möhre | 1 Stk Staudensellerie | 1 Stk Zwiebel | 1 Blatt Lorbeerblatt | 150 ml Weißwein | 1 Dose Thunfisch in Olivenöl | 3 Stk Sardellenfilet | 2 EL Kapern | 100 g Mayonnaise | 1 Stk Zitrone | Salz | Pfeffer',
+    [
+      'Möhre, Sellerie und Zwiebel grob schneiden. Mit Lorbeer, Weißwein und 1 Liter Wasser aufkochen, salzen und das Kalbfleisch einlegen.',
+      'Bei kleinster Hitze 50 bis 60 Minuten garen, bis die Kerntemperatur 65 °C erreicht. Im Sud abkühlen lassen, dann herausnehmen und kalt stellen.',
+      'Für die Sauce den Thunfisch samt etwas Öl, Sardellenfilets, 1 Esslöffel Kapern, Mayonnaise, Zitronensaft und 3 Esslöffel Sud pürieren, bis sie glatt ist. Mit Pfeffer abschmecken.',
+      'Das kalte Fleisch in dünne Scheiben schneiden, mit der Sauce bedecken und mit den restlichen Kapern bestreuen.',
+    ], 'vitello tonnato'),
 ]
