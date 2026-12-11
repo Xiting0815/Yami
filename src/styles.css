@@ -1058,7 +1058,7 @@ img, svg, video, canvas { max-width: 100%; }
 .appearance h3 { margin: 0 0 8px; }
 
 /* Wochenvorschlag */
-.week-suggest { align-self: flex-start; }
+.week-suggest, .bf-suggest { align-self: flex-start; }
 .week-suggest-card .notice-icon { font-size: 18px; }
 .sheet.ww { max-height: 92dvh; }
 .ww-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 14px 0 18px; }

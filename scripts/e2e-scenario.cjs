@@ -364,7 +364,7 @@ const amt = (s, name) => s.pantry.filter((l) => l.name === name).reduce((a, l) =
     await sheet.getByRole('button', { name: /Mit Ei/ }).click()
     await sheet.getByRole('button', { name: 'Vorschlagen' }).click()
     await page.waitForSelector('.ww-row')
-    ok((await page.locator('.ww-row').count()) === 4, 'Vorschau: 2 Arbeitsfrühstücke + Sa + So')
+    ok((await page.locator('.ww-row').count()) === 3, 'Vorschau: 1 Arbeitsfrühstück (gelernt: zuletzt meist eins) + Sa + So')
     const txt = await sheet.innerText()
     ok(/Mo–Fr vorbereiten \(So, 13\.12\.\)/.test(txt) && /Wochenende/.test(txt), 'Überschriften „Mo–Fr vorbereiten (So, 13.12.)“ und „Wochenende“')
     ok(!/kcal|Kalorien/.test(txt), 'keine kcal im Sheet')
@@ -381,7 +381,7 @@ const amt = (s, name) => s.pantry.filter((l) => l.name === name).reduce((a, l) =
     await page.waitForTimeout(300)
     let s = await st()
     const picks = s.breakfastPicks['2026-12-12'] ?? []
-    ok(picks.length === 2 && Object.keys(s.breakfast).some((d) => d >= '2026-12-14'), 'Arbeitsfrühstücke gewählt und auf Mo–Fr verteilt')
+    ok(picks.length === 1 && Object.keys(s.breakfast).some((d) => d >= '2026-12-14'), 'Arbeitsfrühstücke gewählt und auf Mo–Fr verteilt')
     ok(s.prepDays['2026-12-12'] === '2026-12-13', 'Prep-Tag Sonntag gemerkt')
     ok(!!s.bakePlan['2026-12-12']?.length && !!s.bakePlan['2026-12-13']?.length, 'Sa und So im Backplan')
     ok(s.bfWishLog.length === 1 && s.bfWishLog[0].on.includes('ei'), 'geänderter Chip im bfWishLog')

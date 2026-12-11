@@ -307,7 +307,7 @@ export function WeekTab({ m }: { m: AppModel }) {
             prepCount: learnedPrepCount(state.breakfastPicks, today),
           })
           if (!open.work && !open.weekend.length) return null
-          return <button className="btn ghost week-suggest" onClick={() => ui.setBfWishOpen(true)}>✨ Frühstück vorschlagen</button>
+          return <button className="btn ghost bf-suggest" onClick={() => ui.setBfWishOpen(true)}>✨ Frühstück vorschlagen</button>
         })()}
         </>
       }
