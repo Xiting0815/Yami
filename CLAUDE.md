@@ -7,7 +7,7 @@ Die App heißt **Gusto** (früher „Yami“). Repo, URL (/Yami/) und interne Sc
 - **Lernfähigkeit hat immer Priorität.** Die App soll aus dem Verhalten des Nutzers lernen (was gewählt, weggewischt, gekocht, bewertet, gekauft wird) und Vorschläge daran anpassen. Bei jeder neuen Funktion prüfen: Was kann die App hier lernen, statt es fest einzustellen oder abzufragen?
 - Erst alle relevanten Fragen stellen (bis ca. 90 % Klarheit), dann umsetzen.
 - Gusto ist eine Rezept- und Planungs-App. Ziele: Abwechslung, Saisonalität, weniger Lebensmittel wegwerfen, günstig einkaufen, authentische Original-Rezepte. **Kein Abnehmen**: keine Kalorien/Nährwerte in der Oberfläche, kein Kalorienziel, kein Wiegen, keine „Leichter“-Tipps.
-- Haushalt: 2 Personen, deftig deutsch / italienisch / chinesisch, fast nie vegetarisch (ca. 15 %).
+- Haushalt: 2 Personen, deftig deutsch / italienisch / chinesisch, fast nie vegetarisch (ca. 15 %). Der Nutzer isst **keinen Lachs** – in neuen Rezepten keinen Lachs verwenden.
 - Alltag: Meal-Prep sonntags, Frühstück auf der Arbeit (Kühlschrank + Mikrowelle), Mittagessen wird nicht geplant. Portionen: Standard = Haushalt (2), lernend über „zu wenig/passt/zu viel“.
 - Geräte: Android-Handy (Chrome, als PWA installiert), MacBook, Home Assistant.
 - Arbeitsweise (vom Nutzer gewünscht): Plugin **superpowers** nutzen (Brainstorming vor neuen Funktionen, systematische Fehlersuche, Agents parallel verteilen, Code-Review und Prüfen vor „fertig“); Texte in App und Rezepten mit **unslop** prüfen (keine KI-Floskeln, sachlich).
