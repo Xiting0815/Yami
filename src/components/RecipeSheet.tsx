@@ -232,7 +232,7 @@ export function RecipeSheet({ recipe, servings: initial, onClose, action, insigh
                 ? `Warenwert ≈ ${formatEuro(recipeCost(recipe, servings, prices))} für die Ladung · ${formatEuro(recipeCost(recipe, servings, prices) / ((recipe.portions ?? 2) * servings))} pro Portion (ohne Gewürze)`
                 : isBasic
                 ? `Warenwert ≈ ${formatEuro(recipeCost(recipe, servings, prices))} für ${yieldText(recipe, servings)} (ohne Gewürze und Grundzutaten)`
-                : `Warenwert ≈ ${formatEuro(recipeCost(recipe, servings, prices))} · ${formatEuro(recipeCost(recipe, servings, prices) / servings)} pro Portion (ohne Gewürze)`}
+                : `Warenwert ≈ ${formatEuro(recipeCost(recipe, servings, prices))} · ${formatEuro(recipeCost(recipe, servings, prices) / (wefr ? (recipe.portions ?? 2) * servings : servings))} pro Portion (ohne Gewürze)`}
             </p>
 
             <button className="btn ghost wide cook-start" onClick={() => onCooking(true)}>

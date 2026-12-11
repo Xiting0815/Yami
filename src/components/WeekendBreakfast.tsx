@@ -14,15 +14,15 @@ type Planned = { entry: BakeEntry; recipe: Recipe } | undefined
  * Zeile „☕ Wochenend-Frühstück“ in der Woche (unter dem Mo–Fr-Frühstück): zeigt, was für Sa/So geplant ist;
  * antippen öffnet die Auswahl.
  */
-export function WeekendBreakfastBar({ days, planned, onOpen }: { days: string[]; planned: (day: string) => Planned; onOpen: (day: string) => void }) {
+export function WeekendBreakfastBar({ days, dated, planned, onOpen }: { days: string[]; /** nächstes Wochenende (nicht in der gezeigten Woche): mit Datum */ dated?: boolean; planned: (day: string) => Planned; onOpen: (day: string) => void }) {
   const any = days.some((d) => planned(d))
-  const summary = days.map((d) => `${weekdayName(d, true)} ${planned(d) ? wefrShort(planned(d)!.recipe.title) : '–'}`).join(' · ')
+  const summary = days.map((d) => `${weekdayName(d, true)}${dated ? ` ${shortDate(d)}` : ''} ${planned(d) ? wefrShort(planned(d)!.recipe.title) : '–'}`).join(' · ')
   return (
     <button className="bf-bar empty wefr-bar" onClick={() => onOpen(days.find((d) => !planned(d)) ?? days[0])} aria-label={`Wochenend-Frühstück: ${any ? summary : 'noch nichts geplant'}`}>
       <span className="bf-sun wefr-cup" aria-hidden>☕</span>
       <span className="bf-mid">
         <b>Wochenend-Frühstück</b>
-        <small>{any ? summary : 'Sa & So frisch zu Hause – süß oder herzhaft'}</small>
+        <small>{any ? summary : `${dated ? `Sa ${shortDate(days[0])} & So` : 'Sa & So'} frisch zu Hause – süß oder herzhaft`}</small>
       </span>
       <Icon name="chevron" size={20} />
     </button>

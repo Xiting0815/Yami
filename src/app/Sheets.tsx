@@ -14,7 +14,7 @@ import { isBbq, isTapa, isWefr } from '../types'
 import { shortTitle } from '../tapas'
 import { TapasEveningSheet, TapasPlanSheet } from '../components/TapasSheets'
 import { WeekendBreakfastSheet } from '../components/WeekendBreakfast'
-import { weekendDays, wefrOn, wefrPicks } from '../weekendBreakfast'
+import { weekendOf, wefrOn, wefrPicks } from '../weekendBreakfast'
 import { householdPreference } from '../learning'
 import { defaultReviewWeek } from '../review'
 import { addDays, isoDate, parseIso, sharingActive, weekdayName } from '../store'
@@ -256,11 +256,10 @@ export function Sheets({ m }: { m: AppModel }) {
       })()}
 
       {ui.wefrSheet && (() => {
-        const we = weekendDays(days)
         const day = ui.wefrSheet.day
         return (
           <WeekendBreakfastSheet
-            days={we.includes(day) ? we : [day]}
+            days={weekendOf(day)}
             day={day}
             today={today}
             planned={(d) => wefrOn(state.bakePlan, d)}

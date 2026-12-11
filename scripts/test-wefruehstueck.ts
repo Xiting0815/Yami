@@ -8,7 +8,7 @@ import { isWefr, finishable, isBake } from '../src/types'
 import { type PantryLot, uid } from '../src/kitchen'
 import { bakeEntriesOf, bakeLine, settleBaked, skipBakes } from '../src/bakePlan'
 import { buildModel, featureLabel, features, preference, type TasteInput } from '../src/learning'
-import { dayStyleLean, planWefr, weekendDays, wefrOn, wefrPicks, wefrShort } from '../src/weekendBreakfast'
+import { dayStyleLean, planWefr, upcomingWeekend, weekendDays, weekendOf, wefrOn, wefrPicks, wefrShort } from '../src/weekendBreakfast'
 import { areaHits } from '../src/recipeSearch'
 import { plannedDinners } from '../src/haSync'
 import { unmatched } from '../src/cookSteps'
@@ -41,6 +41,9 @@ const SAT = '2026-12-12'
 const SUN = '2026-12-13'
 const week = weekDays(parseIso(SAT))
 ok(weekendDays(week).join() === `${SAT},${SUN}`, 'Wochenendtage der Woche Sa–Fr: Sa und So')
+const lastWeek = weekDays(parseIso('2026-12-05'))
+ok(upcomingWeekend(lastWeek, TODAY).join() === `${SAT},${SUN}`, 'freitags: Zeile zeigt das kommende Wochenende (nächste Planungswoche)')
+ok(upcomingWeekend(week, TODAY).join() === `${SAT},${SUN}` && weekendOf(SUN).join() === `${SAT},${SUN}` && weekendOf(SAT).join() === `${SAT},${SUN}`, 'Sa/So zum gewählten Tag')
 let bp = planWefr({}, SAT, 'wefr-eggs-benedict')
 ok(wefrOn(bp, SAT)?.recipe.id === 'wefr-eggs-benedict' && bp[SAT]![0].amount === 1, 'Sa eingeplant: Eggs Benedict, Rezeptmenge 1 (= 2 Portionen)')
 bp = planWefr(bp, SAT, 'wefr-hash-browns')
@@ -82,6 +85,7 @@ const cold = buildModel(inp({}))
 const pick0 = (model: ReturnType<typeof buildModel>, bakePlan = {}, day = '2026-12-19') =>
   wefrPicks({ day, today: TODAY, bakePlan, leftovers: [], prices: {}, baked: [], pref: (r) => preference(model, r) }).map((p) => p.recipe.id)
 const before = pick0(cold)
+ok(new Set(before.slice(0, 4).map((id) => RECIPE_BY_ID[id].wefr)).size === 2, 'ohne Gelerntes: süß und herzhaft gemischt unter den ersten 4')
 const pos = (list: string[], id: string) => list.indexOf(id)
 // Mehrfach eingeplant/gemacht und gut bewertet: Dutch Baby (süß) → steigt, süße Frühstücke allgemein auch
 const hist: Record<string, { recipeId: string; amount: number; status?: 'baked' }[]> = {}

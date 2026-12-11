@@ -20,6 +20,19 @@ import { isWefr } from './types'
 /** Samstag und Sonntag einer Planungswoche (Sa–Fr) */
 export const weekendDays = (days: string[]): string[] => days.filter((d) => weekdayOf(d) === 6 || weekdayOf(d) === 0)
 
+/**
+ * Das Wochenende für die Zeile „☕ Wochenend-Frühstück“: Sa/So der gezeigten Woche – sind beide schon vorbei (z. B. freitags),
+ * das kommende Wochenende (nächste Planungswoche).
+ */
+export const upcomingWeekend = (days: string[], today: string): string[] => {
+  const we = weekendDays(days)
+  return we.length && we.every((d) => d < today) ? we.map((d) => addDaysIso(d, 7)) : we
+}
+
+/** Sa + So zum Tag (Samstag → dieser und der nächste Tag, Sonntag → der Tag davor und dieser), sonst nur der Tag */
+export const weekendOf = (day: string): string[] =>
+  weekdayOf(day) === 6 ? [day, addDaysIso(day, 1)] : weekdayOf(day) === 0 ? [addDaysIso(day, -1), day] : [day]
+
 /** Wochenend-Frühstück eines Tages (ohne „nicht gemacht“) */
 export function wefrOn(bp: BakePlan, day: string): { entry: BakeEntry; recipe: Recipe } | undefined {
   const entry = bakesOn(bp, day).find((e) => e.status !== 'skipped' && isWefr(RECIPE_BY_ID[e.recipeId]))
@@ -123,7 +136,7 @@ export function wefrPicks(inp: WefrInput, pool: Recipe[] = WEEKEND_BREAKFASTS): 
   for (const [d, list] of Object.entries(inp.bakePlan)) for (const e of list ?? []) if (e.status !== 'skipped' && isWefr(RECIPE_BY_ID[e.recipeId])) seen(e.recipeId, d)
   for (const b of inp.baked) if (isWefr(RECIPE_BY_ID[b.recipeId])) seen(b.recipeId, b.date)
 
-  return pool
+  const ranked = pool
     .map((r) => {
       const ins = insight(r, 1, inp.leftovers, today, inp.prices, new Map(), 0, [], { month, day })
       const p = inp.pref(r)
@@ -147,6 +160,28 @@ export function wefrPicks(inp: WefrInput, pool: Recipe[] = WEEKEND_BREAKFASTS): 
       return { recipe: r, score, why, buyCost: ins.buyCost, fromPantry: ins.fromPantry }
     })
     .sort((a, b) => b.score - a.score || a.recipe.title.localeCompare(b.recipe.title, 'de'))
+  // Ist der andere Tag noch frei, mischen sich süß und herzhaft: jede weitere Kachel derselben Art zählt etwas weniger
+  // (eine deutliche Vorliebe bleibt trotzdem vorn)
+  return otherStyle ? ranked : mix(ranked)
+}
+
+const MIX = 3
+function mix(list: WefrPick[]): WefrPick[] {
+  const rest = [...list]
+  const out: WefrPick[] = []
+  const count = { suess: 0, herzhaft: 0 }
+  while (rest.length) {
+    let best = 0
+    let bestV = -Infinity
+    rest.forEach((p, i) => {
+      const v = p.score - MIX * count[p.recipe.wefr ?? 'suess']
+      if (v > bestV) { bestV = v; best = i }
+    })
+    const [p] = rest.splice(best, 1)
+    count[p.recipe.wefr ?? 'suess']++
+    out.push(p)
+  }
+  return out
 }
 
 /** Stil-Text für Kacheln/Zeilen: „🥞 süß“ / „🍳 herzhaft“ */
