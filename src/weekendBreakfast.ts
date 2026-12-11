@@ -99,7 +99,7 @@ export interface WefrInput {
 /** so viele Tage nach dem letzten Mal bleibt ein Wochenend-Frühstück hinten */
 export const WEFR_REST_DAYS = 21
 const REST_PENALTY = 8
-const BALANCE = 3
+const BALANCE = 4
 const DAY_LEAN = 2.5
 
 /**
