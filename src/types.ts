@@ -77,13 +77,13 @@ export interface Nutrition {
  * „Salate & Beilagen“. Alle diese Rezepte haben `basic: true` – sie sind nie im Wischstapel und zählen nicht für
  * Abwechslung, Veggie-Quote oder Abendessen-Geschmack. Eingeplant wird über den Backplan; „Fertig …“ legt `yields` in den Vorrat.
  */
-export type BasicKind = 'grundrezept' | 'dessert' | 'kuchen' | 'brot' | 'gebaeck' | 'bbq' | 'tapas' | 'salat'
+export type BasicKind = 'grundrezept' | 'dessert' | 'kuchen' | 'brot' | 'gebaeck' | 'bbq' | 'tapas' | 'salat' | 'fruehstueck'
 
 export const KIND_LABEL: Record<BasicKind, string> = {
   grundrezept: 'Grundrezepte', dessert: 'Desserts', kuchen: 'Kuchen', brot: 'Brot & Brötchen', gebaeck: 'Plätzchen & Cookies', bbq: 'BBQ & Grillen',
-  tapas: 'Tapas', salat: 'Salate & Beilagen',
+  tapas: 'Tapas', salat: 'Salate & Beilagen', fruehstueck: 'Wochenend-Frühstück',
 }
-export const KIND_ICON: Record<BasicKind, string> = { grundrezept: '🫙', dessert: '🍮', kuchen: '🍰', brot: '🍞', gebaeck: '🍪', bbq: '🔥', tapas: '🫒', salat: '🥗' }
+export const KIND_ICON: Record<BasicKind, string> = { grundrezept: '🫙', dessert: '🍮', kuchen: '🍰', brot: '🍞', gebaeck: '🍪', bbq: '🔥', tapas: '🫒', salat: '🥗', fruehstueck: '☕' }
 
 /**
  * Alles außer Grundrezepten (Backen & Desserts, BBQ, Tapas, Salate): wird über den Backplan eingeplant, „Fertig …“ zählt
@@ -104,8 +104,14 @@ export const isBakery = (r: { kind?: BasicKind } | undefined): boolean =>
 export const isStockDish = (r: { kind?: BasicKind } | undefined): boolean => isBakery(r) || isSalat(r)
 /** Ersetzt das Abendessen des Tages (Grillabend, Tapas-Abend): BBQ ohne die Beilagen und Tapas. Beilagen und Salate sind Zusatz. */
 export const replacesDinner = (r: { kind?: BasicKind; bbq?: BbqGroup } | undefined): boolean => (isBbq(r) && r!.bbq !== 'beilage') || isTapa(r)
-/** „Fertig …“ ist möglich: Ergebnis für den Vorrat oder ein Gericht, das nur Zutaten abzieht (BBQ, Tapas) */
-export const finishable = (r: { basic?: true; yields?: unknown; kind?: BasicKind } | undefined): boolean => !!r?.basic && (!!r.yields || isBbq(r) || isTapa(r))
+/**
+ * Wochenend-Frühstück (Sa/So zu Hause, frisch zubereitet, siehe src/weekendBreakfast.ts): eigener Bereich, nie in der
+ * Mo–Fr-Prep-Auswahl und nie im Wischstapel. Eingeplant über den Backplan (Zusatz, ersetzt kein Abendessen), „Fertig“ zieht nur
+ * die Zutaten ab und zählt fürs Lernen (Muster „wefr:suess“ / „wefr:herzhaft“).
+ */
+export const isWefr = (r: { kind?: BasicKind } | undefined): boolean => r?.kind === 'fruehstueck'
+/** „Fertig …“ ist möglich: Ergebnis für den Vorrat oder ein Gericht, das nur Zutaten abzieht (BBQ, Tapas, Wochenend-Frühstück) */
+export const finishable = (r: { basic?: true; yields?: unknown; kind?: BasicKind } | undefined): boolean => !!r?.basic && (!!r.yields || isBbq(r) || isTapa(r) || isWefr(r))
 
 /** Untergruppe in der BBQ-Sparte (Chips im Rezepte-Tab, Lernen) – `rub` = Rubs & Saucen (Grundrezepte) */
 export type BbqGroup = 'smoker' | 'grill' | 'dutch' | 'burger' | 'beilage' | 'rub'
@@ -121,6 +127,11 @@ export const TAPAS_GROUP_LABEL: Record<TapasGroup, string> = { fisch: 'Fisch & M
 export const TAPAS_GROUP_ICON: Record<TapasGroup, string> = { fisch: '🦐', fleisch: '🥓', gemuese: '🫑', ei: '🥚', brot: '🥖', sauce: '🫙' }
 /** Wann eine Tapa auf den Tisch kommt – ordnet den gemeinsamen Ablaufplan im Kochmodus „Tapas-Abend“ */
 export type TapasServe = 'kalt' | 'lauwarm' | 'heiss'
+
+/** Wochenend-Frühstück: süß oder herzhaft (Ausgewogenheit Sa/So, Lernen „wefr:…“) */
+export type WefrStyle = 'suess' | 'herzhaft'
+export const WEFR_STYLE_LABEL: Record<WefrStyle, string> = { suess: 'Süß', herzhaft: 'Herzhaft' }
+export const WEFR_STYLE_ICON: Record<WefrStyle, string> = { suess: '🥞', herzhaft: '🍳' }
 
 /** Untergruppe „Salate & Beilagen“ (Chips, Lernen) */
 export type SalatGroup = 'nudel' | 'kartoffel' | 'reis' | 'bohnen' | 'gemuese'
@@ -210,6 +221,8 @@ export interface Recipe {
   ahead?: string
   /** Salate & Beilagen: Untergruppe */
   salat?: SalatGroup
+  /** Wochenend-Frühstück: süß oder herzhaft */
+  wefr?: WefrStyle
 }
 
 /** Küchengeräte im Haushalt */

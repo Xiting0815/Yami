@@ -10,6 +10,7 @@ import { recipesUs } from './recipes-us'
 import { recipesEs } from './recipes-es'
 import { recipesEs2 } from './recipes-es2'
 import { breakfasts } from './breakfasts'
+import { breakfastsWe } from './breakfasts-we'
 import { basicsDe } from './recipes-basic'
 import { nutritionOf } from './nutrition-calc'
 import { registerCustomIngredients } from './custom-registry'
@@ -23,8 +24,10 @@ const images = imageMap as unknown as Record<string, { file: string } | null | u
 export const RAW_RECIPES = [...recipesDe, ...recipesIt, ...recipesAs, ...recipesGr, ...recipesUs, ...recipesEs, ...recipesEs2]
 /** Frühstücke (Rohdaten) */
 export const RAW_BREAKFASTS = breakfasts
-/** Grundrezepte, Backen & Desserts, BBQ, Tapas und Salate (Rohdaten) – Fonds, Kuchen, Pulled Pork, Gambas, Nudelsalat …, keine Abendessen */
-export const RAW_BASICS: RawRecipe[] = [...basicsDe, ...EXTRA_RECIPES]
+/** Wochenend-Frühstücke (Rohdaten, Sa/So frisch zubereitet – nicht in der Mo–Fr-Prep-Auswahl) */
+export const RAW_WEEKEND_BREAKFASTS: RawRecipe[] = breakfastsWe
+/** Grundrezepte, Backen & Desserts, BBQ, Tapas, Salate und Wochenend-Frühstücke (Rohdaten) – Fonds, Kuchen, Pulled Pork, Gambas, Nudelsalat, Pancakes …, keine Abendessen */
+export const RAW_BASICS: RawRecipe[] = [...basicsDe, ...EXTRA_RECIPES, ...breakfastsWe]
 
 function build(r: RawRecipe, meal: Recipe['meal']): Recipe {
   const servings = r.servings ?? 2
@@ -56,6 +59,7 @@ function build(r: RawRecipe, meal: Recipe['meal']): Recipe {
     ...(r.serve ? { serve: r.serve } : {}),
     ...(r.ahead ? { ahead: r.ahead } : {}),
     ...(r.salat ? { salat: r.salat } : {}),
+    ...(r.wefr ? { wefr: r.wefr } : {}),
   }
 }
 
@@ -95,6 +99,9 @@ export function bakeFor(yieldName: string): Recipe | undefined {
 export function basicFor(name: string): Recipe | undefined {
   return BASICS.find((b) => b.yields && (b.yields.name === name || substitutesFor(name).includes(b.yields.name)))
 }
+
+/** Wochenend-Frühstücke (Sa/So, Backplan; `kind: 'fruehstueck'`) */
+export const WEEKEND_BREAKFASTS: Recipe[] = BASICS.filter((r) => r.kind === 'fruehstueck')
 
 export const RECIPE_BY_ID: Record<string, Recipe> = Object.fromEntries([...RECIPES, ...BREAKFASTS, ...BASICS].map((r) => [r.id, r]))
 

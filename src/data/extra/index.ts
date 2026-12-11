@@ -21,6 +21,7 @@ import { zutatenEs } from './zutaten-es'
 import { zutatenDe } from './zutaten-de'
 import { zutatenIt } from './zutaten-it'
 import { zutatenCn } from './zutaten-cn'
+import { zutatenWe } from './zutaten-we'
 import { usZutaten } from '../recipes-us'
 import { esZutaten } from '../recipes-es'
 import { es2Zutaten } from '../recipes-es2'
@@ -30,7 +31,7 @@ export type { ExtraGroup, ExtraIngredients } from './types'
 /** Gruppen mit Rezepten (Schlüssel = Dateiname für Meldungen von check-data; BBQ: „bbq/…“) */
 export const EXTRA_GROUPS: Record<string, ExtraGroup> = { desserts, kuchen, brot, gebaeck, 'desserts-es': dessertsEs, ...BBQ_GROUPS, ...TAPAS_GROUPS, ...SALAT_GROUPS }
 /** Gruppen nur mit neuen Zutaten (Rezepte liegen woanders, z. B. Küche „Amerikanisch“ in src/data/recipes-us.ts) */
-export const EXTRA_INGREDIENT_GROUPS: Record<string, ExtraIngredients> = { 'zutaten-es': zutatenEs, 'zutaten-de': zutatenDe, 'zutaten-it': zutatenIt, 'zutaten-cn': zutatenCn, 'recipes-us': usZutaten, 'recipes-es': esZutaten, 'recipes-es2': es2Zutaten }
+export const EXTRA_INGREDIENT_GROUPS: Record<string, ExtraIngredients> = { 'zutaten-es': zutatenEs, 'zutaten-de': zutatenDe, 'zutaten-it': zutatenIt, 'zutaten-cn': zutatenCn, 'zutaten-we': zutatenWe, 'recipes-us': usZutaten, 'recipes-es': esZutaten, 'recipes-es2': es2Zutaten }
 const recipeGroups = Object.values(EXTRA_GROUPS)
 const groups: ExtraIngredients[] = [...recipeGroups, ...Object.values(EXTRA_INGREDIENT_GROUPS)]
 

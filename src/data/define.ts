@@ -1,4 +1,4 @@
-import type { BasicKind, BasicYield, BbqGroup, BreakfastType, Cuisine, DishType, Festive, Ingredient, SalatGroup, ShopCat, TapasGroup, TapasServe } from '../types'
+import type { BasicKind, BasicYield, BbqGroup, BreakfastType, Cuisine, DishType, Festive, Ingredient, SalatGroup, ShopCat, TapasGroup, TapasServe, WefrStyle } from '../types'
 
 /** Erlaubte Einheiten. Die Reihenfolge ist egal, Schreibweise zählt. */
 export const UNITS = [
@@ -43,6 +43,8 @@ export interface RawRecipe {
   ahead?: string
   /** Salate & Beilagen: Untergruppe (siehe `salat()`) */
   salat?: SalatGroup
+  /** Wochenend-Frühstück: süß oder herzhaft (siehe `fruehstueck()`) */
+  wefr?: WefrStyle
 }
 
 /**
@@ -373,6 +375,42 @@ export function salat(id: string, title: string, o: SalatOptions, ingredients: s
     kind: 'salat',
     salat: o.group,
     yields: { name: o.name, amount: o.portions, unit: 'Portion', shelf: o.shelf, store: o.store ?? 'im Kühlschrank (Dose mit Deckel)', cat: 'molkerei' },
+  }
+}
+
+// ───────────── Wochenend-Frühstück (src/data/breakfasts-we.ts) ─────────────
+
+/** Optionen für `fruehstueck()` */
+export interface WefrOptions {
+  /** süß oder herzhaft (Sa/So ausgewogen, Lernen) */
+  style: WefrStyle
+  /** Küche (Herkunft, Bildsuche) */
+  cuisine: Cuisine
+  /** Gesamtzeit in Minuten (ohne Ruhezeit über Nacht, die steht im ersten Schritt) */
+  time: number
+}
+
+/**
+ * Wochenend-Frühstück: frisch am Samstag/Sonntag zu Hause, gern aufwendiger. Zutaten für 2 Personen (eine Rezeptmenge
+ * = 2 Portionen, `servings` 1 wie bei BBQ). Nie in der Mo–Fr-Prep-Auswahl, nie im Wischstapel; eingeplant über den Backplan
+ * („Wochenend-Frühstück“ in der Woche), „Fertig“ zieht nur die Zutaten ab. Kein Ergebnis im Vorrat.
+ *
+ *   fruehstueck('wefr-shakshuka', 'Shakshuka …', { style: 'herzhaft', cuisine: 'gr', time: 30 }, '4 Stk Ei | …', ['Schritt 1 …', '…', '…'])
+ */
+export function fruehstueck(id: string, title: string, o: WefrOptions, ingredients: string, steps: string[]): RawRecipe {
+  return {
+    id,
+    title,
+    cuisine: o.cuisine,
+    type: 'haupt',
+    time: o.time,
+    ingredients: splitIngredients(ingredients),
+    steps,
+    servings: 1,
+    portions: 2,
+    basic: true,
+    kind: 'fruehstueck',
+    wefr: o.style,
   }
 }
 
