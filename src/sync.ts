@@ -25,7 +25,9 @@
  *   removals (gelöschte Vorratsposten mit Grund → „oft vergessen“ haushaltsweit, rm:<Posten-Id>), shifts (automatische
  *   Verschiebungen, weil etwas fehlt, shift:<Id> – so verschiebt kein anderes Gerät dasselbe Gericht noch einmal).
  * PRO PERSON veröffentlicht (person:<Name>): ratings, rejects, portionFeedback, bakeRatings, baked, bfRatings, bfSatiety,
- *   wishLog (Wochenvorschlag-Wünsche, wish:<Woche>), swaps (getauschte Vorschläge, swap:<Tag>|<Id>)
+ *   wishLog (Wochenvorschlag-Wünsche, wish:<Woche>), swaps (getauschte Vorschläge, swap:<Tag>|<Id>),
+ *   avoid („Esse ich nicht“, avoid:<Zutat> – beim Planen gilt die Vereinigung aller Personen, siehe householdAvoid),
+ *   avoidAsked (Lern-Frage „auf ‚Esse ich nicht‘ setzen?“ beantwortet, avoidno:<Zutat>)
  *   (Frühstück: Bewertung/Sättigung nach dem Vorbereiten – zählt nur fürs eigene Profil, nie als Haushalts-Abendessen).
  *   Persönlich bleibt bfPreps (Vorbereitungen; die Portionen selbst liegen als Posten im geteilten Vorrat).
  * PERSÖNLICH (nie geteilt): breakfast, breakfastPicks, prepDays, prepLate,
@@ -38,7 +40,7 @@
  *   Jeder Eintrag hat `{ t: ms, by: Person }`. Schlüssel: plan:<Tag>, bplan:<Tag>|<Rezept-Id>, lot:<Posten-Id>, bought:<Woche bzw. trip:Einkaufstag>|<Artikel>,
  *   check:<Woche>|<Artikel>, cust:<Woche>|<Id>, waste:<Prüfsumme>, trip:<Einkaufstag> (Freigabe), ans:<Einkaufstag>|<Artikel>, hamt:<Einkaufstag>|<Artikel> (Menge bei „Habe ich“)
  *   (Habe ich/Brauche ich), shop:day, recipe:<Id>, ing:<Name>, price:/staple:/spice:/req:/stor:<Name>,
- *   rating:<Tag:Id>, reject:<Datum>|<Id>, pf:<Tag:Id> (ältere Stände: nur <Tag>), bake:<Datum:Id>, baked:<Datum>|<Id>, bfr:<Prep-Tag:Id>, bfs:<Prep-Tag:Id>.
+ *   rating:<Tag:Id>, reject:<Datum>|<Id>, pf:<Tag:Id> (ältere Stände: nur <Tag>), bake:<Datum:Id>, baked:<Datum>|<Id>, bfr:<Prep-Tag:Id>, bfs:<Prep-Tag:Id>, avoid:<Zutat>, avoidno:<Zutat>.
  *   Lokale Änderungen erkennt der Abgleich selbst: Wert ≠ Prüfsumme im letzten Abgleich-Stand (`sync.base`) → neu
  *   gestempelt; fehlt ein Eintrag, der beim letzten Mal da war → Grabstein (Löschung wandert mit). Grabsteine werden
  *   nach 30 Tagen vergessen. Die Aktionen der App müssen davon nichts wissen.
@@ -87,6 +89,7 @@ import { HaError } from './homeassistant'
 import { RECIPE_BY_ID } from './data/recipes'
 import type { BakeEntry } from './types'
 import { cookDue, uid } from './kitchen'
+import { unionAvoid } from './avoid'
 import { type PortionFeedback, portionFactor } from './learning'
 import { type AppState, type HaSettings, type TripState, sanitize, sanitizeStorePrefs, sharingActive, shortDate, weekdayName } from './store'
 import { type BaseEntry, type ItemMeta, type PersonSignals, type SyncLocal, type SyncNotice, emptySync, sanitizePerson } from './syncLocal'
@@ -141,7 +144,7 @@ const split2 = (s: string): [string, string] => {
   const i = s.indexOf('|')
   return [s.slice(0, i), s.slice(i + 1)]
 }
-const PERSON_KINDS = new Set(['rating', 'reject', 'pf', 'bake', 'baked', 'bfr', 'bfs', 'wish', 'swap'])
+const PERSON_KINDS = new Set(['rating', 'reject', 'pf', 'bake', 'baked', 'bfr', 'bfs', 'wish', 'swap', 'avoid', 'avoidno'])
 const DOC_OF: Record<string, string> = {
   plan: 'kitchen', bplan: 'kitchen', lot: 'kitchen', bought: 'kitchen', check: 'kitchen', cust: 'kitchen', waste: 'kitchen',
   trip: 'kitchen', ans: 'kitchen', hamt: 'kitchen', rm: 'kitchen', shift: 'kitchen',
@@ -190,6 +193,8 @@ export function extract(s: AppState): Record<string, unknown> {
   for (const [k, v] of Object.entries(s.bfSatiety ?? {})) o[`bfs:${k}`] = v
   for (const w of s.wishLog ?? []) o[`wish:${w.week}`] = w.off ? { ...w.wish, off: w.off } : w.wish
   for (const x of s.swaps ?? []) o[`swap:${x.day}|${x.id}`] = 1
+  for (const t of s.avoid ?? []) o[`avoid:${t}`] = 1
+  for (const t of s.avoidAsked ?? []) o[`avoidno:${t}`] = 1
   return o
 }
 
@@ -299,15 +304,17 @@ export function rebuild(s: AppState, live: Record<string, unknown>, kinds: Set<s
   if (kinds.has('bfs')) next.bfSatiety = p.bfSatiety
   if (kinds.has('wish')) next.wishLog = p.wishLog
   if (kinds.has('swap')) next.swaps = p.swaps
+  if (kinds.has('avoid')) next.avoid = p.avoid
+  if (kinds.has('avoidno')) next.avoidAsked = p.avoidAsked
   return next
 }
 
 /** Lernsignale einer Person aus ihren Einträgen */
 export function personFrom(live: Record<string, unknown>): PersonSignals {
-  const raw: Record<string, unknown> = { ratings: {}, portionFeedback: {}, bakeRatings: {}, rejects: [], baked: [], bfRatings: {}, bfSatiety: {}, wishLog: [], swaps: [] }
+  const raw: Record<string, unknown> = { ratings: {}, portionFeedback: {}, bakeRatings: {}, rejects: [], baked: [], bfRatings: {}, bfSatiety: {}, wishLog: [], swaps: [], avoid: [], avoidAsked: [] }
   const r = raw as {
     ratings: Record<string, unknown>; portionFeedback: Record<string, unknown>; bakeRatings: Record<string, unknown>; rejects: unknown[]; baked: unknown[]
-    bfRatings: Record<string, unknown>; bfSatiety: Record<string, unknown>; wishLog: unknown[]; swaps: unknown[]
+    bfRatings: Record<string, unknown>; bfSatiety: Record<string, unknown>; wishLog: unknown[]; swaps: unknown[]; avoid: unknown[]; avoidAsked: unknown[]
   }
   for (const [k, v] of Object.entries(live)) {
     const kind = kindOf(k)
@@ -318,6 +325,8 @@ export function personFrom(live: Record<string, unknown>): PersonSignals {
     else if (kind === 'bfr') r.bfRatings[rest] = v
     else if (kind === 'bfs') r.bfSatiety[rest] = v
     else if (kind === 'wish') r.wishLog.push({ week: rest, wish: v, off: (v as { off?: unknown } | null)?.off })
+    else if (kind === 'avoid') r.avoid.push(rest)
+    else if (kind === 'avoidno') r.avoidAsked.push(rest)
     else if (kind === 'swap') {
       const [day, id] = split2(rest)
       r.swaps.push({ day, id })
@@ -563,6 +572,12 @@ export interface RoundResult {
 }
 
 /** Lernsignale aller Personen für den gemeinsamen Portionsfaktor */
+/** „Esse ich nicht“ des Haushalts: eigene Liste ∪ Listen der anderen Personen (nur mit Familien-Abgleich) */
+export function householdAvoid(s: Pick<AppState, 'avoid' | 'sync' | 'ha'>): string[] {
+  if (!sharingActive(s.ha)) return unionAvoid(s.avoid ?? [])
+  return unionAvoid(s.avoid ?? [], Object.entries(s.sync?.household ?? {}).filter(([n]) => n !== s.ha?.me).map(([, p]) => p.avoid))
+}
+
 export function householdFeedback(s: Pick<AppState, 'portionFeedback' | 'sync' | 'ha'>): Record<string, PortionFeedback>[] {
   if (!sharingActive(s.ha)) return [s.portionFeedback]
   return [s.portionFeedback, ...Object.values(s.sync?.household ?? {}).map((p) => p.portionFeedback)]
@@ -743,7 +758,7 @@ export function applyRound(cur: AppState, res: RoundResult): { state: AppState; 
       plan: n.plan, bakePlan: n.bakePlan, pantry: n.pantry, bought: n.bought, checked: n.checked, custom: n.custom, wasted: n.wasted,
       customRecipes: n.customRecipes, customIngredients: n.customIngredients, prices: n.prices, staples: n.staples, spices: n.spices,
       pantryRequests: n.pantryRequests, storePrefs: n.storePrefs, ratings: n.ratings, rejects: n.rejects, portionFeedback: n.portionFeedback, bakeRatings: n.bakeRatings, baked: n.baked,
-      bfRatings: n.bfRatings, bfSatiety: n.bfSatiety, wishLog: n.wishLog, swaps: n.swaps,
+      bfRatings: n.bfRatings, bfSatiety: n.bfSatiety, wishLog: n.wishLog, swaps: n.swaps, avoid: n.avoid, avoidAsked: n.avoidAsked,
       trips: n.trips, shopDay: n.shopDay, shopOrder: n.shopOrder, removals: n.removals, shifts: n.shifts,
       onboarding: cur.onboarding ?? n.onboarding,
       sync,

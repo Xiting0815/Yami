@@ -1086,3 +1086,14 @@ img, svg, video, canvas { max-width: 100%; }
 .wefr-current .act-row.danger { margin-top: 0; }
 .wefr-why { font-size: 12px; margin-top: 2px; line-height: 1.25; }
 .wefr-view { font-size: 13px; font-weight: 700; }
+
+/* ───── Esse ich nicht ───── */
+.avoid-ask { margin: 8px 0; }
+.avoid-ask .row-btns { margin-top: 8px; }
+.avoid-chips, .avoid-hits { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.chip.avoid-chip { display: inline-flex; align-items: center; gap: 2px; padding-right: 4px; }
+.avoid-x { border: none; background: none; color: inherit; font: inherit; min-width: 32px; min-height: 32px; cursor: pointer; }
+.avoid-add input { width: 100%; font: inherit; min-height: var(--tap); padding: 6px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); color: var(--text); }
+.avoid-note { margin: 8px 0; padding: 8px 12px; border-radius: 12px; background: var(--surface-2); font-size: 13.5px; line-height: 1.4; }
+.tile .avoid-tag { color: var(--red); font-weight: 700; }
+.avoid-impact { margin: 2px 0; }

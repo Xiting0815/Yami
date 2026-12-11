@@ -484,6 +484,12 @@ export function Sheets({ m }: { m: AppModel }) {
         <SettingsSheet
           learned={summarize(plan.taste)}
           learnedOthers={plan.others.map((o) => ({ name: o.name, learned: summarize(o.model) }))}
+          avoid={{
+            mine: state.avoid,
+            others: sharingActive(state.ha) ? Object.entries(state.sync?.household ?? {}).filter(([n]) => n !== state.ha?.me).map(([name, p]) => ({ name, avoid: p.avoid ?? [] })) : [],
+            onAdd: act.addAvoided,
+            onRemove: act.removeAvoided,
+          }}
           focusHa={ui.profileFocus === 'ha'}
           familyStatus={sharingActive(state.ha) ? syncStatusText(state.sync, state.ha.me, Date.now()) : undefined}
           haMain={state.sync?.main ? { person: state.sync.main.person, mine: state.sync.main.device === state.ha?.device } : undefined}

@@ -18,6 +18,7 @@ import { formatAmount } from '../shopping'
 import { FilterBar } from './FilterBar'
 import { RecipeImage } from './RecipeImage'
 import { searchIngredients } from '../customIngredients'
+import { avoidLabel } from '../avoid'
 import { areaHits, norm, sortedHits } from '../recipeSearch'
 
 interface Props {
@@ -323,6 +324,7 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
                 <RecipeImage recipe={r} className="tile-img" />
                 <div className="tile-text">
                   <div className="tile-title">{shortTitle(r.title)}</div>
+                  {avoidLabel(r) && <div className="small avoid-tag">{avoidLabel(r)}</div>}
                   <div className="muted small">
                     {pref(r).reason ? '❤️ ' : ''}
                     {TAPAS_GROUP_ICON[r.tapas!]} {formatTime(r.time)} · {r.serve === 'kalt' ? 'kalt' : r.serve === 'lauwarm' ? 'lauwarm' : 'heiß'}
@@ -346,6 +348,7 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
                 {r.custom && <span className="own-badge">Eigenes</span>}
                 {r.title}
               </div>
+              {avoidLabel(r) && <div className="small avoid-tag">{avoidLabel(r)}</div>}
               {isWefr(r) ? (
                 <div className="muted small">
                   {pref(r).reason ? '❤️ ' : ''}

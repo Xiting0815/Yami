@@ -35,10 +35,12 @@
  * Süße Hauptgerichte (Kaiserschmarrn, Kartoffelpuffer mit Apfelmus … – `isSweetMain`) starten leicht hinten (eigenes
  *   Muster „style:suess“); sobald sie gewählt/gut bewertet werden, fällt der Abzug weg.
  *
+ * „Esse ich nicht“ (src/avoid.ts): Gerichte mit derselben Hauptzutat oft weggewischt (≥ 4× in 60 Tagen, ≥ 2 Gerichte), nichts
+ *   davon gekocht/gut bewertet → einmal fragen, ob die Zutat auf die Liste soll (`avoidQuestion`; Nein wird gemerkt).
+ *
  * Kein Geschmack, aber auch gelernt: „Vergessen zu kaufen“ beim Löschen im Vorrat → „⚠️ oft vergessen“ (src/forgot.ts),
  * „Aufgebraucht“ bei Grundzutaten → Verbrauch (removalUseEvents in src/staples.ts).
  */
-import { CATALOG } from './data/catalog'
 import { RECIPE_BY_ID } from './data/recipes'
 import { interchangeable } from './data/substitutes'
 import { avoidHits, avoidMatches, avoidTermOf, mainIngredientOf } from './avoid'
@@ -634,6 +636,70 @@ export function householdRest(mine: TasteModel, others: PersonModel[], r: Recipe
     }
   }
   return out
+}
+
+// ───────────── „Esse ich nicht“ lernen ─────────────
+
+/** so oft (in 60 Tagen) Gerichte mit derselben Hauptzutat weggewischt → einmal fragen */
+export const AVOID_ASK_REJECTS = 4
+/** … und das aus so vielen verschiedenen Gerichten (sonst mag man eher das eine Gericht nicht) */
+export const AVOID_ASK_RECIPES = 2
+export const AVOID_ASK_DAYS = 60
+
+export interface AvoidAskInput {
+  rejects: RejectEvent[]
+  plan: WeekPlan
+  ratings: Record<string, Rating>
+  /** Backen/BBQ/Tapas gemacht (zählt wie gekocht) */
+  baked?: { date: string; recipeId: string }[]
+  bakeRatings?: Record<string, Rating>
+  /** eigene Liste „Esse ich nicht“ */
+  avoid: string[]
+  /** schon gefragt (Ja oder Nein) – nie wieder */
+  asked: string[]
+  today: string
+  since?: string
+}
+
+/**
+ * „Soll ich Lachs auf ‚Esse ich nicht‘ setzen?“: Gerichte, deren Hauptzutat dieselbe ist, wurden in 60 Tagen mindestens
+ * 4× weggewischt (aus mindestens 2 verschiedenen Gerichten) – und nichts damit wurde gekocht, gebacken oder gut bewertet.
+ * Nur die eigenen Signale (jede Person entscheidet für sich). Fragt pro Zutat höchstens einmal.
+ */
+export function avoidQuestion(inp: AvoidAskInput): { term: string; count: number } | undefined {
+  const recent = (d: string) => -daysUntil(d, inp.today) <= AVOID_ASK_DAYS && daysUntil(d, inp.today) <= 0 && (!inp.since || d >= inp.since)
+  const known = (t: string) => [...inp.avoid, ...inp.asked].some((a) => a.toLowerCase() === t.toLowerCase() || avoidMatches(t, a))
+  const counts = new Map<string, { n: number; ids: Set<string> }>()
+  for (const r of inp.rejects) {
+    if (!recent(r.date)) continue
+    const rec = RECIPE_BY_ID[r.id]
+    const main = rec && mainIngredientOf(rec)
+    if (!main) continue
+    const term = avoidTermOf(main)
+    if (known(term)) continue
+    const c = counts.get(term) ?? { n: 0, ids: new Set<string>() }
+    c.n++
+    c.ids.add(r.id)
+    counts.set(term, c)
+  }
+  // positive Signale: gekocht/gegessen, gebacken, gut bewertet (Zutat irgendwo im Gericht)
+  const liked = new Set<string>()
+  const has = (id: string, term: string) => avoidHits(RECIPE_BY_ID[id], [term]).length > 0
+  const good = (v: Rating | undefined) => v === 'up' || v === 'again'
+  for (const term of counts.keys()) {
+    for (const [day, e] of Object.entries(inp.plan))
+      if (e && recent(day) && e.status !== 'skipped' && (e.status === 'cooked' || day < inp.today) && has(e.recipeId, term)) liked.add(term)
+    for (const [key, v] of Object.entries(inp.ratings)) {
+      const id = keyRecipe(key) ?? inp.plan[key]?.recipeId
+      if (id && recent(keyDay(key)) && good(v) && has(id, term)) liked.add(term)
+    }
+    for (const b of inp.baked ?? []) if (recent(b.date) && has(b.recipeId, term)) liked.add(term)
+    for (const [key, v] of Object.entries(inp.bakeRatings ?? {})) if (recent(key.slice(0, 10)) && good(v) && has(key.slice(11), term)) liked.add(term)
+  }
+  const best = [...counts]
+    .filter(([t, c]) => c.n >= AVOID_ASK_REJECTS && c.ids.size >= AVOID_ASK_RECIPES && !liked.has(t))
+    .sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0]))[0]
+  return best ? { term: best[0], count: best[1].n } : undefined
 }
 
 /** Zutaten, die du oft in den Vorrat legst, für die es aber kaum Rezepte gibt (Name → Zahl der Rezepte) */

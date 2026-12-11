@@ -3,6 +3,7 @@ import { festiveWindow, seasonOf } from '../data/season'
 import type { Cuisine, Festive, Recipe, WeekPlan } from '../types'
 import { type PantryLot, type PriceOverrides, daysUntil, minIso, productFor, needsOf, recipeCost } from './base'
 import { lotsFor } from './pantry'
+import { avoidApplied } from './swap'
 import { subFactor } from '../data/substitutes'
 
 export interface Insight {
@@ -141,7 +142,8 @@ export function insight(
   let urgentValue = 0
   let haveCount = 0
   const substitutes: Insight['substitutes'] = []
-  const needs = needsOf(recipe, servings)
+  // „Esse ich nicht“: gemiedene Nebenzutat zählt als ihr Ersatz
+  const needs = needsOf(avoidApplied(recipe), servings)
   // jeder Vorratsposten wird nur einmal angerechnet (Spaghetti und Penne im selben Gericht teilen sich ihn)
   const poolLeft = new Map<string, number>()
   const left0 = (l: PantryLot) => poolLeft.get(l.id) ?? l.amount

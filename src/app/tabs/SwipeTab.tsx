@@ -20,6 +20,15 @@ export function SwipeTab({ m }: { m: AppModel }) {
   return (
     <div className="swipe-screen">
       <MealToggle meal={meal} onChange={ui.setMeal} />
+      {plan.avoidAsk && (
+        <div className="trip-suggest avoid-ask" role="group" aria-label="Esse ich nicht?">
+          <p>🚫 Du hast {plan.avoidAsk.count}× Gerichte mit <b>{plan.avoidAsk.term}</b> weggewischt. Soll ich {plan.avoidAsk.term} auf „Esse ich nicht“ setzen?</p>
+          <div className="row-btns">
+            <button className="btn ghost grow" onClick={() => act.answerAvoid(plan.avoidAsk!.term, false)}>Nein</button>
+            <button className="btn primary grow" onClick={() => act.answerAvoid(plan.avoidAsk!.term, true)}>Ja</button>
+          </div>
+        </div>
+      )}
       {meal === 'breakfast' ? (
         <>
           <div className="swipe-head">

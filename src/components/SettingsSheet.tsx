@@ -5,6 +5,7 @@ import { parseBackup } from '../backup'
 import { type AppState, type HaSettings, parseIso } from '../store'
 import { type Appearance, APPEARANCES } from '../theme'
 import { HaSection } from './HaSection'
+import { AvoidSection } from './AvoidSection'
 
 interface Props {
   onClose: () => void
@@ -42,10 +43,12 @@ interface Props {
   learnedOthers?: { name: string; learned: LearnedSummary }[]
   /** gleich zum Home-Assistant-Abschnitt springen */
   focusHa?: boolean
+  /** „Esse ich nicht“: eigene Liste, Listen der anderen, ändern */
+  avoid?: { mine: string[]; others: { name: string; avoid: string[] }[]; onAdd: (t: string) => void; onRemove: (t: string) => void }
 }
 
 /** Einstellungen: Gelerntes, Wochenrückblick, Datensicherung, Home Assistant & Familie */
-export function SettingsSheet({ onClose, onReview, learned, portionNote, satietyNote, forgotten = {}, wishes = [], prepWeekday = 0, onResetLearning, lastBackup, appearance = 'system', onAppearance, onExport, onImport, ha, onHaChange, onHaSyncNow, haSyncing, familyStatus, haMain, learnedOthers = [], focusHa }: Props) {
+export function SettingsSheet({ onClose, onReview, learned, portionNote, satietyNote, forgotten = {}, wishes = [], prepWeekday = 0, onResetLearning, lastBackup, appearance = 'system', onAppearance, onExport, onImport, ha, onHaChange, onHaSyncNow, haSyncing, familyStatus, haMain, learnedOthers = [], focusHa, avoid }: Props) {
   const fileInput = useRef<HTMLInputElement>(null)
   const [backupError, setBackupError] = useState<string | null>(null)
 
@@ -92,6 +95,7 @@ export function SettingsSheet({ onClose, onReview, learned, portionNote, satiety
           {onReview && (
             <button className="btn ghost wide review-open" onClick={onReview}>📅 Wochenrückblick ansehen</button>
           )}
+          {avoid && <AvoidSection avoid={avoid.mine} others={avoid.others} onAdd={avoid.onAdd} onRemove={avoid.onRemove} />}
           {learned && (
             <section className="learned">
               <h3>🧠 Das habe ich gelernt</h3>
@@ -122,6 +126,7 @@ export function SettingsSheet({ onClose, onReview, learned, portionNote, satiety
                 </div>
               ))}
               {learnedOthers.length > 0 && <p className="muted small">Vorschläge berücksichtigen euch alle: was eine Person gar nicht mag, rutscht nach hinten.</p>}
+              {avoid && avoid.mine.length > 0 && <p><b>Esse ich nicht:</b> {avoid.mine.join(', ')} – kommt nicht als Hauptsache, sonst mit Ersatz.</p>}
               {portionNote && <p><b>Portionen:</b> {portionNote}.</p>}
               {satietyNote && <p><b>Frühstück:</b> {satietyNote}.</p>}
               {Object.keys(forgotten).length > 0 && (

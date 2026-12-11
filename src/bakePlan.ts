@@ -16,6 +16,7 @@ import { cookBasic } from './kitchen/pantry'
 import type { BakeEntry, BakePlan, BasicKind, PlanEntry, Recipe } from './types'
 import { finishable, isBake, isTapa } from './types'
 import { TAPAS_STD } from './data/define'
+import { isAvoided } from './avoid'
 
 /** so viele Tage nach dem Backtag wird noch nachgefragt – danach gilt der Eintrag als vergessen (kein Vorrat mehr reserviert) */
 export const BAKE_ASK_DAYS = 14
@@ -318,7 +319,7 @@ export function recipeScores(inp: Pick<SuggestInput, 'baked' | 'bakeRatings' | '
 function pickRecipe(inp: SuggestInput, kind: BasicKind, candidates: Recipe[], restDays: number): Recipe | undefined {
   const sc = recipeScores(inp, kind)
   const best = candidates
-    .filter((r) => !sc.get(r.id)?.down && !(sc.get(r.id)?.last && daysBetween(sc.get(r.id)!.last!, inp.today) < restDays))
+    .filter((r) => !isAvoided(r) && !sc.get(r.id)?.down && !(sc.get(r.id)?.last && daysBetween(sc.get(r.id)!.last!, inp.today) < restDays))
     .map((r) => ({ r, s: (sc.get(r.id)?.score ?? 0) + (sc.has(r.id) ? 0 : 0.15) }))
     .sort((a, b) => b.s - a.s || a.r.id.localeCompare(b.r.id))
   return best[0]?.r

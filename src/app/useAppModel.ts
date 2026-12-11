@@ -19,6 +19,8 @@ import { shortageActions } from './actions/shortage'
 import { recipeActions } from './actions/recipes'
 import { type Appearance, applyAppearance } from '../theme'
 import { profileActions } from './actions/profile'
+import { setActiveAvoid } from '../avoid'
+import { householdAvoid } from '../sync'
 
 /** Darstellung anwenden; bei „Wie Handy“ live mitgehen, wenn das Handy zwischen hell und dunkel wechselt */
 function useAppearance(a: Appearance) {
@@ -45,6 +47,8 @@ export function useAppModel() {
   const snapshot = useSnapshot({ state, rejected: ui.rejected, swipeDay: ui.swipeDay, tab: ui.tab, meal: ui.meal })
   useUpkeep(cal.today, state, setState)
 
+  // „Esse ich nicht“ des ganzen Haushalts gilt beim Planen (Stapel, Vorschläge, Ersatz in Einkauf/Vorrat)
+  setActiveAvoid(householdAvoid(state))
   const plan = usePlanning(state, cal, ui)
   const bf = useBreakfastPlan(state, cal, ui, plan)
   const status = useStatus(state, setState, cal, ui, bf.picks)

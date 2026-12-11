@@ -4,6 +4,7 @@
  */
 import type { PortionFeedback, Rating, RejectEvent } from './learning'
 import type { WeekWish } from './weekSuggest'
+import { sanitizeAvoid } from './avoid'
 
 /** Metadaten eines geteilten Eintrags: Zeitpunkt der letzten Änderung, wer, (Plan) wer das Gericht ausgesucht hat */
 export interface ItemMeta {
@@ -36,6 +37,10 @@ export interface PersonSignals {
   wishLog: WishEntry[]
   /** Wochenvorschlag: getauschte Vorschläge (Tag + Gericht) */
   swaps: SwapEntry[]
+  /** „Esse ich nicht“: Zutaten, die diese Person nicht isst (beim Planen gilt die Vereinigung) */
+  avoid: string[]
+  /** „Esse ich nicht“-Frage schon beantwortet (nur für die eigenen Geräte der Person) */
+  avoidAsked: string[]
 }
 
 export interface WishEntry {
@@ -140,7 +145,7 @@ export function sanitizePerson(x: unknown): PersonSignals {
   if (obj(p.bfRatings)) for (const [k, v] of Object.entries(p.bfRatings)) if (/^\d{4}-\d{2}-\d{2}:.+/.test(k) && isRating(v)) bfRatings[k] = v
   const bfSatiety: Record<string, PortionFeedback> = {}
   if (obj(p.bfSatiety)) for (const [k, v] of Object.entries(p.bfSatiety)) if (/^\d{4}-\d{2}-\d{2}:.+/.test(k) && (v === -1 || v === 0 || v === 1)) bfSatiety[k] = v
-  return { ratings, rejects, portionFeedback, bakeRatings, baked, bfRatings, bfSatiety, wishLog: sanitizeWishLog(p.wishLog), swaps: sanitizeSwaps(p.swaps) }
+  return { ratings, rejects, portionFeedback, bakeRatings, baked, bfRatings, bfSatiety, wishLog: sanitizeWishLog(p.wishLog), swaps: sanitizeSwaps(p.swaps), avoid: sanitizeAvoid(p.avoid), avoidAsked: sanitizeAvoid(p.avoidAsked) }
 }
 
 /** gespeicherten Sync-Zustand prüfen (kaputte Teile fallen weg, nie Absturz) */

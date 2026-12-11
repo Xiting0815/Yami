@@ -13,6 +13,7 @@ import { type SwapEntry, type SyncLocal, type WishEntry, sanitizeSwaps, sanitize
 import { type BakeHint, sanitizeBakeHints, sanitizeBakePlan } from './bakePlan'
 import { type Appearance, isAppearance } from './theme'
 import { type BfPrep, sanitizePreps } from './breakfastPrep'
+import { AVOID_DEFAULT, sanitizeAvoid } from './avoid'
 
 export interface Filters {
   cuisines: Cuisine[]
@@ -251,6 +252,13 @@ export interface AppState {
   removals: PantryRemoval[]
   /** automatische Verschiebungen, weil etwas fehlt – geteilt (höchstens 40) */
   shifts: ShiftRecord[]
+  /**
+   * „Esse ich nicht“: Zutaten, die diese Person nicht isst (src/avoid.ts). Eigenes Profil, Personen-Dokument `avoid:<Zutat>`;
+   * beim Planen gilt die Vereinigung aller Personen. Startwert „Lachs“ (auch für ältere Stände ohne das Feld).
+   */
+  avoid: string[]
+  /** „Soll ich … auf ‚Esse ich nicht‘ setzen?“ schon gefragt (Ja oder Nein → nie wieder) – Personen-Dokument `avoidno:<Zutat>` */
+  avoidAsked: string[]
 }
 
 /** Warum ein Vorratsposten gelöscht wurde („Warum?“ nach dem Löschen) – lernt „oft vergessen“ und den Verbrauch */
@@ -413,6 +421,8 @@ const INITIAL: AppState = {
   storePrefs: {},
   removals: [],
   shifts: [],
+  avoid: AVOID_DEFAULT,
+  avoidAsked: [],
 }
 
 const hasData = (s: AppState, saved: Record<string, unknown>) =>
@@ -769,6 +779,9 @@ export function sanitize(parsed: unknown): AppState {
   state.shifts = sanitizeShifts(state.shifts)
   state.stockAsk = Object.fromEntries(Object.entries(state.stockAsk).filter(([k, v]) => k.length <= 60 && (v === 'yes' || v === 'no')).slice(-200))
   state.storePrefs = sanitizeStorePrefs(state.storePrefs)
+  // „Esse ich nicht“: fehlt das Feld (Stand von vorher), gilt der Startwert „Lachs“ (über INITIAL); eine leere Liste bleibt leer
+  state.avoid = sanitizeAvoid(state.avoid)
+  state.avoidAsked = sanitizeAvoid(state.avoidAsked)
   state.bought = Object.fromEntries(
     Object.entries(state.bought).map(([w, m]) => [w, Object.fromEntries(Object.entries(m).map(([k, b]) => [k, typeof b.at === 'string' && ISO.test(b.at) ? b : { lotId: b.lotId, amount: b.amount }]))]),
   )

@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { activeAvoidKey } from '../../avoid'
 import { RECIPE_BY_ID } from '../../data/recipes'
 import { pendingBakes, suggestBake } from '../../bakePlan'
 import { BakeAskCard, BakeHintCard, BbqIdeasCard, TapasAskCard } from '../../components/BakeCards'
@@ -88,10 +89,11 @@ export function WeekTab({ m }: { m: AppModel }) {
         : undefined
 
   // Backen: Nachfrage zum ersten unbeantworteten Backtag; sonst höchstens ein sanfter Vorschlag (nur ohne anderen Hinweis)
+  const avoidKey = activeAvoidKey()
   const pendingBake = pendingBakes(state.bakePlan, today)[0]
   const bakeSuggestion = useMemo(
     () => (onboarding ? undefined : suggestBake({ today, pantry: state.pantry, baked: state.baked, bakeRatings: state.bakeRatings, bakePlan: state.bakePlan, hints: state.bakeHints })),
-    [onboarding, today, state.pantry, state.baked, state.bakeRatings, state.bakePlan, state.bakeHints],
+    [onboarding, today, state.pantry, state.baked, state.bakeRatings, state.bakePlan, state.bakeHints, avoidKey],
   )
   const askRecipe = pendingBake ? RECIPE_BY_ID[pendingBake.entry.recipeId] : undefined
   // BBQ-Wetter (März–September): dezente Ideen-Karte, lernend (Geplantes/Gegrilltes/Bewertetes + Geschmack)
@@ -100,7 +102,7 @@ export function WeekTab({ m }: { m: AppModel }) {
       onboarding
         ? undefined
         : bbqIdeas({ today, baked: state.baked, bakeRatings: state.bakeRatings, bakePlan: state.bakePlan, hints: state.bakeHints, pref: (r) => householdPreference(m.plan.taste, m.plan.others, r).score }),
-    [onboarding, today, state.baked, state.bakeRatings, state.bakePlan, state.bakeHints, m.plan.taste, m.plan.others],
+    [onboarding, today, state.baked, state.bakeRatings, state.bakePlan, state.bakeHints, m.plan.taste, m.plan.others, avoidKey],
   )
 
   // Fehlt etwas? (Vorrat minus Verbrauch der Tage davor, plus kommende Einkäufe) – Warnung, Ersatz, Verschiebungen

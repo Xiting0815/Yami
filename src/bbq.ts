@@ -13,6 +13,7 @@
  */
 import { BASICS, RECIPE_BY_ID } from './data/recipes'
 import { isBbqSeason } from './data/season'
+import { isAvoided } from './avoid'
 import {
   type BakeHint, type BakedRef, HINTS_MAX, bakeHabits, bakedWithin, daysBetween, habitDay, hintBlocked, nextWeekday, plannedWithin,
   moveBake, recipeScores, weekdayLabel,
@@ -56,7 +57,8 @@ export function bbqIdeas(inp: BbqInput): BbqIdeas | undefined {
   if (!isBbqSeason(today) || hintBlocked(inp.hints, 'bbq', today)) return undefined
   if (plannedWithin(inp.bakePlan, today, 7, isBbq) || bakedWithin(inp.baked, today, 4, isBbq)) return undefined
   // Beilagen sind keine eigene Grill-Idee (sie kommen im Rezept-Tab dazu)
-  const pool = bbqRecipes().filter((r) => r.bbq !== 'beilage')
+  // „Esse ich nicht“: Gerichte, deren Hauptsache gemieden wird, nie vorschlagen
+  const pool = bbqRecipes().filter((r) => r.bbq !== 'beilage' && !isAvoided(r))
   if (!pool.length) return undefined
   const habits = bakeHabits(inp.baked, today)
   const day = nextWeekday(today, habitDay(habits, 'bbq') ?? 6)

@@ -8,7 +8,8 @@ import { formatAmount, scale } from '../shopping'
 import { yeastAlt, yeastStepHint } from '../yeast'
 import { RecipeImage } from './RecipeImage'
 import imageMap from '../data/images.json'
-import { type Insight, type PriceOverrides, formatEuro, recipeCost } from '../kitchen'
+import { type Insight, type PriceOverrides, avoidApplied, avoidChanges, avoidText, formatEuro, recipeCost } from '../kitchen'
+import { avoidMainTerms } from '../avoid'
 import { InsightBadges } from './SwipeDeck'
 import type { CookFinish } from './CookMode'
 import { lazyNamed } from '../app/lazy'
@@ -59,8 +60,12 @@ interface Props {
   bakePlanner?: { today: string; plannedDays: string[]; onPlan: (day: string, amount: number, replace?: boolean) => void; dinnerOn?: (day: string) => string | undefined; dayNote?: (day: string) => DayNote }
 }
 
-export function RecipeSheet({ recipe, servings: initial, onClose, action, insight, prices, householdNote, cooking, onFinish, onCooking, onEdit, onDelete, onOpenRecipe, showClassic, onShowClassic, bakePlanner }: Props) {
+export function RecipeSheet({ recipe: original, servings: initial, onClose, action, insight, prices, householdNote, cooking, onFinish, onCooking, onEdit, onDelete, onOpenRecipe, showClassic, onShowClassic, bakePlanner }: Props) {
   const [servings, setServings] = useState(initial)
+  // „Esse ich nicht“: Hauptsache gemieden → Hinweis (bleibt auffindbar); Nebenzutat → mit Ersatz zeigen und rechnen
+  const avoidMain = avoidMainTerms(original)
+  const avoidCh = avoidChanges(original)
+  const recipe = avoidCh.length ? avoidApplied(original) : original
   const credit = credits[recipe.id]
   const hasDevice = !!recipe.deviceSteps && !!recipe.classicSteps
   const classic = hasDevice && !!showClassic
@@ -139,6 +144,12 @@ export function RecipeSheet({ recipe, servings: initial, onClose, action, insigh
               {recipe.custom && <span>✏️ Eigenes</span>}
             </div>
             <h2>{recipe.title}</h2>
+            {avoidMain.length > 0 && (
+              <p className="avoid-note">🚫 Enthält {avoidMain.join(', ')} – steht auf „Esse ich nicht“. Gusto schlägt das Gericht deshalb nicht vor.</p>
+            )}
+            {avoidCh.length > 0 && (
+              <p className="avoid-note">🔄 {avoidText(avoidCh)} (Esse ich nicht). Einkaufsliste und Vorrat rechnen mit dem Ersatz.</p>
+            )}
             {insight && <div className="sheet-badges"><InsightBadges ins={insight} /></div>}
 
             <div className="servings">
@@ -249,6 +260,7 @@ export function RecipeSheet({ recipe, servings: initial, onClose, action, insigh
                     <span className="amt">{formatAmount(scale(ing, recipe.servings, servings), ing.unit, !!recipe.kind && recipe.kind !== 'grundrezept') || 'n. B.'}</span>
                     <span>
                       {ing.name}
+                      {avoidCh.find((c) => c.to === ing.name) && <small className="ing-hint">statt {avoidCh.find((c) => c.to === ing.name)!.from}</small>}
                       {INGREDIENT_HINT[ing.name] && <small className="ing-hint">{INGREDIENT_HINT[ing.name]}</small>}
                       {alt && <small className="ing-hint yeast-alt">{alt}</small>}
                     </span>

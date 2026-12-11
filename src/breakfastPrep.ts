@@ -18,6 +18,7 @@
 import { RECIPE_BY_ID } from './data/recipes'
 import { type PantryLot, addDaysIso, allNeedsOf, uid } from './kitchen/base'
 import { consume, cookDue } from './kitchen/pantry'
+import { avoidApplied } from './kitchen/swap'
 import type { Recipe, WeekPlan } from './types'
 
 /** Eine erledigte Frühstücks-Vorbereitung */
@@ -150,7 +151,7 @@ export function finishPrep(
   const n = Math.max(1, Math.round(portions))
   const lots = s.pantry.map((l) => ({ ...l }))
   const consumed: PantryLot[] = []
-  for (const need of allNeedsOf(recipe, n)) consumed.push(...consume(lots, need.name, need.amount, today))
+  for (const need of allNeedsOf(avoidApplied(recipe), n)) consumed.push(...consume(lots, need.name, need.amount, today))
   const days = openPrepDays(s.breakfast, recipe.id, week, today).slice(0, n)
   const b = recipe.breakfast
   // Haltbarkeit laut Rezept; einfrierbare Portionen halten bis zum letzten verknüpften Tag

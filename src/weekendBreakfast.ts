@@ -12,6 +12,7 @@
  * („sonntags meist süß“), aus dem, was ihr an Sa/So eingeplant habt.
  */
 import { RECIPE_BY_ID, WEEKEND_BREAKFASTS } from './data/recipes'
+import { isAvoided } from './avoid'
 import { addBake, bakesOn, daysBetween, decay, weekdayOf } from './bakePlan'
 import { type PantryLot, type PriceOverrides, addDaysIso, insight } from './kitchen'
 import type { BakeEntry, BakePlan, Recipe, WefrStyle } from './types'
@@ -137,6 +138,7 @@ export function wefrPicks(inp: WefrInput, pool: Recipe[] = WEEKEND_BREAKFASTS): 
   for (const b of inp.baked) if (isWefr(RECIPE_BY_ID[b.recipeId])) seen(b.recipeId, b.date)
 
   const ranked = pool
+    .filter((r) => !isAvoided(r))
     .map((r) => {
       const ins = insight(r, 1, inp.leftovers, today, inp.prices, new Map(), 0, [], { month, day })
       const p = inp.pref(r)

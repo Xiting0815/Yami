@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react'
+import { activeAvoidKey } from '../../avoid'
 import { RecipeBrowser } from '../../components/RecipeBrowser'
 import { householdPreference } from '../../learning'
 import { tapasIdeas } from '../../tapas'
@@ -11,10 +12,11 @@ export function RecipesTab({ m }: { m: AppModel }) {
   const taste = plan.taste
   const others = plan.others
   const bakePref = useCallback((r: Recipe) => householdPreference(taste, others, r), [taste, others])
+  const avoidKey = activeAvoidKey()
   // „Tapas-Abend-Ideen“: Lieblinge + Kombinationen + Vorrat + Abwechslung (src/tapas.ts)
   const ideas = useMemo(
     () => tapasIdeas({ today: cal.today, baked: state.baked, bakeRatings: state.bakeRatings, bakePlan: state.bakePlan, pantry: state.pantry, pref: (r) => bakePref(r).score }),
-    [cal.today, state.baked, state.bakeRatings, state.bakePlan, state.pantry, bakePref],
+    [cal.today, state.baked, state.bakeRatings, state.bakePlan, state.pantry, bakePref, avoidKey],
   )
   return (
     <RecipeBrowser

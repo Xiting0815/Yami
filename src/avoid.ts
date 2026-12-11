@@ -20,6 +20,7 @@ export const AVOID_MAX = 30
 /** Wörter, die eine gemiedene Zutat NICHT treffen (Seelachs ist Köhler, kein Lachs) */
 const EXCEPT: Record<string, string[]> = {
   lachs: ['seelachs', 'lachsschinken'],
+  leber: ['leberkäse'],
 }
 /** andere Schreibweisen derselben Zutat (Rezepttitel aus anderen Küchen) */
 const SYNONYMS: Record<string, string[]> = {
@@ -37,6 +38,8 @@ const ENDINGS = ['', 'n', 'en', 's', 'e', 'er', 'es']
 
 function wordHits(word: string, p: string): boolean {
   if (word === p) return true
+  // Öl aus der Zutat ist nicht die Zutat (Oliven ≠ Olivenöl, Sesam ≠ Sesamöl)
+  if (word.endsWith('öl') && !p.endsWith('öl')) return false
   // Wortanfang: Lachsfilet, Lachs-Tatar
   if (word.startsWith(p) && (p.length >= 4 || ENDINGS.includes(word.slice(p.length)))) return true
   // Wortende (zusammengesetzt): Räucherlachs, Frühlingszwiebeln

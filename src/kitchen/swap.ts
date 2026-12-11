@@ -8,7 +8,9 @@
 import { PRODUCTS } from '../data/products'
 import { RECIPE_BY_ID } from '../data/recipes'
 import { gramsOf } from '../data/nutrition-calc'
-import type { PlanEntry, Recipe } from '../types'
+import { STAND_INS, substitutesFor } from '../data/substitutes'
+import { activeAvoid, activeAvoidKey, avoidHits, avoidMatches } from '../avoid'
+import type { Ingredient, PlanEntry, Recipe } from '../types'
 import { canonical, toBase } from './base'
 
 const MASS = new Set(['g', 'ml'])
@@ -30,12 +32,13 @@ export function convertAmount(from: string, amount: number, to: string): number 
 
 const cache = new Map<string, Recipe>()
 
-/** Rezept eines Plan-Eintrags mit angenommenem Ersatz (ohne `swap`: das Originalrezept) */
+/** Rezept eines Plan-Eintrags mit angenommenem Ersatz (ohne `swap`: das Originalrezept) – „Esse ich nicht“-Ersatz inklusive */
 export function entryRecipe(e: Pick<PlanEntry, 'recipeId' | 'swap'>): Recipe {
-  const r = RECIPE_BY_ID[e.recipeId]
+  const r0 = RECIPE_BY_ID[e.recipeId]
+  const r = r0 ? avoidApplied(r0) : r0
   const swap = e.swap
   if (!r || !swap || !Object.keys(swap).length) return r
-  const key = `${r.id}|${Object.entries(swap).sort().map(([a, b]) => `${a}>${b}`).join(',')}`
+  const key = `${r.id}|${activeAvoidKey()}|${Object.entries(swap).sort().map(([a, b]) => `${a}>${b}`).join(',')}`
   const hit = cache.get(key)
   if (hit && hit.ingredients.length === r.ingredients.length) return hit
   const ingredients = r.ingredients.map((ing) => {
@@ -57,4 +60,90 @@ export function entryRecipe(e: Pick<PlanEntry, 'recipeId' | 'swap'>): Recipe {
 /** „Schmand statt Sahne“ */
 export function swapText(swap: Record<string, string> | undefined): string {
   return Object.entries(swap ?? {}).map(([a, b]) => `${b} statt ${a}`).join(', ')
+}
+
+// ───────────── „Esse ich nicht“: Nebenzutat ersetzen ─────────────
+
+/**
+ * Ersatz für eine gemiedene Nebenzutat, in dieser Reihenfolge: kleine Tabelle (Fisch → anderer Fisch), Notlösungen
+ * (STAND_INS), Austauschgruppe (SUBSTITUTE_GROUPS). Was selbst gemieden wird, fällt weg.
+ */
+const AVOID_REPLACE: Record<string, string[]> = {
+  Lachsfilet: ['Kabeljaufilet', 'Seelachsfilet', 'Zanderfilet'],
+  Kabeljaufilet: ['Seelachsfilet', 'Zanderfilet', 'Lachsfilet'],
+  Seelachsfilet: ['Kabeljaufilet', 'Zanderfilet', 'Lachsfilet'],
+  Zanderfilet: ['Kabeljaufilet', 'Seelachsfilet', 'Lachsfilet'],
+  Doradenfilet: ['Zanderfilet', 'Kabeljaufilet', 'Seelachsfilet'],
+  'Scholle küchenfertig': ['Kabeljaufilet', 'Seelachsfilet'],
+  Miesmuscheln: ['Venusmuscheln'],
+  Venusmuscheln: ['Miesmuscheln'],
+}
+
+export interface AvoidChange {
+  /** gemiedene Zutat (Begriff aus der Liste) */
+  term: string
+  /** Zutat im Rezept */
+  from: string
+  /** Ersatz (fehlt = weglassen, es gibt nichts Passendes) */
+  to?: string
+}
+
+function replaceIng(ing: Ingredient, to: string): Ingredient | null {
+  const name = canonical(ing.name)
+  if (ing.amount == null) return { ...ing, name: to }
+  const prod = PRODUCTS[name]
+  const subProd = PRODUCTS[to]
+  if (!prod || !subProd) return null
+  const base = toBase(name, ing.amount, ing.unit, prod)
+  const v = base == null ? null : convertAmount(name, base, to)
+  return v == null ? null : { name: to, amount: v, unit: subProd.unit }
+}
+
+/** Ersatz für eine Zutat, der selbst nicht gemieden wird und sich umrechnen lässt */
+function pickReplacement(ing: Ingredient, list: string[]): string | undefined {
+  const name = canonical(ing.name)
+  const cands = [...(AVOID_REPLACE[name] ?? []), ...(STAND_INS[name] ?? []), ...substitutesFor(name)]
+  return cands.find((c) => c !== name && !!PRODUCTS[c] && !list.some((t) => avoidMatches(c, t)) && !!replaceIng(ing, c))
+}
+
+/** Was „Esse ich nicht“ an diesem Rezept ändert (nur Nebenzutaten; ist eine gemiedene Zutat die Hauptsache: nichts) */
+export function avoidChanges(r: Recipe | undefined, list: string[] = activeAvoid()): AvoidChange[] {
+  const hits = avoidHits(r, list)
+  if (!r || !hits.length || hits.some((h) => h.main)) return []
+  const out: AvoidChange[] = []
+  for (const h of hits) {
+    if (!h.name || out.some((c) => c.from === h.name)) continue
+    const ing = r.ingredients.find((i) => i.name === h.name)!
+    const to = pickReplacement(ing, list)
+    out.push({ term: h.term, from: h.name, ...(to ? { to } : {}) })
+  }
+  return out
+}
+
+const avoidCache = new WeakMap<Recipe, { key: string; out: Recipe }>()
+
+/** Rezept mit ersetzten (bzw. weggelassenen) gemiedenen Nebenzutaten; sonst das Rezept selbst */
+export function avoidApplied(r: Recipe, list: string[] = activeAvoid()): Recipe {
+  if (!r || !list.length) return r
+  const key = list === activeAvoid() ? activeAvoidKey() : list.join('|')
+  const hit = avoidCache.get(r)
+  if (hit && hit.key === key) return hit.out
+  const ch = avoidChanges(r, list)
+  let out = r
+  if (ch.length) {
+    const ingredients: Ingredient[] = []
+    for (const ing of r.ingredients) {
+      const c = ch.find((x) => x.from === ing.name)
+      if (!c) ingredients.push(ing)
+      else if (c.to) ingredients.push(replaceIng(ing, c.to) ?? ing)
+    }
+    out = { ...r, ingredients }
+  }
+  avoidCache.set(r, { key, out })
+  return out
+}
+
+/** „Kabeljaufilet statt Lachsfilet“, „ohne Koriander“ */
+export function avoidText(ch: AvoidChange[]): string {
+  return ch.map((c) => (c.to ? `${c.to} statt ${c.from}` : `ohne ${c.from}`)).join(', ')
 }

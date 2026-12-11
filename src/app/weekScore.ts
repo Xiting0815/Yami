@@ -8,7 +8,7 @@
  * Rein (ohne React), testbar.
  */
 import type { Cuisine, Recipe, WeekPlan } from '../types'
-import { type PantryLot, type PriceOverrides, consume, daysUntil, insight, needsOf } from '../kitchen'
+import { type PantryLot, type PriceOverrides, avoidApplied, consume, daysUntil, insight, needsOf } from '../kitchen'
 import { type PersonModel, type TasteModel, householdPreference, householdRest } from '../learning'
 import type { SuggestInput } from '../weekSuggest'
 
@@ -44,7 +44,7 @@ export function makeWeekScore(c: WeekScoreInput): SuggestInput['score'] {
       left = c.leftovers.map((l) => ({ ...l }))
       for (const x of chosen) {
         if (planned.has(x.id)) continue // steckt schon in `leftovers`
-        for (const n of needsOf(x, c.servings)) consume(left, n.name, n.amount, day)
+        for (const n of needsOf(avoidApplied(x), c.servings)) consume(left, n.name, n.amount, day)
       }
       const seen = new Set(chosen.map((x) => x.cuisine))
       rotation = Object.fromEntries(Object.entries(c.rotation).map(([cu, v]) => [cu, seen.has(cu as Cuisine) ? 0 : v]))

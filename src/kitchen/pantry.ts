@@ -4,7 +4,7 @@ import { RECIPE_BY_ID } from '../data/recipes'
 import { ownTiers, subFactor, substituteTiers, substitutesFor } from '../data/substitutes'
 import { yieldStock } from '../data/define'
 import type { PlanEntry, Recipe, WeekPlan } from '../types'
-import { entryRecipe } from './swap'
+import { avoidApplied, entryRecipe } from './swap'
 import { type PantryLot, type WastedItem, WASTED_MAX, WASTE_AFTER_DAYS, type PriceOverrides, addDaysIso, daysUntil, minIso, productFor, allNeedsOf, uid } from './base'
 
 export function pantryAmount(lots: PantryLot[], name: string): number {
@@ -155,7 +155,7 @@ export function cookBasic(
 ): { pantry: PantryLot[]; lot: PantryLot | null; consumed: PantryLot[] } {
   const lots = pantry.map((l) => ({ ...l }))
   const consumed: PantryLot[] = []
-  for (const n of allNeedsOf(recipe, servings)) consumed.push(...consume(lots, n.name, n.amount, day))
+  for (const n of allNeedsOf(avoidApplied(recipe), servings)) consumed.push(...consume(lots, n.name, n.amount, day))
   const y = recipe.yields
   if (!recipe.basic || !y) return { pantry: lots, lot: null, consumed }
   // Brotlaib (g) liegt in Scheiben im Vorrat, sonst in der Einheit des Ergebnisses

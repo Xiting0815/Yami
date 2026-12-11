@@ -13,6 +13,7 @@
 import { BASICS, RECIPE_BY_ID, basicFor } from './data/recipes'
 import { SPICES } from './data/catalog'
 import { interchangeable } from './data/substitutes'
+import { isAvoided } from './avoid'
 import { canonical, type PantryLot } from './kitchen'
 import { type BakedRef, addBake, bakesOn, daysBetween, decay, recipeScores, tapasEntries } from './bakePlan'
 import { dinnerToReplace } from './bbq'
@@ -211,7 +212,7 @@ export function tapasIdeas(inp: TapasInput): TapasIdea[] {
   const pairs = tapasPairs(inp)
   const pantry = inp.pantry ?? []
   const pool = tapasRecipes()
-    .filter((r) => !sc.get(r.id)?.down && !(sc.get(r.id)?.last && daysBetween(sc.get(r.id)!.last!, inp.today) < REST_DAYS))
+    .filter((r) => !isAvoided(r) && !sc.get(r.id)?.down && !(sc.get(r.id)?.last && daysBetween(sc.get(r.id)!.last!, inp.today) < REST_DAYS))
     .map((r) => {
       const hits = pantryHits(r, pantry, inp.today)
       return { r, hits, s: (sc.get(r.id)?.score ?? 0) + (inp.pref?.(r) ?? 0) / 3 + Math.min(1.2, 0.4 * hits.length) }

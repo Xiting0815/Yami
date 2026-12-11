@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { activeAvoidKey, isAvoided } from '../avoid'
 import type { Recipe } from '../types'
 import { BREAKFASTS } from '../data/recipes'
 import { assignBreakfasts, coveredDays, prepDayInfo, prepOptions, prepPlan } from '../breakfast'
@@ -31,6 +32,8 @@ export function useBreakfastPlan(
   const prepTotal = prepItems.reduce((n, i) => n + i.recipe.steps.length, 0)
   const prepDone = (state.prepChecked[weekKey] ?? []).filter((k) => prepItems.some((i) => k.startsWith(i.recipe.id + ':'))).length
   // Lernen: „bis mittags satt?“ → sättigendere bzw. leichtere Frühstücke nach vorn
+  // „Esse ich nicht“: Frühstücke, deren Hauptsache gemieden wird, kommen nicht in die Auswahl
+  const avoidKey = activeAvoidKey()
   const satiety = useMemo(() => satietyLean(state.bfSatiety, today), [state.bfSatiety, today])
   const bLastSeen = useMemo(() => lastSeenMap(state.breakfast, days[0]), [state.breakfast, days])
   const bInsights = useMemo(
@@ -47,11 +50,12 @@ export function useBreakfastPlan(
           return [r.id, { ...ins, score: ins.score + pref.score + sat, taste: why }]
         }),
       ),
-    [week.leftovers, today, state.prices, bLastSeen, jitter, picks.length, taste, todayMonth, satiety, state.customRecipes, state.customIngredients],
+    [week.leftovers, today, state.prices, bLastSeen, jitter, picks.length, taste, todayMonth, satiety, state.customRecipes, state.customIngredients, avoidKey],
   )
   const bDeck = useMemo(() => {
     const list = BREAKFASTS.filter(
       (r) =>
+        !isAvoided(r) &&
         (!bTypes.length || bTypes.includes(r.breakfast!.type)) &&
         !picks.includes(r.id) &&
         (!bPantryOnly || bInsights.get(r.id)!.buyCost <= PANTRY_ONLY_MAX_EURO),
@@ -63,7 +67,7 @@ export function useBreakfastPlan(
     const fresh = list.filter((r) => !rej.has(r.id)).sort((a, b) => score(b) - score(a))
     const later = rejected.map((id) => list.find((r) => r.id === id)).filter((r): r is Recipe => !!r)
     return [...fresh, ...later]
-  }, [bTypes, picks, rejected, bInsights, days, bPantryOnly, prep, covered])
+  }, [bTypes, picks, rejected, bInsights, days, bPantryOnly, prep, covered, avoidKey])
 
   return { picks, prep, prepLate, prepChoices, covered, assignment, prepItems, prepTotal, prepDone, bInsights, bDeck, satiety }
 }

@@ -1,11 +1,12 @@
 import { useMemo } from 'react'
 import type { Recipe } from '../types'
 import { RECIPES, RECIPE_BY_ID } from '../data/recipes'
-import { type PersonModel, buildModel, cuisineRotation, householdPreference, householdRest, portionFactor } from '../learning'
+import { type PersonModel, avoidQuestion, buildModel, cuisineRotation, householdPreference, householdRest, portionFactor } from '../learning'
 import { householdFeedback } from '../sync'
 import { sharingActive } from '../store'
 import type { AppState } from '../store'
 import { matches } from '../filter'
+import { activeAvoidKey, isAvoided } from '../avoid'
 import { formatAmount } from '../shopping'
 import { removalUseEvents, stapleHints, useEvents } from '../staples'
 import { addDaysIso, daysUntil, insight, lastSeenMap, planWeek, PANTRY_ONLY_MAX_EURO } from '../kitchen'
@@ -20,6 +21,8 @@ export function usePlanning(state: AppState, { today, days, weekKey }: Calendar,
   // Saison: Monat des gewischten Kochtags (Abendessen) bzw. heute (Frühstück & Wocheneinkauf)
   const todayMonth = new Date(today + 'T12:00:00').getMonth() + 1
   const swipeMonth = new Date(swipeDay + 'T12:00:00').getMonth() + 1
+  // „Esse ich nicht“: Ersatz für Nebenzutaten steckt in Bedarf/Einkauf (entryRecipe) → bei Änderung neu rechnen
+  const avoidKey = activeAvoidKey()
   // Lernen: wie groß sind die Portionen wirklich (Rückmeldung nach dem Essen) → Mengen fürs Einkaufen
   const portion = useMemo(() => portionFactor(householdFeedback(state), today), [state.portionFeedback, state.sync?.household, state.ha?.share, state.ha?.me, today])
   // Wochenzahlen (Kosten/Artikel im Wochenkopf, Vorrat danach): was die Gerichte DIESER Woche brauchen.
@@ -27,7 +30,7 @@ export function usePlanning(state: AppState, { today, days, weekKey }: Calendar,
   const week = useMemo(
     () => planWeek(state.plan, days, state.pantry, state.bought[addDaysIso(weekKey, 2)] ?? {}, today, state.prices, formatAmount, state.breakfast, todayMonth, { memo: state.staples, spices: state.spices, portion, extraUse: removalUseEvents(state.removals), yeast: yeastPreference(state, today) }, state.bakePlan),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state.plan, state.bakePlan, days, state.pantry, state.bought, weekKey, today, state.prices, state.breakfast, todayMonth, state.customRecipes, state.customIngredients, state.staples, state.spices, portion, state.removals, state.trips],
+    [state.plan, state.bakePlan, days, state.pantry, state.bought, weekKey, today, state.prices, state.breakfast, todayMonth, state.customRecipes, state.customIngredients, state.staples, state.spices, portion, state.removals, state.trips, avoidKey],
   )
   // Lernen: wie lange reichen Öl, Brühe & Co. noch (aus dem Verbrauch der gekochten Gerichte)
   const hints = useMemo(() => stapleHints([...useEvents(state.plan, state.breakfast), ...removalUseEvents(state.removals)], state.pantry, today), [state.plan, state.breakfast, state.pantry, today, state.removals])
@@ -35,7 +38,7 @@ export function usePlanning(state: AppState, { today, days, weekKey }: Calendar,
   const trips = useMemo(
     () => tripsOf(state, today),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state.plan, state.bakePlan, state.pantry, state.bought, today, state.prices, state.breakfast, state.prepDays, state.customRecipes, state.customIngredients, state.staples, state.spices, state.shopDay, portion, state.removals, state.trips],
+    [state.plan, state.bakePlan, state.pantry, state.bought, today, state.prices, state.breakfast, state.prepDays, state.customRecipes, state.customIngredients, state.staples, state.spices, state.shopDay, portion, state.removals, state.trips, avoidKey],
   )
   // Home Assistant bekommt nur freigegebene Einkäufe
   const haLocal = useMemo(() => haTripItems(trips, state.trips, today, state.shopOrder), [trips, state.trips, today, state.shopOrder])
@@ -124,7 +127,7 @@ export function usePlanning(state: AppState, { today, days, weekKey }: Calendar,
           return [r.id, { ...ins, score: ins.score + pref.score, modeScore: ins.modeScore + pref.score * 0.3, taste: pref.reason }]
         }),
       ),
-    [week.leftovers, week.pantryLeft, pantryMode, today, state.prices, lastSeen, jitter, state.defaultServings, weekRecipes, freshDays, taste, others, rotation, swipeDay, swipeMonth, state.customRecipes, state.customIngredients],
+    [week.leftovers, week.pantryLeft, pantryMode, today, state.prices, lastSeen, jitter, state.defaultServings, weekRecipes, freshDays, taste, others, rotation, swipeDay, swipeMonth, state.customRecipes, state.customIngredients, avoidKey],
   )
   const perPortion = useMemo(() => new Map([...insights].map(([id, i]) => [id, i.perPortion])), [insights])
 
@@ -133,12 +136,14 @@ export function usePlanning(state: AppState, { today, days, weekKey }: Calendar,
     [days, state.plan],
   )
   const activeFilters = activeFilterCount(state.filters)
+  // „Esse ich nicht“ (Haushalt): Gerichte, deren Hauptsache gemieden wird, kommen nie in den Stapel
   const filteredCount = RECIPES.filter(
-    (r) => matches(r, state.filters, perPortion.get(r.id)) && (!state.filters.pantryOnly || insights.get(r.id)!.buyCost <= PANTRY_ONLY_MAX_EURO),
+    (r) => !isAvoided(r) && matches(r, state.filters, perPortion.get(r.id)) && (!state.filters.pantryOnly || insights.get(r.id)!.buyCost <= PANTRY_ONLY_MAX_EURO),
   ).length
   const deck = useMemo(() => {
     const list = RECIPES.filter(
       (r) =>
+        !isAvoided(r) &&
         matches(r, state.filters, perPortion.get(r.id)) &&
         !plannedIds.has(r.id) &&
         (!state.filters.pantryOnly || insights.get(r.id)!.buyCost <= PANTRY_ONLY_MAX_EURO),
@@ -150,9 +155,15 @@ export function usePlanning(state: AppState, { today, days, weekKey }: Calendar,
     const fresh = pool.filter((r) => !rej.has(r.id)).sort((a, b) => key(b.id) - key(a.id))
     const later = rejected.map((id) => pool.find((r) => r.id === id)).filter((r): r is Recipe => !!r)
     return [...fresh, ...later]
-  }, [state.filters, perPortion, plannedIds, rejected, insights, pantryMode])
+  }, [state.filters, perPortion, plannedIds, rejected, insights, pantryMode, avoidKey])
 
-  return { portion, todayMonth, week, hints, trips, haLocal, jitter, taste, others, insights, perPortion, activeFilters, filteredCount, deck }
+  // Lernen: oft Gerichte mit derselben Hauptzutat weggewischt, nichts davon gekocht → „auf ‚Esse ich nicht‘ setzen?“
+  const avoidAsk = useMemo(
+    () => avoidQuestion({ rejects: state.rejects, plan: state.plan, ratings: state.ratings, baked: state.baked, bakeRatings: state.bakeRatings, avoid: state.avoid, asked: state.avoidAsked, today, since: state.tasteSince }),
+    [state.rejects, state.plan, state.ratings, state.baked, state.bakeRatings, state.avoid, state.avoidAsked, today, state.tasteSince],
+  )
+
+  return { portion, todayMonth, week, hints, trips, haLocal, jitter, taste, others, insights, perPortion, activeFilters, filteredCount, deck, avoidAsk }
 }
 
 export type Planning = ReturnType<typeof usePlanning>

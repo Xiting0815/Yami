@@ -13,7 +13,8 @@
  */
 import { eveningOn } from './bbq'
 import { RECIPES, RECIPE_BY_ID } from './data/recipes'
-import { addDaysIso, consume, daysUntil, insight, needsOf, type PantryLot } from './kitchen'
+import { addDaysIso, avoidApplied, consume, daysUntil, insight, needsOf, type PantryLot } from './kitchen'
+import { isAvoided } from './avoid'
 import { mainProtein } from './learning'
 import { CUISINE_ICON, CUISINE_LABEL, type BakePlan, type Cuisine, type Recipe, type WeekPlan } from './types'
 
@@ -100,8 +101,8 @@ export interface Suggestion {
   notes: string[]
 }
 
-/** Abendessen, die der Vorschlag nehmen darf (keine Grundrezepte/Backen/BBQ/Tapas) */
-const dinners = (): Recipe[] => RECIPES.filter((r) => r.meal === 'dinner' && !r.basic)
+/** Abendessen, die der Vorschlag nehmen darf (keine Grundrezepte/Backen/BBQ/Tapas, nichts von „Esse ich nicht“) */
+const dinners = (): Recipe[] => RECIPES.filter((r) => r.meal === 'dinner' && !r.basic && !isAvoided(r))
 
 /** Lockerungsstufen: 0 streng, 1 Wiederholungssperre → Strafe, 2 Vorrat-Vorrang (steckt im score, siehe oben), 3 Art-Chips egal, 4 Küchen-Chips egal */
 const Stage = { Strict: 0, Repeat: 1, Pantry: 2, Kinds: 3, Cuisines: 4 } as const
@@ -254,7 +255,7 @@ function pantryLeft(ctx: Ctx, day: string): PantryLot[] {
   const lots = (inp.pantry ?? []).map((l) => ({ ...l }))
   for (const [d, r] of [...ctx.week.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     if (d === day || inp.plan[d]?.status) continue
-    for (const n of needsOf(r, inp.servings ?? 2)) consume(lots, n.name, n.amount, d)
+    for (const n of needsOf(avoidApplied(r), inp.servings ?? 2)) consume(lots, n.name, n.amount, d)
   }
   return lots
 }

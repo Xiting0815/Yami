@@ -2,6 +2,7 @@ import { exportBackup } from '../../backup'
 import type { AppState, HaSettings } from '../../store'
 import { settleDue } from '../upkeep'
 import type { ActionContext } from './context'
+import { addAvoid, removeAvoid } from '../../avoid'
 
 /** Einstellungen: Gelerntes zurücksetzen, Sicherung, Home-Assistant */
 export function profileActions({ state, setState, cal, ui, flash, snapshot }: ActionContext) {
@@ -37,9 +38,29 @@ export function profileActions({ state, setState, cal, ui, flash, snapshot }: Ac
     flash('Sicherung geladen ✓', snap)
   }
 
+  /** „Esse ich nicht“: Zutat hinzufügen (zählt auch als beantwortete Lern-Frage) */
+  function addAvoided(term: string) {
+    const t = term.trim()
+    if (!t) return
+    setState((s) => ({ ...s, avoid: addAvoid(s.avoid, t), avoidAsked: addAvoid(s.avoidAsked, t) }))
+  }
+
+  function removeAvoided(term: string) {
+    const snap = snapshot()
+    setState((s) => ({ ...s, avoid: removeAvoid(s.avoid, term) }))
+    flash(`${term} wieder erlaubt`, snap)
+  }
+
+  /** Lern-Frage beantwortet: Ja → auf die Liste; Nein → gemerkt, nicht wieder fragen */
+  function answerAvoid(term: string, yes: boolean) {
+    const snap = snapshot()
+    setState((s) => ({ ...s, avoidAsked: addAvoid(s.avoidAsked, term), ...(yes ? { avoid: addAvoid(s.avoid, term) } : {}) }))
+    flash(yes ? `${term} steht jetzt auf „Esse ich nicht“` : 'Gemerkt – ich frage nicht wieder', snap)
+  }
+
   function setHa(h: HaSettings | undefined) {
     setState((s) => ({ ...s, ha: h }))
   }
 
-  return { resetLearning, exportData, importData, setHa }
+  return { resetLearning, exportData, importData, setHa, addAvoided, removeAvoided, answerAvoid }
 }
