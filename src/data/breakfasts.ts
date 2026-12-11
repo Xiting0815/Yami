@@ -270,4 +270,134 @@ export const breakfasts = [
       '30 Minuten backen, abkühlen lassen und in Portionsstücke schneiden.',
     ],
     'Kalt oder 1 Minute in der Mikrowelle erwärmen.', 'quark casserole apple'),
+
+  // ───────────── Weitere Meal-Prep-Frühstücke (süß 6, herzhaft 6) ─────────────
+  // Herzhaft
+  b('baozi-schwein', 'Baozi mit Schweinefleisch und Ingwer (3 Stück)', 'herzhaft', 90, 4, true, 'Dose',
+    '60 g Weizenvollkornmehl | 30 g Weizenmehl | 2 g Trockenhefe | 50 ml Milch | 1 TL Zucker | 80 g Schweinehackfleisch | 40 g Chinakohl | 3 g Mu-Err-Pilze getrocknet | 1 Stk Frühlingszwiebel | 5 g Ingwer | 1 EL Sojasauce | 1 TL Shaoxing-Reiswein | 1 TL Sesamöl | 1 Prise Salz',
+    [
+      'Weizenvollkornmehl, Weizenmehl, Trockenhefe, Zucker, Salz und Milch zu einem glatten, weichen Teig kneten. Zugedeckt gehen lassen, bis er sich verdoppelt hat (ca. 45 Minuten).',
+      'Mu-Err-Pilze 20 Minuten in warmem Wasser einweichen und fein hacken. Chinakohl fein hacken, mit Salz mischen, kurz stehen lassen und kräftig ausdrücken. Frühlingszwiebel und Ingwer fein hacken.',
+      'Hackfleisch mit Chinakohl, Mu-Err, Frühlingszwiebel, Ingwer, Sojasauce, Reiswein und Sesamöl kräftig verkneten.',
+      'Teig in 3 Stücke teilen, jedes zu einem Kreis ausrollen, Füllung in die Mitte setzen und oben zu einem Beutel zusammenfalten.',
+      'Auf Backpapier 10 Minuten ruhen lassen und über Dampf 18 Minuten garen.',
+      'Abkühlen lassen und in eine Dose legen. Für Do/Fr einfrieren.',
+    ],
+    'Gekühlt 1 Minute bei 600 W in der Mikrowelle, gefroren 2 Minuten (dazu ein feuchtes Küchenpapier drüberlegen, damit der Teig weich bleibt).', 'baozi pork steamed buns'),
+
+  b('congee-haehnchen', 'Congee mit Hähnchen und Ingwer', 'warm', 60, 4, true, 'Glas',
+    '50 g Jasminreis | 350 ml Hühnerbrühe flüssig | 100 g Hähnchenschenkelfilet | 10 g Ingwer | 1 Stk Frühlingszwiebel | 1 Stk Ei | 40 g Shiitake | 6 g Mu-Err-Pilze getrocknet | 15 g Erdnüsse geröstet | 2 TL Sesam | 1 EL Sojasauce | 1 TL Sesamöl | 1 Prise Pfeffer weiß',
+    [
+      'Reis kurz abspülen. Mit Brühe und Ingwerscheiben aufkochen und bei kleiner Hitze 40 Minuten köcheln lassen, dabei gelegentlich umrühren, bis der Reis zerfällt und ein dicker Brei entsteht.',
+      'Mu-Err-Pilze 20 Minuten einweichen und hacken, Shiitake in Scheiben schneiden. Hähnchen in Streifen schneiden und zusammen mit den Pilzen in den letzten 12 Minuten im Congee gar ziehen lassen. Hähnchen herausnehmen und mit zwei Gabeln zerzupfen.',
+      'Ei 10 Minuten hart kochen.',
+      'Congee mit Sojasauce und weißem Pfeffer abschmecken, Hähnchen und Sesamöl unterrühren und ins Glas füllen. Frühlingszwiebel in Ringen, Erdnüsse und Sesam als Topping separat einpacken.',
+      'Ei ungeschält dazulegen. Abkühlen lassen, verschließen und kühlen. Für Do/Fr einfrieren.',
+    ],
+    'Einen Schuss Wasser dazu, 3 Minuten bei 600 W in der Mikrowelle erwärmen (nach der Hälfte umrühren), Ei pellen, halbieren und mit der Frühlingszwiebel obendrauf geben. Der Brei wird kalt fest und zieht beim Erwärmen wieder an.', 'congee chicken ginger'),
+
+  b('boerek-schnecken', 'Börek-Schnecken mit Spinat und Feta (2 Stück)', 'herzhaft', 50, 4, true, 'Dose',
+    '70 g Blätterteig | 150 g Blattspinat TK | 40 g Feta | 40 g Hüttenkäse | 50 g Kichererbsen | 1 Stk Ei | 2 TL Sesam | 0.25 Stk Zwiebel | 1 TL Olivenöl | 1 Prise Muskatnuss | Salz | Pfeffer',
+    [
+      'Spinat auftauen und sehr gut ausdrücken. Zwiebel fein würfeln und im Öl glasig dünsten.',
+      'Kichererbsen abspülen und grob zerdrücken. Mit Spinat, Zwiebel, zerbröseltem Feta, Hüttenkäse und der Hälfte des Eis verrühren, mit Muskat, Salz und Pfeffer würzen.',
+      'Blätterteig ausrollen, Füllung bis auf einen schmalen Rand verstreichen und von der langen Seite her aufrollen. Rolle in 2 Scheiben schneiden und mit der Schnittfläche nach oben auf ein Blech mit Backpapier legen.',
+      'Mit dem übrigen Ei bestreichen, mit Sesam bestreuen und 20 Minuten goldbraun backen.',
+      'Auf einem Gitter ganz auskühlen lassen, in eine Dose legen. Für Do/Fr einfrieren.',
+    ],
+    'Gekühlt 40 Sekunden bei 600 W in der Mikrowelle, gefroren 1,5 Minuten. Der Teig ist danach weicher als frisch gebacken, schmeckt aber gut.', 'spinach feta pastry rolls'),
+
+  b('quiche-lorraine', 'Quiche Lorraine (1 Stück)', 'herzhaft', 75, 4, true, 'Dose',
+    '60 g Weizenvollkornmehl | 10 g Leinsamen geschrotet | 30 g Butter | 50 g Speckwürfel | 1.5 Stk Ei | 40 ml Sahne | 60 ml Milch | 1 Prise Muskatnuss | Salz | Pfeffer',
+    [
+      'Weizenvollkornmehl, Leinsamen, kalte Butterstücke, Salz und 1 EL kaltes Wasser rasch zu einem Mürbeteig verkneten, flach drücken und 30 Minuten kühlen.',
+      'Teig ausrollen, eine kleine Tarteform damit auskleiden, mehrmals einstechen und 12 Minuten vorbacken.',
+      'Speck ohne Fett knusprig auslassen und auf dem Teigboden verteilen.',
+      'Ei, Sahne und Milch verquirlen, mit Muskat, Salz und Pfeffer würzen und darüber gießen. 25 Minuten backen, bis die Masse gestockt und leicht gebräunt ist.',
+      'Auskühlen lassen, in Stücke schneiden und in eine Dose legen. Für Do/Fr einfrieren.',
+    ],
+    'Gekühlt 1 Minute bei 600 W in der Mikrowelle, gefroren 2,5 Minuten bei 360 W. Kalt schmeckt sie auch. Der Teig ist mit Vollkorn etwas kräftiger als klassischer Mürbeteig.', 'quiche lorraine slice'),
+
+  b('kartoffel-speck-muffins', 'Kartoffel-Speck-Muffins mit Schnittlauch (3 Stück)', 'herzhaft', 55, 4, true, 'Dose',
+    '200 g Kartoffeln mehligkochend | 30 g Speckwürfel | 1 Stk Ei | 40 g Hüttenkäse | 20 g Haferflocken | 20 g Bergkäse | 1 Stk Möhre | 0.25 Stk Zwiebel | 0.25 Bund Schnittlauch | 1 Prise Muskatnuss | Salz | Pfeffer',
+    [
+      'Kartoffeln schälen, in Stücke schneiden und weich garen, abgießen und kurz ausdampfen lassen.',
+      'Speck mit der gewürfelten Zwiebel ohne Fett in der Pfanne knusprig ausbraten.',
+      'Möhre fein reiben. Kartoffeln grob zerstampfen, Speck-Zwiebel-Mischung, Ei, Hüttenkäse, Haferflocken, Möhre, geriebenen Bergkäse und Schnittlauch unterrühren. Mit Muskat, Salz und Pfeffer würzen.',
+      'In 3 gefettete Mulden einer Muffinform füllen und 25 Minuten backen, bis die Ränder goldbraun sind.',
+      'Abkühlen lassen und in eine Dose legen. Für Do/Fr einfrieren.',
+    ],
+    'Gekühlt 50 Sekunden bei 600 W in der Mikrowelle, gefroren 2 Minuten. Dazu passt etwas Gewürzgurke.', 'potato bacon muffins'),
+
+  b('egg-fried-rice-glas', 'Egg Fried Rice mit Erbsen und Schinken', 'warm', 30, 3, true, 'Glas',
+    '70 g Jasminreis | 2 Stk Ei | 80 g Erbsen und Möhren TK | 5 g Mu-Err-Pilze getrocknet | 2 TL Sesam | 30 g Kochschinken | 1 Stk Frühlingszwiebel | 1 EL Sojasauce | 1 TL Sesamöl | 1 TL Sonnenblumenöl | Pfeffer',
+    [
+      'Reis nach Packungsangabe garen, in einer flachen Schale ausbreiten und rasch abkühlen lassen (am besten über Nacht gekühlt, dann klebt er nicht).',
+      'Mu-Err-Pilze 20 Minuten einweichen und hacken. Erbsen und Möhren mit den Pilzen im Sonnenblumenöl kurz anbraten, Schinkenwürfel und Reis dazugeben und unter Rühren heiß werden lassen.',
+      'Reis an den Rand schieben, Eier in die Mitte schlagen und stocken lassen, dann alles untermischen.',
+      'Mit Sojasauce, Sesamöl und Pfeffer abschmecken, Frühlingszwiebelringe und Sesam unterheben.',
+      'Rasch abkühlen lassen, ins Glas füllen und sofort kühlen. Für Do/Fr einfrieren.',
+    ],
+    '2,5 Minuten bei 600 W in der Mikrowelle (nach der Hälfte umrühren), gefroren 4 Minuten. Reis ist empfindlich: nicht lange warm stehen lassen.', 'egg fried rice'),
+
+  // Süß
+  b('milchreis-pflaumen', 'Milchreis mit Pflaumenkompott', 'warm', 50, 4, false, 'Glas',
+    '60 g Milchreis | 300 ml Milch | 10 g Zucker | 0.5 Pck Vanillezucker | 1 Prise Salz | 60 g Backpflaumen | 50 ml Apfelsaft | 1 Stk Zimtstange | 150 g Skyr | 10 g Leinsamen geschrotet',
+    [
+      'Milch mit Zucker, Vanillezucker und Salz aufkochen, Reis einrühren und bei kleiner Hitze 35 Minuten quellen lassen, dabei häufig rühren, damit nichts anbrennt.',
+      'Backpflaumen halbieren und mit Apfelsaft und Zimtstange 10 Minuten weich köcheln, bis ein dickflüssiges Kompott entsteht.',
+      'Milchreis ins Glas füllen und abkühlen lassen. Skyr mit Leinsamen verrühren, daraufgeben und das Kompott obenauf setzen.',
+      'Verschließen und kühlen.',
+    ],
+    'Umrühren und kalt essen. Warm: 1,5 Minuten bei 600 W in der Mikrowelle, vorher einen Schuss Milch einrühren, weil der Reis im Kühlschrank nachquillt.', 'rice pudding plum compote'),
+
+  b('griessbrei-beeren', 'Grießbrei mit Beerenkompott', 'warm', 25, 4, false, 'Glas',
+    '40 g Hartweizengrieß | 250 ml Milch | 10 g Zucker | 0.5 Pck Vanillezucker | 1 Prise Salz | 100 g Beerenmischung TK | 1 TL Honig | 200 g Skyr | 15 g Leinsamen geschrotet',
+    [
+      'Beeren mit Honig in einem kleinen Topf 5 Minuten köcheln, bis ein dickflüssiges Kompott entsteht. Ins Glas füllen.',
+      'Milch mit Zucker, Vanillezucker und Salz aufkochen, Grieß unter Rühren einrieseln lassen und bei kleiner Hitze 5 Minuten quellen lassen.',
+      'Den Brei auf das Kompott geben und abkühlen lassen. Skyr mit Leinsamen verrühren und als oberste Schicht daraufgeben. Verschließen.',
+    ],
+    'Umrühren und kalt essen. Der Brei zieht im Kühlschrank an: mit einem Schuss Milch glatt rühren.', 'semolina pudding berries'),
+
+  b('bananenbrot-scheiben', 'Bananenbrot mit Walnüssen (3 Scheiben)', 'suess', 65, 4, true, 'Dose',
+    '1 Stk Banane | 1 Stk Ei | 50 g Weizenvollkornmehl | 20 g Haferflocken | 10 g Leinsamen geschrotet | 10 g Walnusskerne | 150 g Skyr | 15 g Butter | 1 EL Honig | 0.5 TL Backpulver | 0.5 TL Zimt gemahlen | 1 Prise Salz',
+    [
+      'Sehr reife Bananen mit der Gabel zerdrücken. Butter schmelzen.',
+      'Banane mit Ei, flüssiger Butter und Honig verrühren.',
+      'Weizenvollkornmehl, Haferflocken, Leinsamen, Backpulver, Zimt und Salz mischen, zur Bananenmasse geben und kurz unterrühren. Gehackte Walnüsse unterheben.',
+      'In eine mit Backpapier ausgelegte Kastenform füllen und 45 Minuten backen, bis ein Holzstäbchen sauber herauskommt.',
+      'Auskühlen lassen, in Scheiben schneiden. Die Scheiben für Do/Fr einzeln einfrieren. Skyr in ein Döschen füllen.',
+    ],
+    'Kalt oder 20 Sekunden bei 600 W in der Mikrowelle (gefroren 45 Sekunden), den Skyr als Dip dazu.', 'banana bread slices'),
+
+  b('granola-joghurt-beeren', 'Skyr mit selbstgemachtem Granola und Himbeeren', 'suess', 40, 5, false, 'Glas',
+    '40 g Haferflocken | 10 g Mandeln | 1 EL Kürbiskerne | 1 EL Honig | 1 TL Sonnenblumenöl | 1 TL Zimt gemahlen | 200 g Skyr | 100 g Himbeeren TK',
+    [
+      'Haferflocken, gehackte Mandeln, Kürbiskerne und Zimt mischen.',
+      'Honig und Öl unterrühren, bis alles leicht glänzt, und auf einem Blech mit Backpapier verteilen.',
+      '25 Minuten goldbraun backen, nach der Hälfte einmal wenden. Auskühlen lassen, dabei wird das Granola knusprig.',
+      'Skyr mit gefrorenen Himbeeren ins Glas füllen. Granola in einem Döschen getrennt einpacken (hält sich gut mehrere Wochen).',
+    ],
+    'Granola erst auf der Arbeit über den Skyr streuen, sonst weicht es auf.', 'granola yogurt berries'),
+
+  b('quarkkeulchen', 'Quarkkeulchen mit Apfel (3 Stück)', 'warm', 50, 4, true, 'Dose',
+    '120 g Kartoffeln mehligkochend | 150 g Speisequark | 0.5 Stk Ei | 30 g Weizenvollkornmehl | 10 g Zucker | 10 g Rosinen | 0.25 Stk Zitrone unbehandelt | 1 TL Zimt gemahlen | 1 Prise Salz | 10 g Butterschmalz | 1 Stk Apfel',
+    [
+      'Kartoffeln schälen, weich garen, abgießen, ausdampfen lassen und zerstampfen. Quark in einem Tuch gut abtropfen lassen.',
+      'Kartoffeln mit Quark, Ei, Weizenvollkornmehl, Zucker, Rosinen, Zitronenschale, Zimt und Salz zu einem weichen Teig verrühren.',
+      'Aus dem Teig 3 flache Küchlein formen und im Butterschmalz bei mittlerer Hitze je Seite 4 Minuten goldbraun braten.',
+      'Auf Küchenpapier abtropfen und abkühlen lassen. In eine Dose legen, den Apfel getrennt einpacken. Für Do/Fr einfrieren.',
+    ],
+    'Gekühlt 45 Sekunden bei 600 W in der Mikrowelle, gefroren 1,5 Minuten. Den Apfel frisch in Spalten dazu essen.', 'quarkkeulchen'),
+
+  b('pfannkuchen-roellchen', 'Pfannkuchen-Röllchen mit Quark und Pflaumenmus', 'suess', 30, 4, false, 'Dose',
+    '50 g Weizenvollkornmehl | 1 Stk Ei | 120 ml Milch | 5 g Butter | 1 Prise Salz | 150 g Magerquark | 10 g Leinsamen geschrotet | 1 EL Pflaumenmus | 1 TL Honig | 1 TL Zimt gemahlen',
+    [
+      'Weizenvollkornmehl, Ei, Milch und Salz glatt verrühren und 10 Minuten quellen lassen.',
+      'Butter in einer beschichteten Pfanne erhitzen und aus dem Teig 3 dünne Pfannkuchen ausbacken. Auskühlen lassen.',
+      'Quark mit Leinsamen, Honig und Zimt verrühren. Pfannkuchen mit Quark und Pflaumenmus bestreichen und fest aufrollen.',
+      'Rollen in Stücke schneiden und in eine Dose legen. Kühl stellen.',
+    ],
+    'Kalt essen oder 30 Sekunden bei 600 W in der Mikrowelle, der Quark wird dabei nur lauwarm.', 'pancake rolls quark'),
 ]
