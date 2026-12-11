@@ -19,7 +19,7 @@ export interface RawRecipe {
   servings?: number
   /** Festtagsgericht (Zeitfenster) */
   festive?: Festive[]
-  breakfast?: { type: BreakfastType; fridgeDays: number; freezer: boolean; container: string; morning: string }
+  breakfast?: { type: BreakfastType; fridgeDays: number; freezer: boolean; container: string; morning: string; quick?: boolean }
   /** Grundrezept (Fond …) oder Backen & Desserts, siehe `basic()` / `backen()` */
   basic?: true
   yields?: BasicYield
@@ -100,6 +100,7 @@ export function b(
   steps: string[],
   morning: string,
   img?: string,
+  quick?: boolean,
 ): RawRecipe {
   return {
     id,
@@ -111,7 +112,7 @@ export function b(
     steps,
     img,
     servings: 1,
-    breakfast: { type, fridgeDays, freezer, container, morning },
+    breakfast: { type, fridgeDays, freezer, container, morning, ...(quick ? { quick } : {}) },
   }
 }
 

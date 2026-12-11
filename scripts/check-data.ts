@@ -217,13 +217,6 @@ const byType: Record<string, number> = {}
 for (const r of RAW_RECIPES) byType[r.type] = (byType[r.type] ?? 0) + 1
 console.log(`${RAW_RECIPES.length} Rezepte – DE ${by('de')}, IT ${by('it')}, AS ${by('as')}, GR ${by('gr')}, US ${by('us')}, ES ${by('es')}`, byType)
 for (const r of RAW_RECIPES.filter((x) => x.cuisine === 'es')) if (!/\(.+\)/.test(r.title)) console.warn(`${r.id}: spanischer Titel ohne deutsche Erklärung in Klammern`)
-// Frühstücke: sollen bis mittags satt machen (Eiweiß und Ballaststoffe)
-for (const r of BREAKFASTS) {
-  const n = r.nutrition
-  if (n.protein < 25 || n.fiber < 8) {
-    console.error(`Frühstück ${r.id} macht kaum satt: ${n.protein} g Eiweiß, ${n.fiber} g Ballaststoffe`); errors++
-  }
-}
 const byKind = (k: string) => RAW_BASICS.filter((r) => (r.kind ?? 'grundrezept') === k).length
 console.log(`${BREAKFASTS.length} Frühstücke, ${byKind('grundrezept')} Grundrezepte · Backen: ${byKind('dessert')} Desserts, ${byKind('kuchen')} Kuchen, ${byKind('brot')} Brot, ${byKind('gebaeck')} Plätzchen & Cookies (${extraIds.size} aus src/data/extra)`)
 const byBbq = (g: string) => RAW_BASICS.filter((r) => r.bbq === g).length

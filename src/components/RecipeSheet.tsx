@@ -126,6 +126,7 @@ export function RecipeSheet({ recipe, servings: initial, onClose, action, insigh
                 <>
                   <span>☀️ Frühstück</span>
                   <span>{BREAKFAST_LABEL[recipe.breakfast.type]}</span>
+                  {recipe.breakfast.quick && <span>⚡ morgens in 5 Min.</span>}
                 </>
               ) : (
                 <>

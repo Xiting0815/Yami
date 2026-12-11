@@ -101,7 +101,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'combair', mode: 'Heißluft', temp: 170, note: 'vorheizen' }],
     },
     { text: 'Den Spinat auftauen (am besten am Vorabend in den Kühlschrank legen oder kurz in der Mikrowelle auftauen) und mit den Händen kräftig ausdrücken, sonst werden die Muffins wässrig. Paprika klein würfeln.' },
-    { text: 'Ei, Eiklar und Hüttenkäse verquirlen, salzen und pfeffern. Spinat, Paprika und zerbröselten Feta unterrühren.' },
+    { text: 'Eier und Hüttenkäse verquirlen, salzen und pfeffern. Spinat, Paprika und zerbröselten Feta unterrühren.' },
     {
       text: 'In 3 Mulden pro Portion füllen und im Combair 20 Minuten backen, bis sie gestockt sind.',
       settings: [{ device: 'combair', mode: 'Heißluft', temp: 170, minutes: 20 }],
@@ -115,7 +115,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'combair', mode: 'Heißluft', temp: 170, note: 'vorheizen' }],
     },
     { text: 'Schinken, Paprika und Frühlingszwiebel klein schneiden.' },
-    { text: 'Ei und Eiklar verquirlen, mit Salz und Pfeffer würzen und mit Schinken und Gemüse mischen. In 3 Mulden pro Portion füllen und mit Gouda bestreuen.' },
+    { text: 'Eier verquirlen, mit Salz und Pfeffer würzen und mit Schinken und Gemüse mischen. In 3 Mulden pro Portion füllen und mit Gouda bestreuen.' },
     {
       text: 'Im Combair 20 Minuten backen und abkühlen lassen.',
       settings: [{ device: 'combair', mode: 'Heißluft', temp: 170, minutes: 20 }],
@@ -130,7 +130,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: '5', note: 'kurz anbraten' }],
     },
     {
-      text: 'Ei und Eiklar verquirlen, mit Salz und Pfeffer würzen, zur Paprika geben und unter Rühren stocken lassen, bis ein lockeres Rührei entsteht.',
+      text: 'Eier verquirlen, mit Salz und Pfeffer würzen, zur Paprika geben und unter Rühren stocken lassen, bis ein lockeres Rührei entsteht.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '4', note: 'Rührei' }],
     },
     {
@@ -176,7 +176,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'combair', mode: 'Heißluft', temp: 170, note: 'vorheizen' }],
     },
     { text: 'Zucchini, Paprika und Zwiebel würfeln und in der Form verteilen.' },
-    { text: 'Ei und Eiklar verquirlen, mit Salz und Pfeffer würzen und darüber gießen. Feta darüber bröseln.' },
+    { text: 'Eier verquirlen, mit Salz und Pfeffer würzen und darüber gießen. Feta darüber bröseln.' },
     {
       text: 'In den Combair schieben und 25 Minuten backen, bis die Eiermasse in der Mitte fest ist. Abkühlen lassen, in Portionsstücke schneiden, mit dem Vollkornbrot in die Dose packen und im Kühlschrank aufbewahren.',
       settings: [{ device: 'combair', mode: 'Heißluft', temp: 170, minutes: 25 }],
@@ -261,7 +261,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: '4', minutes: 10, note: 'einkochen' }],
     },
     {
-      text: 'Mit Salz und Pfeffer würzen. Ei und Eiklar verquirlen, in die Sauce gießen und unter Rühren stocken lassen, bis keine flüssigen Stellen mehr zu sehen sind.',
+      text: 'Mit Salz und Pfeffer würzen. Eier verquirlen, in die Sauce gießen und unter Rühren stocken lassen, bis keine flüssigen Stellen mehr zu sehen sind.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '3', note: 'unter Rühren' }],
     },
     { text: 'In Gläser füllen, Feta darüber bröseln, abkühlen lassen und im Kühlschrank aufbewahren. Auf der Arbeit in der Mikrowelle erwärmen.' },
@@ -284,11 +284,11 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   // Hefeteig im Famag, Baozi im CombiSteamer dämpfen, Füllung roh
   'baozi-schwein': [
     {
-      text: 'Weizenvollkornmehl, Weizenmehl, Trockenhefe, Zucker, Salz und Milch im Famag 8 Minuten langsam zu einem glatten, weichen Teig kneten (bei nur einer Portion von Hand kneten). Zugedeckt gehen lassen, bis er sich verdoppelt hat (ca. 45 Minuten).',
+      text: 'Weizenmehl, Trockenhefe, Zucker, Salz und Milch im Famag 8 Minuten langsam zu einem glatten, weichen Teig kneten (bei nur einer Portion von Hand kneten). Zugedeckt gehen lassen, bis er sich verdoppelt hat (ca. 45 Minuten).',
       settings: [famag(8, { mode: 'Kneten langsam' })],
     },
-    { text: 'Mu-Err-Pilze 20 Minuten in warmem Wasser einweichen und fein hacken. Chinakohl fein hacken, mit einer Prise Salz mischen, kurz stehen lassen und kräftig ausdrücken. Frühlingszwiebel und Ingwer fein hacken.' },
-    { text: 'Schweinehackfleisch mit Chinakohl, Mu-Err, Frühlingszwiebel, Ingwer, Sojasauce, Shaoxing-Reiswein und Sesamöl kräftig verkneten.' },
+    { text: 'Chinakohl fein hacken, mit einer Prise Salz mischen, kurz stehen lassen und kräftig ausdrücken. Frühlingszwiebel und Ingwer fein hacken.' },
+    { text: 'Schweinehackfleisch mit Chinakohl, Frühlingszwiebel, Ingwer, Sojasauce, Shaoxing-Reiswein und Sesamöl kräftig verkneten.' },
     { text: 'Den Teig in 3 Stücke teilen, jedes zu einem Kreis ausrollen, Füllung in die Mitte setzen und oben zu einem Beutel zusammenfalten. Auf Backpapier 10 Minuten ruhen lassen.' },
     {
       text: 'Den Wasserbehälter des CombiSteamers füllen und die Baozi auf Backpapier im gelochten Garbehälter 18 Minuten dämpfen.',
@@ -307,15 +307,15 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       ],
     },
     {
-      text: 'Mu-Err-Pilze 20 Minuten einweichen und hacken, Shiitake in Scheiben schneiden. Das Hähnchenschenkelfilet in Streifen schneiden und zusammen mit den Pilzen 12 Minuten im Congee gar ziehen lassen, bis der Reis zerfällt und ein dicker Brei entsteht. Hähnchen herausnehmen und mit zwei Gabeln zerzupfen.',
+      text: 'Das Hähnchenschenkelfilet in Streifen schneiden und 12 Minuten im Congee gar ziehen lassen, bis der Reis zerfällt und ein dicker Brei entsteht. Hähnchen herausnehmen und mit zwei Gabeln zerzupfen.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '2', minutes: 12, note: 'gar ziehen' }],
     },
     {
       text: 'Den Wasserbehälter des CombiSteamers füllen. Das Ei 10 Minuten hart dämpfen und kurz in kaltes Wasser legen.',
       settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 10, note: 'Wasserbehälter füllen' }],
     },
-    { text: 'Congee mit Sojasauce und weißem Pfeffer abschmecken, Hähnchen und Sesamöl unterrühren und ins Glas füllen. Frühlingszwiebel in Ringen, geröstete Erdnüsse und Sesam als Topping separat einpacken, das Ei ungeschält dazulegen.' },
-    { text: 'Abkühlen lassen, verschließen und kühlen. Congee für Do/Fr einfrieren. Auf der Arbeit einen Schuss Wasser dazugeben und 3 Minuten bei 600 W in der Mikrowelle erwärmen (nach der Hälfte umrühren), dann Ei pellen und mit Frühlingszwiebel, Erdnüssen und Sesam obendrauf geben.' },
+    { text: 'Congee mit Sojasauce und weißem Pfeffer abschmecken, Hähnchen und Sesamöl unterrühren und ins Glas füllen. Frühlingszwiebel in Ringen separat einpacken, das Ei ungeschält dazulegen.' },
+    { text: 'Abkühlen lassen, verschließen und kühlen. Congee für Do/Fr einfrieren. Auf der Arbeit einen Schuss Wasser dazugeben und 3 Minuten bei 600 W in der Mikrowelle erwärmen (nach der Hälfte umrühren), dann Ei pellen und mit der Frühlingszwiebel obendrauf geben.' },
   ],
 
   // Blätterteig im Combair, Spinat und Zwiebel in der Pfanne
@@ -325,10 +325,10 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: '4', note: 'Zwiebel glasig' }],
     },
     {
-      text: 'Den Combair auf 200 °C Heißluft vorheizen. Kichererbsen abspülen und grob zerdrücken. Spinat, Kichererbsen, Zwiebel, zerbröselten Feta, Hüttenkäse und das halbe Ei verrühren und mit Muskatnuss, Salz und Pfeffer würzen.',
+      text: 'Den Combair auf 200 °C Heißluft vorheizen. Spinat, Zwiebel, zerbröselten Feta und das halbe Ei verrühren und mit Muskatnuss, Salz und Pfeffer würzen.',
       settings: [{ device: 'combair', mode: 'Heißluft', temp: 200, note: 'vorheizen' }],
     },
-    { text: 'Blätterteig ausrollen, Füllung bis auf einen schmalen Rand verstreichen und von der langen Seite her aufrollen. Die Rolle in 2 Scheiben schneiden und mit der Schnittfläche nach oben auf ein Blech mit Backpapier legen. Das übrige halbe Ei verquirlen, die Schnecken damit bestreichen und mit Sesam bestreuen.' },
+    { text: 'Blätterteig ausrollen, Füllung bis auf einen schmalen Rand verstreichen und von der langen Seite her aufrollen. Die Rolle in 2 Scheiben schneiden und mit der Schnittfläche nach oben auf ein Blech mit Backpapier legen. Das übrige halbe Ei verquirlen und die Schnecken damit bestreichen.' },
     {
       text: 'Das Blech in den Combair schieben und 20 Minuten goldbraun backen.',
       settings: [{ device: 'combair', mode: 'Heißluft', temp: 200, minutes: 20, note: 'Ebene 2' }],
@@ -338,7 +338,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
 
   // Mürbeteig kühlen, vorbacken und backen im Combair
   'quiche-lorraine': [
-    { text: 'Weizenvollkornmehl, Leinsamen, kalte Butterstücke, Salz und 1 EL kaltes Wasser rasch zu einem Mürbeteig verkneten, flach drücken und 30 Minuten kühlen.' },
+    { text: 'Weizenmehl, kalte Butterstücke, Salz und 1 EL kaltes Wasser rasch zu einem Mürbeteig verkneten, flach drücken und 30 Minuten kühlen.' },
     {
       text: 'Den Combair auf 180 °C Heißluft vorheizen. Den Teig ausrollen, eine kleine Tarteform damit auskleiden, mehrmals einstechen und 12 Minuten vorbacken.',
       settings: [
@@ -371,7 +371,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: '5', note: 'knusprig' }],
     },
     {
-      text: 'Den Combair auf 180 °C Heißluft vorheizen. Möhre fein reiben. Kartoffeln grob zerstampfen, Speck-Zwiebel-Mischung, Ei, Hüttenkäse, Haferflocken, Möhre, geriebenen Bergkäse und Schnittlauch unterrühren und mit Muskatnuss, Salz und Pfeffer würzen.',
+      text: 'Den Combair auf 180 °C Heißluft vorheizen. Kartoffeln grob zerstampfen, Speck-Zwiebel-Mischung, Ei, geriebenen Bergkäse und Schnittlauch unterrühren und mit Muskatnuss, Salz und Pfeffer würzen.',
       settings: [{ device: 'combair', mode: 'Heißluft', temp: 180, note: 'vorheizen' }],
     },
     {
@@ -388,11 +388,11 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 22, note: 'Wasserbehälter füllen' }],
     },
     {
-      text: 'Mu-Err-Pilze 20 Minuten einweichen und hacken. Erbsen und Möhren TK mit den Pilzen im Sonnenblumenöl in einer Pfanne kurz anbraten, Kochschinken in Würfeln und den Reis dazugeben und unter Rühren heiß werden lassen. Dabei den Abzug eine Stufe höher stellen.',
+      text: 'Erbsen und Möhren TK im Sonnenblumenöl in einer Pfanne kurz anbraten, Kochschinken in Würfeln und den Reis dazugeben und unter Rühren heiß werden lassen. Dabei den Abzug eine Stufe höher stellen.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '8', note: 'unter Rühren' }],
     },
     { text: 'Den Reis an den Rand schieben, die Eier in die Mitte schlagen und stocken lassen, dann alles untermischen.' },
-    { text: 'Mit Sojasauce, Sesamöl und Pfeffer abschmecken und die Frühlingszwiebel in Ringen und den Sesam unterheben.' },
+    { text: 'Mit Sojasauce, Sesamöl und Pfeffer abschmecken und die Frühlingszwiebel in Ringen unterheben.' },
     { text: 'Rasch abkühlen lassen, ins Glas füllen und sofort kühlen. Für Do/Fr einfrieren. Auf der Arbeit 2,5 Minuten bei 600 W in der Mikrowelle erwärmen (nach der Hälfte umrühren), gefroren 4 Minuten. Reis nicht lange warm stehen lassen.' },
   ],
 
@@ -409,8 +409,8 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       text: 'Backpflaumen halbieren und mit Apfelsaft und Zimtstange 10 Minuten weich köcheln, bis ein dickflüssiges Kompott entsteht.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '3', minutes: 10, note: 'köcheln' }],
     },
-    { text: 'Den Milchreis ins Glas füllen und abkühlen lassen. Skyr mit Leinsamen verrühren, daraufgeben und das Kompott obenauf setzen. Verschließen und kühlen.' },
-    { text: 'Auf der Arbeit umrühren und kalt essen. Warm: 1,5 Minuten bei 600 W in der Mikrowelle erwärmen, vorher einen Schuss Milch einrühren, weil der Reis im Kühlschrank nachquillt.' },
+    { text: 'Den Milchreis ins Glas füllen, abkühlen lassen und das Kompott darauf geben. Verschließen und kühlen.' },
+    { text: 'Auf der Arbeit kalt essen oder 1,5 Minuten bei 600 W in der Mikrowelle erwärmen, vorher einen Schuss Milch einrühren, weil der Reis im Kühlschrank nachquillt.' },
   ],
 
   'griessbrei-beeren': [
@@ -425,8 +425,8 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
         { device: 'bora', mode: 'Kochzone', level: '2', minutes: 5, note: 'quellen, rühren' },
       ],
     },
-    { text: 'Den Brei auf das Kompott geben und abkühlen lassen. Skyr mit Leinsamen verrühren und als oberste Schicht daraufgeben. Verschließen.' },
-    { text: 'Auf der Arbeit umrühren und kalt essen. Der Brei zieht im Kühlschrank an: mit einem Schuss Milch glatt rühren.' },
+    { text: 'Den Brei auf das Kompott geben, abkühlen lassen und verschließen.' },
+    { text: 'Auf der Arbeit kalt essen oder 1,5 Minuten bei 600 W in der Mikrowelle erwärmen und mit einem Schuss Milch glatt rühren, denn der Brei zieht im Kühlschrank an.' },
   ],
 
   'bananenbrot-scheiben': [
@@ -435,12 +435,12 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'combair', mode: 'Heißluft', temp: 170, note: 'vorheizen' }],
     },
     { text: 'Banane mit Ei, flüssiger Butter und Honig verrühren.' },
-    { text: 'Weizenvollkornmehl, Haferflocken, Leinsamen, Backpulver, Zimt und Salz mischen, zur Bananenmasse geben und kurz unterrühren. Gehackte Walnusskerne unterheben.' },
+    { text: 'Weizenvollkornmehl, Haferflocken, Backpulver, Zimt und Salz mischen, zur Bananenmasse geben und kurz unterrühren. Gehackte Walnusskerne unterheben.' },
     {
       text: 'In eine mit Backpapier ausgelegte Kastenform füllen und im Combair 45 Minuten backen, bis ein Holzstäbchen sauber herauskommt.',
       settings: [{ device: 'combair', mode: 'Heißluft', temp: 170, minutes: 45, note: 'Ebene 2' }],
     },
-    { text: 'Auskühlen lassen, in Scheiben schneiden und in eine Dose legen. Die Scheiben für Do/Fr einzeln einfrieren. Skyr in ein Döschen füllen. Auf der Arbeit kalt essen oder 20 Sekunden bei 600 W in der Mikrowelle erwärmen, gefroren 45 Sekunden, den Skyr als Dip dazu.' },
+    { text: 'Auskühlen lassen, in Scheiben schneiden und in eine Dose legen. Die Scheiben für Do/Fr einzeln einfrieren. Auf der Arbeit kalt essen oder 20 Sekunden bei 600 W in der Mikrowelle erwärmen, gefroren 45 Sekunden.' },
   ],
 
   // Granola im Combair, Joghurt und Beeren nur ins Glas
@@ -463,7 +463,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       text: 'Den Wasserbehälter des CombiSteamers füllen. Die geschälten Kartoffeln in Stücken 20 Minuten dämpfen, ausdampfen lassen und zerstampfen. Speisequark in einem Tuch gut abtropfen lassen.',
       settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 20, note: 'Wasserbehälter füllen' }],
     },
-    { text: 'Kartoffeln mit Speisequark, Ei, Weizenvollkornmehl, Zucker, Rosinen, Schale der Zitrone, Zimt und Salz zu einem weichen Teig verrühren.' },
+    { text: 'Kartoffeln mit Speisequark, Ei, Weizenmehl, Zucker, Rosinen, Schale der Zitrone, Zimt und Salz zu einem weichen Teig verrühren.' },
     {
       text: 'Aus dem Teig 3 flache Küchlein formen und im Butterschmalz bei mittlerer Hitze je Seite 4 Minuten goldbraun braten.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '5', note: 'je Seite 4 Min.' }],
@@ -472,12 +472,89 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   ],
 
   'pfannkuchen-roellchen': [
-    { text: 'Weizenvollkornmehl, Ei, Milch und Salz glatt verrühren und 10 Minuten quellen lassen.' },
+    { text: 'Weizenmehl, Ei, Milch und Salz glatt verrühren und 10 Minuten quellen lassen.' },
     {
       text: 'Butter in einer beschichteten Pfanne erhitzen und aus dem Teig 3 dünne Pfannkuchen ausbacken. Auskühlen lassen.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '5', note: 'je Seite ca. 1 Min.' }],
     },
-    { text: 'Magerquark mit Leinsamen, Honig und Zimt verrühren. Die Pfannkuchen mit Quark und Pflaumenmus bestreichen und fest aufrollen.' },
+    { text: 'Magerquark mit Honig und Zimt verrühren. Die Pfannkuchen mit Quark und Pflaumenmus bestreichen und fest aufrollen.' },
     { text: 'Die Rollen in Stücke schneiden, in eine Dose legen und kühl stellen. Auf der Arbeit kalt essen oder 30 Sekunden bei 600 W in der Mikrowelle erwärmen, der Quark wird dabei nur lauwarm.' },
+  ],
+
+  // ───────────── Wraps und Bagels (morgens in 5 Minuten) ─────────────
+  'wrap-ruehrei-schinken': [
+    {
+      text: 'Eier verquirlen, mit Salz und Pfeffer würzen und in der Butter in einer beschichteten Pfanne bei kleiner Hitze zu lockerem Rührei stocken lassen. Ganz abkühlen lassen.',
+      settings: [{ device: 'bora', mode: 'Kochzone', level: '4', note: 'Rührei' }],
+    },
+    { text: 'Kochschinken in Streifen schneiden. Rührei, Schinken und geriebenen Gouda zusammen in eine Dose füllen.' },
+    { text: 'Vollkorn-Tortilla und Kopfsalat getrennt einpacken. Der Salat bleibt ungewaschen, damit er knackig bleibt. Morgens Salat waschen, alles in die Tortilla rollen und 45 Sekunden bei 600 W in der Mikrowelle erwärmen.' },
+  ],
+
+  'wrap-caesar-haehnchen': [
+    {
+      text: 'Hähnchenbrustfilet mit Olivenöl, Salz und Pfeffer einreiben. Den Wasserbehälter des CombiSteamers füllen und das Hähnchen 18 Minuten dämpfen. Abkühlen lassen und in Streifen schneiden.',
+      settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 18, note: 'Wasserbehälter füllen, Kern 68–72 °C' }],
+    },
+    { text: 'Mayonnaise, Joghurt, Zitronensaft, Senf und fein gehackten Knoblauch verrühren, Parmigiano Reggiano fein reiben und unterrühren. Mit Salz und Pfeffer abschmecken.' },
+    { text: 'Hähnchen und Dressing getrennt in Dosen packen, Vollkorn-Tortilla und Kopfsalat dazu. Morgens Salat waschen, Dressing auf die Tortilla streichen, Hähnchen und Salat darauf geben und einrollen.' },
+  ],
+
+  'wrap-falafel-hummus': [
+    { text: 'Die getrockneten Kichererbsen am Vorabend in reichlich Wasser einweichen und abgießen (nicht kochen).' },
+    { text: 'Kichererbsen mit Zwiebel, Knoblauch, Petersilie, Koriander, Kreuzkümmel, Salz und Pfeffer fein hacken oder grob pürieren. Weizenmehl und Backpulver unterkneten und die Masse 10 Minuten ruhen lassen.' },
+    {
+      text: 'Den Combair auf 200 °C Heißluft vorheizen. Aus der Masse 3 Bällchen formen, flach drücken, mit Olivenöl bestreichen und auf einem Blech mit Backpapier im Combair 20 Minuten backen, nach 10 Minuten wenden.',
+      settings: [
+        { device: 'combair', mode: 'Heißluft', temp: 200, note: 'vorheizen' },
+        { device: 'combair', mode: 'Heißluft', temp: 200, minutes: 20, note: 'Ebene 2, nach 10 Min. wenden' },
+      ],
+    },
+    { text: 'Falafel abkühlen lassen und in eine Dose legen. Für Do/Fr einfrieren. Vollkorn-Tortilla, Hummus, Gurke, Tomate und Kopfsalat getrennt einpacken. Gurke und Tomate erst morgens schneiden.' },
+  ],
+
+  'bagel-ei-bacon-kaese': [
+    {
+      text: 'Bacon in einer Pfanne knusprig braten und auf Küchenpapier abtropfen lassen.',
+      settings: [{ device: 'bora', mode: 'Kochzone', level: '5', note: 'knusprig' }],
+    },
+    {
+      text: 'Den Combair auf 180 °C Heißluft vorheizen. Eier verquirlen, mit Salz und Pfeffer würzen, in eine kleine, gefettete Form gießen und im Combair 15 Minuten stocken lassen. Abkühlen lassen und in Stücke in Bagel-Größe schneiden.',
+      settings: [
+        { device: 'combair', mode: 'Heißluft', temp: 180, note: 'vorheizen' },
+        { device: 'combair', mode: 'Heißluft', temp: 180, minutes: 15, note: 'Ebene 2' },
+      ],
+    },
+    { text: 'Ei, Bacon und Käse in eine Dose packen, den Bagel ungeschnitten dazulegen. Morgens den Bagel belegen und 40 Sekunden bei 600 W in der Mikrowelle erwärmen.' },
+  ],
+
+  'bagel-erdnuss-banane': [
+    { text: 'Bagels aufschneiden und einzeln in Gefrierbeutel legen. Für Mo/Di im Kühlschrank lassen, den Rest einfrieren.' },
+    { text: 'Erdnussmus mit Honig und einer Prise Zimt glatt rühren und in ein Döschen füllen.' },
+    { text: 'Die Banane ganz lassen. Morgens die Bagelhälften 20 Sekunden bei 600 W in der Mikrowelle erwärmen, mit der Erdnussmus-Mischung bestreichen und mit Bananenscheiben belegen.' },
+  ],
+
+  'wrap-apfel-zimt-quark': [
+    { text: 'Magerquark mit Honig, Zimt und Rosinen verrühren und in ein Döschen füllen.' },
+    {
+      text: 'Walnusskerne grob hacken und ohne Fett in einer Pfanne leicht rösten. Abkühlen lassen und separat einpacken.',
+      settings: [{ device: 'bora', mode: 'Kochzone', level: '4', minutes: 3, note: 'trocken rösten' }],
+    },
+    { text: 'Vollkorn-Tortilla und den ganzen Apfel dazu einpacken. Morgens den Apfel grob reiben, die Tortilla mit dem Quark bestreichen, Apfel und Walnüsse darauf geben und einrollen.' },
+  ],
+
+  'bagel-frischkaese-birne': [
+    { text: 'Bagels aufschneiden und einzeln in Gefrierbeutel legen. Für Mo/Di im Kühlschrank lassen, den Rest einfrieren.' },
+    { text: 'Frischkäse mit Honig und einer Prise Zimt cremig rühren und in ein Döschen füllen. Walnusskerne hacken und in ein zweites Döschen geben.' },
+    { text: 'Die Birne ganz lassen. Morgens die Bagelhälften 20 Sekunden bei 600 W in der Mikrowelle erwärmen, mit dem Frischkäse bestreichen, Birnenscheiben und Walnüsse darauf legen.' },
+  ],
+
+  'wrap-skyr-heidelbeer': [
+    {
+      text: 'Haferflocken mit der Hälfte des Honigs in einer Pfanne ohne Fett goldbraun rösten. Abkühlen lassen und in ein Döschen füllen.',
+      settings: [{ device: 'bora', mode: 'Kochzone', level: '4', minutes: 4, note: 'trocken rösten' }],
+    },
+    { text: 'Skyr mit dem übrigen Honig verrühren und in ein Döschen füllen. Heidelbeeren aus dem Gefrierfach in ein drittes Döschen geben, sie tauen bis zum Morgen an.' },
+    { text: 'Vollkorn-Tortilla dazu einpacken. Morgens die Heidelbeeren 30 Sekunden bei 600 W in der Mikrowelle erwärmen, Skyr auf die Tortilla streichen, Beeren und Hafercrunch darauf geben und einrollen.' },
   ],
 }

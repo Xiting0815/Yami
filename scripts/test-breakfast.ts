@@ -49,7 +49,7 @@ const bf: WeekPlan = Object.fromEntries(Object.entries(a.days).map(([d, id]) => 
 const w = planWeek({}, days, [], {}, days[0], {}, formatAmount, bf)
 const sk = w.buy.find((b) => b.name === 'Skyr')
 ok(!!sk && sk.packs === 1, `Skyr auf der Einkaufsliste: ${sk?.packs} Becher (450 g)`)
-ok(w.buy.some((b) => b.name === 'Eiklar'), 'Eiklar auf der Einkaufsliste')
+ok(w.buy.some((b) => b.name === 'Ei'), 'Eier auf der Einkaufsliste')
 console.log(`  Frühstück Mo–Fr kostet ≈ ${w.total.toFixed(2)} € Einkauf`)
 
 // ───── Freier Prep-Tag ─────

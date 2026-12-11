@@ -179,6 +179,8 @@ export interface Recipe {
     container: string
     /** was morgens bzw. auf der Arbeit zu tun ist */
     morning: string
+    /** morgens in 5–10 Minuten fertig (Wraps, Bagels): Chip „morgens in 5 Min.“ */
+    quick?: boolean
   }
   /** pro Portion, berechnet aus den Zutaten */
   nutrition: Nutrition
