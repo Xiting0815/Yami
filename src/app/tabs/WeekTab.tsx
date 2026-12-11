@@ -13,7 +13,8 @@ import { plannedBy } from '../../sync'
 import { formatEuro } from '../../kitchen'
 import { BreakfastCard, shortTitle } from '../../components/BreakfastCard'
 import { WeekendBreakfastBar } from '../../components/WeekendBreakfast'
-import { upcomingWeekend, wefrOn } from '../../weekendBreakfast'
+import { upcomingWeekend, weekendDays, wefrOn } from '../../weekendBreakfast'
+import { bfOpenSlots, learnedPrepCount } from '../../breakfastSuggest'
 import { RatingCard, SatietyCard } from '../../components/RatingCard'
 import { pendingSatiety, prepRatingKey } from '../../breakfastPrep'
 import { ReviewCard } from '../../components/ReviewCard'
@@ -294,6 +295,19 @@ export function WeekTab({ m }: { m: AppModel }) {
           if (onboarding && !we.some(planned)) return null
           if (!we.some((d) => d >= today || planned(d))) return null
           return <WeekendBreakfastBar days={we} dated={!days.includes(we[0])} planned={planned} onOpen={(d) => ui.setWefrSheet({ day: d >= today || planned(d) ? d : we.find((x) => x >= today) ?? d })} />
+        })()}
+        {/* Frühstück vorschlagen: nur, wenn in der gezeigten Woche noch etwas fehlt (Arbeitsfrühstück oder Sa/So) */}
+        {!onboarding && (() => {
+          const open = bfOpenSlots({
+            days,
+            today,
+            prepDay: prep,
+            currentPicks: picks,
+            weekendPlanned: Object.fromEntries(weekendDays(days).map((d) => [d, wefrOn(state.bakePlan, d)?.recipe.id])),
+            prepCount: learnedPrepCount(state.breakfastPicks, today),
+          })
+          if (!open.work && !open.weekend.length) return null
+          return <button className="btn ghost week-suggest" onClick={() => ui.setBfWishOpen(true)}>✨ Frühstück vorschlagen</button>
         })()}
         </>
       }

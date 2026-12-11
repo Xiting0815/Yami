@@ -16,9 +16,10 @@
  * Lockerung eine Hinweiszeile. Kein offener Platz bleibt leer, solange es überhaupt ein Frühstück gibt.
  */
 import { BREAKFASTS, RECIPE_BY_ID, WEEKEND_BREAKFASTS } from './data/recipes'
-import { coveredDays, usesOven } from './breakfast'
+import { coveredDays, usesOven, withBreakfastPicks } from './breakfast'
 import { addDaysIso } from './kitchen'
-import { weekendDays } from './weekendBreakfast'
+import { planWefr, weekendDays, wefrOn } from './weekendBreakfast'
+import type { AppState } from './store'
 import { isWefr, type BakePlan, type Recipe } from './types'
 
 export type BfWishKey = 'suess' | 'herzhaft' | 'warm' | 'kalt' | 'ei' | 'ofen' | 'schnell'
@@ -250,14 +251,19 @@ function choose(ctx: Ctx, o: ChooseOpts): Pick | undefined {
 }
 
 /** offene Arbeitsfrühstücke: höchstens `prepCount` (und nicht mehr als noch Arbeitstage kommen), abzüglich der gewählten */
-function workSlots(inp: BfSuggestInput): number {
+function workSlots(inp: Omit<BfSuggestInput, 'wish' | 'scoreWork' | 'scoreWeekend' | 'blocked' | 'avoid'>): number {
   const left = coveredDays(inp.days, inp.prepDay).filter((d) => d >= inp.today).length
   if (!left) return 0
   return Math.max(0, Math.min(inp.prepCount, left) - inp.currentPicks.length)
 }
 
+/** Was für die Woche noch fehlt: offene Arbeitsfrühstücke (Anzahl) und freie Wochenend-Tage (Sa/So ab heute) */
+export function bfOpenSlots(inp: Omit<BfSuggestInput, 'wish' | 'scoreWork' | 'scoreWeekend' | 'blocked' | 'avoid'>): { work: number; weekend: string[] } {
+  return { work: workSlots(inp), weekend: freeWeekend(inp) }
+}
+
 /** Sa/So der Woche ab heute ohne Wochenend-Frühstück */
-function freeWeekend(inp: BfSuggestInput): string[] {
+function freeWeekend(inp: Omit<BfSuggestInput, 'wish' | 'scoreWork' | 'scoreWeekend' | 'blocked' | 'avoid'>): string[] {
   return weekendDays(inp.days).filter((d) => d >= inp.today && !inp.weekendPlanned[d])
 }
 
@@ -448,4 +454,34 @@ export function learnedPrepCount(picks: Record<string, string[]>, today: string)
     else if (n >= 2) multi++
   }
   return single > multi ? 1 : 2
+}
+
+/**
+ * Vorschlag übernehmen (rein, im `setState`-Updater aufgerufen, also gegen den aktuellen Stand): schreibt nur, was
+ * noch frei ist. Arbeitsfrühstücke kommen zu den schon gewählten dazu (höchstens zwei, Prep-Tag und Verteilung bleiben,
+ * wenn schon etwas gewählt ist); Sa/So nur ohne vorhandenes Wochenend-Frühstück. Parallel gesetztes (z. B. von Lisa
+ * oder aus einem zweiten Fenster) bleibt unverändert.
+ */
+export function applyBfSuggestion(
+  s: AppState,
+  sug: BfSuggestion,
+  o: { days: string[]; today: string; weekKey: string; prepDay: string; late: boolean },
+): { state: AppState; work: string[]; weekend: string[] } {
+  let next = s
+  const cur = s.breakfastPicks[o.weekKey] ?? []
+  const add = [...new Set(sug.work.map((w) => w.recipeId))].filter((id) => !cur.includes(id) && RECIPE_BY_ID[id]?.breakfast).slice(0, Math.max(0, 2 - cur.length))
+  if (add.length) {
+    const prepDay = cur.length ? (s.prepDays[o.weekKey] ?? o.prepDay) : o.prepDay
+    const late = cur.length ? s.prepLate.includes(o.weekKey) : o.late
+    next = withBreakfastPicks(next, [...cur, ...add], { days: o.days, today: o.today, weekKey: o.weekKey, prepDay, late })
+  }
+  const weekend: string[] = []
+  let bakePlan = next.bakePlan
+  for (const w of sug.weekend) {
+    if (w.day < o.today || !o.days.includes(w.day) || !isWefr(RECIPE_BY_ID[w.recipeId]) || wefrOn(bakePlan, w.day)) continue
+    bakePlan = planWefr(bakePlan, w.day, w.recipeId)
+    weekend.push(w.day)
+  }
+  if (weekend.length) next = { ...next, bakePlan }
+  return { state: next, work: add, weekend }
 }

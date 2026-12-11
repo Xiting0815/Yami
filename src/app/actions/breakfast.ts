@@ -1,9 +1,11 @@
 import type { Recipe } from '../../types'
 import { RECIPE_BY_ID } from '../../data/recipes'
-import { applyBreakfastPicks, assignBreakfasts } from '../../breakfast'
+import { assignBreakfasts, withBreakfastPicks } from '../../breakfast'
 import { finishPrep as finishPrepState, findPrep, openPrepDays, prepWeek, preppedText, undoPrep as undoPrepState } from '../../breakfastPrep'
 import type { PortionFeedback, Rating } from '../../learning'
 import { addDaysIso } from '../../kitchen'
+import { type BfSuggestion, type BfWish, applyBfSuggestion, bfWishDelta } from '../../breakfastSuggest'
+import { SWAPS_MAX, WISH_LOG_MAX } from '../../syncLocal'
 import { shortDate, weekKeyOf, weekdayName } from '../../store'
 import type { BreakfastPlan } from '../useBreakfastPlan'
 import type { ActionContext } from './context'
@@ -14,18 +16,42 @@ export function breakfastActions({ state, setState, cal, ui, flash, snapshot }: 
 
   /** Frühstücke für die Woche festlegen und auf die Tage nach dem Prep-Tag verteilen (Tage davor bekommen keins) */
   function setPicks(ids: string[], prepDay: string = prep) {
-    setState((s) => {
-      // schon gegessene Tage bleiben (auch ihr Abzug im Vorrat)
-      const breakfast = applyBreakfastPicks(s.breakfast, ids, days, prepDay, today)
-      // Der gewählte Prep-Tag wird gemerkt – daraus lernt die App den üblichen Wochentag.
-      // Später Einstieg („heute vorbereiten“, nicht selbst gewählt): auch gemerkt (Verteilung bleibt stehen), aber als
-      // `prepLate` – er verrät nichts über den üblichen Tag und zählt nicht fürs Lernen.
-      const store = !!ids.length || !!s.prepDays[weekKey]
-      const prepDays = store ? { ...s.prepDays, [weekKey]: prepDay } : s.prepDays
-      const late = store && prepLate && prepDay === prep
-      const prepLateWeeks = late ? [...new Set([...s.prepLate, weekKey])] : s.prepLate.filter((w) => w !== weekKey || !store)
-      return { ...s, breakfast, prepDays, prepLate: prepLateWeeks, breakfastPicks: { ...s.breakfastPicks, [weekKey]: ids } }
+    setState((s) => withBreakfastPicks(s, ids, { days, today, weekKey, prepDay, late: prepLate && prepDay === prep }))
+  }
+
+  /**
+   * Frühstücksvorschlag übernehmen: ein Zustandswechsel, ein Rückgängig. Geschrieben wird nur, was im aktuellen Stand
+   * noch frei ist (Familie/zweites Fenster). Ins Lernen (`bfWishLog`) geht nur, was an der Vorbelegung `initial`
+   * geändert wurde.
+   */
+  function applyBreakfastSuggestion(sug: BfSuggestion, wish: BfWish, initial: BfWish) {
+    const o = { days, today, weekKey, prepDay: prep, late: prepLate }
+    const pre = applyBfSuggestion(state, sug, o)
+    if (!pre.work.length && !pre.weekend.length) {
+      flash('Alles schon belegt – nichts geplant')
+      return
+    }
+    const snap = snapshot()
+    const { on, off } = bfWishDelta(initial, wish)
+    // gezählt wird im Updater (aktueller Stand); React rechnet ihn hier sofort aus
+    let done = pre
+    setState((cur) => {
+      const r = applyBfSuggestion(cur, sug, o)
+      done = r
+      if (!r.work.length && !r.weekend.length) return cur
+      const bfWishLog = on.length || off.length ? [...cur.bfWishLog.filter((e) => e.week !== weekKey), { week: weekKey, on, off }].slice(-WISH_LOG_MAX) : cur.bfWishLog
+      return { ...r.state, bfWishLog }
     })
+    const parts = [
+      done.work.length ? `${done.work.length} zum Vorbereiten` : '',
+      done.weekend.length ? done.weekend.map((d) => weekdayName(d, true)).join(' + ') : '',
+    ].filter(Boolean)
+    flash(`Frühstück geplant: ${parts.join(', ')} ✓`, snap)
+  }
+
+  /** 🔄 im Frühstücksvorschlag: leichtes „passt nicht“-Signal für das getauschte Frühstück */
+  function logBfSwap(day: string, id: string) {
+    setState((s) => (s.bfSwaps.some((x) => x.day === day && x.id === id) ? s : { ...s, bfSwaps: [...s.bfSwaps, { day, id }].slice(-SWAPS_MAX) }))
   }
 
   /** Prep-Tag ändern: Verteilung neu berechnen (rückgängig machbar) */
@@ -132,5 +158,5 @@ export function breakfastActions({ state, setState, cal, ui, flash, snapshot }: 
     setState((s) => ({ ...s, bfSatietyDismissed: [...s.bfSatietyDismissed, key].slice(-60) }))
   }
 
-  return { setPicks, changePrepDay, pickBreakfast, resetBreakfast, togglePrepCheck, prepWeekOf, prepPortions, finishPrep, undoPrep, setBfRating, setBfSatiety, dismissSatiety }
+  return { applyBreakfastSuggestion, logBfSwap, setPicks, changePrepDay, pickBreakfast, resetBreakfast, togglePrepCheck, prepWeekOf, prepPortions, finishPrep, undoPrep, setBfRating, setBfSatiety, dismissSatiety }
 }

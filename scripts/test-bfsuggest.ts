@@ -1,13 +1,15 @@
 // Logiktest „Frühstück vorschlagen“:  npx vite-node scripts/test-bfsuggest.ts
 import { BREAKFASTS, RECIPE_BY_ID, WEEKEND_BREAKFASTS } from '../src/data/recipes'
 import { addDaysIso } from '../src/kitchen'
+import { assignBreakfasts } from '../src/breakfast'
 import { isAvoided } from '../src/avoid'
 import { buildModel, bfWishAffinity, preference } from '../src/learning'
 import { sanitize } from '../src/store'
+import { wefrOn } from '../src/weekendBreakfast'
 import { sanitizeBfWishLog } from '../src/syncLocal'
 import { docOf, extract, personFrom } from '../src/sync'
 import {
-  bfBlockedIds, bfWishDelta, bfWishKeysOf, defaultBfWish, learnedPrepCount, suggestBreakfast, swapBreakfast,
+  applyBfSuggestion, bfBlockedIds, bfOpenSlots, bfWishDelta, bfWishKeysOf, defaultBfWish, learnedPrepCount, suggestBreakfast, swapBreakfast,
   type BfSuggestInput, type BfSuggestion, type BfWish, type BfWishKey,
 } from '../src/breakfastSuggest'
 import type { Recipe, WeekPlan } from '../src/types'
@@ -221,6 +223,35 @@ const ids = (s: BfSuggestion) => [...s.work.map((w) => w.recipeId), ...s.weekend
   ok(docOf(`bwish:${SA}`, 'Marc') === 'person:Marc' && docOf(`bswap:${SO}|oats-beeren`, 'Marc') === 'person:Marc', 'Abgleich: im Personen-Dokument, nicht im Haushalt')
   const p = personFrom(ex)
   ok(p.bfWishLog.length === 1 && p.bfWishLog[0].on.join() === 'ei' && p.bfWishLog[0].off.join() === 'suess' && p.bfSwaps.length === 1, 'Personen-Dokument lesen: Wünsche und Tausch zurück')
+}
+
+// ───── Übernehmen: nur Unbelegtes, nichts Paralleles überschreiben ─────
+{
+  const sug = suggestBreakfast(input())
+  const o = { days, today, weekKey: SA, prepDay: SO, late: false }
+  const s0 = sanitize({})
+  const r0 = applyBfSuggestion(s0, sug, o)
+  ok(JSON.stringify(r0.state.breakfastPicks[SA]) === JSON.stringify(sug.work.map((w) => w.recipeId)) && r0.work.length === 2, 'Übernehmen: Arbeitsfrühstücke gewählt')
+  ok(Object.keys(r0.state.breakfast).length > 0 && Object.keys(r0.state.breakfast).length === Object.keys(assignBreakfasts(sug.work.map((w) => w.recipeId), days, SO).days).length && r0.state.prepDays[SA] === SO, 'Übernehmen: Mo–Fr verteilt, Prep-Tag gemerkt')
+  ok(r0.weekend.length === 2 && sug.weekend.every((w) => wefrOn(r0.state.bakePlan, w.day)?.recipe.id === w.recipeId), 'Übernehmen: Sa und So im Backplan')
+  // parallel (z. B. Lisa): Picks und Samstag schon belegt
+  const other = BREAKFASTS.map((r) => r.id).filter((id) => !sug.work.some((w) => w.recipeId === id)).slice(0, 2)
+  const mine = WEEKEND_BREAKFASTS.find((r) => r.id !== sug.weekend[0].recipeId && r.id !== sug.weekend[1].recipeId)!
+  const par = { ...s0, breakfastPicks: { [SA]: other }, bakePlan: { [SA]: [{ recipeId: mine.id, amount: 1 }] } }
+  const r1 = applyBfSuggestion(par, sug, o)
+  ok(JSON.stringify(r1.state.breakfastPicks[SA]) === JSON.stringify(other) && r1.work.length === 0, 'parallel gewählte Arbeitsfrühstücke bleiben (kein Ergänzen über zwei)')
+  ok(wefrOn(r1.state.bakePlan, SA)?.recipe.id === mine.id && r1.weekend.join() === SO, 'parallel gesetzter Samstag bleibt, nur Sonntag ergänzt')
+  // ein Pick vorhanden: ergänzt höchstens bis zwei, behält den Prep-Tag
+  const one = { ...s0, breakfastPicks: { [SA]: [other[0]] }, prepDays: { [SA]: addDaysIso(SA, 2) } }
+  const r2 = applyBfSuggestion(one, sug, o)
+  ok(r2.state.breakfastPicks[SA].length === 2 && r2.state.breakfastPicks[SA][0] === other[0] && r2.state.prepDays[SA] === addDaysIso(SA, 2), 'ein Pick vorhanden: eins ergänzt, Prep-Tag bleibt')
+  // später Einstieg: Prep heute, prepLate gemerkt
+  const late = applyBfSuggestion(s0, sug, { ...o, prepDay: SA, late: true })
+  ok(late.state.prepDays[SA] === SA && late.state.prepLate.includes(SA), 'später Einstieg: Prep heute, als prepLate gemerkt')
+  // nichts offen → Zustand unverändert
+  const full = applyBfSuggestion(r0.state, sug, o)
+  ok(full.state === r0.state && !full.work.length && !full.weekend.length, 'nichts mehr frei → nichts geschrieben')
+  ok(bfOpenSlots({ days, today, prepDay: SO, currentPicks: [], weekendPlanned: {}, prepCount: 2 }).work === 2 && bfOpenSlots({ days, today, prepDay: SO, currentPicks: other, weekendPlanned: { [SA]: 'x', [SO]: 'y' }, prepCount: 2 }).weekend.length === 0, 'offene Plätze: Zählung')
 }
 
 console.log(fails ? `\n${fails} Test(s) fehlgeschlagen` : '\nAlle Tests OK')

@@ -58,6 +58,8 @@ export function useUi(days: string[], weekKey: string) {
   const [tapasSheet, setTapasSheet] = useState<{ day: string; move?: boolean } | null>(null)
   /** Sheet „Woche vorschlagen“ (Worauf habt ihr Lust?) */
   const [weekWishOpen, setWeekWishOpen] = useState(false)
+  /** Sheet „Frühstück vorschlagen“ */
+  const [bfWishOpen, setBfWishOpen] = useState(false)
   /** Auswahl „☕ Wochenend-Frühstück“ (Kacheln): gewählter Tag Sa/So (null = zu) */
   const [wefrSheet, setWefrSheet] = useState<{ day: string } | null>(null)
   const [pantryChooser, setPantryChooser] = useState(false)
@@ -87,6 +89,7 @@ export function useUi(days: string[], weekKey: string) {
     [showProfile, () => setShowProfile(false)],
     [reviewWeek !== null, () => setReviewWeek(null)],
     [weekWishOpen, () => setWeekWishOpen(false)],
+    [bfWishOpen, () => setBfWishOpen(false)],
     [!!wefrSheet, () => setWefrSheet(null)],
     [pantryChooser, () => setPantryChooser(false)],
     [rateDay !== null, () => setRateDay(null)],
@@ -116,6 +119,7 @@ export function useUi(days: string[], weekKey: string) {
     reviewWeek, setReviewWeek,
     actionsDay, setActionsDay,
     weekWishOpen, setWeekWishOpen,
+    bfWishOpen, setBfWishOpen,
     wefrSheet, setWefrSheet,
     pantryChooser, setPantryChooser,
     rateDay, setRateDay,

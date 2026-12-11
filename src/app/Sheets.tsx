@@ -2,7 +2,7 @@ import { RECIPE_BY_ID } from '../data/recipes'
 import { forgottenItems } from '../forgot'
 import { learnedPrepWeekday } from '../breakfast'
 import { findPrep, preppedKeep, preppedText } from '../breakfastPrep'
-import { cuisineRotation, dishValue, pantryWishes, wishAffinity, portionNote, satietyNote, summarize } from '../learning'
+import { bfWishAffinity, cuisineRotation, dishValue, pantryWishes, wishAffinity, portionNote, satietyNote, summarize } from '../learning'
 import { moveTargets } from './actions/plan'
 import { defaultWish } from '../weekSuggest'
 import { lastSeenMap } from '../kitchen'
@@ -10,11 +10,14 @@ import { makeWeekScore } from './weekScore'
 import { cookTarget } from '../cookDone'
 import { bakesOn } from '../bakePlan'
 import { dinnerToReplace, doneWord } from '../bbq'
-import { isBbq, isTapa, isWefr } from '../types'
+import { type Recipe, isBbq, isTapa, isWefr } from '../types'
 import { shortTitle } from '../tapas'
 import { TapasEveningSheet, TapasPlanSheet } from '../components/TapasSheets'
 import { WeekendBreakfastSheet } from '../components/WeekendBreakfast'
-import { weekendOf, wefrOn, wefrPicks } from '../weekendBreakfast'
+import { weekendDays, weekendOf, wefrOn, wefrPicks } from '../weekendBreakfast'
+import { bfBlockedIds, defaultBfWish, learnedPrepCount } from '../breakfastSuggest'
+import { isAvoided } from '../avoid'
+import { dayRangeText } from './dates'
 import { householdPreference } from '../learning'
 import { defaultReviewWeek } from '../review'
 import { addDays, isoDate, parseIso, sharingActive, weekdayName } from '../store'
@@ -32,6 +35,7 @@ import { lazyNamed } from './lazy'
 const TapasCook = lazyNamed(() => import('../components/TapasCook').then((m) => m.TapasCook))
 const PantryDaySheet = lazyNamed(() => import('../components/PantryDaySheet').then((m) => m.PantryDaySheet))
 const WeekWishSheet = lazyNamed(() => import('../components/WeekWishSheet').then((m) => m.WeekWishSheet))
+const BreakfastWishSheet = lazyNamed(() => import('../components/BreakfastWishSheet').then((m) => m.BreakfastWishSheet))
 const PrepSheet = lazyNamed(() => import('../components/PrepSheet').then((m) => m.PrepSheet))
 const SettingsSheet = lazyNamed(() => import('../components/SettingsSheet').then((m) => m.SettingsSheet))
 const RecipeEditor = lazyNamed(() => import('../components/RecipeEditor').then((m) => m.RecipeEditor))
@@ -216,6 +220,46 @@ export function Sheets({ m }: { m: AppModel }) {
               act.applyWeekSuggestion(sug, wish, initial)
             }}
             onSwap={act.logSwap}
+          />
+        )
+      })()}
+
+      {ui.bfWishOpen && (() => {
+        // Ranking Mo–Fr wie beim Wischen (Vorrat, übrige Gläser, Preis, Saison, Vorliebe), Sa/So wie in der Auswahl der Kacheln
+        const weCache = new Map<string, Map<string, number>>()
+        const scoreWeekend = (r: Recipe, day: string) => {
+          let sc = weCache.get(day)
+          if (!sc) {
+            sc = new Map(
+              wefrPicks({ day, today, bakePlan: state.bakePlan, leftovers: plan.week.leftovers, prices: state.prices, baked: state.baked, pref: (x) => householdPreference(plan.taste, plan.others, x) }).map((p) => [p.recipe.id, p.score]),
+            )
+            weCache.set(day, sc)
+          }
+          return sc.get(r.id) ?? 0
+        }
+        const base = {
+          days,
+          today,
+          prepDay: bf.prep,
+          currentPicks: bf.picks,
+          weekendPlanned: Object.fromEntries(weekendDays(days).map((d) => [d, wefrOn(state.bakePlan, d)?.recipe.id])),
+          prepCount: learnedPrepCount(state.breakfastPicks, today),
+          scoreWork: (r: Recipe) => bf.bInsights.get(r.id)?.score ?? 0,
+          scoreWeekend,
+          blocked: bfBlockedIds({ weekKey, picks: state.breakfastPicks, bakePlan: state.bakePlan, baked: state.baked }),
+          avoid: isAvoided,
+        }
+        return (
+          <BreakfastWishSheet
+            base={base}
+            coveredText={dayRangeText(bf.covered)}
+            initial={defaultBfWish({ affinity: bfWishAffinity(plan.taste, state.bfWishLog) })}
+            onClose={() => ui.setBfWishOpen(false)}
+            onApply={(sug, wish, initial) => {
+              ui.setBfWishOpen(false)
+              act.applyBreakfastSuggestion(sug, wish, initial)
+            }}
+            onSwap={act.logBfSwap}
           />
         )
       })()}

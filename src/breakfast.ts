@@ -4,7 +4,7 @@
  */
 import { RECIPE_BY_ID } from './data/recipes'
 import { addDaysIso, daysUntil } from './kitchen'
-import { isWorkday, parseIso, shortDate, weekdayName } from './store'
+import { type AppState, isWorkday, parseIso, shortDate, weekdayName } from './store'
 import type { Ingredient, Recipe, WeekPlan } from './types'
 
 /** Arbeitstage Mo–Fr einer Woche (days = Sa–Fr) */
@@ -202,4 +202,17 @@ export function applyBreakfastPicks(breakfast: WeekPlan, ids: string[], days: st
     if (a.days[d]) next[d] = old?.prep && old.recipeId === a.days[d] ? { recipeId: a.days[d], servings: 1, prep: old.prep } : { recipeId: a.days[d], servings: 1 }
   }
   return next
+}
+
+/**
+ * Arbeitsfrühstücke der Woche setzen (rein, für den Updater): Verteilung auf die Tage nach dem Prep-Tag, Prep-Tag merken.
+ * Später Einstieg (`late`: heute vorbereiten, nicht selbst gewählt) landet in `prepLate` und zählt nicht fürs Lernen.
+ */
+export function withBreakfastPicks(s: AppState, ids: string[], o: { days: string[]; today: string; weekKey: string; prepDay: string; late: boolean }): AppState {
+  // schon gegessene Tage bleiben (auch ihr Abzug im Vorrat)
+  const breakfast = applyBreakfastPicks(s.breakfast, ids, o.days, o.prepDay, o.today)
+  const store = !!ids.length || !!s.prepDays[o.weekKey]
+  const prepDays = store ? { ...s.prepDays, [o.weekKey]: o.prepDay } : s.prepDays
+  const prepLate = store && o.late ? [...new Set([...s.prepLate, o.weekKey])] : s.prepLate.filter((w) => w !== o.weekKey || !store)
+  return { ...s, breakfast, prepDays, prepLate, breakfastPicks: { ...s.breakfastPicks, [o.weekKey]: ids } }
 }
