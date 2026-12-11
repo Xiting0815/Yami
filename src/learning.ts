@@ -41,7 +41,7 @@
 import { CATALOG } from './data/catalog'
 import { RECIPE_BY_ID } from './data/recipes'
 import { interchangeable } from './data/substitutes'
-import { gramsOf } from './data/nutrition-calc'
+import { avoidHits, avoidMatches, avoidTermOf, mainIngredientOf } from './avoid'
 import type { WishKind } from './weekSuggest'
 import { type WastedItem, canonical, daysUntil, needsOf } from './kitchen'
 import { isWorkday, isoDate, parseIso, weekStartOf } from './store'
@@ -163,16 +163,7 @@ const PROTEIN_RULES: [RegExp, string][] = [
 
 /** Hauptzutat eines Gerichts (größte Fleisch-/Fischmenge), sonst „vegetarisch“ */
 export function mainProtein(r: Recipe): string {
-  let best = ''
-  let bestG = 0
-  for (const i of r.ingredients) {
-    if (CATALOG[i.name] !== 'fleisch' && !/Garnelen|Thunfisch|Sardellen|Corned|Tintenfisch/.test(i.name)) continue
-    const g = i.amount != null ? gramsOf(i.name, i.amount, i.unit) ?? 50 : 20
-    if (g > bestG) {
-      bestG = g
-      best = i.name
-    }
-  }
+  const best = mainIngredientOf(r)
   if (!best) return 'vegetarisch'
   return PROTEIN_RULES.find(([re]) => re.test(best))?.[1] ?? 'Fleisch'
 }
