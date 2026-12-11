@@ -2,7 +2,7 @@ import { RECIPE_BY_ID } from '../data/recipes'
 import { forgottenItems } from '../forgot'
 import { learnedPrepWeekday } from '../breakfast'
 import { findPrep, preppedKeep, preppedText } from '../breakfastPrep'
-import { bfWishAffinity, cuisineRotation, dishValue, pantryWishes, wishAffinity, portionNote, satietyNote, summarize } from '../learning'
+import { bfWishAffinity, buildModel, cuisineRotation, dishValue, pantryWishes, wishAffinity, portionNote, satietyNote, summarize } from '../learning'
 import { moveTargets } from './actions/plan'
 import { defaultWish } from '../weekSuggest'
 import { lastSeenMap } from '../kitchen'
@@ -203,7 +203,8 @@ export function Sheets({ m }: { m: AppModel }) {
           others: plan.others,
           rotation: cuisineRotation(state.plan, today),
         })
-        const aff = wishAffinity(plan.taste, state.wishLog)
+        // Vorbelegung ohne bloßes Einplanen (sonst bestätigte sich die Vorbelegung über übernommene Vorschläge selbst)
+        const aff = wishAffinity(buildModel({ ...plan.tasteInput, noTakes: true }), state.wishLog)
         return (
           <WeekWishSheet
             days={days}
@@ -253,7 +254,7 @@ export function Sheets({ m }: { m: AppModel }) {
           <BreakfastWishSheet
             base={base}
             coveredText={dayRangeText(bf.covered)}
-            initial={defaultBfWish({ affinity: bfWishAffinity(plan.taste, state.bfWishLog) })}
+            initial={defaultBfWish({ affinity: bfWishAffinity(buildModel({ ...plan.tasteInput, noTakes: true }), state.bfWishLog) })}
             onClose={() => ui.setBfWishOpen(false)}
             onApply={(sug, wish, initial) => {
               ui.setBfWishOpen(false)

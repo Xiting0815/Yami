@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import type { Recipe } from '../types'
 import { RECIPES, RECIPE_BY_ID } from '../data/recipes'
-import { type PersonModel, avoidQuestion, buildModel, cuisineRotation, householdPreference, householdRest, portionFactor } from '../learning'
+import { type PersonModel, type TasteInput, avoidQuestion, buildModel, cuisineRotation, householdPreference, householdRest, portionFactor } from '../learning'
 import { householdFeedback } from '../sync'
 import { sharingActive } from '../store'
 import type { AppState } from '../store'
@@ -53,9 +53,9 @@ export function usePlanning(state: AppState, { today, days, weekKey }: Calendar,
     [weekKey],
   )
   // ───── Gelernte Vorlieben ─────
-  const taste = useMemo(
-    () =>
-      buildModel({
+  // Eingaben fürs Lernmodell (auch für die Chip-Vorbelegung der Vorschläge: dort mit `noTakes`)
+  const tasteInput = useMemo<TasteInput>(
+    () => ({
         plan: state.plan,
         breakfast: state.breakfast,
         breakfastPicks: state.breakfastPicks,
@@ -78,6 +78,7 @@ export function usePlanning(state: AppState, { today, days, weekKey }: Calendar,
       }),
     [state.plan, state.breakfast, state.breakfastPicks, state.rejects, state.ratings, state.wasted, today, state.tasteSince, state.customRecipes, state.baked, state.snacks, state.bakeRatings, state.bakePlan, state.bfPreps, state.bfRatings, state.bfSatiety, state.moves, state.swaps, state.bfSwaps],
   )
+  const taste = useMemo(() => buildModel(tasteInput), [tasteInput])
   // Küchen-Rotation: lange nicht geplante Küchen bekommen einen kleinen Bonus im Stapel
   const rotation = useMemo(() => cuisineRotation(state.plan, today), [state.plan, today])
 
@@ -164,7 +165,7 @@ export function usePlanning(state: AppState, { today, days, weekKey }: Calendar,
     [state.rejects, state.plan, state.ratings, state.baked, state.bakeRatings, state.avoid, state.avoidAsked, today, state.tasteSince],
   )
 
-  return { portion, todayMonth, week, hints, trips, haLocal, jitter, taste, others, insights, perPortion, activeFilters, filteredCount, deck, avoidAsk }
+  return { portion, todayMonth, week, hints, trips, haLocal, jitter, taste, tasteInput, others, insights, perPortion, activeFilters, filteredCount, deck, avoidAsk }
 }
 
 export type Planning = ReturnType<typeof usePlanning>

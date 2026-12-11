@@ -4,8 +4,9 @@
  * (testbar: scripts/test-bfsuggest.ts), analog zum Abendessen-Wochenvorschlag (src/weekSuggest.ts).
  *
  * Chips (`BfWishKey`) in drei Gruppen: Geschmack (süß/herzhaft), Temperatur (warm/kalt), Extras (mit Ei, aus dem Ofen,
- * morgens in 5 Min.). Innerhalb einer Gruppe reicht ein Treffer („Süß“ + „Herzhaft“ = beides recht), zwischen den
- * Gruppen müssen alle gewählten passen. Warm/Kalt und „Morgens in 5 Min.“ gelten nur für die Arbeitsfrühstücke
+ * morgens in 5 Min.). Geschmack und Temperatur filtern jedes Frühstück; innerhalb einer Gruppe reicht ein Treffer
+ * („Süß“ + „Herzhaft“ = beides recht). Extras sollen mindestens einmal vorkommen – einmal unter den Arbeitsfrühstücken
+ * und einmal am Wochenende –, nicht bei jedem Frühstück (sonst wäre mit „Mit Ei“ alles herzhaft mit Ei). Warm/Kalt und „Morgens in 5 Min.“ gelten nur für die Arbeitsfrühstücke
  * (Mikrowelle auf der Arbeit, Zusammenbauen am Morgen); Sa/So wird frisch zubereitet.
  *
  * Ranking: `scoreWork` bzw. `scoreWeekend` vom Aufrufer (Vorrat, übrige Gläser, Preis, Saison, gelernte Vorliebe), dazu
@@ -13,7 +14,7 @@
  * einmal herzhaft, Sa und So ebenso (solange es geht). Gemiedene Zutaten (`avoid`) fallen immer weg. Gesperrt
  * (`blocked`, siehe `bfBlockedIds`): Arbeitsfrühstücke der Vorwoche, Wochenend-Frühstücke der letzten 21 Tage.
  * Reicht die Auswahl nicht, lockert Gusto der Reihe nach: Sperre → Extras → Warm/Kalt → Süß/Herzhaft und meldet je
- * Lockerung eine Hinweiszeile. Kein offener Platz bleibt leer, solange es überhaupt ein Frühstück gibt.
+ * Lockerung eine Hinweiszeile („Extras“: ein gewünschtes Extra kam gar nicht vor). Kein offener Platz bleibt leer, solange es überhaupt ein Frühstück gibt.
  */
 import { BREAKFASTS, RECIPE_BY_ID, WEEKEND_BREAKFASTS } from './data/recipes'
 import { coveredDays, usesOven, withBreakfastPicks } from './breakfast'
@@ -129,9 +130,9 @@ export interface BfSuggestion {
   notes: string[]
 }
 
-/** Lockerungsstufen: 0 streng, 1 Sperre → Abzug, 2 Extras egal, 3 Warm/Kalt egal, 4 Süß/Herzhaft egal */
-const STAGES = [0, 1, 2, 3, 4] as const
-const GROUP_STAGE: Record<GroupName, number> = { extra: 2, temp: 3, taste: 4 }
+/** Lockerungsstufen: 0 streng, 1 Sperre → Abzug, 2 Warm/Kalt egal, 3 Süß/Herzhaft egal (Extras filtern nie, siehe oben) */
+const STAGES = [0, 1, 2, 3] as const
+const GROUP_STAGE: Record<Exclude<GroupName, 'extra'>, number> = { temp: 2, taste: 3 }
 const BONUS_WISH = 4
 const MALUS_OFF_WISH = 3
 const BLOCK_PENALTY = 12
@@ -148,7 +149,9 @@ interface Ctx {
 
 interface Pick {
   recipe: Recipe
-  loosened: { repeat: boolean } & Record<GroupName, boolean>
+  loosened: { repeat: boolean } & Record<Exclude<GroupName, 'extra'>, boolean>
+  /** letzter Platz dieser Art: diese gewünschten Extras kommen trotzdem nicht vor */
+  missed: BfWishKey[]
   /** deckte einen noch offenen Chip ab */
   newKey?: BfWishKey
   /** zur Abwechslung süß/herzhaft gewählt (anders als das andere Frühstück) */
@@ -204,6 +207,11 @@ function choose(ctx: Ctx, o: ChooseOpts): Pick | undefined {
     const sel = g.keys.filter((k) => wish.includes(k))
     return !sel.length || keysOf(r).some((k) => sel.includes(k))
   }
+  /** Geschmack/Temperatur gelten für jedes Frühstück, Extras nur über die Abdeckung */
+  const strict = o.groups.filter((g): g is Group & { name: Exclude<GroupName, 'extra'> } => g.name !== 'extra')
+  const extraKeys = o.groups.find((g) => g.name === 'extra')?.keys ?? []
+  const openExtra = open.filter((k) => extraKeys.includes(k))
+  const hits = (r: Recipe) => keysOf(r).filter((k) => open.includes(k)).length
   const scores = new Map<string, number>()
   const scoreOf = (r: Recipe) => {
     let s = scores.get(r.id)
@@ -212,7 +220,7 @@ function choose(ctx: Ctx, o: ChooseOpts): Pick | undefined {
   }
 
   for (const stage of STAGES) {
-    let cand = base.filter((r) => (stage >= 1 || !ctx.inp.blocked.has(r.id)) && o.groups.every((g) => stage >= GROUP_STAGE[g.name] || fits(r, g)))
+    let cand = base.filter((r) => (stage >= 1 || !ctx.inp.blocked.has(r.id)) && strict.every((g) => stage >= GROUP_STAGE[g.name] || fits(r, g)))
     if (!cand.length) continue
     const narrow = (f: (r: Recipe) => boolean) => {
       const n = cand.filter(f)
@@ -227,8 +235,8 @@ function choose(ctx: Ctx, o: ChooseOpts): Pick | undefined {
     for (const r of cand) {
       const pts =
         scoreOf(r) +
-        (keysOf(r).some((k) => open.includes(k)) ? BONUS_WISH : 0) -
-        o.groups.filter((g) => !fits(r, g)).length * MALUS_OFF_WISH -
+        hits(r) * BONUS_WISH -
+        strict.filter((g) => !fits(r, g)).length * MALUS_OFF_WISH -
         (ctx.inp.blocked.has(r.id) ? BLOCK_PENALTY : 0)
       // bei Gleichstand stabil nach Id (deterministisch)
       if (pts > bestPts || (pts === bestPts && best && r.id < best.id)) {
@@ -238,11 +246,12 @@ function choose(ctx: Ctx, o: ChooseOpts): Pick | undefined {
     }
     if (!best) continue
     const b = best
-    const loosened = { repeat: ctx.inp.blocked.has(b.id), taste: false, temp: false, extra: false }
-    for (const g of o.groups) loosened[g.name] = !fits(b, g)
+    const loosened = { repeat: ctx.inp.blocked.has(b.id), taste: false, temp: false }
+    for (const g of strict) loosened[g.name] = !fits(b, g)
     return {
       recipe: b,
       loosened,
+      missed: o.remaining <= 1 ? openExtra.filter((k) => !keysOf(b).includes(k)) : [],
       newKey: keysOf(b).find((k) => open.includes(k)),
       balanced: against && profileOf(b) !== against ? { against, day: o.contrast?.day } : undefined,
     }
@@ -317,13 +326,15 @@ function reasonFor(p: Pick, weekend: boolean): string {
 }
 
 const count = (n: number) => (n === 1 ? '1 Frühstück' : `${n} Frühstücke`)
-const list = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} oder ${xs[xs.length - 1]}`)
+const list = (xs: string[], word = 'oder') => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${word} ${xs[xs.length - 1]}`)
 
 function collectNotes(inp: BfSuggestInput, picks: Pick[]): string[] {
   const notes: string[] = []
   const rep = picks.filter((p) => p.loosened.repeat).length
   if (rep) notes.push(`Zu wenig andere Frühstücke: ${count(rep)} gab es vor Kurzem schon.`)
-  for (const g of ['extra', 'temp', 'taste'] as GroupName[]) {
+  const missed = BF_WISH_KEYS.filter((k) => picks.some((p) => p.missed.includes(k)))
+  if (missed.length) notes.push(`Kein passendes Frühstück für ${list(missed.map((k) => `„${keyWord(k)}“`), 'und')}.`)
+  for (const g of ['temp', 'taste'] as const) {
     const n = picks.filter((p) => p.loosened[g]).length
     if (!n) continue
     const words = [...WORK_GROUPS, ...WEEKEND_GROUPS]
@@ -395,6 +406,27 @@ export function swapBreakfast(inp: BfSuggestInput, current: BfSuggestion, slot: 
   const notes = [...current.notes]
   for (const n of collectNotes(inp, [pick])) if (!notes.includes(n)) notes.push(n)
   return { ...next, notes }
+}
+
+/**
+ * „＋ Zweites Frühstück“ in der Vorschau: Gusto hat gelernt, dass meist eins vorbereitet wird (`prepCount` 1), es kommen
+ * aber noch mindestens zwei Arbeitstage. So bleibt die gelernte Anzahl änderbar (sonst bestätigte sie sich selbst).
+ */
+export function canAddWork(inp: BfSuggestInput, current: BfSuggestion): boolean {
+  const left = coveredDays(inp.days, inp.prepDay).filter((d) => d >= inp.today).length
+  return inp.prepCount === 1 && left >= 2 && inp.currentPicks.length + current.work.length === 1
+}
+
+/** zweites Arbeitsfrühstück zur Vorschau hinzufügen (passend zu den Chips, anders als das erste); `tried` bleibt außen vor */
+export function addWorkBreakfast(inp: BfSuggestInput, current: BfSuggestion, tried: Set<string> = new Set()): BfSuggestion {
+  const ctx = makeCtx(inp)
+  for (const w of current.work) if (RECIPE_BY_ID[w.recipeId]) ctx.work.push(RECIPE_BY_ID[w.recipeId])
+  for (const w of current.weekend) if (RECIPE_BY_ID[w.recipeId]) ctx.we.set(w.day, RECIPE_BY_ID[w.recipeId])
+  const pick = pickWork(ctx, 1, new Set(tried))
+  if (!pick) return current
+  const notes = [...current.notes]
+  for (const n of collectNotes(inp, [pick])) if (!notes.includes(n)) notes.push(n)
+  return { ...current, work: [...current.work, { recipeId: pick.recipe.id, reason: reasonFor(pick, false) }], notes }
 }
 
 /** so viele Tage vor der Woche geplante/gemachte Wochenend-Frühstücke sind gesperrt */

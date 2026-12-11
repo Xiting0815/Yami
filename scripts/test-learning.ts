@@ -338,6 +338,16 @@ ok(portionNote(1) === undefined && portionNote(1.1) === 'ihr braucht eher etwas 
   ok(JSON.stringify(aSame) === JSON.stringify(a0), '5× Übernehmen mit unveränderter Vorbelegung ändert wishAffinity nicht')
   const d2 = wishDelta(initial, { cuisines: ['us', 'gr'], kinds: ['fleisch'] })
   ok(d2.on.cuisines.join() === 'gr' && d2.off.cuisines.join() === 'it' && !d2.on.kinds.length && !d2.off.kinds.length, 'wishDelta: zugeschaltet gr, abgewählt it')
+  // Chip-Vorbelegung aus dem Modell ohne bloßes Einplanen: 4 Wochen übernommene Pasta-Vorschläge (nur geplant) ändern nichts,
+  // gekocht + 👍 schon
+  const pasta = RECIPES.filter((x) => x.cuisine === 'it' && x.type === 'pasta' && !x.breakfast && !x.basic).slice(0, 4)
+  const planned: WeekPlan = Object.fromEntries(pasta.map((x, i) => [addDaysIso(today, -7 * (i + 1)), { recipeId: x.id, servings: 2 }]))
+  const aPlanned = wishAffinity(buildModel({ ...base, plan: planned, noTakes: true }), [])
+  ok(JSON.stringify(aPlanned) === JSON.stringify(a0), 'wishAffinity: nur eingeplante (übernommene) Gerichte ändern die Vorbelegung nicht')
+  ok((wishAffinity(buildModel({ ...base, plan: planned }), []).cuisine.it ?? 0) > 0, 'ohne noTakes zählte Einplanen (Gegenprobe)')
+  const rated = Object.fromEntries(pasta.map((x, i) => [dishKey(addDaysIso(today, -7 * (i + 1)), x.id), 'up' as const]))
+  const aRated = wishAffinity(buildModel({ ...base, plan: planned, ratings: rated, noTakes: true }), [])
+  ok((aRated.cuisine.it ?? 0) > 0 && (aRated.kind.pasta ?? 0) > 0, `wishAffinity: 👍 hebt Küche/Art trotz noTakes (it ${(aRated.cuisine.it ?? 0).toFixed(2)})`)
 
   // Rotation
   const usId = RECIPES.find((x) => x.cuisine === 'us' && !x.breakfast && !x.basic)!.id

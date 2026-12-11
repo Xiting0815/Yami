@@ -3,7 +3,7 @@ import { RECIPE_BY_ID } from '../data/recipes'
 import { prepDayText } from '../breakfast'
 import { shortDate, weekdayName } from '../store'
 import { formatTime } from '../filter'
-import { BF_WISH_KEYS, BF_WISH_LABEL, type BfSuggestInput, type BfSuggestion, type BfWish, type BfWishKey, suggestBreakfast, swapBreakfast } from '../breakfastSuggest'
+import { BF_WISH_KEYS, BF_WISH_LABEL, type BfSuggestInput, type BfSuggestion, type BfWish, type BfWishKey, addWorkBreakfast, canAddWork, suggestBreakfast, swapBreakfast } from '../breakfastSuggest'
 import { RecipeImage } from './RecipeImage'
 import { Icon } from './Icon'
 
@@ -17,7 +17,7 @@ interface Props {
   onClose: () => void
   /** `initial` mitgeben: gelernt wird nur, was an der Vorbelegung geändert wurde */
   onApply: (s: BfSuggestion, wish: BfWish, initial: BfWish) => void
-  /** 🔄: das getauschte Frühstück war nicht gewünscht (Lernsignal); `day` = Wochenendtag bzw. heute */
+  /** 🔄: das getauschte Frühstück war nicht gewünscht (Lernsignal); `day` = Wochenendtag bzw. Wochenbeginn (Samstag) */
   onSwap: (day: string, recipeId: string) => void
 }
 
@@ -53,10 +53,11 @@ export function BreakfastWishSheet({ base, coveredText, initial, onClose, onAppl
     const set = tried.current.get(slot) ?? new Set<string>()
     set.add(cur.recipeId)
     tried.current.set(slot, set)
-    onSwap(slot === 'work' ? base.today : slot, cur.recipeId)
+    onSwap(slot === 'work' ? base.days[0] : slot, cur.recipeId)
     setSug(swapBreakfast(input(), sug, slot, index, set))
   }
   const total = sug ? sug.work.length + sug.weekend.length : 0
+  const addable = !!sug && canAddWork(input(), sug)
 
   const row = (key: string, id: string, reason: string, day: string | undefined, label: string, onSwapClick: () => void, onDrop: () => void) => {
     const r = RECIPE_BY_ID[id]
@@ -106,7 +107,7 @@ export function BreakfastWishSheet({ base, coveredText, initial, onClose, onAppl
               <p key={n} className="ww-note">{n}</p>
             ))}
             {total === 0 && <p className="muted">Nichts übrig. Zurück zu den Wünschen oder schließen.</p>}
-            {sug.work.length > 0 && (
+            {(sug.work.length > 0 || addable) && (
               <>
                 <h3>{coveredText} vorbereiten ({prepDayText(base.prepDay, base.today)})</h3>
                 <ul className="ww-list">
@@ -114,6 +115,11 @@ export function BreakfastWishSheet({ base, coveredText, initial, onClose, onAppl
                     row(`w${w.recipeId}`, w.recipeId, w.reason, undefined, RECIPE_BY_ID[w.recipeId]?.title ?? 'Frühstück', () => swap('work', i), () => setSug({ ...sug, work: sug.work.filter((_, j) => j !== i) })),
                   )}
                 </ul>
+                {addable && (
+                  <button className="btn ghost wide" onClick={() => setSug(addWorkBreakfast(input(), sug, tried.current.get('work')))}>
+                    ＋ Zweites Frühstück
+                  </button>
+                )}
               </>
             )}
             {sug.weekend.length > 0 && (

@@ -33,18 +33,17 @@ export function breakfastActions({ state, setState, cal, ui, flash, snapshot }: 
     }
     const snap = snapshot()
     const { on, off } = bfWishDelta(initial, wish)
-    // gezählt wird im Updater (aktueller Stand); React rechnet ihn hier sofort aus
-    let done = pre
     setState((cur) => {
+      // gegen den aktuellen Stand: parallel Belegtes (Familie, zweites Fenster) bleibt
       const r = applyBfSuggestion(cur, sug, o)
-      done = r
       if (!r.work.length && !r.weekend.length) return cur
       const bfWishLog = on.length || off.length ? [...cur.bfWishLog.filter((e) => e.week !== weekKey), { week: weekKey, on, off }].slice(-WISH_LOG_MAX) : cur.bfWishLog
       return { ...r.state, bfWishLog }
     })
+    // Text aus dem Stand beim Tippen (`pre`); der Updater läuft erst beim nächsten Rendern
     const parts = [
-      done.work.length ? `${done.work.length} zum Vorbereiten` : '',
-      done.weekend.length ? done.weekend.map((d) => weekdayName(d, true)).join(' + ') : '',
+      pre.work.length ? `${pre.work.length} zum Vorbereiten` : '',
+      pre.weekend.length ? pre.weekend.map((d) => weekdayName(d, true)).join(' + ') : '',
     ].filter(Boolean)
     flash(`Frühstück geplant: ${parts.join(', ')} ✓`, snap)
   }

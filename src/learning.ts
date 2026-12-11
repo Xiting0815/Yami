@@ -26,6 +26,8 @@
  * Wochenvorschlag („Worauf habt ihr Lust?“): Tausch eines Vorschlags −0,3 aufs Gericht (schwächer als Wegwischen) ·
  *   geänderte Chips (zugeschaltet +, abgewählt −) fließen nur in `wishAffinity` (Vorbelegung der Chips).
  * Frühstück vorschlagen: Tausch −0,3 aufs Frühstück (`bfSwaps`) · geänderte Chips nur in `bfWishAffinity`.
+ * Vorbelegung der Chips (beide Vorschläge) aus einem Modell ohne bloßes Einplanen/Wählen (`noTakes`): sonst lernte die
+ *   App aus ihren eigenen übernommenen Vorschlägen und bestätigte die Vorbelegung selbst.
  * Bewertung und Portions-Rückmeldung gehören zum GERICHT: Schlüssel `Tag:Rezept-Id` (ältere Stände nur `Tag` → beim Laden
  *   dem dort geplanten Gericht zugeordnet, siehe `rekeyDish`). So ordnen Tauschen und Familien-Abgleich nichts falsch zu.
  *
@@ -310,6 +312,12 @@ export interface TasteInput {
   swaps?: { day: string; id: string }[]
   /** Frühstück vorschlagen: getauschte Vorschläge (−0,3 aufs Frühstück; nur das eigene Profil) */
   bfSwaps?: { day: string; id: string }[]
+  /**
+   * Modell für die Vorbelegung der Wunsch-Chips (`wishAffinity`, `bfWishAffinity`): ohne bloßes Einplanen/Wählen
+   * (Abendessen „geplant“, Frühstücks-Picks, vorbereitet, eingeplantes Wochenend-Frühstück). Was ein übernommener
+   * Vorschlag einträgt, folgt aus den Chips – zählte es mit, bestätigte sich die Vorbelegung jede Woche selbst.
+   */
+  noTakes?: boolean
 }
 
 /** Ruheabstand-Signale (nur Abendessen): weggewischt verlängert, 🔁/👍 verkürzt; Kochen allein ändert nichts (sonst Dauerschleife) */
@@ -356,7 +364,7 @@ export function buildModel(inp: TasteInput): TasteModel {
   // Abendessen: geplant, gekocht / nicht gekocht
   for (const [day, e] of Object.entries(inp.plan)) {
     if (!e) continue
-    add(e.recipeId, day, W.take, day)
+    if (!inp.noTakes) add(e.recipeId, day, W.take, day)
     if (e.status === 'cooked') add(e.recipeId, day, W.cooked, day)
     if (e.status === 'skipped') {
       add(e.recipeId, day, W.skipped, day)
@@ -383,7 +391,7 @@ export function buildModel(inp: TasteInput): TasteModel {
   // Frühstück vorschlagen: Tausch ebenso (ohne Tag fürs Zeit-Muster – das gibt es nur bei Abendessen)
   for (const x of inp.bfSwaps ?? []) add(x.id, x.day, W.swap)
   // Frühstück: pro Woche gewählt (nicht 5× pro Tag zählen)
-  for (const [week, ids] of Object.entries(inp.breakfastPicks)) for (const id of ids ?? []) add(id, week, W.take)
+  if (!inp.noTakes) for (const [week, ids] of Object.entries(inp.breakfastPicks)) for (const id of ids ?? []) add(id, week, W.take)
   // Selbst angelegt: ein eigenes Rezept zeigt, was man gern isst
   for (const c of inp.customRecipes ?? []) add(c.id, c.created, W.take)
   // Weggewischt (dazu: Ruheabstand verlängern, letztes Wegwischen merken)
@@ -401,9 +409,13 @@ export function buildModel(inp: TasteInput): TasteModel {
   // BBQ, Tapas-Abend, Salate, Wochenend-Frühstück: eingeplant (auch ohne Machen) zeigt Lust darauf; „nicht gemacht“ leicht abwerten
   const PLANNED: (BasicKind | undefined)[] = ['bbq', 'tapas', 'salat', 'fruehstueck']
   for (const [day, list] of Object.entries(inp.bakePlan ?? {}))
-    for (const e of list ?? []) if (PLANNED.includes(RECIPE_BY_ID[e.recipeId]?.kind)) add(e.recipeId, day, e.status === 'skipped' ? W.skipped : W.take)
-  // Frühstück: vorbereitet, bewertet, satt gemacht?
-  for (const p of inp.bfPrepped ?? []) add(p.recipeId, p.date, W.cooked)
+    for (const e of list ?? []) {
+      if (!PLANNED.includes(RECIPE_BY_ID[e.recipeId]?.kind)) continue
+      if (e.status === 'skipped') add(e.recipeId, day, W.skipped)
+      else if (!inp.noTakes) add(e.recipeId, day, W.take)
+    }
+  // Frühstück: vorbereitet (folgt den Picks – nicht für die Chip-Vorbelegung), bewertet, satt gemacht?
+  if (!inp.noTakes) for (const p of inp.bfPrepped ?? []) add(p.recipeId, p.date, W.cooked)
   for (const [key, v] of Object.entries(inp.bfRatings ?? {})) add(key.slice(11), key.slice(0, 10), W[v])
   for (const [key, v] of Object.entries(inp.bfSatiety ?? {})) if (v in W_SATIETY) add(key.slice(11), key.slice(0, 10), W_SATIETY[v])
   // Weggeworfen: Gerichte derselben Woche, die die Zutat brauchen, leicht abwerten
@@ -448,7 +460,8 @@ const CHIP_HALF_LIFE_WEEKS = 8.5
  * Vorbelegung der Wunsch-Chips: Vorliebe je Küche und Art (Skala etwa −3…+3; `defaultWish` wählt Küchen ab 1 und
  * Arten ab 1,5 vor). Aus den gelernten Mustern (Küche, Hauptzutat, Gerichtart), abzüglich des Durchschnitts aller
  * Küchen bzw. Arten (alles Gewählte zählt +1, sonst läge „Fleisch“ immer vorn), plus früher geänderte Chips
- * (zugeschaltet +, abgewählt −; abklingend, die neueste Woche zählt voll).
+ * (zugeschaltet +, abgewählt −; abklingend, die neueste Woche zählt voll). `m` aus `buildModel({ …, noTakes: true })`:
+ * bloßes Einplanen (auch aus einem übernommenen Vorschlag) zählt nicht, nur gekocht, bewertet, weggewischt, getauscht.
  */
 export function wishAffinity(m: TasteModel, log: AppState['wishLog']): { cuisine: Partial<Record<Cuisine, number>>; kind: Partial<Record<WishKind, number>> } {
   const clamp = (x: number) => Math.max(-3, Math.min(3, x))
@@ -487,8 +500,8 @@ export function wishAffinity(m: TasteModel, log: AppState['wishLog']): { cuisine
 
 /**
  * Vorbelegung der Frühstücks-Chips („Frühstück vorschlagen“): Vorliebe je Chip (Skala etwa −3…+3, `defaultBfWish`
- * wählt ab 1 vor). Aus den gelernten Signalen der Frühstücke (Mo–Fr und Sa/So: gewählt, vorbereitet/gemacht, bewertet,
- * satt gemacht, getauscht), zusammengefasst je Chip über alle Frühstücke mit diesem Merkmal (`bfWishKeysOf`),
+ * wählt ab 1 vor). Aus den gelernten Signalen der Frühstücke (`m` aus `buildModel({ …, noTakes: true })`: bewertet,
+ * satt gemacht, getauscht, gemacht/nicht gemacht – nicht gewählt oder vorbereitet), zusammengefasst je Chip über alle Frühstücke mit diesem Merkmal (`bfWishKeysOf`),
  * abzüglich des Durchschnitts aller Chips, plus früher geänderte Chips (zugeschaltet +, abgewählt −; abklingend wie
  * bei `wishAffinity`). Unverändert übernommene Vorbelegung steht gar nicht im Verlauf.
  */

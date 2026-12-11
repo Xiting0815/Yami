@@ -9,7 +9,7 @@ import { wefrOn } from '../src/weekendBreakfast'
 import { sanitizeBfWishLog } from '../src/syncLocal'
 import { docOf, extract, personFrom } from '../src/sync'
 import {
-  applyBfSuggestion, bfBlockedIds, bfOpenSlots, bfWishDelta, bfWishKeysOf, defaultBfWish, learnedPrepCount, suggestBreakfast, swapBreakfast,
+  addWorkBreakfast, applyBfSuggestion, bfBlockedIds, canAddWork, bfOpenSlots, bfWishDelta, bfWishKeysOf, defaultBfWish, learnedPrepCount, suggestBreakfast, swapBreakfast,
   type BfSuggestInput, type BfSuggestion, type BfWish, type BfWishKey,
 } from '../src/breakfastSuggest'
 import type { Recipe, WeekPlan } from '../src/types'
@@ -60,21 +60,37 @@ const ids = (s: BfSuggestion) => [...s.work.map((w) => w.recipeId), ...s.weekend
   ok(JSON.stringify(suggestBreakfast(input())) === JSON.stringify(s), 'deterministisch')
   const one = suggestBreakfast(input([], { prepCount: 1 }))
   ok(one.work.length === 1, 'prepCount 1 → ein Arbeitsfrühstück')
+  // „＋ Zweites Frühstück“: gelernte 1 bleibt in der Vorschau änderbar
+  const in1 = input([], { prepCount: 1 })
+  ok(canAddWork(in1, one), '＋ Zweites Frühstück angeboten (prepCount 1, genug Arbeitstage)')
+  const two = addWorkBreakfast(in1, one)
+  ok(two.work.length === 2 && two.work[0].recipeId === one.work[0].recipeId && two.work[1].recipeId !== one.work[0].recipeId, 'zweites kommt dazu, erstes bleibt')
+  ok(taste(two.work[0].recipeId) !== taste(two.work[1].recipeId), 'zweites zur Abwechslung im anderen Geschmack')
+  ok(!canAddWork(in1, two), 'mit zwei kein ＋ mehr')
+  ok(!canAddWork(input(), suggestBreakfast(input())), 'prepCount 2: kein ＋')
+  ok(!canAddWork({ ...in1, today: days[6] }, one), 'nur noch ein Arbeitstag: kein ＋')
 }
 
-// ───── Chips filtern ─────
+// ───── Chips: Geschmack/Temperatur filtern, Extras mindestens einmal ─────
 {
   const s = suggestBreakfast(input(['herzhaft', 'ei']))
-  ok(s.work.length === 2 && s.work.every((w) => has(w.recipeId, 'herzhaft') && has(w.recipeId, 'ei')), `Herzhaft + Mit Ei: Arbeit passt (${s.work.map((w) => w.recipeId).join(', ')})`)
-  ok(s.weekend.every((w) => has(w.recipeId, 'herzhaft') && has(w.recipeId, 'ei')), 'Herzhaft + Mit Ei: Sa/So passt (gleicher Geschmack erlaubt, weil gewünscht)')
+  ok(s.work.length === 2 && s.work.every((w) => has(w.recipeId, 'herzhaft')), `Herzhaft filtert jedes Arbeitsfrühstück (${s.work.map((w) => w.recipeId).join(', ')})`)
+  ok(s.work.some((w) => has(w.recipeId, 'ei')), 'Mit Ei: mindestens ein Arbeitsfrühstück mit Ei')
+  ok(s.weekend.every((w) => has(w.recipeId, 'herzhaft')) && s.weekend.some((w) => has(w.recipeId, 'ei')), 'Sa/So: herzhaft, mindestens einmal mit Ei')
   ok(s.notes.length === 0, 'genug passende → kein Hinweis')
+  const egg = suggestBreakfast(input(['ei']))
+  ok(egg.work.some((w) => has(w.recipeId, 'ei')) && egg.weekend.some((w) => has(w.recipeId, 'ei')), `nur „Mit Ei“: Arbeit und Wochenende je mindestens einmal (${ids(egg).join(', ')})`)
+  ok(taste(egg.work[0].recipeId) !== taste(egg.work[1].recipeId), 'nur „Mit Ei“: Arbeit trotzdem einmal süß, einmal herzhaft')
+  ok(RECIPE_BY_ID[egg.weekend[0].recipeId].wefr !== RECIPE_BY_ID[egg.weekend[1].recipeId].wefr, 'nur „Mit Ei“: Sa/So nicht beide gleich')
   const w = suggestBreakfast(input(['warm', 'schnell']))
-  ok(w.work.every((x) => has(x.recipeId, 'warm') && has(x.recipeId, 'schnell')), 'Warm + 5 Min.: nur passende Arbeitsfrühstücke')
+  ok(w.work.every((x) => has(x.recipeId, 'warm')) && w.work.some((x) => has(x.recipeId, 'schnell')), `Warm filtert, 5 Min. mindestens einmal (${w.work.map((x) => x.recipeId).join(', ')})`)
   ok(w.weekend.length === 2 && w.notes.length === 0, 'Warm/5 Min. gelten nicht für Sa/So (kein Hinweis)')
   const both = suggestBreakfast(input(['suess', 'herzhaft']))
   ok(taste(both.work[0].recipeId) !== taste(both.work[1].recipeId), 'Süß + Herzhaft: beide Geschmäcker abgedeckt')
   const ofen = suggestBreakfast(input(['ofen']))
-  ok(ofen.work.every((x) => has(x.recipeId, 'ofen')) && ofen.weekend.every((x) => has(x.recipeId, 'ofen')) || ofen.notes.length > 0, 'Aus dem Ofen: passend oder mit Hinweis')
+  ok((ofen.work.some((x) => has(x.recipeId, 'ofen')) && ofen.weekend.some((x) => has(x.recipeId, 'ofen'))) || ofen.notes.length > 0, 'Aus dem Ofen: mindestens einmal oder mit Hinweis')
+  const one = suggestBreakfast(input(['ei', 'schnell'], { prepCount: 1 }))
+  ok(one.work.length === 1 && (keysOf(one.work[0].recipeId).filter((k) => k === 'ei' || k === 'schnell').length === 2 || one.notes.length > 0), 'ein Platz, zwei Extras: beide oder Hinweis')
 }
 
 // ───── Lockerung mit Hinweis ─────
@@ -195,12 +211,17 @@ const ids = (s: BfSuggestion) => [...s.work.map((w) => w.recipeId), ...s.weekend
   ok((a1.ei ?? 0) > (a0.ei ?? 0) && (a1.suess ?? 0) < (a0.suess ?? 0), `Chips verschieben die Affinität (ei ${(a0.ei ?? 0).toFixed(2)} → ${(a1.ei ?? 0).toFixed(2)})`)
   ok(defaultBfWish({ affinity: a1 }).keys.includes('ei') && !defaultBfWish({ affinity: a0 }).keys.length, 'Vorbelegung: „Mit Ei“ nach dreimal zugeschaltet, ohne Daten nichts')
   ok(defaultBfWish({ affinity: { suess: 2, herzhaft: 1.5, ei: 1.2 } }).keys.join() === 'suess,herzhaft', 'Vorbelegung: höchstens 2, die stärksten')
-  // Gewähltes/Bewertetes prägt die Chip-Affinität
+  // Bewertung prägt die Chip-Affinität; bloßes Wählen/Vorbereiten/Einplanen nicht (Modell mit `noTakes`)
   const picks = Object.fromEntries([1, 2, 3, 4].map((i) => [addDaysIso(SA, -7 * i), ['shakshuka-glas', 'savory-oats']]))
+  const preps = [1, 2, 3, 4].map((i) => ({ date: addDaysIso(SA, -7 * i + 1), recipeId: 'shakshuka-glas' }))
+  const wePlan = Object.fromEntries([1, 2, 3].map((i) => [addDaysIso(SA, -7 * i), [{ recipeId: 'wefr-shakshuka', amount: 1 }]]))
   const ratings = Object.fromEntries([1, 2, 3, 4].map((i) => [`${addDaysIso(SA, -7 * i + 1)}:shakshuka-glas`, 'up' as const]))
-  const liked = buildModel({ ...base, breakfastPicks: picks, bfRatings: ratings })
+  const liked = buildModel({ ...base, breakfastPicks: picks, bfRatings: ratings, noTakes: true })
   const al = bfWishAffinity(liked, [])
-  ok((al.herzhaft ?? 0) > (al.suess ?? 0) && (al.ei ?? 0) > 0, `herzhafte Eier-Frühstücke gewählt → Herzhaft/Mit Ei vorn (h ${(al.herzhaft ?? 0).toFixed(2)}, ei ${(al.ei ?? 0).toFixed(2)})`)
+  ok((al.herzhaft ?? 0) > (al.suess ?? 0) && (al.ei ?? 0) > 0, `herzhafte Eier-Frühstücke gut bewertet → Herzhaft/Mit Ei vorn (h ${(al.herzhaft ?? 0).toFixed(2)}, ei ${(al.ei ?? 0).toFixed(2)})`)
+  const plain = buildModel({ ...base, breakfastPicks: picks, bfPrepped: preps, bakePlan: wePlan, noTakes: true })
+  ok(JSON.stringify(bfWishAffinity(plain, [])) === JSON.stringify(bfWishAffinity(m, [])), 'dieselben Picks/Preps/Sa-So ohne Bewertung → Chip-Affinität unverändert (übernommene Vorschläge bestätigen sich nicht selbst)')
+  ok(preference(buildModel({ ...base, breakfastPicks: picks }), RECIPE_BY_ID['shakshuka-glas']).score > preference(m, RECIPE_BY_ID['shakshuka-glas']).score, 'fürs Ranking zählt Wählen weiter (ohne `noTakes`)')
   // Tausch = leichtes Minus aufs Frühstück
   const r = RECIPE_BY_ID['oats-beeren']
   const neutral = preference(m, r).score
