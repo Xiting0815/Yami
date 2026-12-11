@@ -157,6 +157,11 @@ export interface PrepItem {
   ingredients: Ingredient[]
 }
 
+/** Ofen = Combair oder CombiSteamer mit Backen (nicht nur Dämpfen); klassische Schritte: Wort „Ofen“ */
+export const usesOven = (r: Recipe): boolean =>
+  r.deviceSteps?.some((s) => s.settings?.some((x) => x.device === 'combair' || (x.device === 'steamer' && x.mode !== 'Dämpfen' && x.mode !== 'Regenerieren'))) ??
+  (r.classicSteps ?? r.steps).some((s) => /Ofen/.test(s))
+
 /** Prep-Liste: je Rezept Portionen, Zutaten (hochgerechnet) und Schritte – Ofengerichte zuerst */
 export function prepPlan(assignment: BreakfastAssignment): PrepItem[] {
   const byRecipe = new Map<string, string[]>()
@@ -172,10 +177,6 @@ export function prepPlan(assignment: BreakfastAssignment): PrepItem[] {
       ingredients: recipe.ingredients.map((i) => ({ ...i, amount: i.amount == null ? null : i.amount * portions })),
     }
   })
-  // Ofen = Combair oder CombiSteamer mit Backen (nicht nur Dämpfen); klassische Schritte: Wort „Ofen“
-  const usesOven = (r: Recipe) =>
-    r.deviceSteps?.some((s) => s.settings?.some((x) => x.device === 'combair' || (x.device === 'steamer' && x.mode !== 'Dämpfen' && x.mode !== 'Regenerieren'))) ??
-    (r.classicSteps ?? r.steps).some((s) => /Ofen/.test(s))
   return items.sort((a, b) => Number(usesOven(b.recipe)) - Number(usesOven(a.recipe)))
 }
 

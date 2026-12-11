@@ -74,8 +74,9 @@ export function usePlanning(state: AppState, { today, days, weekKey }: Calendar,
         bfSatiety: state.bfSatiety,
         moves: state.moves,
         swaps: state.swaps,
+        bfSwaps: state.bfSwaps,
       }),
-    [state.plan, state.breakfast, state.breakfastPicks, state.rejects, state.ratings, state.wasted, today, state.tasteSince, state.customRecipes, state.baked, state.snacks, state.bakeRatings, state.bakePlan, state.bfPreps, state.bfRatings, state.bfSatiety, state.moves, state.swaps],
+    [state.plan, state.breakfast, state.breakfastPicks, state.rejects, state.ratings, state.wasted, today, state.tasteSince, state.customRecipes, state.baked, state.snacks, state.bakeRatings, state.bakePlan, state.bfPreps, state.bfRatings, state.bfSatiety, state.moves, state.swaps, state.bfSwaps],
   )
   // Küchen-Rotation: lange nicht geplante Küchen bekommen einen kleinen Bonus im Stapel
   const rotation = useMemo(() => cuisineRotation(state.plan, today), [state.plan, today])

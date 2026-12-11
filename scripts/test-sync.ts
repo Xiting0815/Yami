@@ -603,5 +603,22 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
   ok(wife.wishLog.length === 0 && wife.swaps.length === 0 && wife.sync!.household.Marc?.wishLog.length === 1, 'Wochenvorschlag: bei Lisa nur unter Marc im Haushalt, nicht als eigene')
 }
 
+// ───── Frühstück vorschlagen: Wünsche und Tausch → Personen-Dokument, nie `kitchen` ─────
+{
+  const h = new FakeHa()
+  let phone = dev('Marc', { onboarding: 'done', bfWishLog: [{ week: '2026-11-14', on: ['ei'], off: ['suess'] }], bfSwaps: [{ day: '2026-11-15', id: 'oats-beeren' }] })
+  phone = await sync(h, phone)
+  const doc = h.items.find((i) => i.summary === PREFIX + 'person:Marc')
+  const kitchen = h.items.filter((i) => i.summary.startsWith(PREFIX + 'kitchen'))
+  ok(!!doc && doc.description.includes('bwish:2026-11-14') && doc.description.includes('bswap:2026-11-15|oats-beeren'), 'Frühstück vorschlagen: Wunsch/Tausch im Personen-Dokument')
+  ok(kitchen.every((i) => !i.description.includes('bwish:') && !i.description.includes('bswap:')), 'Frühstück vorschlagen: nichts davon im Haushalts-Dokument kitchen')
+  let mac = dev('Marc', { onboarding: 'done' })
+  mac = await sync(h, mac)
+  ok(mac.bfWishLog.length === 1 && mac.bfWishLog[0].on.join() === 'ei' && mac.bfWishLog[0].off.join() === 'suess' && mac.bfSwaps.length === 1, 'Frühstück vorschlagen: zweites Gerät derselben Person übernimmt Wünsche & Tausch')
+  let wife = dev('Lisa', { onboarding: 'done' })
+  wife = await sync(h, wife)
+  ok(wife.bfWishLog.length === 0 && wife.bfSwaps.length === 0 && wife.sync!.household.Marc?.bfWishLog.length === 1, 'Frühstück vorschlagen: bei Lisa nur unter Marc im Haushalt, nicht als eigene')
+}
+
 console.log(fails ? `\n${fails} Test(s) fehlgeschlagen` : '\nAlle Tests OK')
 if (fails) process.exit(1)

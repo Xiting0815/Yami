@@ -9,7 +9,7 @@ import {
 } from './types'
 import { STORES, WASTED_MAX, addDaysIso, toBase, uid, type BoughtMap, type PantryLot, type PriceOverrides, type StorePrefs, type WastedItem } from './kitchen'
 import type { MoveEvent, PortionFeedback, Rating, RejectEvent } from './learning'
-import { type SwapEntry, type SyncLocal, type WishEntry, sanitizeSwaps, sanitizeSync, sanitizeWishLog } from './syncLocal'
+import { type BfWishEntry, type SwapEntry, type SyncLocal, type WishEntry, sanitizeBfWishLog, sanitizeSwaps, sanitizeSync, sanitizeWishLog } from './syncLocal'
 import { type BakeHint, sanitizeBakeHints, sanitizeBakePlan } from './bakePlan'
 import { type Appearance, isAppearance } from './theme'
 import { type BfPrep, sanitizePreps } from './breakfastPrep'
@@ -194,6 +194,10 @@ export interface AppState {
   wishLog: WishEntry[]
   /** Wochenvorschlag: getauschte Vorschläge (höchstens 60; eigenes Profil, Personen-Dokument `swap:<Tag>|<Id>`) */
   swaps: SwapEntry[]
+  /** Frühstück vorschlagen: gegenüber der Vorbelegung geänderte Chips je Woche (höchstens 26; Personen-Dokument `bwish:<Woche>`) */
+  bfWishLog: BfWishEntry[]
+  /** Frühstück vorschlagen: getauschte Vorschläge (höchstens 60; Personen-Dokument `bswap:<Tag>|<Id>`) */
+  bfSwaps: SwapEntry[]
   /** gelernte Vorlieben gelten erst ab diesem Datum (nach „Zurücksetzen“) */
   tasteSince?: string
   /** Start-Checkliste: fehlt = läuft noch, 'done' = erledigt, 'dismissed' = ausgeblendet */
@@ -404,6 +408,8 @@ const INITIAL: AppState = {
   moves: [],
   wishLog: [],
   swaps: [],
+  bfWishLog: [],
+  bfSwaps: [],
   wasted: [],
   reviewDismissed: [],
   customRecipes: [],
@@ -728,6 +734,8 @@ export function sanitize(parsed: unknown): AppState {
     .slice(-100)
   state.wishLog = sanitizeWishLog(state.wishLog)
   state.swaps = sanitizeSwaps(state.swaps)
+  state.bfWishLog = sanitizeBfWishLog(state.bfWishLog)
+  state.bfSwaps = sanitizeSwaps(state.bfSwaps)
   state.bought = Object.fromEntries(
     Object.entries(state.bought)
       .filter(([, m]) => m && typeof m === 'object' && !Array.isArray(m))

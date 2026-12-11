@@ -4,6 +4,7 @@
  */
 import type { PortionFeedback, Rating, RejectEvent } from './learning'
 import type { WeekWish } from './weekSuggest'
+import type { BfWishKey } from './breakfastSuggest'
 import { sanitizeAvoid } from './avoid'
 
 /** Metadaten eines geteilten Eintrags: Zeitpunkt der letzten Änderung, wer, (Plan) wer das Gericht ausgesucht hat */
@@ -37,6 +38,10 @@ export interface PersonSignals {
   wishLog: WishEntry[]
   /** Wochenvorschlag: getauschte Vorschläge (Tag + Gericht) */
   swaps: SwapEntry[]
+  /** Frühstück vorschlagen: gegenüber der Vorbelegung geänderte Chips je Woche (Schlüssel = Samstag der Woche) */
+  bfWishLog: BfWishEntry[]
+  /** Frühstück vorschlagen: getauschte Vorschläge (Tag + Rezept) */
+  bfSwaps: SwapEntry[]
   /** „Esse ich nicht“: Zutaten, die diese Person nicht isst (beim Planen gilt die Vereinigung) */
   avoid: string[]
   /** „Esse ich nicht“-Frage schon beantwortet (nur für die eigenen Geräte der Person) */
@@ -56,6 +61,27 @@ export interface SwapEntry {
 }
 export const WISH_LOG_MAX = 26
 export const SWAPS_MAX = 60
+/** Frühstück vorschlagen: geänderte Chips einer Woche (`on` zugeschaltet, `off` abgewählt) */
+export interface BfWishEntry {
+  week: string
+  on: BfWishKey[]
+  off: BfWishKey[]
+}
+const BF_WISH_IDS = ['suess', 'herzhaft', 'warm', 'kalt', 'ei', 'ofen', 'schnell']
+const bfKeys = (x: unknown): BfWishKey[] => [...new Set((Array.isArray(x) ? x : []).filter((k): k is BfWishKey => BF_WISH_IDS.includes(k as string)))]
+
+/** Frühstücks-Wunsch-Verlauf prüfen: kaputte Einträge/Werte fallen weg, je Woche nur der letzte, ohne leere, höchstens 26 */
+export function sanitizeBfWishLog(x: unknown): BfWishEntry[] {
+  if (!Array.isArray(x)) return []
+  const byWeek = new Map<string, BfWishEntry>()
+  for (const e of x) {
+    if (!obj(e) || typeof e.week !== 'string' || !ISO.test(e.week)) continue
+    const on = bfKeys(e.on)
+    const off = bfKeys(e.off).filter((k) => !on.includes(k))
+    if (on.length || off.length) byWeek.set(e.week, { week: e.week, on, off })
+  }
+  return [...byWeek.values()].sort((a, b) => a.week.localeCompare(b.week)).slice(-WISH_LOG_MAX)
+}
 const WISH_CUISINE_IDS = ['de', 'it', 'as', 'gr', 'us', 'es']
 const WISH_KIND_IDS = ['fleisch', 'fisch', 'suppe', 'pasta', 'auflauf', 'veggie']
 
@@ -145,7 +171,7 @@ export function sanitizePerson(x: unknown): PersonSignals {
   if (obj(p.bfRatings)) for (const [k, v] of Object.entries(p.bfRatings)) if (/^\d{4}-\d{2}-\d{2}:.+/.test(k) && isRating(v)) bfRatings[k] = v
   const bfSatiety: Record<string, PortionFeedback> = {}
   if (obj(p.bfSatiety)) for (const [k, v] of Object.entries(p.bfSatiety)) if (/^\d{4}-\d{2}-\d{2}:.+/.test(k) && (v === -1 || v === 0 || v === 1)) bfSatiety[k] = v
-  return { ratings, rejects, portionFeedback, bakeRatings, baked, bfRatings, bfSatiety, wishLog: sanitizeWishLog(p.wishLog), swaps: sanitizeSwaps(p.swaps), avoid: sanitizeAvoid(p.avoid), avoidAsked: sanitizeAvoid(p.avoidAsked) }
+  return { ratings, rejects, portionFeedback, bakeRatings, baked, bfRatings, bfSatiety, wishLog: sanitizeWishLog(p.wishLog), swaps: sanitizeSwaps(p.swaps), bfWishLog: sanitizeBfWishLog(p.bfWishLog), bfSwaps: sanitizeSwaps(p.bfSwaps), avoid: sanitizeAvoid(p.avoid), avoidAsked: sanitizeAvoid(p.avoidAsked) }
 }
 
 /** gespeicherten Sync-Zustand prüfen (kaputte Teile fallen weg, nie Absturz) */

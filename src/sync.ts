@@ -26,6 +26,7 @@
  *   Verschiebungen, weil etwas fehlt, shift:<Id> – so verschiebt kein anderes Gerät dasselbe Gericht noch einmal).
  * PRO PERSON veröffentlicht (person:<Name>): ratings, rejects, portionFeedback, bakeRatings, baked, bfRatings, bfSatiety,
  *   wishLog (Wochenvorschlag-Wünsche, wish:<Woche>), swaps (getauschte Vorschläge, swap:<Tag>|<Id>),
+ *   bfWishLog (Frühstück-vorschlagen-Wünsche, bwish:<Woche>), bfSwaps (getauschte Frühstücks-Vorschläge, bswap:<Tag>|<Id>),
  *   avoid („Esse ich nicht“, avoid:<Zutat> – beim Planen gilt die Vereinigung aller Personen, siehe householdAvoid),
  *   avoidAsked (Lern-Frage „auf ‚Esse ich nicht‘ setzen?“ beantwortet, avoidno:<Zutat>)
  *   (Frühstück: Bewertung/Sättigung nach dem Vorbereiten – zählt nur fürs eigene Profil, nie als Haushalts-Abendessen).
@@ -144,7 +145,7 @@ const split2 = (s: string): [string, string] => {
   const i = s.indexOf('|')
   return [s.slice(0, i), s.slice(i + 1)]
 }
-const PERSON_KINDS = new Set(['rating', 'reject', 'pf', 'bake', 'baked', 'bfr', 'bfs', 'wish', 'swap', 'avoid', 'avoidno'])
+const PERSON_KINDS = new Set(['rating', 'reject', 'pf', 'bake', 'baked', 'bfr', 'bfs', 'wish', 'swap', 'bwish', 'bswap', 'avoid', 'avoidno'])
 const DOC_OF: Record<string, string> = {
   plan: 'kitchen', bplan: 'kitchen', lot: 'kitchen', bought: 'kitchen', check: 'kitchen', cust: 'kitchen', waste: 'kitchen',
   trip: 'kitchen', ans: 'kitchen', hamt: 'kitchen', rm: 'kitchen', shift: 'kitchen',
@@ -193,6 +194,8 @@ export function extract(s: AppState): Record<string, unknown> {
   for (const [k, v] of Object.entries(s.bfSatiety ?? {})) o[`bfs:${k}`] = v
   for (const w of s.wishLog ?? []) o[`wish:${w.week}`] = w.off ? { ...w.wish, off: w.off } : w.wish
   for (const x of s.swaps ?? []) o[`swap:${x.day}|${x.id}`] = 1
+  for (const w of s.bfWishLog ?? []) o[`bwish:${w.week}`] = { on: w.on, off: w.off }
+  for (const x of s.bfSwaps ?? []) o[`bswap:${x.day}|${x.id}`] = 1
   for (const t of s.avoid ?? []) o[`avoid:${t}`] = 1
   for (const t of s.avoidAsked ?? []) o[`avoidno:${t}`] = 1
   return o
@@ -304,6 +307,8 @@ export function rebuild(s: AppState, live: Record<string, unknown>, kinds: Set<s
   if (kinds.has('bfs')) next.bfSatiety = p.bfSatiety
   if (kinds.has('wish')) next.wishLog = p.wishLog
   if (kinds.has('swap')) next.swaps = p.swaps
+  if (kinds.has('bwish')) next.bfWishLog = p.bfWishLog
+  if (kinds.has('bswap')) next.bfSwaps = p.bfSwaps
   if (kinds.has('avoid')) next.avoid = p.avoid
   if (kinds.has('avoidno')) next.avoidAsked = p.avoidAsked
   return next
@@ -311,10 +316,10 @@ export function rebuild(s: AppState, live: Record<string, unknown>, kinds: Set<s
 
 /** Lernsignale einer Person aus ihren Einträgen */
 export function personFrom(live: Record<string, unknown>): PersonSignals {
-  const raw: Record<string, unknown> = { ratings: {}, portionFeedback: {}, bakeRatings: {}, rejects: [], baked: [], bfRatings: {}, bfSatiety: {}, wishLog: [], swaps: [], avoid: [], avoidAsked: [] }
+  const raw: Record<string, unknown> = { ratings: {}, portionFeedback: {}, bakeRatings: {}, rejects: [], baked: [], bfRatings: {}, bfSatiety: {}, wishLog: [], swaps: [], bfWishLog: [], bfSwaps: [], avoid: [], avoidAsked: [] }
   const r = raw as {
     ratings: Record<string, unknown>; portionFeedback: Record<string, unknown>; bakeRatings: Record<string, unknown>; rejects: unknown[]; baked: unknown[]
-    bfRatings: Record<string, unknown>; bfSatiety: Record<string, unknown>; wishLog: unknown[]; swaps: unknown[]; avoid: unknown[]; avoidAsked: unknown[]
+    bfRatings: Record<string, unknown>; bfSatiety: Record<string, unknown>; wishLog: unknown[]; swaps: unknown[]; bfWishLog: unknown[]; bfSwaps: unknown[]; avoid: unknown[]; avoidAsked: unknown[]
   }
   for (const [k, v] of Object.entries(live)) {
     const kind = kindOf(k)
@@ -330,6 +335,11 @@ export function personFrom(live: Record<string, unknown>): PersonSignals {
     else if (kind === 'swap') {
       const [day, id] = split2(rest)
       r.swaps.push({ day, id })
+    }
+    else if (kind === 'bwish') r.bfWishLog.push({ week: rest, on: (v as { on?: unknown } | null)?.on, off: (v as { off?: unknown } | null)?.off })
+    else if (kind === 'bswap') {
+      const [day, id] = split2(rest)
+      r.bfSwaps.push({ day, id })
     }
     else if (kind === 'reject') {
       const [date, id] = split2(rest)
@@ -758,7 +768,7 @@ export function applyRound(cur: AppState, res: RoundResult): { state: AppState; 
       plan: n.plan, bakePlan: n.bakePlan, pantry: n.pantry, bought: n.bought, checked: n.checked, custom: n.custom, wasted: n.wasted,
       customRecipes: n.customRecipes, customIngredients: n.customIngredients, prices: n.prices, staples: n.staples, spices: n.spices,
       pantryRequests: n.pantryRequests, storePrefs: n.storePrefs, ratings: n.ratings, rejects: n.rejects, portionFeedback: n.portionFeedback, bakeRatings: n.bakeRatings, baked: n.baked,
-      bfRatings: n.bfRatings, bfSatiety: n.bfSatiety, wishLog: n.wishLog, swaps: n.swaps, avoid: n.avoid, avoidAsked: n.avoidAsked,
+      bfRatings: n.bfRatings, bfSatiety: n.bfSatiety, wishLog: n.wishLog, swaps: n.swaps, bfWishLog: n.bfWishLog, bfSwaps: n.bfSwaps, avoid: n.avoid, avoidAsked: n.avoidAsked,
       trips: n.trips, shopDay: n.shopDay, shopOrder: n.shopOrder, removals: n.removals, shifts: n.shifts,
       onboarding: cur.onboarding ?? n.onboarding,
       sync,

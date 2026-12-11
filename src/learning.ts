@@ -25,6 +25,7 @@
  *   dasselbe Gericht innerhalb von 14 Tagen MEHRMALS nach hinten schiebt, hat wohl wenig Lust darauf: ab dem 2. Mal je −0,2.
  * Wochenvorschlag („Worauf habt ihr Lust?“): Tausch eines Vorschlags −0,3 aufs Gericht (schwächer als Wegwischen) ·
  *   geänderte Chips (zugeschaltet +, abgewählt −) fließen nur in `wishAffinity` (Vorbelegung der Chips).
+ * Frühstück vorschlagen: Tausch −0,3 aufs Frühstück (`bfSwaps`) · geänderte Chips nur in `bfWishAffinity`.
  * Bewertung und Portions-Rückmeldung gehören zum GERICHT: Schlüssel `Tag:Rezept-Id` (ältere Stände nur `Tag` → beim Laden
  *   dem dort geplanten Gericht zugeordnet, siehe `rekeyDish`). So ordnen Tauschen und Familien-Abgleich nichts falsch zu.
  *
@@ -45,6 +46,7 @@ import { RECIPE_BY_ID } from './data/recipes'
 import { interchangeable } from './data/substitutes'
 import { avoidHits, avoidMatches, avoidTermOf, mainIngredientOf } from './avoid'
 import type { WishKind } from './weekSuggest'
+import { BF_WISH_KEYS, bfWishKeysOf, type BfWishKey } from './breakfastSuggest'
 import { type WastedItem, canonical, daysUntil, needsOf } from './kitchen'
 import { isWorkday, isoDate, parseIso, weekStartOf } from './store'
 import type { AppState } from './store'
@@ -306,6 +308,8 @@ export interface TasteInput {
   moves?: MoveEvent[]
   /** Wochenvorschlag: getauschte Vorschläge (−0,3 aufs Gericht) */
   swaps?: { day: string; id: string }[]
+  /** Frühstück vorschlagen: getauschte Vorschläge (−0,3 aufs Frühstück; nur das eigene Profil) */
+  bfSwaps?: { day: string; id: string }[]
 }
 
 /** Ruheabstand-Signale (nur Abendessen): weggewischt verlängert, 🔁/👍 verkürzt; Kochen allein ändert nichts (sonst Dauerschleife) */
@@ -376,6 +380,8 @@ export function buildModel(inp: TasteInput): TasteModel {
   // Wochenvorschlag: Tausch = leichtes Minus (schwächer als Wegwischen). Die Chips wirken nur über `wishAffinity`
   // (Vorbelegung), nicht zusätzlich hier – sonst zählten sie doppelt.
   for (const x of inp.swaps ?? []) add(x.id, x.day, W.swap, x.day)
+  // Frühstück vorschlagen: Tausch ebenso (ohne Tag fürs Zeit-Muster – das gibt es nur bei Abendessen)
+  for (const x of inp.bfSwaps ?? []) add(x.id, x.day, W.swap)
   // Frühstück: pro Woche gewählt (nicht 5× pro Tag zählen)
   for (const [week, ids] of Object.entries(inp.breakfastPicks)) for (const id of ids ?? []) add(id, week, W.take)
   // Selbst angelegt: ein eigenes Rezept zeigt, was man gern isst
@@ -477,6 +483,37 @@ export function wishAffinity(m: TasteModel, log: AppState['wishLog']): { cuisine
     chips((w) => w.kinds),
   ) as Partial<Record<WishKind, number>>
   return { cuisine, kind }
+}
+
+/**
+ * Vorbelegung der Frühstücks-Chips („Frühstück vorschlagen“): Vorliebe je Chip (Skala etwa −3…+3, `defaultBfWish`
+ * wählt ab 1 vor). Aus den gelernten Signalen der Frühstücke (Mo–Fr und Sa/So: gewählt, vorbereitet/gemacht, bewertet,
+ * satt gemacht, getauscht), zusammengefasst je Chip über alle Frühstücke mit diesem Merkmal (`bfWishKeysOf`),
+ * abzüglich des Durchschnitts aller Chips, plus früher geänderte Chips (zugeschaltet +, abgewählt −; abklingend wie
+ * bei `wishAffinity`). Unverändert übernommene Vorbelegung steht gar nicht im Verlauf.
+ */
+export function bfWishAffinity(m: TasteModel, log: AppState['bfWishLog'], pool: Recipe[] = Object.values(RECIPE_BY_ID)): Partial<Record<BfWishKey, number>> {
+  const clamp = (x: number) => Math.max(-3, Math.min(3, x))
+  const acc = new Map<BfWishKey, Acc>()
+  for (const r of pool) {
+    if (!r.breakfast && r.kind !== 'fruehstueck') continue
+    const a = m.recipe.get(r.id)
+    if (!a) continue
+    for (const k of bfWishKeysOf(r)) {
+      const cur = acc.get(k) ?? { sum: 0, n: 0 }
+      acc.set(k, { sum: cur.sum + a.sum, n: cur.n + a.n })
+    }
+  }
+  const raw = Object.fromEntries(BF_WISH_KEYS.map((k) => [k, 3 * aff(acc.get(k), PRIOR_FEATURE)])) as Record<BfWishKey, number>
+  const mean = BF_WISH_KEYS.reduce((s, k) => s + raw[k], 0) / BF_WISH_KEYS.length
+  const newest = log.reduce((mx, e) => (e.week > mx ? e.week : mx), '')
+  const chips = new Map<BfWishKey, number>()
+  for (const e of log) {
+    const d = Math.pow(0.5, Math.max(0, -daysUntil(e.week, newest) / 7) / CHIP_HALF_LIFE_WEEKS)
+    for (const k of e.on) chips.set(k, (chips.get(k) ?? 0) + d)
+    for (const k of e.off) chips.set(k, (chips.get(k) ?? 0) - d)
+  }
+  return Object.fromEntries(BF_WISH_KEYS.map((k) => [k, clamp(raw[k] - mean + CHIP_WEIGHT * (chips.get(k) ?? 0))])) as Partial<Record<BfWishKey, number>>
 }
 
 /** So viele Tage ohne Gericht einer Küche ergeben den vollen Rotationsbonus */
