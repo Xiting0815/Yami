@@ -9,8 +9,8 @@ import { salatSection } from '../salate'
 import { type TapasIdea, TAPAS_MAX, TAPAS_MIN, shortTitle, tapasSection } from '../tapas'
 import { isBbqSeason } from '../data/season'
 import { yieldText } from '../bake'
-import { BASICS, BREAKFASTS, RECIPES } from '../data/recipes'
-import { BREAKFAST_LABEL } from '../types'
+import { BASICS, BREAKFASTS, RECIPES, WEEKEND_BREAKFASTS } from '../data/recipes'
+import { BREAKFAST_LABEL, WEFR_STYLE_ICON, WEFR_STYLE_LABEL, isWefr } from '../types'
 import type { Filters } from '../store'
 import { matches, formatTime } from '../filter'
 import { festiveOf, formatEuro, recipeCost } from '../kitchen'
@@ -45,9 +45,9 @@ interface Props {
 /** Bereich der Rezeptliste (außer Frühstück/Abendessen) */
 type Area = 'bake' | 'bbq' | 'tapas' | 'salat'
 /** alle Ansichten des Rezepte-Tabs (für die Suche über alle Bereiche) */
-type View = Area | 'dinner' | 'breakfast' | 'basics'
+type View = Area | 'dinner' | 'breakfast' | 'wefr' | 'basics'
 const VIEW_LABEL: Record<View, [icon: string, name: string]> = {
-  dinner: ['🌙', 'Abendessen'], breakfast: ['☀️', 'Frühstück'], bake: ['🍰', 'Backen'], bbq: ['🔥', 'BBQ'], tapas: ['🫒', 'Tapas'], salat: ['🥗', 'Salate'], basics: ['🫙', 'Grundrezepte'],
+  dinner: ['🌙', 'Abendessen'], breakfast: ['☀️', 'Frühstück (Arbeit)'], wefr: ['☕', 'Wochenend-Frühstück'], bake: ['🍰', 'Backen'], bbq: ['🔥', 'BBQ'], tapas: ['🫒', 'Tapas'], salat: ['🥗', 'Salate'], basics: ['🫙', 'Grundrezepte'],
 }
 
 const BAKE_KINDS: BasicKind[] = ['dessert', 'kuchen', 'brot', 'gebaeck']
@@ -81,6 +81,8 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
     }
   }, [bakePref])
   const [mine, setMine] = useState(false)
+  // Frühstück: Arbeit (Meal-Prep Mo–Fr) oder Wochenende (Sa/So frisch zu Hause)
+  const [weekend, setWeekend] = useState(false)
   // Grundrezepte (Fonds, Anstellgut): eigene Ansicht, unabhängig von Frühstück/Abendessen und Filtern
   const [basics, setBasics] = useState(false)
   // Backen & Desserts: eigene Ansicht (null = zu); 'alle' = Desserts, Kuchen und Brot
@@ -114,16 +116,19 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
       : basics
         ? BASICS.filter((r) => r.kind === 'grundrezept')
         : meal === 'breakfast'
-          ? BREAKFASTS
+          ? weekend ? WEEKEND_BREAKFASTS : BREAKFASTS
           : RECIPES.filter((r) => matches(r, filters, perPortion.get(r.id)))
     const pool = base.filter((r) => basics || area || !mine || r.custom)
+    const wefrView = meal === 'breakfast' && weekend && !basics
     // Backen: was du gern bäckst und isst, kommt nach vorn (gelernt)
     // Saisongebäck (Plätzchen) steht in seiner Zeit ganz oben, danach folgt die gelernte Vorliebe
     const day = todayIso()
     // BBQ/Tapas/Salate: gelernte Vorliebe (geplant, gemacht, bewertet) sortiert – Rubs & Saucen ans Ende der Gesamtliste.
     // Frühstück/Abendessen: beim Suchen entscheidet bei gleich guter Übereinstimmung die gelernte Vorliebe.
     const score = (r: Recipe) =>
-      area
+      wefrView
+        ? pref(r).score
+        : area
         ? (pref(r).score) + (festiveOf(r, day)?.active ? SEASON_BOOST : 0) -
           ((bbq === 'alle' && !isBbq(r)) || (tapas === 'alle' && !isTapa(r)) ? SEASON_BOOST : 0)
         : dq.trim()
@@ -131,18 +136,19 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
           : 0
     // Titel-Treffer vor Zutaten-Treffern; Tippfehler („Tortila“, „Spagetti“) über ähnlich geschriebene Titel/Zutaten
     return sortedHits(pool, dq, score, () => searchIngredients(dq, 6))
-  }, [dq, filters, perPortion, meal, mine, custom, basics, bake, bbq, tapas, salat, area, pref])
+  }, [dq, filters, perPortion, meal, mine, custom, basics, bake, bbq, tapas, salat, area, pref, weekend])
   const picked = tapasPick.map((id) => BASICS.find((r) => r.id === id)).filter((r): r is Recipe => !!r)
   const togglePick = (id: string) =>
     onTapasPick?.(tapasPick.includes(id) ? tapasPick.filter((x) => x !== id) : tapasPick.length >= TAPAS_MAX ? tapasPick : [...tapasPick, id])
   // Suche über alle Bereiche: Treffer in anderen Bereichen als Hinweis („3 in Backen · 2 in Tapas“), antippen wechselt dorthin
-  const view: View = area ?? (basics ? 'basics' : meal)
+  const view: View = area ?? (basics ? 'basics' : meal === 'breakfast' && weekend ? 'wefr' : meal)
   const elsewhere = useMemo(() => {
     const t = dq.trim()
     if (!t) return []
     const areas: { key: View; pool: Recipe[] }[] = [
       { key: 'dinner', pool: RECIPES.filter((r) => matches(r, filters, perPortion.get(r.id))) },
       { key: 'breakfast', pool: BREAKFASTS },
+      { key: 'wefr', pool: WEEKEND_BREAKFASTS },
       { key: 'bake', pool: BASICS.filter(isBakery) },
       { key: 'bbq', pool: bbqSection(undefined) },
       { key: 'tapas', pool: tapasSection(undefined) },
@@ -154,11 +160,12 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
       .sort((a, b) => b.count - a.count)
   }, [dq, filters, perPortion, custom, view])
   const goTo = (v: View) => {
-    if (v === 'dinner' || v === 'breakfast') {
+    if (v === 'dinner' || v === 'breakfast' || v === 'wefr') {
       openArea(null)
       setBasics(false)
       setMine(false)
-      onMeal(v)
+      setWeekend(v === 'wefr')
+      onMeal(v === 'dinner' ? 'dinner' : 'breakfast')
     } else if (v === 'basics') {
       openArea(null)
       setMine(false)
@@ -251,10 +258,16 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
         </div>
       ) : (
       <div className="chips-row own-row">
+        {meal === 'breakfast' && !basics && (
+          <>
+            <button className={`chip ${!weekend ? 'on' : ''}`} aria-pressed={!weekend} onClick={() => setWeekend(false)}>☀️ Arbeit (Mo–Fr)</button>
+            <button className={`chip ${weekend ? 'on' : ''}`} aria-pressed={weekend} onClick={() => { setWeekend(true); setMine(false) }}>☕ Wochenende</button>
+          </>
+        )}
         <button className="chip own-new" onClick={onNew}>
           + Eigenes Rezept
         </button>
-        <button className={`chip ${mine && !basics ? 'on' : ''}`} onClick={() => { setMine(!mine); setBasics(false) }} aria-pressed={mine && !basics}>
+        <button className={`chip ${mine && !basics ? 'on' : ''}`} onClick={() => { setMine(!mine); setBasics(false); setWeekend(false) }} aria-pressed={mine && !basics}>
           Meine Rezepte{custom.length ? ` (${custom.length})` : ''}
         </button>
         <button className={`chip ${basics ? 'on' : ''}`} onClick={() => setBasics(!basics)} aria-pressed={basics}>
@@ -294,6 +307,8 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
         <p className="muted small">{list.length} Grundrezepte · Fond auf Vorrat kochen und portionsweise einfrieren – Braten und Saucen nehmen ihn dann zuerst.</p>
       ) : meal === 'dinner' ? (
         <FilterBar filters={filters} onChange={onFilters} count={list.length} />
+      ) : weekend ? (
+        <p className="muted small">{list.length} Wochenend-Frühstücke · frisch am Samstag oder Sonntag, für 2. Einplanen in der Woche unter „☕ Wochenend-Frühstück“ oder im Rezept.</p>
       ) : (
         <p className="muted small">{list.length} Meal-Prep-Frühstücke · einmal vorbereiten, die ganze Woche satt bis mittags</p>
       )}
@@ -331,7 +346,12 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
                 {r.custom && <span className="own-badge">Eigenes</span>}
                 {r.title}
               </div>
-              {isBbq(r) ? (
+              {isWefr(r) ? (
+                <div className="muted small">
+                  {pref(r).reason ? '❤️ ' : ''}
+                  {r.wefr ? `${WEFR_STYLE_ICON[r.wefr]} ${WEFR_STYLE_LABEL[r.wefr]} · ` : ''}{formatTime(r.time)} · für {(r.portions ?? 2)}
+                </div>
+              ) : isBbq(r) ? (
                 <div className="muted small">
                   {pref(r).reason ? '❤️ ' : ''}
                   {r.bbq ? BBQ_GROUP_LABEL[r.bbq] : KIND_LABEL.bbq} · {formatTime(r.time)} · {r.portions ?? 2} Portionen

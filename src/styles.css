@@ -1077,3 +1077,12 @@ img, svg, video, canvas { max-width: 100%; }
 .ww-text b { font-size: 14.5px; line-height: 1.25; overflow-wrap: anywhere; }
 .ww-text small { color: var(--muted); font-size: 12.5px; }
 .ww-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+
+/* Wochenend-Frühstück (Sa/So): Zeile unter dem Mo–Fr-Frühstück und Auswahl mit Kacheln */
+.wefr-cup { font-size: 20px; }
+.sheet.actions.wefr-sheet { max-height: 88dvh; }
+.wefr-sheet .segmented button:disabled { opacity: .45; }
+.wefr-current { margin-bottom: 8px; }
+.wefr-current .act-row.danger { margin-top: 0; }
+.wefr-why { font-size: 12px; margin-top: 2px; line-height: 1.25; }
+.wefr-view { font-size: 13px; font-weight: 700; }

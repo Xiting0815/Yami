@@ -14,6 +14,7 @@ import { isSpice } from '../src/staples'
 import { DEVICE_STEPS } from '../src/data/device-steps'
 import { validateSetting } from '../src/deviceText'
 import { deviceTextFindings } from './device-text-rules'
+import { unmatched } from '../src/cookSteps'
 
 let errors = 0
 const ids = new Set<string>()
@@ -69,7 +70,7 @@ for (const n of Object.keys(CATALOG)) {
 // Grundrezepte: Ergebnis (z. B. „Rinderfond selbstgemacht“) braucht Katalog, Produkt in derselben Einheit und Nährwerte;
 // sie dürfen nicht unter den Abendessen landen
 const yieldNames = new Set<string>()
-const KINDS = ['grundrezept', 'dessert', 'kuchen', 'brot', 'gebaeck', 'bbq', 'tapas', 'salat']
+const KINDS = ['grundrezept', 'dessert', 'kuchen', 'brot', 'gebaeck', 'bbq', 'tapas', 'salat', 'fruehstueck']
 const TAPAS_GROUPS = ['fisch', 'fleisch', 'gemuese', 'ei', 'brot']
 const SALAT_GROUPS = ['nudel', 'kartoffel', 'reis', 'bohnen', 'gemuese']
 const BBQ_GROUPS = ['smoker', 'grill', 'dutch', 'burger', 'beilage']
@@ -102,6 +103,17 @@ for (const r of RAW_BASICS) {
     const kcal = built?.nutrition.kcal ?? 0
     if (!(kcal >= 50 && kcal <= 400)) { console.error(`${r.id}: Tapa mit ${kcal} kcal je Person – Ziel ca. 120–200 (ein Teller für 2 als eine von ca. 5 Tapas)`); errors++ }
     else if (kcal > 260) console.warn(`${r.id}: Tapa mit ${kcal} kcal je Person – eher 120–200 (kleinerer Teller?)`)
+    continue
+  } else if (r.kind === 'fruehstueck') {
+    // Wochenend-Frühstück: 2 Portionen je Rezeptmenge, süß/herzhaft, kein Ergebnis im Vorrat, Geräte-Schritte, jede Zutat mit Menge in einem Schritt
+    if (!r.basic || (r.wefr !== 'suess' && r.wefr !== 'herzhaft')) { console.error(`${r.id}: Wochenend-Frühstück ohne süß/herzhaft (fruehstueck() aus define.ts)`); errors++ }
+    if (r.portions !== 2 || r.servings !== 1) { console.error(`${r.id}: Wochenend-Frühstück = Zutaten für 2 (servings 1, portions 2)`); errors++ }
+    if (y) { console.error(`${r.id}: Wochenend-Frühstück legt kein Ergebnis in den Vorrat`); errors++ }
+    if (!DEVICE_STEPS[r.id]?.length) { console.error(`${r.id}: Wochenend-Frühstück ohne Geräte-Schritte (src/data/device-steps/bfwe.ts)`); errors++ }
+    const built = BASICS.find((b) => b.id === r.id)
+    const loose = built ? unmatched(built).filter((i) => i.amount != null) : []
+    if (loose.length) { console.error(`${r.id}: Zutat ohne Schritt: ${loose.map((i) => i.name).join(', ')}`); errors++ }
+    if (r.cuisine === 'es' && !/\(.+\)/.test(r.title)) console.warn(`${r.id}: spanischer Titel ohne deutsche Erklärung in Klammern`)
     continue
   } else if (!r.basic || !y) { console.error(`Grundrezept ${r.id} ohne basic/yields`); errors++; continue }
   if (r.kind === 'salat') {
@@ -218,6 +230,7 @@ const byBbq = (g: string) => RAW_BASICS.filter((r) => r.bbq === g).length
 const byTapas = (g: string) => RAW_BASICS.filter((r) => r.tapas === g).length
 const bySalat = (g: string) => RAW_BASICS.filter((r) => r.salat === g).length
 console.log(`Tapas: ${byKind('tapas')} – Fisch ${byTapas('fisch')}, Fleisch ${byTapas('fleisch')}, Gemüse ${byTapas('gemuese')}, Ei & Kartoffel ${byTapas('ei')}, Brot & Dips ${byTapas('brot')} · Saucen ${byTapas('sauce')} · Salate & Beilagen: ${byKind('salat')} – Nudel ${bySalat('nudel')}, Kartoffel ${bySalat('kartoffel')}, Reis ${bySalat('reis')}, Bohnen ${bySalat('bohnen')}, Gemüse ${bySalat('gemuese')} · Spanische Desserts: ${RAW_BASICS.filter((r) => r.cuisine === 'es' && (r.kind === 'dessert' || r.kind === 'kuchen' || r.kind === 'gebaeck')).length}`)
+console.log(`Wochenend-Frühstück: ${byKind('fruehstueck')} – süß ${RAW_BASICS.filter((r) => r.wefr === 'suess').length}, herzhaft ${RAW_BASICS.filter((r) => r.wefr === 'herzhaft').length}`)
 console.log(`BBQ: ${byKind('bbq')} Rezepte – Smoker ${byBbq('smoker')}, Grill ${byBbq('grill')}, Dutch Oven ${byBbq('dutch')}, Burger ${byBbq('burger')}, Beilagen ${byBbq('beilage')} · Rubs & Saucen ${byBbq('rub')}`)
 // Geräte-Schritte: bekannte Rezepte, Texte, Einstellungen im gültigen Bereich
 const timeOf = new Map([...RAW_RECIPES, ...RAW_BREAKFASTS, ...RAW_BASICS].map((r) => [r.id, r.time]))

@@ -18,7 +18,7 @@ import {
   moveBake, recipeScores, weekdayLabel,
 } from './bakePlan'
 import type { BakePlan, BbqGroup, PlanEntry, Recipe, Snack, WeekPlan } from './types'
-import { isBbq, isSalat, isTapa, replacesDinner } from './types'
+import { isBbq, isSalat, isTapa, isWefr, replacesDinner } from './types'
 
 /** so viele Ideen zeigt die Karte */
 export const BBQ_IDEAS = 3
@@ -137,5 +137,5 @@ export function eveningOn(bp: BakePlan, day: string): 'tapas' | 'bbq' | undefine
   return list.some((e) => replacesDinner(RECIPE_BY_ID[e.recipeId])) ? 'bbq' : undefined
 }
 
-/** Wort für einen Backplan-Eintrag in Hinweisen: „BBQ“, „Tapas-Abend“, „Salat“, „Backen“ */
-export const planWord = (r: Recipe | undefined): string => (isBbq(r) ? 'BBQ' : isTapa(r) ? 'Tapas-Abend' : isSalat(r) ? 'Salat' : 'Backen')
+/** Wort für einen Backplan-Eintrag in Hinweisen: „BBQ“, „Tapas-Abend“, „Salat“, „Wochenend-Frühstück“, „Backen“ */
+export const planWord = (r: Recipe | undefined): string => (isBbq(r) ? 'BBQ' : isTapa(r) ? 'Tapas-Abend' : isSalat(r) ? 'Salat' : isWefr(r) ? 'Wochenend-Frühstück' : 'Backen')

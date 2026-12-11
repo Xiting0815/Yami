@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Recipe } from '../types'
-import { BBQ_GROUP_LABEL, BREAKFAST_LABEL, CUISINE_LABEL, KIND_ICON, KIND_LABEL, SALAT_GROUP_LABEL, TAPAS_GROUP_LABEL, TYPE_LABEL, isBake, isBbq, isSalat, isStockDish, isTapa, replacesDinner } from '../types'
+import { BBQ_GROUP_LABEL, BREAKFAST_LABEL, CUISINE_LABEL, KIND_ICON, KIND_LABEL, SALAT_GROUP_LABEL, TAPAS_GROUP_LABEL, TYPE_LABEL, isBake, isBbq, isSalat, isStockDish, isTapa, isWefr, WEFR_STYLE_ICON, WEFR_STYLE_LABEL, replacesDinner } from '../types'
 import { leftoverText } from '../bbq'
 import { shelfText, yieldText } from '../bake'
 import { formatTime } from '../filter'
@@ -69,6 +69,7 @@ export function RecipeSheet({ recipe, servings: initial, onClose, action, insigh
   const bake = isStockDish(recipe) && !!recipe.yields
   const tapa = isTapa(recipe)
   const salat = isSalat(recipe)
+  const wefr = isWefr(recipe)
   // ersetzt das Abendessen (Grillabend) – BBQ-Beilagen und Salate sind Zusatz
   const replaces = replacesDinner(recipe)
   // BBQ ersetzt meist das Abendessen des Tages – vorgewählt, abwählbar
@@ -114,6 +115,11 @@ export function RecipeSheet({ recipe, servings: initial, onClose, action, insigh
                   <span>{KIND_ICON.salat} {recipe.salat ? SALAT_GROUP_LABEL[recipe.salat] : KIND_LABEL.salat}</span>
                   <span>{CUISINE_LABEL[recipe.cuisine]}</span>
                 </>
+              ) : wefr ? (
+                <>
+                  <span>{KIND_ICON.fruehstueck} {KIND_LABEL.fruehstueck}</span>
+                  {recipe.wefr && <span>{WEFR_STYLE_ICON[recipe.wefr]} {WEFR_STYLE_LABEL[recipe.wefr]}</span>}
+                </>
               ) : isBasic ? (
                 <span>{KIND_ICON[recipe.kind ?? 'grundrezept']} {recipe.kind && recipe.kind !== 'grundrezept' ? KIND_LABEL[recipe.kind] : 'Grundrezept'}</span>
               ) : recipe.breakfast ? (
@@ -135,7 +141,7 @@ export function RecipeSheet({ recipe, servings: initial, onClose, action, insigh
             {insight && <div className="sheet-badges"><InsightBadges ins={insight} /></div>}
 
             <div className="servings">
-              <span>{tapa ? 'Teller (für 2)' : bake || bbq ? 'Rezeptmenge' : isBasic ? 'Ansätze' : 'Portionen'}</span>
+              <span>{tapa ? 'Teller (für 2)' : wefr ? 'Rezeptmenge (1 = 2 Portionen)' : bake || bbq ? 'Rezeptmenge' : isBasic ? 'Ansätze' : 'Portionen'}</span>
               <div className="stepper">
                 <button onClick={() => setServings((s) => Math.max(1, s - 1))} aria-label="weniger">−</button>
                 <b>{servings}</b>
@@ -143,11 +149,11 @@ export function RecipeSheet({ recipe, servings: initial, onClose, action, insigh
               </div>
             </div>
 
-            {(isBasic || bbq) && bakePlanner && (
+            {(isBasic || bbq || wefr) && bakePlanner && (
               <div className="bake-plan">
                 <div className="bake-plan-head">
                   <b>Einplanen für</b>
-                  <span className="muted small">Zutaten kommen auf die Einkaufsliste{replaces ? ', der Tag in den Kalender' : salat || bbq ? ' – als Zusatz zum Abendessen' : ''}</span>
+                  <span className="muted small">Zutaten kommen auf die Einkaufsliste{replaces ? ', der Tag in den Kalender' : wefr ? ' – Frühstück zu Hause' : salat || bbq ? ' – als Zusatz zum Abendessen' : ''}</span>
                 </div>
                 {replaces && (
                   <label className="small bbq-replace">
@@ -170,7 +176,12 @@ export function RecipeSheet({ recipe, servings: initial, onClose, action, insigh
               </p>
             )}
 
-            {tapa ? (
+            {wefr ? (
+              <div className="prep-facts bake-facts">
+                <div>{KIND_ICON.fruehstueck} Für <b>{(recipe.portions ?? 2) * servings} Portionen</b> · frisch am Wochenende</div>
+                <div className="muted small">Einplanen in der Woche unter „☕ Wochenend-Frühstück“ oder hier. ✓ „Fertig“ im Kochmodus zieht die Zutaten ab.</div>
+              </div>
+            ) : tapa ? (
               <div className="prep-facts bake-facts">
                 <div>{KIND_ICON.tapas} Ein Teller für 2 – als eine von ca. 5 Tapas</div>
                 <div>🍽️ Kommt {recipe.serve === 'kalt' ? 'kalt' : recipe.serve === 'lauwarm' ? 'lauwarm' : 'heiß, ganz zum Schluss'} auf den Tisch{recipe.ahead ? ` · Vorher: ${recipe.ahead}` : ''}</div>

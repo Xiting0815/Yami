@@ -11,6 +11,8 @@
  *   Tapas: eingeplant (Tapas-Abend) +1 · gemacht +0,8 · gegessen +0,3 · Bewertung je Tapa (Muster „tapas:fisch“, „tapasprotein:Fisch“);
  *     Kombinationen und „Tapas-Abend-Ideen“ siehe src/tapas.ts
  *   Salate & Beilagen: eingeplant +1 · gemacht +0,8 · Portion gegessen +0,3 · Bewertung (Muster „salat:nudel“)
+ *   Wochenend-Frühstück (Sa/So): eingeplant +1 · nicht gemacht −1 · gemacht +0,8 · Bewertung wie oben (Muster „wefr:suess“ /
+ *     „wefr:herzhaft“); dazu die Tages-Neigung „sonntags meist süß“ und Ausgewogenheit Sa/So, siehe src/weekendBreakfast.ts
  *   Frühstück: pro Woche gewählt +1 · fertig vorbereitet +0,8 · Bewertung nach dem Vorbereiten wie oben ·
  *   Sättigung „bis mittags satt?“ zu wenig −0,6 · passt +0,3 · zu viel −0,2 (dazu Sättigungs-Neigung, siehe unten)
  *   (eigenes Muster „bake:kuchen“ usw. – Abendessen-Muster wie Küche oder Hauptzutat bleiben davon unberührt)
@@ -185,6 +187,8 @@ export function features(r: Recipe, day?: string): string[] {
   // Tapas und Salate: eigene Muster je Gruppe (und Hauptzutat bei Tapas) – getrennt von den Abendessen-Mustern
   if (r.kind === 'tapas') return ['bake:tapas', ...(r.tapas ? [`tapas:${r.tapas}`] : []), `tapasprotein:${mainProtein(r)}`]
   if (r.kind === 'salat') return ['bake:salat', ...(r.salat ? [`salat:${r.salat}`] : [])]
+  // Wochenend-Frühstück: eigenes Muster süß/herzhaft (getrennt vom Mo–Fr-Frühstück „bf:…“ und von den Abendessen)
+  if (r.kind === 'fruehstueck') return ['bake:fruehstueck', ...(r.wefr ? [`wefr:${r.wefr}`] : [])]
   if (r.basic) return [`bake:${r.kind ?? 'grundrezept'}`]
   if (r.breakfast) return [`bf:${r.breakfast.type}`, `protein:${mainProtein(r)}`]
   const f = [`cuisine:${r.cuisine}`, `type:${r.type}`, `protein:${mainProtein(r)}`]
@@ -221,6 +225,7 @@ export function featureLabel(key: string): string {
   if (kind === 'tapas') return `Tapas: ${TAPAS_GROUP_LABEL[value as TapasGroup] ?? value}`
   if (kind === 'tapasprotein') return value === 'vegetarisch' ? 'Vegetarische Tapas' : `Tapas mit ${value}`
   if (kind === 'salat') return SALAT_GROUP_LABEL[value as SalatGroup] ?? value
+  if (kind === 'wefr') return `Wochenend-Frühstück ${value === 'suess' ? 'süß' : 'herzhaft'}`
   if (kind === 'style') return 'Süße Hauptgerichte'
   if (kind === 'bf') return `Frühstück ${BREAKFAST_LABEL[value as keyof typeof BREAKFAST_LABEL]}`
   if (kind === 'speed') {
@@ -296,7 +301,7 @@ export interface TasteInput {
   snacks?: { date: string; recipeId?: string }[]
   /** Backen & Desserts: Bewertung, Schlüssel `Datum:Rezept-ID` */
   bakeRatings?: Record<string, Rating>
-  /** Backplan: eingeplantes BBQ, Tapas und Salate zählen wie „geplant“ (+1), „nicht gemacht“ wie nicht gekocht (−1) */
+  /** Backplan: eingeplantes BBQ, Tapas, Salate und Wochenend-Frühstück zählen wie „geplant“ (+1), „nicht gemacht“ wie nicht gekocht (−1) */
   bakePlan?: BakePlan
   /** Frühstück: fertig vorbereitet (+0,8) */
   bfPrepped?: { date: string; recipeId: string }[]
@@ -394,8 +399,8 @@ export function buildModel(inp: TasteInput): TasteModel {
   for (const b of inp.baked ?? []) add(b.recipeId, b.date, W.cooked)
   for (const s of inp.snacks ?? []) if (s.recipeId) add(s.recipeId, s.date, W.eaten)
   for (const [key, v] of Object.entries(inp.bakeRatings ?? {})) add(key.slice(11), key.slice(0, 10), W[v])
-  // BBQ, Tapas-Abend, Salate: eingeplant (auch ohne Machen) zeigt Lust darauf; „nicht gemacht“ leicht abwerten
-  const PLANNED: (BasicKind | undefined)[] = ['bbq', 'tapas', 'salat']
+  // BBQ, Tapas-Abend, Salate, Wochenend-Frühstück: eingeplant (auch ohne Machen) zeigt Lust darauf; „nicht gemacht“ leicht abwerten
+  const PLANNED: (BasicKind | undefined)[] = ['bbq', 'tapas', 'salat', 'fruehstueck']
   for (const [day, list] of Object.entries(inp.bakePlan ?? {}))
     for (const e of list ?? []) if (PLANNED.includes(RECIPE_BY_ID[e.recipeId]?.kind)) add(e.recipeId, day, e.status === 'skipped' ? W.skipped : W.take)
   // Frühstück: vorbereitet, bewertet, satt gemacht?

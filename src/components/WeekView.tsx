@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
 import type { BakeEntry, BakePlan, Recipe, WeekPlan } from '../types'
-import { isBakery, isBbq, isSalat, isTapa } from '../types'
+import { isBakery, isBbq, isSalat, isTapa, isWefr } from '../types'
+import { wefrShort } from '../weekendBreakfast'
 import { bakeLine } from '../bakePlan'
 import { eveningOn } from '../bbq'
 import { shortTitle } from '../tapas'
@@ -202,12 +203,13 @@ export function WeekView(props: Props) {
 }
 
 /**
- * „🍰 Backen: Bienenstich · Dinkelbrötchen“, „🔥 BBQ: Pulled Pork vom Traeger · Pit Beans“, „🫒 Tapas-Abend: Gambas · Tortilla“
+ * „☕ Pancakes“ (Wochenend-Frühstück), „🍰 Backen: Bienenstich · Dinkelbrötchen“, „🔥 BBQ: Pulled Pork vom Traeger · Pit Beans“, „🫒 Tapas-Abend: Gambas · Tortilla“
  * bzw. „🥗 Dazu: Nudelsalat“ unter dem Abendessen eines Tages (Antippen: Aktionen) – je Art eine eigene Zeile.
  */
 function BakeRow({ day, list, today, onBake, onTapas }: { day: string; list?: BakeEntry[]; today: string; onBake?: (day: string, recipeId: string) => void; onTapas?: (day: string) => void }) {
   const all = bakeLine(list ?? [])
   const rows = [
+    { key: 'wefr', lead: '☕', word: '', items: all.filter((x) => isWefr(x.recipe)) },
     { key: 'tapas', lead: '🫒', word: 'Tapas:', items: all.filter((x) => isTapa(x.recipe)) },
     { key: 'bbq', lead: '🔥', word: 'BBQ:', items: all.filter((x) => isBbq(x.recipe)) },
     { key: 'salat', lead: '🥗', word: 'Dazu:', items: all.filter((x) => isSalat(x.recipe)) },
@@ -222,14 +224,14 @@ function BakeRow({ day, list, today, onBake, onTapas }: { day: string; list?: Ba
           <span className="bake-items">
             {row.key === 'tapas' ? (
               <button className="bake-word link-word" onClick={() => onTapas?.(day)}>{row.word}</button>
-            ) : (
+            ) : row.word ? (
               <span className="bake-word">{row.word}</span>
-            )}
+            ) : null}
             {row.items.map(({ entry, recipe }, i) => (
               <Fragment key={recipe.id}>
                 {i > 0 && <span className="bake-sep" aria-hidden> · </span>}
                 <button className={`bake-item ${entry.status ?? ''} ${!entry.status && day < today ? 'ask' : ''}`} onClick={() => (row.key === 'tapas' ? onTapas?.(day) : onBake?.(day, recipe.id))}>
-                  {entry.status === 'baked' ? '✓ ' : ''}{row.key === 'tapas' ? shortTitle(recipe.title) : recipe.title}{entry.amount > 1 ? ` ×${entry.amount}` : ''}
+                  {entry.status === 'baked' ? '✓ ' : ''}{row.key === 'tapas' ? shortTitle(recipe.title) : row.key === 'wefr' ? wefrShort(recipe.title) : recipe.title}{entry.amount > 1 ? ` ×${entry.amount}` : ''}
                 </button>
               </Fragment>
             ))}

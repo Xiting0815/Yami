@@ -115,7 +115,7 @@ export function sortedHits(pool: Recipe[], query: string, score: (r: Recipe) => 
 }
 
 /**
- * Suche über alle Bereiche des Rezepte-Tabs (Abendessen, Frühstück, Backen, BBQ, Tapas, Salate, Grundrezepte):
+ * Suche über alle Bereiche des Rezepte-Tabs (Abendessen, Frühstück Arbeit, Wochenend-Frühstück, Backen, BBQ, Tapas, Salate, Grundrezepte):
  * Zahl der Treffer je Bereich. Findet irgendein Bereich den Begriff genau (Titel/Zutat), zählen anderswo nur genaue
  * Treffer – sonst würden Tippfehler-Treffer („ähnlich geschrieben“) als Hinweis auf andere Bereiche ablenken.
  * Leere Suche → keine Treffer. Ähnliche Zutaten (`similarIngredients`) werden nur einmal ermittelt.

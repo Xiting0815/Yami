@@ -3,7 +3,8 @@ import { type BakeSuggestion, acceptSuggestion, addBake, bakesOn, dismissSuggest
 import { yieldText } from '../../bake'
 import { weekdayName } from '../../store'
 import type { Recipe } from '../../types'
-import { finishable, isBake, isBbq, isTapa, replacesDinner } from '../../types'
+import { finishable, isBake, isBbq, isTapa, isWefr, replacesDinner } from '../../types'
+import { planWefr, wefrOn, wefrShort } from '../../weekendBreakfast'
 import { bbqHint, bbqMeal, dinnerToReplace, doneWord, moveBakeEntry, planWord } from '../../bbq'
 import { moveTapasEvening, planTapasEvening, removeTapasEvening, shortTitle, tapasMeal } from '../../tapas'
 import { isBbqSeason } from '../../data/season'
@@ -36,6 +37,19 @@ export function bakeActions({ state, setState, cal, ui, flash, snapshot }: Actio
     })
     const dropTitle = dropped ? RECIPE_BY_ID[dropped.recipeId]?.title : undefined
     flash(`${planWord(recipe)}: ${recipe.title} → ${weekdayName(day)} ✓${dropTitle ? ` (statt ${dropTitle})` : ''}`, snap)
+  }
+
+  /**
+   * Wochenend-Frühstück für einen Tag einplanen (ersetzt ein offenes Wochenend-Frühstück desselben Tages, Rezeptmenge 1 = 2 Portionen).
+   * Zählt fürs Lernen als „eingeplant“ (+1, Muster „wefr:suess/herzhaft“); Rückgängig über den Toast.
+   */
+  function planWeekendBreakfast(recipe: Recipe, day: string, amount = 1) {
+    if (!isWefr(recipe)) return
+    const snap = snapshot()
+    const before = wefrOn(state.bakePlan, day)
+    setState((s) => ({ ...s, bakePlan: planWefr(s.bakePlan, day, recipe.id, amount) }))
+    const was = before && !before.entry.status && before.recipe.id !== recipe.id ? ` (statt ${wefrShort(before.recipe.title)})` : ''
+    flash(`☕ ${wefrShort(recipe.title)} → ${weekdayName(day)} ✓${was}`, snap)
   }
 
   /**
@@ -188,5 +202,5 @@ export function bakeActions({ state, setState, cal, ui, flash, snapshot }: Actio
     setState((st) => ({ ...st, bakeHints: dismissSuggestion(st.bakeHints, s, today) }))
   }
 
-  return { planBake, planTapas, moveTapas, removeTapas, skipBakeEntry, skipTapas, finishTapa, confirmTapasEvening, dismissBbqIdeas, moveBakeTo, removeBakeEntry, changeBakeAmount, confirmBaked, acceptBakeSuggestion, dismissBakeSuggestion }
+  return { planBake, planWeekendBreakfast, planTapas, moveTapas, removeTapas, skipBakeEntry, skipTapas, finishTapa, confirmTapasEvening, dismissBbqIdeas, moveBakeTo, removeBakeEntry, changeBakeAmount, confirmBaked, acceptBakeSuggestion, dismissBakeSuggestion }
 }

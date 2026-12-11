@@ -16,8 +16,8 @@ export function RecipeImage({ recipe, className }: { recipe: Recipe; className?:
     return <img className={className} src={recipe.image} alt={recipe.title} loading="lazy" draggable={false} />
   }
   const bt = recipe.breakfast?.type
-  const h = bt ? 45 : HUE[recipe.cuisine]
-  const emoji = bt ? (bt === 'herzhaft' ? '🍳' : bt === 'warm' ? '🥣' : '🫙') : recipe.kind === 'bbq' ? '🔥' : recipe.kind === 'tapas' ? '🫒' : recipe.kind === 'salat' ? '🥗' : recipe.bbq === 'rub' || recipe.tapas === 'sauce' ? '🫙' : EMOJI[recipe.type]
+  const h = bt || recipe.wefr ? 45 : HUE[recipe.cuisine]
+  const emoji = bt ? (bt === 'herzhaft' ? '🍳' : bt === 'warm' ? '🥣' : '🫙') : recipe.wefr ? (recipe.wefr === 'herzhaft' ? '🍳' : '🥞') : recipe.kind === 'bbq' ? '🔥' : recipe.kind === 'tapas' ? '🫒' : recipe.kind === 'salat' ? '🥗' : recipe.bbq === 'rub' || recipe.tapas === 'sauce' ? '🫙' : EMOJI[recipe.type]
   return (
     <div
       className={`${className ?? ''} img-fallback`}

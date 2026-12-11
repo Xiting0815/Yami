@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { BakeEntry, Recipe } from '../types'
-import { isBbq, replacesDinner } from '../types'
+import { isBbq, isWefr, replacesDinner } from '../types'
 import { doneWord, planWord } from '../bbq'
 import { yieldText } from '../bake'
 import { shortDate, weekdayName } from '../store'
@@ -52,7 +52,7 @@ export function BakeSheet({ day, entry, recipe, today, plannedDays, startMove, d
             <b>{recipe.title}</b>
             <small>
               {planWord(recipe)} · {weekdayName(day, true)} {shortDate(day)}{entry.status === 'baked' ? ` · ✓ ${doneWord(recipe)}` : ''}
-              {isBbq(recipe) ? ` · ca. ${(recipe.portions ?? 2) * entry.amount} Portionen` : ''}
+              {isBbq(recipe) || isWefr(recipe) ? ` · ${isBbq(recipe) ? 'ca. ' : ''}${(recipe.portions ?? 2) * entry.amount} Portionen` : ''}
               {recipe.yields ? ` · ${isBbq(recipe) ? 'Rest' : 'ergibt'} ${yieldText(recipe, entry.amount * recipe.servings)}` : ''}
             </small>
           </div>

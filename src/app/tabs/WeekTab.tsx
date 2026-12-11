@@ -11,6 +11,8 @@ import { prepDayText } from '../../breakfast'
 import { plannedBy } from '../../sync'
 import { formatEuro } from '../../kitchen'
 import { BreakfastCard, shortTitle } from '../../components/BreakfastCard'
+import { WeekendBreakfastBar } from '../../components/WeekendBreakfast'
+import { weekendDays, wefrOn } from '../../weekendBreakfast'
 import { RatingCard, SatietyCard } from '../../components/RatingCard'
 import { pendingSatiety, prepRatingKey } from '../../breakfastPrep'
 import { ReviewCard } from '../../components/ReviewCard'
@@ -261,7 +263,8 @@ export function WeekTab({ m }: { m: AppModel }) {
       onMore={ui.setActionsDay}
       onShop={() => ui.setTab('liste')}
       breakfastSlot={
-        onboarding && !picks.length ? undefined : (
+        <>
+        {onboarding && !picks.length ? undefined : (
           <BreakfastCard
             picks={picks}
             assignment={bf.assignment}
@@ -281,7 +284,16 @@ export function WeekTab({ m }: { m: AppModel }) {
             onOpen={(r) => ui.setSheet({ recipe: r, mode: 'view' })}
             onReset={act.resetBreakfast}
           />
-        )
+        )}
+        {/* Wochenend-Frühstück Sa/So (frisch zu Hause): solange ein Wochenendtag der Woche kommt oder etwas geplant ist */}
+        {(() => {
+          const we = weekendDays(days)
+          const planned = (d: string) => wefrOn(state.bakePlan, d)
+          if (onboarding && !we.some(planned)) return null
+          if (!we.some((d) => d >= today || planned(d))) return null
+          return <WeekendBreakfastBar days={we} planned={planned} onOpen={(d) => ui.setWefrSheet({ day: d >= today || planned(d) ? d : we.find((x) => x >= today) ?? d })} />
+        })()}
+        </>
       }
     />
   )

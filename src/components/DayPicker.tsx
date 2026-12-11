@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { BakePlan, WeekPlan } from '../types'
-import { isBakery, isBbq, isSalat, isTapa } from '../types'
+import { isBakery, isBbq, isSalat, isTapa, isWefr } from '../types'
 import { RECIPE_BY_ID } from '../data/recipes'
 import { bakesOn } from '../bakePlan'
 import { shortDate, weekdayName } from '../store'
@@ -26,7 +26,8 @@ export interface DayNote {
 export function dayNote(plan: WeekPlan, bakePlan: BakePlan | undefined, day: string): DayNote {
   const e = plan[day]
   const r = e ? RECIPE_BY_ID[e.recipeId] : undefined
-  const extras = bakePlan ? bakesOn(bakePlan, day).filter((x) => !x.status).map((x) => RECIPE_BY_ID[x.recipeId]).filter(Boolean) : []
+  // Wochenend-Frühstück betrifft das Abendessen nicht
+  const extras = bakePlan ? bakesOn(bakePlan, day).filter((x) => !x.status).map((x) => RECIPE_BY_ID[x.recipeId]).filter((x) => !!x && !isWefr(x)) : []
   const icon = extras.some(isTapa) ? '🫒' : extras.some(isBbq) ? '🔥' : extras.some(isSalat) ? '🥗' : extras.some(isBakery) ? '🍰' : ''
   const extraFull = extras.some(isTapa) ? 'Tapas-Abend' : extras.some(isBbq) ? 'Grillen' : extras.length ? extras.map((x) => x.title).join(', ') : ''
   if (r) {

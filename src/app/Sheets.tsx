@@ -10,9 +10,12 @@ import { makeWeekScore } from './weekScore'
 import { cookTarget } from '../cookDone'
 import { bakesOn } from '../bakePlan'
 import { dinnerToReplace, doneWord } from '../bbq'
-import { isBbq, isTapa } from '../types'
+import { isBbq, isTapa, isWefr } from '../types'
 import { shortTitle } from '../tapas'
 import { TapasEveningSheet, TapasPlanSheet } from '../components/TapasSheets'
+import { WeekendBreakfastSheet } from '../components/WeekendBreakfast'
+import { weekendDays, wefrOn, wefrPicks } from '../weekendBreakfast'
+import { householdPreference } from '../learning'
 import { defaultReviewWeek } from '../review'
 import { addDays, isoDate, parseIso, sharingActive, weekdayName } from '../store'
 import { syncStatusText } from '../sync'
@@ -90,12 +93,14 @@ export function Sheets({ m }: { m: AppModel }) {
           }
           onOpenRecipe={(r) => ui.setSheet({ recipe: r, mode: 'view' })}
           bakePlanner={
-            sheet.recipe.basic && (sheet.recipe.yields || isBbq(sheet.recipe))
+            sheet.recipe.basic && (sheet.recipe.yields || isBbq(sheet.recipe) || isWefr(sheet.recipe))
               ? {
                   today,
                   plannedDays: Object.keys(state.bakePlan).filter((d) => bakesOn(state.bakePlan, d).some((e) => e.recipeId === sheet.recipe.id && !e.status)),
                   onPlan: (day, amount, replace) => {
-                    act.planBake(sheet.recipe, day, amount, replace)
+                    // Wochenend-Frühstück: eins je Tag (ersetzt ein offenes), sonst wie Backen
+                    if (isWefr(sheet.recipe)) act.planWeekendBreakfast(sheet.recipe, day, amount)
+                    else act.planBake(sheet.recipe, day, amount, replace)
                     ui.setSheet(null)
                   },
                   dinnerOn,
@@ -246,6 +251,39 @@ export function Sheets({ m }: { m: AppModel }) {
               ui.setBakeSheet(null)
               act.removeBakeEntry(day, recipeId)
             }}
+          />
+        )
+      })()}
+
+      {ui.wefrSheet && (() => {
+        const we = weekendDays(days)
+        const day = ui.wefrSheet.day
+        return (
+          <WeekendBreakfastSheet
+            days={we.includes(day) ? we : [day]}
+            day={day}
+            today={today}
+            planned={(d) => wefrOn(state.bakePlan, d)}
+            picks={wefrPicks({
+              day,
+              today,
+              bakePlan: state.bakePlan,
+              leftovers: plan.week.leftovers,
+              prices: state.prices,
+              baked: state.baked,
+              pref: (r) => householdPreference(plan.taste, plan.others, r),
+            })}
+            onDay={(d) => ui.setWefrSheet({ day: d })}
+            onPlan={(r, d) => {
+              act.planWeekendBreakfast(r, d)
+              ui.setWefrSheet(null)
+            }}
+            onView={(r, d) => {
+              ui.setWefrSheet(null)
+              ui.setSheet({ recipe: r, mode: 'view', ...(d ? { day: d } : {}) })
+            }}
+            onRemove={(d, id) => act.removeBakeEntry(d, id)}
+            onClose={() => ui.setWefrSheet(null)}
           />
         )
       })()}
