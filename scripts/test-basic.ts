@@ -69,9 +69,9 @@ ok(near(uncook(tight.plan[today]!, tight.pantry).find((l) => l.id === 'h')!.amou
 
 // ───── Lernen: neue Fleischsorten ─────
 const prot = (id: string) => mainProtein(RECIPE_BY_ID[id])
-ok(prot('ochsenbaeckchen-spaetburgunder') === 'Rind' && prot('roastbeef-remoulade') === 'Rind' && prot('rinderfilet-rotweinjus') === 'Rind', 'Ochsenbäckchen, Roastbeef, Rinderfilet → Rind')
+ok(prot('rinderschmorbraten-rotwein') === 'Rind' && prot('roastbeef-remoulade') === 'Rind' && prot('rinderfilet-rotweinjus') === 'Rind', 'Schmorbraten, Roastbeef, Rinderfilet → Rind')
 ok(prot('schaeufele-kloesse') === 'Schwein' && prot('krustenbraten-dunkelbier') === 'Schwein', 'Schäufele, Krustenbraten → Schwein')
-ok(prot('kalbsbaeckchen-weissweinrahm') === 'Kalb' && prot('kalbshuefte-morchelrahm') === 'Kalb' && prot('kalbsbrust-gefuellt') === 'Kalb', 'Kalbsbäckchen, Kalbshüfte, Kalbsbrust → Kalb')
+ok(prot('kalbsbraten-rahmsauce') === 'Kalb' && prot('kalbsrahmgulasch') === 'Kalb' && prot('schwarzwurzeln-kalbsschnitzel') === 'Kalb', 'Kalbsbraten, Kalbsrahmgulasch, Kalbsschnitzel → Kalb')
 ok(prot('lammhaxen-polenta') === 'Lamm' && prot('lammkeule-rosmarinjus') === 'Lamm', 'Lammhaxe, Lammkeule → Lamm')
 ok(RECIPES.filter((r) => r.ingredients.some((i) => /^(Rinder|Kalbs|Lamm)fond$/.test(i.name)) && !r.vegetarian).length >= 10, 'neue Braten nutzen Fond und sind nicht vegetarisch')
 

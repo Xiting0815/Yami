@@ -331,15 +331,6 @@ export const recipesDe = [
       'Fisch durch den Teig ziehen und im 175 °C heißen Öl 4 bis 5 Minuten goldbraun ausbacken. Mit Remoulade und Salat servieren.',
     ], 'Backfisch'),
 
-  r('lachs-senf-dill', 'Lachsfilet mit Senf-Dill-Sauce und Petersilienkartoffeln', 'de', 'haupt', 35,
-    '2 Stk Lachsfilet | 150 ml Sahne | 2 EL Senf mittelscharf | 1 TL Honig | 0.5 Bund Dill | 0.5 Bund Petersilie | 500 g Kartoffeln festkochend | 1 EL Butter | 1 EL Sonnenblumenöl | 1 Stk Zitrone | Salz | Pfeffer',
-    [
-      'Kartoffeln schälen und in Salzwasser gar kochen. In Butter mit gehackter Petersilie schwenken.',
-      'Lachs salzen und pfeffern und in Öl auf der Hautseite 4 Minuten braten. Wenden und 2 Minuten fertig garen.',
-      'Sahne mit Senf und Honig aufkochen, 3 Minuten einköcheln lassen, gehackten Dill einrühren und mit Zitrone abschmecken.',
-      'Lachs mit Sauce und Kartoffeln anrichten.',
-    ], 'Lachs Dillsauce'),
-
   r('pellkartoffeln-kraeuterquark', 'Pellkartoffeln mit Kräuterquark und Leinöl', 'de', 'haupt', 40,
     '800 g Kartoffeln festkochend | 500 g Speisequark | 100 ml Milch | 1 Bund Schnittlauch | 0.5 Bund Petersilie | 0.5 Bund Dill | 1 Stk Zwiebel rot | 2 EL Leinöl | Salz | Pfeffer',
     [
@@ -895,17 +886,6 @@ export const recipesDe = [
       'Den Braten herausnehmen, die Sauce durch ein Sieb passieren, auf ca. 300 ml einkochen und 20 g kalte Butter einschwenken. Knödelscheiben in der restlichen Butter goldbraun braten, den Braten aufschneiden und alles mit Sauce und Rotkohl anrichten.',
     ], 'braised beef red wine sauce bread dumpling'),
 
-  r('ochsenbaeckchen-spaetburgunder', 'Ochsenbäckchen in Spätburgunder mit Selleriepüree und glasierten Möhren', 'de', 'haupt', 240,
-    '800 g Ochsenbäckchen | 1 EL Weizenmehl | 2 EL Butterschmalz | 2 Stk Schalotte | 5 Stk Möhre | 600 g Knollensellerie | 1 Zehe Knoblauch | 1 EL Tomatenmark | 500 ml Rotwein | 500 ml Rinderfond | 2 Zweig Thymian | 1 Blatt Lorbeerblatt | 150 ml Milch | 50 g Butter | 1 TL Zucker | 0.5 Bund Petersilie | Muskatnuss | Salz | Pfeffer',
-    [
-      'Die Ochsenbäckchen von Fett und Silberhaut befreien, salzen, pfeffern und dünn im Mehl wenden. Im Butterschmalz im Bräter rundum dunkel anbraten und herausnehmen.',
-      'Schalotten, 1 Möhre, 100 g Sellerie und Knoblauch würfeln und im Bratfett anrösten, Tomatenmark mitrösten. Den Rotwein (Spätburgunder) nach und nach angießen und jeweils sirupartig einkochen.',
-      'Rinderfond, Thymian und Lorbeer zugeben, die Bäckchen einlegen und zugedeckt bei 140 °C ca. 3 Stunden schmoren, bis sie butterweich sind.',
-      'Für das Püree den restlichen Sellerie schälen, würfeln und in der Milch mit etwas Salz zugedeckt 20 Minuten weich garen. Mit 30 g Butter fein pürieren und mit Muskat abschmecken.',
-      'Die übrigen Möhren schräg in Scheiben schneiden und mit 20 g Butter, Zucker, Salz und 50 ml Wasser glasieren, bis die Flüssigkeit verkocht ist. Mit Petersilie bestreuen.',
-      'Die Bäckchen herausnehmen, die Sauce passieren und sämig einkochen. Die Bäckchen darin glasieren und mit Püree und Möhren anrichten.',
-    ], 'braised ox cheeks red wine celeriac puree'),
-
   r('rinderfilet-rotweinjus', 'Rinderfilet rosa mit Rotweinjus, Herzoginkartoffeln und Speckbohnen', 'de', 'haupt', 150,
     '500 g Rinderfilet | 1 EL Butterschmalz | 2 Zweig Thymian | 2 Stk Schalotte | 200 ml Rotwein | 300 ml Rinderfond | 70 g Butter | 500 g Kartoffeln mehligkochend | 2 Stk Eigelb | 300 g Grüne Bohnen | 6 Scheibe Bacon | Muskatnuss | Salz | Pfeffer',
     [
@@ -961,29 +941,6 @@ export const recipesDe = [
       'Das Filet in dicke Scheiben schneiden und mit Rahmwirsing und Schupfnudeln anrichten.',
     ], 'pork tenderloin wrapped bacon savoy cabbage'),
 
-  r('kalbshuefte-morchelrahm', 'Kalbshüfte rosa mit Morchelrahm und Butterspätzle', 'de', 'haupt', 150,
-    '600 g Kalbshüfte | 1 EL Butterschmalz | 20 g Morcheln getrocknet | 2 Stk Schalotte | 100 ml Weißwein | 200 ml Kalbsfond | 150 ml Sahne | 250 g Weizenmehl | 3 Stk Ei | 40 g Butter | 0.5 Bund Schnittlauch | Muskatnuss | Salz | Pfeffer',
-    [
-      'Die Morcheln in 200 ml lauwarmem Wasser 30 Minuten einweichen. Abgießen, das Einweichwasser durch einen Kaffeefilter auffangen, die Pilze gründlich waschen und große halbieren.',
-      'Die Kalbshüfte 1 Stunde vorher aus dem Kühlschrank nehmen und Sehnen entfernen. Direkt vor dem Anbraten salzen und im Butterschmalz rundum höchstens 5 Minuten anbraten.',
-      'Bei 80 °C mit Bratenthermometer garen, bis die Kerntemperatur 61 °C erreicht (ca. 1,5 bis 2 Stunden). Pfeffern und ruhen lassen.',
-      'Für die Spätzle Mehl, Eier, ca. 80 ml Wasser, Salz und Muskat kräftig schlagen, bis der Teig Blasen wirft, und 10 Minuten ruhen lassen.',
-      'Den Teig portionsweise in siedendes Salzwasser schaben oder drücken. Sobald die Spätzle oben schwimmen, abschöpfen.',
-      'Für den Rahm die Schalotten fein würfeln und in 10 g Butter anschwitzen, die Morcheln 2 Minuten mitdünsten. Mit Weißwein ablöschen und einkochen, Kalbsfond, Einweichwasser und Sahne zugeben und sämig einkochen.',
-      'Die Spätzle in der restlichen Butter schwenken und mit Schnittlauch bestreuen. Die Hüfte aufschneiden und mit Morchelrahm und Spätzle anrichten.',
-    ], 'veal roast morel cream sauce spaetzle'),
-
-  r('kalbsbaeckchen-weissweinrahm', 'Geschmorte Kalbsbäckchen in Weißweinrahm mit Kartoffelpüree und Butter-Erbsen', 'de', 'haupt', 180,
-    '600 g Kalbsbäckchen | 1 EL Weizenmehl | 2 EL Butterschmalz | 2 Stk Schalotte | 1 Stk Möhre | 100 g Knollensellerie | 200 ml Weißwein | 500 ml Kalbsfond | 1 Blatt Lorbeerblatt | 2 Zweig Thymian | 100 ml Sahne | 600 g Kartoffeln mehligkochend | 150 ml Milch | 50 g Butter | 200 g Erbsen TK | Muskatnuss | Salz | Pfeffer',
-    [
-      'Die Kalbsbäckchen parieren, salzen, pfeffern und dünn im Mehl wenden. Im Butterschmalz rundum hell anbraten und herausnehmen.',
-      'Schalotten, Möhre und Sellerie fein würfeln und glasig anschwitzen. Mit Weißwein ablöschen und zur Hälfte einkochen.',
-      'Kalbsfond, Lorbeer und Thymian zugeben, die Bäckchen einlegen und zugedeckt bei 150 °C ca. 2 Stunden schmoren, bis sie weich sind.',
-      'Die Kartoffeln schälen und weich garen. Ausdampfen lassen, durchpressen und mit heißer Milch, 30 g Butter, Salz und Muskat zu Püree rühren.',
-      'Die Erbsen in der restlichen Butter 4 Minuten dünsten und salzen.',
-      'Die Bäckchen herausnehmen, die Sauce passieren, Sahne zugeben und sämig einkochen. Die Bäckchen in der Sauce erwärmen und mit Püree und Erbsen anrichten.',
-    ], 'braised veal cheeks mashed potatoes'),
-
   r('lammkeule-rosmarinjus', 'Lammkeule rosa mit Rosmarin-Knoblauch-Jus, grünen Bohnen und Kartoffelgratin', 'de', 'haupt', 180,
     '800 g Lammkeule ohne Knochen | 4 Zehe Knoblauch | 3 Zweig Rosmarin | 1 EL Olivenöl | 600 g Kartoffeln festkochend | 150 ml Sahne | 100 ml Milch | 40 g Gruyère | 40 g Butter | 2 Stk Schalotte | 150 ml Rotwein | 300 ml Lammfond | 300 g Grüne Bohnen | Muskatnuss | Salz | Pfeffer',
     [
@@ -1005,17 +962,6 @@ export const recipesDe = [
       'Für die Gremolata Petersilie und den letzten Knoblauch fein hacken und mit abgeriebener Zitronenschale mischen.',
       'Die Schmorsauce etwas einkochen und abschmecken. Die Haxen mit Schmorgemüse und Sauce auf der Polenta anrichten und mit Gremolata bestreuen.',
     ], 'braised lamb shank polenta'),
-
-  r('kalbsbrust-gefuellt', 'Gefüllte Kalbsbrust mit Kräuterfüllung und schwäbischem Kartoffelsalat', 'de', 'haupt', 180,
-    '800 g Kalbsbrust | 3 Stk Brötchen vom Vortag | 150 ml Milch | 2 Stk Ei | 3 Stk Zwiebel | 1 Bund Petersilie | 20 g Butter | 2 EL Butterschmalz | 1 Stk Möhre | 150 ml Weißwein | 400 ml Kalbsfond | 600 g Kartoffeln festkochend | 200 ml Rinderbrühe | 3 EL Weißweinessig | 2 EL Sonnenblumenöl | 1 TL Senf mittelscharf | 0.5 Bund Schnittlauch | Muskatnuss | Salz | Pfeffer',
-    [
-      'Für die Füllung die Brötchen würfeln, mit warmer Milch übergießen und 15 Minuten ziehen lassen. 1 Zwiebel fein würfeln und in der Butter glasig dünsten, mit Eiern, gehackter Petersilie, Salz und Muskat unter die Brötchen kneten.',
-      'Die Kalbsbrust (vom Metzger eine Tasche einschneiden lassen) innen und außen salzen und pfeffern. Die Füllung hineingeben und die Öffnung mit Küchengarn zunähen.',
-      'Die Brust im Butterschmalz im Bräter rundum anbraten, 1 Zwiebel und die Möhre grob geschnitten mitrösten. Mit Weißwein ablöschen und den Kalbsfond angießen.',
-      'Zugedeckt bei 150 °C ca. 2 Stunden garen, bis der Kern 75 °C erreicht, dabei öfter begießen. Die letzten 15 Minuten ohne Deckel bei 200 °C bräunen.',
-      'Für den Kartoffelsalat die Kartoffeln mit Schale garen, pellen und warm in dünne Scheiben schneiden. Die letzte Zwiebel fein würfeln, mit Brühe, Essig, Senf, Salz und Pfeffer aufkochen und heiß über die Kartoffeln gießen. 20 Minuten ziehen lassen, dann Öl und Schnittlauch unterheben.',
-      'Den Bratensud passieren und etwas einkochen. Die Kalbsbrust in dicke Scheiben schneiden und mit Sauce und Kartoffelsalat servieren.',
-    ], 'stuffed veal breast potato salad'),
 
   // ───────────── Eintöpfe ─────────────
   r('bud-spencer-eintopf', 'Bud-Spencer-Eintopf mit Hack, Bohnen und Mais', 'de', 'eintopf', 45,
@@ -1062,15 +1008,6 @@ export const recipesDe = [
       'Paprika und Kartoffeln zugeben, mit Brühe auffüllen und 20 Minuten köcheln.',
       'Sahne einrühren, kurz aufkochen und mit Salz und Pfeffer abschmecken.',
     ], 'paprika minced meat stew cream'),
-
-  r('westfaelisches-blindhuhn', 'Westfälisches Blindhuhn mit Bohnen, Birnen und Speck', 'de', 'eintopf', 70,
-    '300 g Grüne Bohnen | 400 g Kartoffeln festkochend | 2 Stk Birne | 1 Stk Apfel | 150 g Schweinebauch geräuchert | 100 g Speckwürfel | 1 Stk Zwiebel | 800 ml Gemüsebrühe | 1 Bund Bohnenkraut | 1 Stk Möhre | Salz | Pfeffer',
-    [
-      'Räucherbauch im Ganzen in der Brühe 30 Minuten vorgaren. Speckwürfel in einem Topf auslassen, Zwiebel darin andünsten.',
-      'Kartoffeln und Möhre würfeln, Bohnen in Stücke brechen. Mit der Brühe samt Bauch und Bohnenkraut zu den Zwiebeln geben und 20 Minuten garen.',
-      'Birne und Apfel schälen, in Spalten schneiden und die letzten 10 Minuten mitgaren.',
-      'Fleisch herausnehmen, würfeln und zurück in den Eintopf geben. Mit Salz und Pfeffer abschmecken.',
-    ], 'Westfälisches Blindhuhn'),
 
   r('schnuesch', 'Schnüsch – norddeutscher Gemüseeintopf mit Schinken', 'de', 'eintopf', 50,
     '300 g Möhre | 200 g Grüne Bohnen | 300 g Kartoffeln mehligkochend | 150 g Katenschinken | 200 ml Milch | 500 ml Gemüsebrühe | 1 Stk Zwiebel | 1 EL Butter | 1 EL Weizenmehl | 0.5 Bund Petersilie | Muskatnuss | Salz | Pfeffer',
@@ -1251,24 +1188,6 @@ export const recipesDe = [
     ], 'Chicken burger'),
 
   // ───────────── Deutsche Regionalgerichte (Teil 2) ─────────────
-  r('saumagen-sauerkraut', 'Pfälzer Saumagen mit Sauerkraut und Kartoffelpüree', 'de', 'haupt', 60,
-    '600 g Saumagen | 500 g Sauerkraut | 1 Stk Zwiebel | 50 g Speckwürfel | 2 EL Butterschmalz | 150 ml Weißwein | 1 Blatt Lorbeerblatt | 4 Stk Wacholderbeere | 700 g Kartoffeln mehligkochend | 150 ml Milch | 40 g Butter | Muskatnuss | Salz | Pfeffer',
-    [
-      'Die Kartoffeln schälen, vierteln und in Salzwasser 20 Minuten weich kochen.',
-      'Die Zwiebel würfeln und mit den Speckwürfeln in 1 EL Butterschmalz andünsten. Das Sauerkraut lockern, mit Weißwein, Lorbeerblatt und Wacholderbeeren zugeben und zugedeckt 30 Minuten köcheln lassen.',
-      'Den Saumagen (beim Metzger küchenfertig gegart) in 2 cm dicke Scheiben schneiden und im restlichen Butterschmalz bei mittlerer Hitze 4 Minuten je Seite braten, bis die Ränder braun sind.',
-      'Die Kartoffeln abgießen und mit heißer Milch und Butter stampfen. Mit Muskat, Salz und Pfeffer abschmecken und zum Saumagen und Kraut servieren.',
-    ], 'Pfälzer Saumagen Sauerkraut'),
-
-  r('doeppekooche', 'Rheinischer Döppekooche mit Speck und Apfelmus', 'de', 'auflauf', 110,
-    '900 g Kartoffeln mehligkochend | 2 Stk Zwiebel | 100 g Speckwürfel | 250 g Schweinehackfleisch | 2 Stk Ei | 100 ml Milch | 1 TL Majoran | 1 EL Butterschmalz | 0.3 Glas Apfelmus | Muskatnuss | Salz | Pfeffer',
-    [
-      'Die Kartoffeln schälen, fein reiben und in einem Tuch kräftig ausdrücken. Den Saft 5 Minuten stehen lassen, vorsichtig abgießen und die weiße Stärke vom Boden wieder zu den Kartoffeln geben.',
-      'Die Speckwürfel in einer Pfanne auslassen, die gewürfelten Zwiebeln darin glasig dünsten.',
-      'Kartoffeln, Speck mit Zwiebeln, Hackfleisch, Eier, Milch, Majoran, Muskat, 2 TL Salz und Pfeffer zu einem zähen Teig verrühren.',
-      'Eine Auflaufform oder einen Bräter mit Butterschmalz fetten, den Teig einfüllen und glatt streichen. Bei 180 °C etwa 75 Minuten backen, bis die Oberfläche dunkelbraun und knusprig ist und eine Messerspitze ohne Teig herauskommt.',
-      'In Stücke schneiden und mit Apfelmus servieren.',
-    ], 'Döppekooche Kartoffelkuchen'),
 
   r('berliner-eisbein', 'Berliner Eisbein mit Sauerkraut und Erbspüree', 'de', 'haupt', 160,
     '2 Stk Eisbein gepökelt | 2 Stk Zwiebel | 1 Stk Möhre | 2 Blatt Lorbeerblatt | 1 TL Pfefferkörner | 4 Stk Wacholderbeere | 250 g Schälerbsen gelb | 40 g Butter | 1 TL Majoran | 500 g Sauerkraut | 1 EL Schweineschmalz | 2 EL Senf mittelscharf | Salz | Pfeffer',
@@ -1279,16 +1198,6 @@ export const recipesDe = [
       'Die zweite Zwiebel würfeln und im Schweineschmalz andünsten. Das Sauerkraut lockern, zugeben und zugedeckt 25 Minuten köcheln lassen.',
       'Die Eisbeine mit Kraut und Erbspüree anrichten, Senf dazu reichen.',
     ], 'Eisbein Sauerkraut Erbspüree'),
-
-  r('pfefferpotthast', 'Sauerländer Pfefferpotthast mit Salzkartoffeln', 'de', 'haupt', 150,
-    '700 g Rinderbrust | 4 Stk Zwiebel | 2 EL Butterschmalz | 2 Blatt Lorbeerblatt | 1 TL Pfefferkörner | 3 Stk Nelke | 500 ml Rinderfond | 40 g Paniermehl | 2 EL Kapern | 1 EL Weißweinessig | 700 g Kartoffeln festkochend | Salz | Pfeffer',
-    [
-      'Die Rinderbrust in 3 cm große Würfel schneiden und salzen. Die Zwiebeln in Ringe schneiden.',
-      'Das Fleisch im Butterschmalz portionsweise kräftig anbraten und herausnehmen. Die Zwiebeln im Bratfett 5 Minuten anrösten.',
-      'Fleisch, Lorbeerblätter, die grob zerstoßenen Pfefferkörner und Nelken zugeben, mit Rinderfond aufgießen und zugedeckt 100 Minuten sanft schmoren, bis das Fleisch weich ist.',
-      'Die Kartoffeln schälen, halbieren und in Salzwasser 20 Minuten garen.',
-      'Das Paniermehl einrühren und 5 Minuten köcheln lassen, bis die Sauce bindet. Mit Kapern, Essig, Salz und Pfeffer abschmecken. Die Lorbeerblätter und Nelken herausnehmen und mit den Kartoffeln servieren.',
-    ], 'Pfefferpotthast Rindfleisch Zwiebeln'),
 
   r('thueringer-rostbraetel', 'Thüringer Rostbrätel mit Röstzwiebeln und Bratkartoffeln', 'de', 'haupt', 45,
     '400 g Schweinenacken | 2 Stk Zwiebel | 2 Zehe Knoblauch | 150 ml Bier hell | 2 EL Senf mittelscharf | 1 TL Paprikapulver edelsüß | 1 TL Majoran | 2 EL Sonnenblumenöl | 600 g Kartoffeln festkochend | 50 g Speckwürfel | 1 EL Butterschmalz | 0.5 Bund Petersilie | Salz | Pfeffer',
@@ -1330,16 +1239,6 @@ export const recipesDe = [
       'Rinderfond, Sahne und grobkörnigen Senf 8 Minuten einkochen lassen und mit Pfeffer abschmecken. Das Kasseler in Scheiben schneiden und mit Kraut und Soße servieren.',
     ], 'Kasseler im Brotteig'),
 
-  r('schlesisches-himmelreich', 'Schlesisches Himmelreich mit Räucherbauch und Klößen', 'de', 'haupt', 100,
-    '500 g Schweinebauch geräuchert | 2 Blatt Lorbeerblatt | 150 g Backpflaumen | 2 Stk Apfel | 1 Stk Zimtstange | 1 EL Honig | 1 EL Speisestärke | 1 Pck Kartoffelklöße fertig | Salz',
-    [
-      'Den Räucherbauch mit den Lorbeerblättern in einen Topf legen, knapp mit Wasser bedecken und 60 Minuten sanft simmern lassen, bis er weich ist.',
-      'Den Bauch herausnehmen und warm halten. 400 ml vom Sud abmessen und aufkochen.',
-      'Die Backpflaumen, die gewürfelten Äpfel, die Zimtstange und den Honig in den Sud geben und 15 Minuten köcheln lassen, bis das Obst weich ist.',
-      'Die Speisestärke in 3 EL kaltem Wasser anrühren, einrühren und kurz aufkochen, bis die Soße bindet. Zimtstange herausnehmen.',
-      'Die Klöße nach Packungsanweisung garen. Den Bauch in Scheiben schneiden und mit Klößen und dem Backobst anrichten.',
-    ], 'Schlesisches Himmelreich Backobst Klöße'),
-
   r('schwarzwurzeln-kalbsschnitzel', 'Kalbsschnitzel mit Schwarzwurzeln in Rahm und Petersilienkartoffeln', 'de', 'haupt', 55,
     '2 Stk Kalbsschnitzel | 60 g Weizenmehl | 2 EL Butterschmalz | 600 g Schwarzwurzeln | 1 Stk Zitrone | 40 g Butter | 100 ml Gemüsebrühe | 100 ml Sahne | 500 g Kartoffeln festkochend | 0.5 Bund Petersilie | Muskatnuss | Salz | Pfeffer',
     [
@@ -1349,14 +1248,6 @@ export const recipesDe = [
       'Die Schnitzel zwischen Folie dünn klopfen, salzen, pfeffern und im restlichen Mehl wenden. Im Butterschmalz 2 Minuten je Seite braten.',
       'Die Kartoffeln in der restlichen Butter schwenken, mit gehackter Petersilie bestreuen und mit Schnitzel und Schwarzwurzeln servieren.',
     ], 'Kalbsschnitzel Schwarzwurzeln Rahm'),
-
-  r('blaue-zipfel', 'Fränkische Blaue Zipfel mit Brezen und Meerrettich', 'de', 'haupt', 35,
-    '8 Stk Nürnberger Rostbratwürstchen | 3 Stk Zwiebel | 1 Stk Möhre | 150 ml Weißweinessig | 150 ml Weißwein | 2 Blatt Lorbeerblatt | 1 TL Pfefferkörner | 4 Stk Wacholderbeere | 1 TL Zucker | 2 Stk Laugenbrezel | 2 EL Meerrettich gerieben | 1 EL Butter | Salz',
-    [
-      'Zwiebeln in Ringe, die Möhre in Scheiben schneiden. Mit 350 ml Wasser, Essig, Weißwein, Lorbeerblättern, Pfefferkörnern, Wacholderbeeren, Zucker und 1 TL Salz aufkochen und 10 Minuten köcheln lassen.',
-      'Die Hitze auf kleinste Stufe stellen, die rohen Bratwürste einlegen und 15 Minuten ziehen lassen. Der Sud darf nicht kochen, sonst platzen die Würste.',
-      'Die Würste mit einem Teil der Zwiebeln und etwas Sud anrichten. Dazu die Brezen mit Butter und den Meerrettich reichen.',
-    ], 'Blaue Zipfel Bratwurst Zwiebelsud'),
 
   r('weisswurst-brezn', 'Weißwurstfrühstück mit Brezn und süßem Senf', 'de', 'brotzeit', 20,
     '4 Stk Weißwurst | 2 Stk Laugenbrezel | 3 EL Senf süß | 20 g Butter | 3 Stk Gewürzgurke',
@@ -1375,16 +1266,6 @@ export const recipesDe = [
       'Die Heringsfilets mit Küchenpapier trocken tupfen, salzen, pfeffern und im Mehl wenden. Im restlichen Butterschmalz bei mittlerer Hitze 3 Minuten je Seite braten, bis die Haut knusprig ist und das Fleisch sich an der dicksten Stelle leicht teilen lässt.',
       'Mit Zitronenspalten, Bratkartoffeln und Gurkensalat servieren.',
     ], 'Gebratener Hering Bratkartoffeln'),
-
-  r('pfaelzer-leberknoedel', 'Pfälzer Leberknödel mit Sauerkraut und Kartoffelpüree', 'de', 'haupt', 65,
-    '250 g Rinderleber | 3 Stk Brötchen vom Vortag | 100 ml Milch | 1 Stk Ei | 2 Stk Zwiebel | 50 g Speckwürfel | 1 TL Majoran | 0.5 Bund Petersilie | 500 ml Rinderbrühe | 500 g Sauerkraut | 1 EL Butterschmalz | 600 g Kartoffeln mehligkochend | 40 g Butter | 100 ml Milch | Muskatnuss | Salz | Pfeffer',
-    [
-      'Die Brötchen würfeln und mit 100 ml warmer Milch übergießen. Die Leber häuten und sehr fein hacken oder pürieren.',
-      'Eine Zwiebel würfeln und mit den Speckwürfeln in einer Pfanne anbraten. Mit Leber, Brötchen, Ei, Majoran, gehackter Petersilie, Salz und Pfeffer zu einer Masse verkneten und 15 Minuten ruhen lassen. Daraus 6 Knödel formen.',
-      'Die Rinderbrühe erhitzen, die Knödel einlegen und 15 Minuten knapp unter dem Siedepunkt ziehen lassen. Garprobe: Ein aufgeschnittener Knödel ist innen durchgehend graubraun.',
-      'Die zweite Zwiebel würfeln und im Butterschmalz andünsten, das Sauerkraut zugeben und 25 Minuten köcheln lassen.',
-      'Die Kartoffeln schälen, vierteln und in Salzwasser 20 Minuten garen. Mit heißer Milch und Butter stampfen, mit Muskat abschmecken und mit Knödeln und Kraut servieren.',
-    ], 'Leberknödel Sauerkraut Kartoffelpüree'),
 
   r('hirschgulasch-semmelknoedel', 'Hirschgulasch mit Semmelknödeln und Preiselbeeren', 'de', 'haupt', 160,
     '500 g Hirschgulasch | 2 Stk Zwiebel | 1 Stk Möhre | 2 EL Butterschmalz | 1 EL Tomatenmark | 200 ml Rotwein | 300 ml Rinderfond | 4 Stk Wacholderbeere | 2 Blatt Lorbeerblatt | 1 TL Thymian getrocknet | 1 EL Weizenmehl | 2 EL Preiselbeeren | 4 Stk Brötchen vom Vortag | 200 ml Milch | 2 Stk Ei | 0.5 Bund Petersilie | Salz | Pfeffer',

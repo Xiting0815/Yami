@@ -30,14 +30,15 @@ const lachsMain = all.filter((r) => isAvoided(r, L))
 const lachsSide = all.filter((r) => !isAvoided(r, L) && avoidHits(r, L).length)
 console.log(`  Lachs als Hauptsache: ${lachsMain.map((r) => r.id).join(', ')}`)
 console.log(`  Lachs als Nebenzutat: ${lachsSide.map((r) => r.id).join(', ') || '–'}`)
-for (const id of ['lachs-senf-dill', 'penne-salmone', 'smoked-salmon', 'cedar-plank-salmon']) ok(isAvoided(RECIPE_BY_ID[id], L), `${id}: Lachs ist die Hauptsache`)
+for (const id of ['smoked-salmon', 'cedar-plank-salmon']) ok(isAvoided(RECIPE_BY_ID[id], L), `${id}: Lachs ist die Hauptsache`)
 const seelachs = all.filter((r) => r.ingredients.some((i) => i.name === 'Seelachsfilet'))
 ok(seelachs.length >= 5 && seelachs.every((r) => !avoidHits(r, L).length), `Seelachs-Gerichte nicht betroffen (${seelachs.length})`)
-ok(avoidLabel(RECIPE_BY_ID['penne-salmone'], L) === '🚫 enthält Lachs', 'Hinweis im Rezepte-Tab: „🚫 enthält Lachs“')
+ok(avoidLabel(RECIPE_BY_ID['cedar-plank-salmon'], L) === '🚫 enthält Lachs', 'Hinweis im Rezepte-Tab: „🚫 enthält Lachs“')
 
 // ───── 3) aktive Liste: nie im Stapel / Wochenvorschlag / Ideen ─────
 setActiveAvoid(AVOID_DEFAULT)
-ok(!RECIPES.filter((r) => !isAvoided(r)).some((r) => r.id === 'lachs-senf-dill' || r.id === 'penne-salmone'), 'Wisch-Stapel (Abendessen): keine Lachs-Hauptgerichte')
+ok(RECIPES.every((r) => !isAvoided(r, L)), 'Abendessen: kein Gericht mit Lachs als Hauptsache')
+ok(![...RECIPES, ...BASICS].filter((r) => !isAvoided(r)).some((r) => r.id === 'smoked-salmon' || r.id === 'cedar-plank-salmon'), 'aktive Liste filtert Lachs-Hauptgerichte heraus')
 {
   const days = Array.from({ length: 7 }, (_, i) => addDaysIso('2026-12-12', i))
   const today = days[0]
@@ -108,7 +109,7 @@ registerCustom([], [stew])
   setActiveAvoid(AVOID_DEFAULT)
 }
 // Lachs steht als Hauptsache: kein Ersatz (bleibt im Rezepte-Tab, wie es ist)
-ok(avoidChanges(RECIPE_BY_ID['penne-salmone']).length === 0, 'Hauptgericht mit Lachs wird nicht umgebaut, nur nicht vorgeschlagen')
+ok(avoidChanges(RECIPE_BY_ID['cedar-plank-salmon']).length === 0, 'Hauptgericht mit Lachs wird nicht umgebaut, nur nicht vorgeschlagen')
 registerCustom([], [])
 
 // ───── 5) Speicher, Sicherung, Familie ─────

@@ -126,30 +126,6 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     },
     { text: 'Mit gehacktem Eiweiß und Petersilie bestreut servieren, dazu Brot zum Tunken. Das Gericht stammt aus der kastilischen Küche des 18. Jahrhunderts und ist ein klassisches Sonntagsessen in Madrid.' },
   ],
-  'rabo-de-toro': [
-    { text: 'Den Ochsenschwanz in Scheiben (beim Metzger vorbestellen, oft auch tiefgekühlt; in Córdoba nimmt man den Schwanz des Kampfstiers, hier ist Rind üblich) trocken tupfen, salzen, pfeffern und dünn mit Weizenmehl bestauben. Zwiebel, Möhren, Paprika und Knoblauch würfeln.' },
-    {
-      text: 'Das Olivenöl in einem ofenfesten Bräter mit Deckel auf dem BORA erhitzen und den Ochsenschwanz darin rundum 10 Minuten kräftig anbraten, herausnehmen. Den Abzug dabei eine Stufe höher stellen.',
-      settings: [bora('8', { minutes: 10, note: 'Bräter, ggf. Brücke' })],
-    },
-    {
-      text: 'Den Combair auf 160 °C Ober-/Unterhitze vorheizen. Im Bratfett das Gemüse anrösten, die Tomate hineinreiben und kurz einkochen. Mit dem Weinbrand (in Spanien Brandy de Jerez) und dem Rotwein ablöschen und etwas einkochen.',
-      settings: [vzug('combair', 'Ober-/Unterhitze', 160, { note: 'vorheizen' }), bora('6', { note: 'Gemüse anrösten, ablöschen' })],
-    },
-    {
-      text: 'Fleisch, Rinderfond, Lorbeer und Thymian in den Bräter geben – das Fleisch soll knapp bedeckt sein. Zugedeckt im vorgeheizten Combair bei 160 °C Ober-/Unterhitze 3,5 Stunden schmoren, nach der Hälfte die Stücke wenden.',
-      settings: [vzug('combair', 'Ober-/Unterhitze', 160, { minutes: 210, note: 'Bräter mit Deckel, Ebene 1' })],
-    },
-    {
-      text: 'In den letzten 30 Minuten den Wasserbehälter des CombiSteamers füllen, die Kartoffeln schälen, vierteln und im gelochten Garbehälter bei 100 °C 25 Minuten dämpfen.',
-      settings: [vzug('steamer', 'Dämpfen', 100, { minutes: 25, note: 'gelochter Garbehälter' })],
-    },
-    {
-      text: 'Garprobe: Das Fleisch löst sich mühelos vom Knochen. Die Stücke herausnehmen, die Sauce durch ein Sieb streichen oder pürieren und auf dem BORA offen 10 Minuten sämig einkochen, abschmecken.',
-      settings: [bora('6', { minutes: 10, note: 'offen einkochen' })],
-    },
-    { text: 'Das Fleisch in der Sauce mit den Kartoffeln servieren – in Córdoba gibt es oft Pommes dazu. Rabo de toro schmeckt aufgewärmt noch besser: am Vortag schmoren, über Nacht kalt stellen und die feste Fettschicht abheben.' },
-  ],
   'carrillada-iberica-al-pedro-ximenez': [
     { text: 'Die Schweinebäckchen von Sehnen und silbriger Haut befreien (Ibérico-Bäckchen gibt es bei spanischen Feinkost-Versänden und im Großmarkt, normale Schweinebäckchen beim Metzger vorbestellen). Salzen, pfeffern und im Weizenmehl wenden. Zwiebel, Möhre und Knoblauch fein würfeln.' },
     {
@@ -169,26 +145,6 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [bora('5', { minutes: 10, note: 'offen einkochen' })],
     },
     { text: 'Die Bäckchen in der Sauce wenden und auf dem Püree anrichten.' },
-  ],
-  'secreto-iberico-con-patatas-panaderas': [
-    {
-      text: 'Den Combair auf 180 °C Heißluft vorheizen. Die Kartoffeln schälen und in 3–4 mm dünne Scheiben schneiden, Zwiebel und Paprika in feine Streifen, den Knoblauch in Scheiben.',
-      settings: [vzug('combair', 'Heißluft', 180, { note: 'vorheizen' })],
-    },
-    {
-      text: 'Alles in einer Auflaufform mit 2 EL Olivenöl, Salz und Pfeffer mischen, den Weißwein und 50 ml Wasser angießen. Im Combair bei 180 °C Heißluft 45 Minuten garen und nach 20 Minuten einmal wenden – die „Panaderas“ (früher beim Bäcker in der Restwärme gegart) sollen weich sein und an den Rändern bräunen.',
-      settings: [vzug('combair', 'Heißluft', 180, { minutes: 45, note: 'Auflaufform, Ebene 2' })],
-    },
-    { text: 'Den Secreto 20 Minuten vor dem Braten aus dem Kühlschrank nehmen und trocken tupfen. Das „Geheimnis“ ist ein dünner, stark marmorierter Muskel zwischen Schulter und Rückenspeck des Ibérico-Schweins (spanische Feinkost-Versände, Großmarkt, oft tiefgekühlt); Ersatz: Schweinenacken in 1,5 cm dicken Scheiben.' },
-    {
-      text: 'Die Plancha (Gusseisenpfanne) ohne Fett auf dem BORA 5 Minuten sehr heiß werden lassen. Den Secreto am Stück mit dem restlichen Olivenöl einreiben und 3 Minuten je Seite kräftig bräunen; innen darf er bei Ibérico leicht rosa bleiben.',
-      settings: [
-        plancha('bora', 'Vorheizen', { level: '8', minutes: 5 }),
-        plancha('bora', 'Braten', { level: '8', minutes: 6, note: 'nach 3 Min. wenden' }),
-        plancha('gasgrill', 'Braten', { level: 'hoch', minutes: 6, note: 'Plancha 10 Min. mit Deckel zu vorheizen', alt: true }),
-      ],
-    },
-    { text: 'Den Secreto 3 Minuten ruhen lassen, quer zur Faser in Streifen schneiden, mit grobem Salz und gehackter Petersilie bestreuen und auf den Kartoffeln servieren.' },
   ],
   'cordero-al-chilindron': [
     { text: 'Die Ñoras (getrocknete runde Paprika; in Aragón nimmt man die ähnliche „Pimiento choricero“) entkernen und 30 Minuten in heißem Wasser einweichen. Danach das rote Fruchtfleisch mit einem Löffel von der Haut kratzen.' },

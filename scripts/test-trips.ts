@@ -26,9 +26,9 @@ const plan: WeekPlan = {
   '2026-11-21': { recipeId: 'frikadellen', servings: 2 }, // Hack (Sa)
   '2026-11-22': { recipeId: 'kohlrouladen', servings: 2 }, // Hack (So)
   '2026-11-23': { recipeId: 'haehnchen-rahm-bandnudeln', servings: 2 },
-  '2026-11-24': { recipeId: 'penne-salmone', servings: 2 }, // Lachs (Di)
+  '2026-11-24': { recipeId: 'penne-vodka', servings: 2 }, // Penne (Di)
   '2026-11-25': { recipeId: 'weisskohleintopf', servings: 2 }, // Hack (Mi)
-  '2026-11-26': { recipeId: 'lachs-senf-dill', servings: 2 }, // Lachs (Do)
+  '2026-11-26': { recipeId: 'pannfisch', servings: 2 }, // Seelachs (Do)
   '2026-11-27': { recipeId: 'gefuellte-paprika', servings: 2 }, // Hack (Fr)
   '2026-11-28': { recipeId: 'kartoffel-hack-auflauf', servings: 2 }, // Hack (Sa)
   '2026-11-29': { recipeId: 'huehnerfrikassee', servings: 2 },
@@ -57,11 +57,11 @@ ok(mi?.kind === 'extra', 'Zusatzeinkauf Mi 25.11. entsteht (frische Zutaten)')
 ok(sa2?.kind === 'main' && sa2.days.join() === '2026-11-28,2026-11-29' && tripCoverText(sa2) === 'deckt Sa–So ab', 'Sa 28.11. deckt Sa/So 28./29. ab')
 ok(trips.map((t) => t.date).join() === '2026-11-21,2026-11-25,2026-11-28', 'Reihenfolge: Sa 21. · Mi 25. · Sa 28.')
 // Frische: Fleisch/Fisch, das nicht bis zum Kochtag hält → Samstag mit „❄️ einfrieren“ (nicht auf den Zusatzeinkauf)
-ok(!find(mi, 'Lachsfilet') && !find(mi, 'Hackfleisch gemischt'), 'Lachs/Hack nicht am Mittwoch')
+ok(!find(mi, 'Seelachsfilet') && !find(mi, 'Hackfleisch gemischt'), 'Seelachs/Hack nicht am Mittwoch')
 const hackSa = find(sa, 'Hackfleisch gemischt')
 ok(!!hackSa && hackSa.freeze === true && hackSa.days!.join() === '2026-11-21,2026-11-22,2026-11-25,2026-11-27' && hackSa.reason === '❄️ für Mi, Fr einfrieren · Sa, So frisch', `Hack für Sa–Fr am Samstag: „${hackSa?.reason}“`)
-const lachsSa = find(sa, 'Lachsfilet')
-ok(!!lachsSa && lachsSa.freeze === true && lachsSa.reason === '❄️ für Di, Do einfrieren', `Lachs Di/Do: Samstag „${lachsSa?.reason}“`)
+const fischSa = find(sa, 'Seelachsfilet')
+ok(!!fischSa && fischSa.freeze === true && fischSa.reason === '❄️ für Do einfrieren', `Seelachs Do: Samstag „${fischSa?.reason}“`)
 // nicht einfrierbar (Kräuter) bleibt auf dem Mittwoch
 const dillMi = find(mi, 'Dill')
 ok(!!dillMi && !dillMi.freeze && dillMi.reason === 'hält nicht bis Do', `Dill für Do → Mi, Grund „${dillMi?.reason}“`)
@@ -105,11 +105,11 @@ ok(keepDays(1) === 1 && keepDays(4) === 4 && keepDays(5) === 4 && keepDays(30) =
 
 // ───── 3) „Heute noch“: Abendessen heute, Zutat fehlt ─────
 {
-  const s3 = base({ plan: { ...plan, '2026-11-20': { recipeId: 'lachs-senf-dill', servings: 2 } } })
+  const s3 = base({ plan: { ...plan, '2026-11-20': { recipeId: 'pannfisch', servings: 2 } } })
   const t = tripsOf(s3, TODAY)
   const now = t[0]
-  ok(now.kind === 'now' && now.date === TODAY && !!find(now, 'Lachsfilet'), '„Heute noch“: Lachs für heute Abend')
-  ok(JSON.stringify(find(now, 'Lachsfilet')!.forDays) === '["2026-11-20"]' && t[1].date === '2026-11-21', '… „für Fr“, danach Einkauf Sa 21.11.')
+  ok(now.kind === 'now' && now.date === TODAY && !!find(now, 'Seelachsfilet'), '„Heute noch“: Seelachs für heute Abend')
+  ok(JSON.stringify(find(now, 'Seelachsfilet')!.forDays) === '["2026-11-20"]' && t[1].date === '2026-11-21', '… „für Fr“, danach Einkauf Sa 21.11.')
   ok(!isReleased({}, now, TODAY) && isReleased({ '2026-11-14': { released: 1 } }, now, TODAY), '„Heute noch“ automatisch freigegeben, wenn der letzte Einkauf freigegeben war')
 }
 
@@ -133,7 +133,7 @@ ok(keepDays(1) === 1 && keepDays(4) === 4 && keepDays(5) === 4 && keepDays(30) =
 {
   const q = reviewQueue(sa!, {})
   const pos = (n: string) => q.findIndex((b) => b.name === n)
-  ok(pos('Zwiebel') >= 0 && pos('Zwiebel') < pos('Hackfleisch gemischt') && pos('Kartoffeln festkochend') < pos('Lachsfilet'), 'Prüfen: Zwiebeln/Kartoffeln vor Hack/Lachs')
+  ok(pos('Zwiebel') >= 0 && pos('Zwiebel') < pos('Hackfleisch gemischt') && pos('Kartoffeln festkochend') < pos('Seelachsfilet'), 'Prüfen: Zwiebeln/Kartoffeln vor Hack/Fisch')
   const z = find(sa, 'Zwiebel')!
   ok(haveAmount(z) === Math.max(z.required - z.fromPantry, z.product.pack), `„Habe ich“: lange Haltbares mind. 1 Packung (${haveAmount(z)} Stk)`)
   const st = { ...s, trips: answerTrip(s.trips, sa!.date, z.key, 'have'), pantry: [...s.pantry, haveLot(z, haveAmount(z), TODAY, 'have1')] }

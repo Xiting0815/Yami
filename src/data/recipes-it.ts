@@ -147,15 +147,6 @@ export const recipesIt = [
       'Mit Pfeffer und Basilikum servieren.',
     ], 'Spaghetti al limone'),
 
-  r('nerano', 'Spaghetti alla Nerano mit Zucchini', 'it', 'pasta', 35,
-    '250 g Spaghetti | 3 Stk Zucchini | 100 ml Sonnenblumenöl | 60 g Provolone | 30 g Parmigiano Reggiano | 1 Bund Basilikum | 1 EL Butter | Salz | Pfeffer',
-    [
-      'Zucchini in dünne Scheiben schneiden und im heißen Öl goldbraun frittieren. Abtropfen lassen und salzen.',
-      'Zwei Drittel der Zucchini mit etwas Nudelwasser zu einer Creme pürieren.',
-      'Spaghetti bissfest kochen und mit Zucchinicreme, Butter, Zucchinischeiben und beiden Käsesorten vermengen.',
-      'Mit Basilikum und Pfeffer servieren.',
-    ], 'Spaghetti alla Nerano'),
-
   r('linguine-gamberi', 'Linguine mit Garnelen, Kirschtomaten und Knoblauch', 'it', 'pasta', 25,
     '250 g Linguine | 250 g Garnelen roh TK | 250 g Kirschtomaten | 3 Zehe Knoblauch | 1 Stk Chili rot | 50 ml Weißwein | 4 EL Olivenöl | 0.5 Bund Petersilie | 1 Stk Zitrone | Salz',
     [
@@ -236,15 +227,6 @@ export const recipesIt = [
       'Zwiebel zugeben, Tomaten und passierte Tomaten zugeben und die Polpette darin 30 Minuten sanft schmoren.',
       'Mit Spaghetti und Basilikum servieren.',
     ], 'Spaghetti polpette'),
-
-  r('penne-salmone', 'Penne al Salmone', 'it', 'pasta', 25,
-    '250 g Penne | 200 g Lachsfilet | 1 Stk Schalotte | 50 ml Wodka | 200 ml Sahne | 1 EL Tomatenmark | 1 EL Butter | 0.5 Bund Dill | 1 Stk Zitrone | Salz | Pfeffer',
-    [
-      'Lachs würfeln. Schalotte in Butter dünsten und Tomatenmark kurz mitrösten.',
-      'Mit Wodka ablöschen, Sahne zugeben und 5 Minuten einkochen.',
-      'Lachs in der Sauce 3 Minuten gar ziehen lassen und mit Zitrone abschmecken.',
-      'Mit den Penne vermengen und mit Dill bestreuen.',
-    ], 'Penne salmone'),
 
   r('pesto-rosso', 'Fusilli mit Pesto alla Siciliana', 'it', 'pasta', 20,
     '250 g Fusilli | 80 g Getrocknete Tomaten in Öl | 30 g Mandeln | 50 g Ricotta | 30 g Parmigiano Reggiano | 1 Zehe Knoblauch | 0.5 Bund Basilikum | 4 EL Olivenöl | 1 Stk Chili rot | Salz',
@@ -404,17 +386,6 @@ export const recipesIt = [
       'Den Backofen auf 250 °C vorheizen. Den Teig mit dem Mozzarella in Stücken, den Kartoffeln und der Salsiccia belegen.',
       'Auf der untersten Schiene 18–22 Minuten backen, bis der Boden knusprig ist und die Kartoffeln goldbraun sind. In Rechtecke schneiden.',
     ], 'Pizza in teglia patate rosmarino'),
-
-  r('pinsa-romana', 'Pinsa Romana mit Parmaschinken, Rucola und Mozzarella', 'it', 'haupt', 1740,
-    '200 g Weizenmehl Tipo 00 | 35 g Reismehl | 15 g Sojamehl | 2 g Hefe frisch | 2 EL Olivenöl | 150 g Passierte Tomaten | 125 g Mozzarella | 4 Scheibe Parmaschinken | 50 g Rucola | Salz',
-    [
-      'Am Vortag starten: Weizenmehl Tipo 00, Reismehl und Sojamehl mischen (die klassische Pinsa-Mischung). Mit der Hefe und 150 ml kaltem Wasser 5 Minuten kneten, dann 6 g Salz, 1 EL vom Olivenöl und schluckweise die restlichen 50 ml Wasser einarbeiten und weitere 7 Minuten kneten, bis der Teig glatt und glänzend ist.',
-      'Den Teig abgedeckt 1 Stunde bei Raumtemperatur ruhen lassen, dann in einer geölten Dose 24–48 Stunden im Kühlschrank reifen lassen.',
-      'Den Teig 3 Stunden vor dem Backen in 2 Stücke teilen, zu länglichen Laiben formen und abgedeckt bei Raumtemperatur gehen lassen.',
-      'Den Backofen mit Pizzastein oder Blech auf höchster Stufe vorheizen. Die Teiglinge auf einer bemehlten Fläche mit den Fingerspitzen zu ovalen Fladen (ca. 30 × 20 cm) drücken, die Luftblasen sollen bleiben. Mit den Passierten Tomaten bestreichen, leicht salzen und mit dem Mozzarella in Stücken belegen.',
-      'Die Pinse nacheinander 8–10 Minuten backen, bis der Rand goldbraun und knusprig ist.',
-      'Mit Parmaschinken und Rucola belegen, mit dem restlichen Olivenöl beträufeln und sofort servieren.',
-    ], 'Pinsa romana'),
 
   r('pizza-bianca-mortadella', 'Pizza Bianca mit Mortadella, Burrata und Pistazien', 'it', 'haupt', 1500,
     '250 g Weizenmehl Tipo 00 | 1 g Hefe frisch | 2 EL Olivenöl | 1 Zweig Rosmarin | 100 g Mortadella | 125 g Burrata | 20 g Pistazien | Salz',
@@ -756,25 +727,6 @@ export const recipesIt = [
       'Die Kartoffeln und die zweite Möhre in der Brühe oder in Salzwasser etwa 20 Minuten garen. Das Fleisch in Scheiben schneiden, mit Gemüse, etwas Brühe und der Salsa verde anrichten.',
     ], 'bollito misto salsa verde'),
 
-  r('peposo', 'Peposo dell\'Impruneta (Toskana)', 'it', 'haupt', 230,
-    '700 g Rinderbeinscheibe | 5 Zehe Knoblauch | 2 EL Pfeffer schwarz grob | 400 ml Rotwein | 2 EL Tomatenmark | 100 g Passierte Tomaten | 4 Scheibe Toskanisches Brot | Salz',
-    [
-      'Die Rinderbeinscheibe in 4 cm große Würfel schneiden, dabei Sehnen am Fleisch lassen, sie machen die Sauce sämig. Mit Salz würzen.',
-      'Knoblauchzehen ungeschält leicht andrücken. Den Pfeffer in einer trockenen Pfanne kurz anrösten und grob zerstoßen.',
-      'Fleisch, Knoblauch, Pfeffer, Tomatenmark, passierte Tomaten und Rotwein in einen Schmortopf mit Deckel geben und aufkochen.',
-      'Zugedeckt bei etwa 140 °C 3,5 Stunden schmoren, bis das Fleisch zerfällt. Kein Wasser zugeben, nur bei Bedarf einen Schluck Wein. Die Sauce soll am Ende dick und stark nach Pfeffer schmecken.',
-      'Mit dem Toskanischen Brot servieren.',
-    ], 'peposo toscano stewed beef pepper'),
-
-  r('salsiccia-friarielli', 'Salsiccia e Friarielli (Neapel)', 'it', 'haupt', 30,
-    '300 g Salsiccia | 500 g Cime di Rapa | 3 Zehe Knoblauch | 1 Stk Chili rot | 3 EL Olivenöl | 4 Scheibe Toskanisches Brot | Salz',
-    [
-      'Die Cime di rapa verlesen, dicke Stiele schälen oder entfernen, Blätter und Röschen grob schneiden. In reichlich Salzwasser 3 Minuten blanchieren und abgießen.',
-      'Knoblauch in Scheiben, Chili in Ringe schneiden. In einer großen Pfanne in 2 Esslöffeln Olivenöl bei kleiner Hitze anschwitzen. Das Gemüse zugeben und 8 bis 10 Minuten bei mittlerer Hitze schmoren, bis es weich ist und etwas Röstaroma hat.',
-      'Die Salsiccia in einer zweiten Pfanne im restlichen Olivenöl rundum 12 bis 15 Minuten bei mittlerer Hitze braten, bis sie durchgegart ist.',
-      'Die Würste in Stücke schneiden, auf dem Gemüse anrichten und mit dem Toskanischen Brot servieren.',
-    ], 'salsiccia e friarielli'),
-
   r('polpettone-ripieno', 'Polpettone Ripieno mit Schinken und Provolone', 'it', 'haupt', 80,
     '400 g Hackfleisch gemischt | 2 Scheibe Weißbrot | 80 ml Milch | 1 Stk Ei | 30 g Parmigiano Reggiano | 1 Zehe Knoblauch | 0.5 Bund Petersilie | 4 Scheibe Kochschinken | 80 g Provolone | 1 Stk Zwiebel | 400 g Passierte Tomaten | 1 EL Olivenöl | 2 EL Paniermehl | Salz | Pfeffer',
     [
@@ -802,15 +754,6 @@ export const recipesIt = [
       'Vom Herd nehmen, Butter und Parmigiano kräftig unterrühren und 2 Minuten zugedeckt ruhen lassen. Mit Salz und Pfeffer abschmecken.',
     ], 'risotto al radicchio e salsiccia'),
 
-  r('pizzoccheri', 'Pizzoccheri della Valtellina (Lombardei)', 'it', 'pasta', 45,
-    '200 g Pizzoccheri | 250 g Wirsing | 200 g Kartoffeln festkochend | 60 g Butter | 3 Blatt Salbei | 2 Zehe Knoblauch | 100 g Bergkäse | 40 g Parmigiano Reggiano | Salz | Pfeffer',
-    [
-      'Kartoffeln in 1,5 cm große Würfel schneiden, den Wirsing vom Strunk befreien und in 2 cm breite Streifen schneiden. Bergkäse würfeln, Parmigiano reiben.',
-      'In reichlich Salzwasser zuerst die Kartoffeln 5 Minuten kochen, dann Wirsing und Pizzoccheri zugeben und weitere 10 bis 12 Minuten garen, bis die Nudeln bissfest sind. Eine halbe Tasse Kochwasser aufheben und alles abgießen.',
-      'Die Butter mit Knoblauch und Salbei in einer Pfanne leicht bräunen.',
-      'Nudeln und Gemüse in eine Form oder zurück in den Topf schichten, dabei jede Lage mit Bergkäse und Parmigiano bestreuen. Die Salbeibutter darübergeben, mit Pfeffer würzen und 2 Minuten zugedeckt ziehen lassen, bis der Käse schmilzt.',
-    ], 'pizzoccheri della valtellina'),
-
   r('gnocchi-romana', 'Gnocchi alla Romana (Grießgnocchi, überbacken)', 'it', 'haupt', 60,
     '500 ml Milch | 125 g Hartweizengrieß | 2 Stk Eigelb | 60 g Parmigiano Reggiano | 50 g Butter | 3 Blatt Salbei | Muskatnuss | Salz',
     [
@@ -828,15 +771,6 @@ export const recipesIt = [
       'Die Doradenfilets salzen, pfeffern und mit der Hautseite nach oben auf die Kartoffeln legen. Mit dem restlichen Olivenöl beträufeln und 10 bis 12 Minuten garen, bis das Fleisch milchig weiß und gerade gar ist.',
       'Mit Zitronenspalten servieren.',
     ], 'orata al forno patate olive'),
-
-  r('cotechino-lenticchie', 'Cotechino con Lenticchie (Emilia-Romagna)', 'it', 'haupt', 60,
-    '400 g Cotechino | 200 g Alblinsen | 1 Stk Zwiebel | 1 Stk Möhre | 1 Stk Staudensellerie | 1 Zweig Rosmarin | 1 EL Tomatenmark | 1 EL Olivenöl | 500 ml Hühnerbrühe | Salz | Pfeffer',
-    [
-      'Zwiebel, Möhre und Sellerie fein würfeln und im Olivenöl 8 Minuten sanft andünsten. Tomatenmark kurz mitrösten.',
-      'Die Alblinsen mit dem Rosmarin und der Hühnerbrühe zugeben und zugedeckt 25 bis 30 Minuten köcheln, bis sie weich sind, aber noch Form haben. Bei Bedarf Wasser nachgießen, mit Salz und Pfeffer abschmecken.',
-      'Den vorgegarten Cotechino laut Packung im Wasserbad erwärmen (Wasser knapp unter dem Siedepunkt, etwa 20 bis 30 Minuten), nicht kochen, sonst platzt die Haut.',
-      'Den Cotechino in dicke Scheiben schneiden und auf den Linsen servieren.',
-    ], 'cotechino con lenticchie'),
 
   r('maiale-al-latte', 'Maiale al Latte (Emilia-Romagna)', 'it', 'haupt', 130,
     '700 g Schweinenacken | 500 ml Milch | 3 Zehe Knoblauch | 4 Blatt Salbei | 1 Stk Zitrone unbehandelt | 30 g Butter | 1 EL Olivenöl | 400 g Kartoffeln mehligkochend | Salz | Pfeffer',

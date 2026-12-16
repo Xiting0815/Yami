@@ -76,17 +76,6 @@ export const recipesEs2 = [
       'Die Paste in die Sauce rühren und offen 5 Minuten köcheln, bis sie cremig gebunden ist. Garprobe: Das Fleisch löst sich leicht vom Knochen. Mit Salz abschmecken, Lorbeer entfernen.',
       'Mit gehacktem Eiweiß und Petersilie bestreut servieren, dazu Brot zum Tunken. Das Gericht stammt aus der kastilischen Küche des 18. Jahrhunderts und ist ein klassisches Sonntagsessen in Madrid.',
     ], 'pollo en pepitoria'),
-  r('rabo-de-toro', 'Rabo de toro (geschmorter Ochsenschwanz nach Art von Córdoba)', 'es', 'haupt', 270,
-    '700 g Ochsenschwanz | 1 Stk Zwiebel | 2 Stk Möhre | 1 Stk Paprika rot | 3 Zehe Knoblauch | 1 Stk Tomate | 200 ml Rotwein | 300 ml Rinderfond | 30 ml Weinbrand | 1 EL Weizenmehl | 1 Blatt Lorbeerblatt | 2 Zweig Thymian | 2 EL Olivenöl | 250 g Kartoffeln festkochend | Salz | Pfeffer',
-    [
-      'Den Ochsenschwanz in Scheiben (beim Metzger vorbestellen, oft auch tiefgekühlt; in Córdoba nimmt man den Schwanz des Kampfstiers, hier ist Rind üblich) trocken tupfen, salzen, pfeffern und dünn mit Weizenmehl bestauben. Zwiebel, Möhren, Paprika und Knoblauch würfeln.',
-      'Das Olivenöl in einem Bräter mit Deckel erhitzen und den Ochsenschwanz darin rundum 10 Minuten kräftig anbraten, herausnehmen.',
-      'Den Backofen auf 160 °C Ober-/Unterhitze vorheizen. Im Bratfett das Gemüse anrösten, die Tomate hineinreiben und kurz einkochen. Mit dem Weinbrand (in Spanien Brandy de Jerez) und dem Rotwein ablöschen und etwas einkochen.',
-      'Fleisch, Rinderfond, Lorbeer und Thymian in den Bräter geben – das Fleisch soll knapp bedeckt sein. Zugedeckt im Backofen bei 160 °C Ober-/Unterhitze 3,5 Stunden schmoren, nach der Hälfte die Stücke wenden.',
-      'In den letzten 30 Minuten die Kartoffeln schälen, vierteln und 25 Minuten dämpfen.',
-      'Garprobe: Das Fleisch löst sich mühelos vom Knochen. Die Stücke herausnehmen, die Sauce durch ein Sieb streichen oder pürieren und offen 10 Minuten sämig einkochen, abschmecken.',
-      'Das Fleisch in der Sauce mit den Kartoffeln servieren – in Córdoba gibt es oft Pommes dazu. Rabo de toro schmeckt aufgewärmt noch besser: am Vortag schmoren, über Nacht kalt stellen und die feste Fettschicht abheben.',
-    ], 'rabo de toro'),
   r('carrillada-iberica-al-pedro-ximenez', 'Carrillada ibérica al Pedro Ximénez (Schweinebäckchen in süßer Sherrysauce mit Püree)', 'es', 'haupt', 180,
     '400 g Schweinebäckchen | 100 ml Sherry Pedro Ximénez | 250 ml Rinderfond | 1 Stk Zwiebel | 1 Stk Möhre | 2 Zehe Knoblauch | 1 Blatt Lorbeerblatt | 2 Zweig Thymian | 1 EL Weizenmehl | 1.5 EL Olivenöl | 400 g Kartoffeln mehligkochend | 80 ml Milch | 10 g Butter | Salz | Pfeffer',
     [
@@ -97,15 +86,6 @@ export const recipesEs2 = [
       'Garprobe: Die Bäckchen lassen sich mit dem Löffel teilen. Herausnehmen, Lorbeer und Thymian entfernen, die Sauce pürieren und offen 10 Minuten zu einer glänzenden, dicken Sauce einkochen; abschmecken.',
       'Die Bäckchen in der Sauce wenden und auf dem Püree anrichten.',
     ], 'carrillada al pedro ximenez'),
-  r('secreto-iberico-con-patatas-panaderas', 'Secreto ibérico con patatas panaderas (Ibérico-Schwein von der Plancha mit Bäckerinnen-Kartoffeln)', 'es', 'haupt', 70,
-    '300 g Secreto ibérico | 500 g Kartoffeln festkochend | 1 Stk Zwiebel | 1 Stk Paprika grün | 2 Zehe Knoblauch | 50 ml Weißwein | 3 EL Olivenöl | 0.5 Bund Petersilie | Salz | Pfeffer',
-    [
-      'Den Backofen auf 180 °C Heißluft vorheizen. Die Kartoffeln schälen und in 3–4 mm dünne Scheiben schneiden, Zwiebel und Paprika in feine Streifen, den Knoblauch in Scheiben.',
-      'Alles in einer Auflaufform mit 2 EL Olivenöl, Salz und Pfeffer mischen, den Weißwein und 50 ml Wasser angießen. Bei 180 °C Heißluft 45 Minuten garen und nach 20 Minuten einmal wenden – die „Panaderas“ (früher beim Bäcker in der Restwärme gegart) sollen weich sein und an den Rändern bräunen.',
-      'Den Secreto 20 Minuten vor dem Braten aus dem Kühlschrank nehmen und trocken tupfen. Das „Geheimnis“ ist ein dünner, stark marmorierter Muskel zwischen Schulter und Rückenspeck des Ibérico-Schweins (spanische Feinkost-Versände, Großmarkt, oft tiefgekühlt); Ersatz: Schweinenacken in 1,5 cm dicken Scheiben.',
-      'Eine Gusseisenpfanne (Plancha) ohne Fett sehr heiß werden lassen. Den Secreto am Stück mit dem restlichen Olivenöl einreiben und 3 Minuten je Seite kräftig bräunen; innen darf er bei Ibérico leicht rosa bleiben.',
-      'Den Secreto 3 Minuten ruhen lassen, quer zur Faser in Streifen schneiden, mit grobem Salz und gehackter Petersilie bestreuen und auf den Kartoffeln servieren.',
-    ], 'secreto iberico'),
   r('cordero-al-chilindron', 'Cordero al chilindrón (Lammragout mit Paprika und Serrano aus Aragón)', 'es', 'haupt', 110,
     '450 g Lammschulter | 2 Stk Paprika rot | 1 Stk Zwiebel | 3 Zehe Knoblauch | 2 Stk Tomate | 40 g Serrano-Schinken | 2 Stk Ñoras getrocknet | 100 ml Weißwein | 1 TL Paprikapulver edelsüß | 1 Blatt Lorbeerblatt | 2 EL Olivenöl | Salz | Pfeffer',
     [

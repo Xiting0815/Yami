@@ -328,12 +328,6 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Paprika und Kartoffeln zugeben, mit Brühe auffüllen, aufkochen und 20 Minuten köcheln.', settings: [b('Power', undefined, 'aufkochen'), b('4', 20)] },
     { text: 'Die Sahne einrühren, kurz aufkochen und mit Salz und Pfeffer abschmecken.', settings: [b('7', 2)] },
   ],
-  'westfaelisches-blindhuhn': [
-    { text: 'Den Räucherbauch im Ganzen in der Brühe aufkochen und 30 Minuten vorgaren. Die Speckwürfel in einem Topf auslassen, die Zwiebel darin andünsten.', settings: [b('Power', undefined, 'aufkochen'), b('3', 30, 'Bauch'), b('5', 4, 'Speck, Zwiebel')] },
-    { text: 'Kartoffeln und Möhre würfeln, Bohnen in Stücke brechen. Mit der Brühe samt Bauch und Bohnenkraut zu den Zwiebeln geben und 20 Minuten garen.', settings: [b('4', 20)] },
-    { text: 'Birne und Apfel schälen, in Spalten schneiden und die letzten 10 Minuten mitgaren.', settings: [b('4', 10)] },
-    { text: 'Das Fleisch herausnehmen, würfeln und zurück in den Eintopf geben. Mit Salz und Pfeffer abschmecken.' },
-  ],
   schnuesch: [
     { text: 'Möhren und Kartoffeln würfeln, Bohnen in Stücke schneiden, den Schinken (Katenschinken) in kleine Würfel schneiden. Die Zwiebel würfeln.' },
     { text: 'Die Zwiebel in Butter andünsten, Mehl darüberstäuben, Brühe und Milch einrühren.', settings: [b('4', 4)] },
@@ -357,14 +351,6 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Den Wasserbehälter des CombiSteamers füllen. Die Masse zu einer Rolle (ca. 7 cm dick) formen, fest in gebutterte Frischhaltefolie wickeln, die Enden abbinden und auf dem gelochten Garbehälter dämpfen.', settings: [cs('Dämpfen', 100, 35, 'Wasserbehälter füllen, gelocht, Ebene 2')] },
     { text: 'Den Rotkohl fein hobeln und mit gewürfeltem Apfel, Essig, Zucker, Nelken, Salz und 100 ml Wasser zugedeckt weich schmoren.', settings: [b('Power', undefined, 'aufkochen'), b('3', 45, 'Deckel drauf')] },
     { text: 'Den Braten herausnehmen, die Sauce durch ein Sieb passieren, auf ca. 300 ml einkochen und vom Herd genommen 20 g kalte Butter einschwenken. Knödelscheiben in der restlichen Butter goldbraun braten, den Braten aufschneiden und mit Sauce und Rotkohl anrichten.', settings: [b('8', 10, 'einkochen'), b('6', 4, 'Knödelscheiben, Pfanne')] },
-  ],
-  'ochsenbaeckchen-spaetburgunder': [
-    { text: 'Die Ochsenbäckchen von Fett und Silberhaut befreien, salzen, pfeffern und dünn im Mehl wenden. Im Butterschmalz im Bräter rundum dunkel anbraten und herausnehmen. Dabei den Abzug eine Stufe höher stellen.', settings: [b('8', 8, 'Brücke')] },
-    { text: 'Schalotten, 1 Möhre, 100 g Sellerie und Knoblauch würfeln und im Bratfett anrösten, Tomatenmark mitrösten. Den Rotwein (Spätburgunder) nach und nach angießen und jeweils sirupartig einkochen.', settings: [b('5', 5, 'anrösten'), b('8', 12, 'einkochen')] },
-    { text: 'Rinderfond, Thymian und Lorbeer zugeben und die Bäckchen einlegen. Den Bräter zugedeckt in den vorgeheizten CombiSteamer schieben und schmoren, bis die Bäckchen butterweich sind (Gabelprobe).', settings: [cs('Heißluft feucht', 140, 180, 'vorheizen, Ebene 2, Deckel drauf')] },
-    { text: 'Für das Püree den restlichen Sellerie schälen, würfeln und in der Milch mit etwas Salz zugedeckt weich garen. Mit 30 g Butter fein pürieren und mit Muskat abschmecken.', settings: [b('5', undefined, 'aufkochen, Milch kocht leicht über'), b('3', 20, 'Deckel drauf')] },
-    { text: 'Die übrigen Möhren schräg in Scheiben schneiden und mit 20 g Butter, Zucker, Salz und 50 ml Wasser glasieren, bis die Flüssigkeit verkocht ist. Mit Petersilie bestreuen.', settings: [b('4', 12, 'glasieren')] },
-    { text: 'Die Bäckchen herausnehmen, die Sauce passieren und sämig einkochen. Die Bäckchen darin glasieren und mit Püree und Möhren anrichten.', settings: [b('8', 10, 'einkochen'), b('Warmhalten', 5, 'glasieren')] },
   ],
   'rinderfilet-rotweinjus': [
     { text: 'Das Rinderfilet 1 Stunde vorher aus dem Kühlschrank nehmen, parieren (Sehnen, Fett und die silbrige Haut mit einem scharfen Messer abschneiden) und mit Küchengarn in Form binden. Die Pfanne vorheizen, das Filet direkt vor dem Anbraten salzen und im Butterschmalz rundum höchstens 5 Minuten anbraten, den Thymian kurz mitbraten.', settings: [b('9', 5, 'Pfanne vorheizen, max. 5 Min.')] },
@@ -408,23 +394,6 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Die Schupfnudeln in der restlichen Butter goldbraun braten.', settings: [b('6', 8, 'Pfanne')] },
     { text: 'Das Filet in dicke Scheiben schneiden und mit Rahmwirsing und Schupfnudeln anrichten.' },
   ],
-  'kalbshuefte-morchelrahm': [
-    { text: 'Die Morcheln in 200 ml lauwarmem Wasser 30 Minuten einweichen. Abgießen, das Einweichwasser durch einen Kaffeefilter auffangen, die Pilze gründlich waschen und große halbieren.' },
-    { text: 'Die Kalbshüfte 1 Stunde vorher aus dem Kühlschrank nehmen und Sehnen entfernen. Die Pfanne vorheizen, das Fleisch direkt vor dem Anbraten salzen und im Butterschmalz rundum höchstens 5 Minuten anbraten.', settings: [b('8', 5, 'Pfanne vorheizen, max. 5 Min.')] },
-    { text: 'Am Combair Zartgaren wählen und als Zieltemperatur 61 °C einstellen (rosa; Vorschlag für Kalbshüfte medium ist 63 °C). Die Hüfte auf den Gitterrost (Ebene 2), das Kuchenblech mit Alufolie darunter (Ebene 1), den Gargutsensor mittig hineinstecken. Das Gerät schaltet bei 61 °C ab (ca. 1,5 bis 2 Stunden). Pfeffern und ruhen lassen.', settings: [{ device: 'combair', mode: 'Zartgaren', core: 61, note: 'Gargutsensor, Rost Ebene 2, Blech Ebene 1' }] },
-    { text: 'Für die Spätzle Mehl, Eier, ca. 80 ml Wasser, Salz und Muskat kräftig schlagen, bis der Teig Blasen wirft, und 10 Minuten ruhen lassen.' },
-    { text: 'Reichlich Salzwasser aufkochen, den Teig portionsweise hineinschaben oder -drücken. Sobald die Spätzle oben schwimmen, abschöpfen.', settings: [b('Power', undefined, 'aufkochen'), b('6', 10, 'portionsweise')] },
-    { text: 'Für den Rahm die Schalotten fein würfeln und in 10 g Butter anschwitzen, die Morcheln 2 Minuten mitdünsten. Mit Weißwein ablöschen und einkochen, Kalbsfond, Einweichwasser und Sahne zugeben und sämig einkochen.', settings: [b('4', 5, 'anschwitzen'), b('7', 10, 'einkochen')] },
-    { text: 'Die Spätzle in der restlichen Butter schwenken und mit Schnittlauch bestreuen. Die Hüfte aufschneiden und mit Morchelrahm und Spätzle anrichten.', settings: [b('5', 3, 'Pfanne')] },
-  ],
-  'kalbsbaeckchen-weissweinrahm': [
-    { text: 'Die Kalbsbäckchen parieren (Fett, Sehnen und die silbrige Haut abschneiden), salzen, pfeffern und dünn im Mehl wenden. Im Butterschmalz im Bräter rundum hell anbraten und herausnehmen.', settings: [b('7', 8, 'Brücke')] },
-    { text: 'Schalotten, Möhre und Sellerie fein würfeln und glasig anschwitzen. Mit Weißwein ablöschen und zur Hälfte einkochen.', settings: [b('4', 4, 'anschwitzen'), b('7', 5, 'einkochen')] },
-    { text: 'Kalbsfond, Lorbeer und Thymian zugeben und die Bäckchen einlegen. Den Bräter zugedeckt in den vorgeheizten Combair schieben und schmoren, bis die Bäckchen weich sind (Gabelprobe).', settings: [ca('Heißluft feucht', 150, 120, 'vorheizen, Ebene 2, Deckel drauf')] },
-    { text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln schälen, halbieren und auf dem gelochten Garbehälter weich dämpfen. Ausdampfen lassen, durchpressen und mit heißer Milch, 30 g Butter, Salz und Muskat zu Püree rühren.', settings: [cs('Dämpfen', 100, 25, 'Wasserbehälter füllen, gelocht'), b('4', 3, 'Milch erwärmen')] },
-    { text: 'Die Erbsen in der restlichen Butter dünsten und salzen.', settings: [b('4', 4)] },
-    { text: 'Die Bäckchen herausnehmen, die Sauce passieren, Sahne zugeben und sämig einkochen. Die Bäckchen in der Sauce erwärmen und mit Püree und Erbsen anrichten.', settings: [b('7', 10, 'einkochen'), b('Simmern', 5, 'erwärmen')] },
-  ],
   'lammkeule-rosmarinjus': [
     { text: 'Die Lammkeule 1 Stunde vorher aus dem Kühlschrank nehmen und mit Küchengarn in Form binden. Die Pfanne vorheizen, das Fleisch direkt vor dem Anbraten salzen und im Olivenöl rundum höchstens 5 Minuten anbraten, 2 angedrückte Knoblauchzehen und 2 Zweige Rosmarin kurz mitbraten.', settings: [b('8', 5, 'Pfanne vorheizen, max. 5 Min.')] },
     { text: 'Am Combair Zartgaren wählen und die Zieltemperatur von 65 °C (medium) auf 60 °C für rosa senken. Die Keule auf den Gitterrost (Ebene 2), das Kuchenblech mit Alufolie darunter (Ebene 1), den Gargutsensor mittig hineinstecken. Das Gerät schaltet bei 60 °C ab (ca. 2 Stunden). Pfeffern und ruhen lassen.', settings: [{ device: 'combair', mode: 'Zartgaren', core: 60, note: 'Gargutsensor, Rost Ebene 2, Blech Ebene 1' }] },
@@ -440,15 +409,6 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Für die Polenta Milch, 300 ml Wasser und Salz aufkochen, die Polenta einrieseln lassen und unter Rühren bei kleiner Hitze quellen lassen. Parmesan und Butter unterrühren.', settings: [b('6', undefined, 'aufkochen'), b('2', 15, 'quellen, oft rühren')] },
     { text: 'Für die Gremolata Petersilie und den letzten Knoblauch fein hacken und mit abgeriebener Zitronenschale mischen.' },
     { text: 'Die Schmorsauce etwas einkochen und abschmecken. Die Haxen mit Schmorgemüse und Sauce auf der Polenta anrichten und mit Gremolata bestreuen.', settings: [b('7', 5, 'einkochen')] },
-  ],
-  'kalbsbrust-gefuellt': [
-    { text: 'Für die Füllung die Brötchen würfeln, mit warmer Milch übergießen und 15 Minuten ziehen lassen. 1 Zwiebel fein würfeln und in der Butter glasig dünsten, mit Eiern, gehackter Petersilie, Salz und Muskat unter die Brötchen kneten.', settings: [b('4', 4, 'Zwiebel')] },
-    { text: 'Die Kalbsbrust (vom Metzger eine Tasche einschneiden lassen) innen und außen salzen und pfeffern. Die Füllung hineingeben und die Öffnung mit Küchengarn zunähen.' },
-    { text: 'Die Brust im Butterschmalz im Bräter rundum anbraten, 1 Zwiebel und die Möhre grob geschnitten mitrösten. Mit Weißwein ablöschen und den Kalbsfond angießen.', settings: [b('7', 8, 'Brücke'), b('5', 4, 'Gemüse')] },
-    { text: 'Den Gargutsensor in die dickste Stelle (Fleisch, nicht Füllung) stecken, den Bräter zugedeckt in den vorgeheizten Combair schieben und garen, bis der Kern 75 °C erreicht. Dabei öfter begießen.', settings: [ca('Heißluft feucht', 150, 120, 'vorheizen, Ebene 2, Deckel drauf', 75)] },
-    { text: 'Den Deckel abnehmen und die Brust bräunen.', settings: [ca('Heißluft', 200, 15, 'ohne Deckel')] },
-    { text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln mit Schale auf dem gelochten Garbehälter dämpfen, pellen und warm in dünne Scheiben schneiden. Die letzte Zwiebel fein würfeln, mit Brühe, Essig, Senf, Salz und Pfeffer aufkochen und heiß über die Kartoffeln gießen. 20 Minuten ziehen lassen, dann Öl und Schnittlauch unterheben.', settings: [cs('Dämpfen', 100, 30, 'Wasserbehälter füllen, gelocht'), b('Power', undefined, 'Brühe aufkochen')] },
-    { text: 'Den Bratensud passieren und etwas einkochen. Die Kalbsbrust in dicke Scheiben schneiden und mit Sauce und Kartoffelsalat servieren.', settings: [b('7', 6, 'einkochen')] },
   ],
 
   // ───────────── Grundrezepte (Fonds) ─────────────
@@ -585,32 +545,12 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   ],
 
   // ───────────── Deutsche Regionalgerichte (Teil 2) ─────────────
-  'saumagen-sauerkraut': [
-    { text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln schälen, vierteln, auf den gelochten Garbehälter legen und weich dämpfen.', settings: [cs('Dämpfen', 100, 25, 'Wasserbehälter füllen, gelocht')] },
-    { text: 'Die Zwiebel würfeln und mit den Speckwürfeln in 1 EL Butterschmalz andünsten. Das Sauerkraut lockern, mit Weißwein, Lorbeerblatt und Wacholderbeeren zugeben und mit Deckel köcheln lassen.', settings: [b('4', 4, 'andünsten'), b('3', 30, 'Deckel drauf')] },
-    { text: 'Den Saumagen (beim Metzger küchenfertig gegart) in 2 cm dicke Scheiben schneiden und im restlichen Butterschmalz braten, bis die Ränder braun sind.', settings: [b('6', 2, 'Pfanne vorheizen'), b('6', 8, 'je Seite 4 Minuten')] },
-    { text: 'Die Kartoffeln mit heißer Milch und Butter stampfen, mit Muskat, Salz und Pfeffer abschmecken und zum Saumagen und Kraut servieren.', settings: [b('3', 3, 'Milch erhitzen')] },
-  ],
-  doeppekooche: [
-    { text: 'Die Kartoffeln schälen, fein reiben und in einem Tuch kräftig ausdrücken. Den Saft 5 Minuten stehen lassen, vorsichtig abgießen und die weiße Stärke vom Boden wieder zu den Kartoffeln geben.' },
-    { text: 'Die Speckwürfel in einer Pfanne auslassen, die gewürfelten Zwiebeln darin glasig dünsten.', settings: [b('5', 3, 'Speck'), b('4', 4, 'Zwiebeln')] },
-    { text: 'Kartoffeln, Speck mit Zwiebeln, Hackfleisch, Eier, Milch, Majoran, Muskat, 2 TL Salz und Pfeffer zu einem zähen Teig verrühren.' },
-    { text: 'Eine Auflaufform mit Butterschmalz fetten, den Teig einfüllen und glatt streichen. Im vorgeheizten Combair backen, bis die Oberfläche dunkelbraun und knusprig ist. Den Kerntemperaturfühler in die Mitte stecken.', settings: [ca('Heißluft', 180, 75, 'vorheizen, Ebene 2, Fühler', 80)] },
-    { text: 'In Stücke schneiden und mit Apfelmus servieren.' },
-  ],
   'berliner-eisbein': [
     { text: 'Die Eisbeine kalt abspülen und in einen großen Topf legen. Eine halbierte Zwiebel, die Möhre, Lorbeerblätter, Pfefferkörner und Wacholderbeeren zugeben und mit kaltem Wasser bedecken. Nicht salzen, das Fleisch ist gepökelt. Mit Deckel aufkochen und den Schaum abschöpfen.', settings: [b('Power', undefined, 'aufkochen, Brücke')] },
     { text: 'Die Eisbeine bei kleinster Hitze ziehen lassen. Das Wasser soll kaum blubbern. Garprobe: Der Knochen lässt sich leicht drehen und das Fleisch löst sich fast von selbst.', settings: [b('Simmern', 110, 'Deckel auf Spalt')] },
     { text: 'Die Schälerbsen (ohne Einweichen) in 750 ml Wasser weich kochen, dabei gelegentlich umrühren. Mit Butter und Majoran fein pürieren und mit Salz und Pfeffer abschmecken.', settings: [b('4', 45, 'gelegentlich rühren')] },
     { text: 'Die zweite Zwiebel würfeln und im Schweineschmalz andünsten. Das Sauerkraut lockern, zugeben und zugedeckt köcheln lassen.', settings: [b('4', 3, 'andünsten'), b('3', 25, 'Deckel drauf')] },
     { text: 'Die Eisbeine mit Kraut und Erbspüree anrichten, Senf dazu reichen.' },
-  ],
-  pfefferpotthast: [
-    { text: 'Die Rinderbrust in 3 cm große Würfel schneiden und salzen. Die Zwiebeln in Ringe schneiden.' },
-    { text: 'Das Fleisch im Butterschmalz portionsweise kräftig anbraten und herausnehmen. Die Zwiebeln im Bratfett anrösten. Beim scharfen Anbraten den Abzug eine Stufe höher stellen.', settings: [b('8', 2, 'Pfanne vorheizen, Abzug höher'), b('8', 8, 'Fleisch in Portionen'), b('5', 5, 'Zwiebeln')] },
-    { text: 'Fleisch, Lorbeerblätter, die grob zerstoßenen Pfefferkörner und Nelken zugeben, mit Rinderfond aufgießen, mit Deckel aufkochen und sanft schmoren, bis das Fleisch weich ist.', settings: [b('Power', undefined, 'aufkochen'), b('2', 100, 'Deckel drauf')] },
-    { text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln schälen, halbieren und auf dem gelochten Garbehälter dämpfen.', settings: [cs('Dämpfen', 100, 25, 'Wasserbehälter füllen, gelocht')] },
-    { text: 'Das Paniermehl einrühren und 5 Minuten köcheln lassen, bis die Sauce bindet. Mit Kapern, Essig, Salz und Pfeffer abschmecken. Lorbeerblätter und Nelken herausnehmen und mit den Kartoffeln servieren.', settings: [b('4', 5, 'binden')] },
   ],
   'thueringer-rostbraetel': [
     { text: 'Den Schweinenacken in 4 Scheiben von 1,5 cm schneiden. Die Zwiebeln in Ringe schneiden, den Knoblauch pressen. Beides mit Bier, Senf, Paprikapulver, Majoran, Öl und Pfeffer mischen, die Scheiben darin wenden und mindestens 4 Stunden, besser über Nacht, zugedeckt kühl stellen.' },
@@ -640,13 +580,6 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Die Zwiebel würfeln und im Butterschmalz andünsten, das Sauerkraut zugeben und köcheln lassen.', settings: [b('4', 3, 'andünsten'), b('3', 25, 'Deckel drauf')] },
     { text: 'Rinderfond, Sahne und grobkörnigen Senf einkochen lassen und mit Pfeffer abschmecken. Das Kasseler in Scheiben schneiden und mit Kraut und Soße servieren.', settings: [b('6', 8, 'einkochen')] },
   ],
-  'schlesisches-himmelreich': [
-    { text: 'Den Räucherbauch mit den Lorbeerblättern in einen Topf legen, knapp mit Wasser bedecken, mit Deckel aufkochen und weich simmern lassen.', settings: [b('Power', undefined, 'aufkochen'), b('Simmern', 60, 'Deckel auf Spalt')] },
-    { text: 'Den Bauch herausnehmen und warm halten. 400 ml vom Sud abmessen und aufkochen.', settings: [b('8', 3, 'aufkochen')] },
-    { text: 'Die Backpflaumen, die gewürfelten Äpfel, die Zimtstange und den Honig in den Sud geben und köcheln lassen, bis das Obst weich ist.', settings: [b('4', 15)] },
-    { text: 'Die Speisestärke in 3 EL kaltem Wasser anrühren, einrühren und kurz aufkochen, bis die Soße bindet. Zimtstange herausnehmen.', settings: [b('5', 2, 'binden')] },
-    { text: 'Den Wasserbehälter des CombiSteamers füllen und die Kartoffelklöße auf den gelochten Garbehälter legen. Den Bauch in Scheiben schneiden und mit Klößen und dem Backobst anrichten.', settings: [cs('Dämpfen', 100, 20, 'Wasserbehälter füllen, gelocht')] },
-  ],
   'schwarzwurzeln-kalbsschnitzel': [
     { text: 'Einen Topf mit 1 l Wasser und dem Saft der Zitrone bereitstellen. Die Schwarzwurzeln mit Handschuhen unter fließendem Wasser schälen (sie färben und kleben), in 4 cm lange Stücke schneiden und sofort ins Zitronenwasser legen.' },
     { text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln schälen, halbieren und auf den gelochten Garbehälter legen.', settings: [cs('Dämpfen', 100, 25, 'Wasserbehälter füllen, gelocht')] },
@@ -654,11 +587,6 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: '20 g Butter schmelzen, 1 EL Mehl kurz anschwitzen, mit Brühe und Sahne aufgießen und köcheln lassen. Die Schwarzwurzeln zugeben und mit Muskat, Salz und Pfeffer abschmecken.', settings: [b('Schmelzen', 2, 'Butter'), b('4', 5, 'köcheln')] },
     { text: 'Die Schnitzel zwischen Folie dünn klopfen, salzen, pfeffern und im restlichen Mehl wenden. Im Butterschmalz braten.', settings: [b('6', 2, 'Pfanne vorheizen'), b('6', 4, 'je Seite 2 Minuten')] },
     { text: 'Die Kartoffeln in der restlichen Butter schwenken, mit gehackter Petersilie bestreuen und mit Schnitzel und Schwarzwurzeln servieren.' },
-  ],
-  'blaue-zipfel': [
-    { text: 'Zwiebeln in Ringe, die Möhre in Scheiben schneiden. Mit 350 ml Wasser, Essig, Weißwein, Lorbeerblättern, Pfefferkörnern, Wacholderbeeren, Zucker und 1 TL Salz mit Deckel aufkochen und köcheln lassen.', settings: [b('Power', undefined, 'aufkochen'), b('4', 10)] },
-    { text: 'Die Hitze auf kleinste Stufe stellen, die rohen Bratwürste einlegen und ziehen lassen. Der Sud darf nicht kochen, sonst platzen die Würste.', settings: [b('Simmern', 15, 'nicht kochen')] },
-    { text: 'Die Würste mit einem Teil der Zwiebeln und etwas Sud anrichten. Dazu die Brezen mit Butter und den Meerrettich reichen.' },
   ],
   'weisswurst-brezn': [
     { text: 'Den Wasserbehälter des CombiSteamers füllen. Der Dampf soll etwa 80 °C haben, die Würste dürfen nicht kochen, sonst platzen sie.' },
@@ -671,13 +599,6 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Die Speckwürfel in 1 EL Butterschmalz auslassen, die Kartoffeln und die gewürfelte Zwiebel zugeben und braun braten.', settings: [b('5', 3, 'Speck'), b('6', 12, 'Kartoffeln')] },
     { text: 'Die Heringsfilets mit Küchenpapier trocken tupfen, salzen, pfeffern und im Mehl wenden. Im restlichen Butterschmalz braten, bis die Haut knusprig ist und das Fleisch sich an der dicksten Stelle leicht teilen lässt.', settings: [b('6', 2, 'Pfanne vorheizen'), b('6', 6, 'je Seite 3 Minuten')] },
     { text: 'Mit Zitronenspalten, Bratkartoffeln und Gurkensalat servieren.' },
-  ],
-  'pfaelzer-leberknoedel': [
-    { text: 'Die Brötchen würfeln und mit 100 ml warmer Milch übergießen. Die Leber häuten und sehr fein hacken oder pürieren.' },
-    { text: 'Eine Zwiebel würfeln und mit den Speckwürfeln in einer Pfanne anbraten. Mit Leber, Brötchen, Ei, Majoran, gehackter Petersilie, Salz und Pfeffer zu einer Masse verkneten, ruhen lassen und 6 Knödel formen.', settings: [b('5', 5, 'Speck, Zwiebel')] },
-    { text: 'Die Rinderbrühe erhitzen, die Knödel einlegen und knapp unter dem Siedepunkt ziehen lassen. Garprobe: Ein aufgeschnittener Knödel ist innen durchgehend graubraun.', settings: [b('6', 4, 'Brühe erhitzen'), b('Simmern', 15, 'nicht kochen')] },
-    { text: 'Die zweite Zwiebel würfeln und im Butterschmalz andünsten, das Sauerkraut zugeben und köcheln lassen.', settings: [b('4', 3, 'andünsten'), b('3', 25, 'Deckel drauf')] },
-    { text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln schälen, vierteln und auf den gelochten Garbehälter legen, dämpfen. Mit heißer Milch und Butter stampfen, mit Muskat abschmecken und mit Knödeln und Kraut servieren.', settings: [cs('Dämpfen', 100, 25, 'Wasserbehälter füllen, gelocht')] },
   ],
   'hirschgulasch-semmelknoedel': [
     { text: 'Das Gulasch trocken tupfen, salzen und mit Mehl bestäuben. Im Butterschmalz portionsweise kräftig anbraten und herausnehmen.', settings: [b('8', 2, 'Pfanne vorheizen'), b('8', 8, 'Fleisch in Portionen')] },

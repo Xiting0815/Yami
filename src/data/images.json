@@ -78,21 +78,9 @@
   "license": "CC BY-SA 4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Penne_Arrabbiata.jpg"
  },
- "arroz-a-banda": {
-  "author": "Gemini",
-  "file": "img/arroz-a-banda.webp",
-  "license": "KI",
-  "source": ""
- },
  "arroz-al-horno": {
   "author": "Gemini",
   "file": "img/arroz-al-horno.webp",
-  "license": "KI",
-  "source": ""
- },
- "arroz-caldoso-de-marisco": {
-  "author": "Gemini",
-  "file": "img/arroz-caldoso-de-marisco.webp",
   "license": "KI",
   "source": ""
  },
@@ -123,12 +111,6 @@
  "baby-back-ribs": {
   "author": "Gemini",
   "file": "img/baby-back-ribs.webp",
-  "license": "KI",
-  "source": ""
- },
- "bacalao-a-la-vizcaina": {
-  "author": "Gemini",
-  "file": "img/bacalao-a-la-vizcaina.webp",
   "license": "KI",
   "source": ""
  },
@@ -449,12 +431,6 @@
   "license": "KI",
   "source": ""
  },
- "calamares-en-su-tinta": {
-  "author": "Gemini",
-  "file": "img/calamares-en-su-tinta.webp",
-  "license": "KI",
-  "source": ""
- },
  "calcots-con-romesco": {
   "author": "Gemini",
   "file": "img/calcots-con-romesco.webp",
@@ -519,13 +495,6 @@
   "license": "KI",
   "source": ""
  },
- "cashew-huhn": {
-  "author": "Simon Law from Montréal, QC, Canada",
-  "commonsTitle": "File:Cashewchickenphoto.jpg",
-  "file": "img/cashew-huhn.webp",
-  "license": "CC BY-SA 2.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Cashewchickenphoto.jpg"
- },
  "cedar-plank-salmon": {
   "author": "Gemini",
   "file": "img/cedar-plank-salmon.webp",
@@ -544,13 +513,6 @@
   "file": "img/champinones-al-ajillo.webp",
   "license": "KI",
   "source": ""
- },
- "char-siu": {
-  "author": "Peachyeung316",
-  "commonsTitle": "File:Char Siu and Siu Yuk in Tai Po.jpg",
-  "file": "img/char-siu.webp",
-  "license": "CC BY-SA 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Char_Siu_and_Siu_Yuk_in_Tai_Po.jpg"
  },
  "cheeseburger-classic": {
   "author": "Ceeseven",
@@ -654,13 +616,6 @@
   "license": "KI",
   "source": ""
  },
- "chow-mein": {
-  "author": "Gaurav Dhwaj Khadka",
-  "commonsTitle": "File:Chow Mein 1.jpg",
-  "file": "img/chow-mein.webp",
-  "license": "CC BY-SA 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Chow_Mein_1.jpg"
- },
  "churros-con-chocolate": {
   "author": "Gemini",
   "file": "img/churros-con-chocolate.webp",
@@ -679,13 +634,6 @@
   "file": "img/cocido-madrileno.webp",
   "license": "KI",
   "source": ""
- },
- "cola-wings": {
-  "author": "Alpha from Melbourne, Australia",
-  "commonsTitle": "File:Chicken Wings in Coca Cola Sauce.jpg",
-  "file": "img/cola-wings.webp",
-  "license": "CC BY-SA 2.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Chicken_Wings_in_Coca_Cola_Sauce.jpg"
  },
  "cordero-al-chilindron": {
   "author": "Gemini",
@@ -750,13 +698,6 @@
   "file": "img/dampfnudeln-vanillesauce.webp",
   "license": "CC BY-SA 3.0",
   "source": "https://commons.wikimedia.org/wiki/File:BDampfnudeln_WPB.jpg"
- },
- "dan-dan-mian": {
-  "author": "Steven G. Johnson",
-  "commonsTitle": "File:Dan-dan noodles, Shanghai.jpg",
-  "file": "img/dan-dan-mian.webp",
-  "license": "CC BY-SA 3.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Dan-dan_noodles,_Shanghai.jpg"
  },
  "dinkel-vollkorntoast": {
   "author": "Gemini",
@@ -969,26 +910,12 @@
   "license": "KI",
   "source": ""
  },
- "gan-bian-dou": {
-  "author": "Andy Li",
-  "commonsTitle": "File:Sichuan-style-dried fried Green Beans with Minced Pork - Aberdeen Seafood, Brighton 2026-07-19.jpg",
-  "file": "img/gan-bian-dou.webp",
-  "license": "CC0",
-  "source": "https://commons.wikimedia.org/wiki/File:Sichuan-style-dried_fried_Green_Beans_with_Minced_Pork_-_Aberdeen_Seafood,_Brighton_2026-07-19.jpg"
- },
  "gebrannte-creme": {
   "author": "Lindsey40186",
   "commonsTitle": "File:Crème brûlée w. whipped cream.jpg",
   "file": "img/gebrannte-creme.webp",
   "license": "CC BY-SA 4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Cr%C3%A8me_br%C3%BBl%C3%A9e_w._whipped_cream.jpg"
- },
- "gedaempfter-fisch": {
-  "author": "Tim Sackton from Somerville, MA",
-  "commonsTitle": "File:Ginger Scallion Red Perch (50-366) (25058329532).jpg",
-  "file": "img/gedaempfter-fisch.webp",
-  "license": "CC BY-SA 2.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Ginger_Scallion_Red_Perch_(50-366)_(25058329532).jpg"
  },
  "gefuellte-paprika": {
   "author": "Vyacheslav Argenberg",
@@ -1057,13 +984,6 @@
   "license": "CC BY 3.0",
   "source": "https://commons.wikimedia.org/wiki/File:Gnocchi_alla_sorrentina.jpg"
  },
- "gong-bao": {
-  "author": "N509FZ",
-  "commonsTitle": "File:Kung Pao Chicken at Yujiayan Restaurant (20230510123120).jpg",
-  "file": "img/gong-bao.webp",
-  "license": "CC BY-SA 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Kung_Pao_Chicken_at_Yujiayan_Restaurant_(20230510123120).jpg"
- },
  "graupeneintopf": {
   "author": "© 1971markus",
   "commonsTitle": "File:Graupensuppe.jpg",
@@ -1112,13 +1032,6 @@
   "license": "CC BY 2.0",
   "source": "https://commons.wikimedia.org/wiki/File:Gr%C3%BCnkohl,_Pinkel,_Salzkartoffeln.jpg"
  },
- "gu-lao-rou": {
-  "author": "RegionVisitor90",
-  "commonsTitle": "File:Sweet and Sour Pork - RV90 - 22 August 2024.jpg",
-  "file": "img/gu-lao-rou.webp",
-  "license": "CC0",
-  "source": "https://commons.wikimedia.org/wiki/File:Sweet_and_Sour_Pork_-_RV90_-_22_August_2024.jpg"
- },
  "gulaschsuppe": {
   "author": "Silar",
   "commonsTitle": "File:02021 1020 (2) Goulash soup of Poland.jpg",
@@ -1150,19 +1063,6 @@
   "file": "img/hackbraten.webp",
   "license": "CC BY-SA 4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Homemade_meatloaf_04.jpg"
- },
- "haehnchen-brokkoli-kanton": {
-  "author": "jeffreyw",
-  "commonsTitle": "File:Noodle stir fry with chicken, shrimp, and broccoli (18471621051).jpg",
-  "file": "img/haehnchen-brokkoli-kanton.webp",
-  "license": "CC BY 2.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Noodle_stir_fry_with_chicken,_shrimp,_and_broccoli_(18471621051).jpg"
- },
- "haehnchen-chop-suey": {
-  "author": "Gemini",
-  "file": "img/haehnchen-chop-suey.webp",
-  "license": "KI",
-  "source": ""
  },
  "haehnchen-paprika-pfanne": {
   "author": "Gemini",
@@ -1211,13 +1111,6 @@
   "license": "CC BY-SA 3.0",
   "source": "https://commons.wikimedia.org/wiki/File:Bramstedt_Hochzeitssuppe_01_(RaBoe).jpg"
  },
- "hong-shao-rou": {
-  "author": "N509FZ",
-  "commonsTitle": "File:Red braised pork (20141106191221).JPG",
-  "file": "img/hong-shao-rou.webp",
-  "license": "CC BY-SA 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Red_braised_pork_(20141106191221).JPG"
- },
  "hot-honey": {
   "author": "Gemini",
   "file": "img/hot-honey.webp",
@@ -1257,25 +1150,11 @@
   "license": "KI",
   "source": ""
  },
- "hui-guo-rou": {
-  "author": "毒島みるく",
-  "commonsTitle": "File:Twice cooked pork of Gyoza-no-Manshu.jpg",
-  "file": "img/hui-guo-rou.webp",
-  "license": "CC0",
-  "source": "https://commons.wikimedia.org/wiki/File:Twice_cooked_pork_of_Gyoza-no-Manshu.jpg"
- },
  "hush-puppies": {
   "author": "Gemini",
   "file": "img/hush-puppies.webp",
   "license": "KI",
   "source": ""
- },
- "ingwer-huhn": {
-  "author": "T.Tseng",
-  "commonsTitle": "File:Hainan Chicken, garlic rice, pickles, ginger scallion sauce, seasoned soy, chili sauce (31740963840).jpg",
-  "file": "img/ingwer-huhn.webp",
-  "license": "CC BY 2.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Hainan_Chicken,_garlic_rice,_pickles,_ginger_scallion_sauce,_seasoned_soy,_chili_sauce_(31740963840).jpg"
  },
  "insalata-di-pasta-pesto": {
   "author": "Gemini",
@@ -1327,13 +1206,6 @@
   "license": "KI",
   "source": ""
  },
- "jiaozi": {
-  "author": "David Pursehouse from Kawasaki, Japan",
-  "commonsTitle": "File:Chinese dumplings (Jiaozi) (2196005904).jpg",
-  "file": "img/jiaozi.webp",
-  "license": "CC BY 2.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Chinese_dumplings_(Jiaozi)_(2196005904).jpg"
- },
  "kaese-lauch-suppe": {
   "author": "Katrin Gilger",
   "commonsTitle": "File:Lauch-Käse-Suppe mit Hackfleisch (5526372941).jpg",
@@ -1362,34 +1234,15 @@
   "license": "CC BY-SA 4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Kaiserschmarrn_und_Apfelmus.jpg"
  },
- "kalbsbaeckchen-weissweinrahm": {
-  "author": "Gemini",
-  "file": "img/kalbsbaeckchen-weissweinrahm.webp",
-  "license": "KI",
-  "source": ""
- },
  "kalbsbraten-rahmsauce": {
   "author": "Gemini",
   "file": "img/kalbsbraten-rahmsauce.webp",
   "license": "KI",
   "source": ""
  },
- "kalbsbrust-gefuellt": {
-  "author": "--Xocolatl 12:55, 10 February 2008 (UTC)",
-  "commonsTitle": "File:GefüllteKalbsbrust.jpg",
-  "file": "img/kalbsbrust-gefuellt.webp",
-  "license": "Public domain",
-  "source": "https://commons.wikimedia.org/wiki/File:Gef%C3%BCllteKalbsbrust.jpg"
- },
  "kalbsfond-hell": {
   "author": "Gemini",
   "file": "img/kalbsfond-hell.webp",
-  "license": "KI",
-  "source": ""
- },
- "kalbshuefte-morchelrahm": {
-  "author": "Gemini",
-  "file": "img/kalbshuefte-morchelrahm.webp",
   "license": "KI",
   "source": ""
  },
@@ -1473,13 +1326,6 @@
   "license": "CC0",
   "source": "https://commons.wikimedia.org/wiki/File:Kofta_Curry_(cropped).JPG"
  },
- "knusprige-ente-suess-sauer": {
-  "author": "Alpha from Melbourne, Australia",
-  "commonsTitle": "File:干煸牛肉丝 Crispy Beef Strips - Sung's Kitchen (3042618951).jpg",
-  "file": "img/knusprige-ente-suess-sauer.webp",
-  "license": "CC BY-SA 2.0",
-  "source": "https://commons.wikimedia.org/wiki/File:%E5%B9%B2%E7%85%B8%E7%89%9B%E8%82%89%E4%B8%9D_Crispy_Beef_Strips_-_Sung%27s_Kitchen_(3042618951).jpg"
- },
  "koenigsberger-klopse": {
   "author": "Anagoria",
   "commonsTitle": "File:2022-11-13 Königsberger Klopse Restaurant Dicke Paula Berlin anagoria.jpg",
@@ -1562,13 +1408,6 @@
   "file": "img/labskaus.webp",
   "license": "CC BY-SA 3.0",
   "source": "https://commons.wikimedia.org/wiki/File:Hamburger_Labskaus_1.jpg"
- },
- "lachs-senf-dill": {
-  "author": "DanaTentis",
-  "commonsTitle": "File:Grilled plated salmon fillet (cropped).jpg",
-  "file": "img/lachs-senf-dill.webp",
-  "license": "CC0",
-  "source": "https://commons.wikimedia.org/wiki/File:Grilled_plated_salmon_fillet_(cropped).jpg"
  },
  "lammfond-dunkel": {
   "author": "Gemini",
@@ -1663,32 +1502,11 @@
   "license": "CC0",
   "source": "https://commons.wikimedia.org/wiki/File:Linseneintopf_mit_Blutwurst_1.JPG"
  },
- "lu-rou-fan": {
-  "author": "Geoffreyrabbit",
-  "commonsTitle": "File:Steamed minced pork rice for breakfast.jpg",
-  "file": "img/lu-rou-fan.webp",
-  "license": "CC BY-SA 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Steamed_minced_pork_rice_for_breakfast.jpg"
- },
  "magic-dust": {
   "author": "Gemini",
   "file": "img/magic-dust.webp",
   "license": "KI",
   "source": ""
- },
- "mais-suppe": {
-  "author": "David",
-  "commonsTitle": "File:Southern Chinese style chicken soup with mushrooms and corn.jpg",
-  "file": "img/mais-suppe.webp",
-  "license": "Public domain",
-  "source": "https://commons.wikimedia.org/wiki/File:Southern_Chinese_style_chicken_soup_with_mushrooms_and_corn.jpg"
- },
- "mapo-tofu": {
-  "author": "Archon6812",
-  "commonsTitle": "File:Billyfoodmabodofu3.jpg",
-  "file": "img/mapo-tofu.webp",
-  "license": "CC BY-SA 3.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Billyfoodmabodofu3.jpg"
  },
  "marmitako": {
   "author": "Gemini",
@@ -1842,20 +1660,6 @@
   "license": "CC0",
   "source": "https://commons.wikimedia.org/wiki/File:Nasi_goreng_pattaya_20231028_120535.jpg"
  },
- "nerano": {
-  "author": "Popo le Chien",
-  "commonsTitle": "File:Spaghettiallanerano.jpg",
-  "file": "img/nerano.webp",
-  "license": "CC0",
-  "source": "https://commons.wikimedia.org/wiki/File:Spaghettiallanerano.jpg"
- },
- "niu-rou-mian": {
-  "author": "Peachyeung316",
-  "commonsTitle": "File:Beef Noodles soup from Jinyi Beef Noodle Soup Inn in Shenzhen.jpg",
-  "file": "img/niu-rou-mian.webp",
-  "license": "CC BY-SA 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Beef_Noodles_soup_from_Jinyi_Beef_Noodle_Soup_Inn_in_Shenzhen.jpg"
- },
  "no-knead-brot": {
   "author": "Gemini",
   "file": "img/no-knead-brot.webp",
@@ -1924,12 +1728,6 @@
   "license": "KI",
   "source": ""
  },
- "ochsenbaeckchen-spaetburgunder": {
-  "author": "Gemini",
-  "file": "img/ochsenbaeckchen-spaetburgunder.webp",
-  "license": "KI",
-  "source": ""
- },
  "oklahoma-onion-burger": {
   "author": "Gemini",
   "file": "img/oklahoma-onion-burger.webp",
@@ -1987,13 +1785,6 @@
   "file": "img/paella-valenciana.webp",
   "license": "KI",
   "source": ""
- },
- "pak-choi-shiitake": {
-  "author": "Vegan Feast Catering",
-  "commonsTitle": "File:Veggie Imitation Shrimp Stir Fry with Shiitake and Bok Choy (3754464671).jpg",
-  "file": "img/pak-choi-shiitake.webp",
-  "license": "CC BY 2.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Veggie_Imitation_Shrimp_Stir_Fry_with_Shiitake_and_Bok_Choy_(3754464671).jpg"
  },
  "pan-con-tomate": {
   "author": "Gemini",
@@ -2121,12 +1912,6 @@
   "license": "CC BY-SA 2.0",
   "source": "https://commons.wikimedia.org/wiki/File:Kartoffeln-quark.jpg"
  },
- "penne-salmone": {
-  "author": "Gemini",
-  "file": "img/penne-salmone.webp",
-  "license": "KI",
-  "source": ""
- },
  "penne-vodka": {
   "author": "Joseph O'Connell - https://www.flickr.com/photos/joconnell/",
   "commonsTitle": "File:PenneAllaVodka.jpg",
@@ -2153,13 +1938,6 @@
   "file": "img/pesto-rosso.webp",
   "license": "CC0",
   "source": "https://commons.wikimedia.org/wiki/File:Pesto_alla_Trapanese_-_Wiki_Loves_Sicilia.jpg"
- },
- "pfeffer-rind": {
-  "author": "Ceeseven",
-  "commonsTitle": "File:Beef Steak in Black Pepper Sauce.jpg",
-  "file": "img/pfeffer-rind.webp",
-  "license": "CC BY-SA 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Beef_Steak_in_Black_Pepper_Sauce.jpg"
  },
  "philly-cheesesteak": {
   "author": "Gemini",
@@ -2209,12 +1987,6 @@
  "pinchos-morunos": {
   "author": "Gemini",
   "file": "img/pinchos-morunos.webp",
-  "license": "KI",
-  "source": ""
- },
- "pinsa-romana": {
-  "author": "Gemini",
-  "file": "img/pinsa-romana.webp",
   "license": "KI",
   "source": ""
  },
@@ -2387,12 +2159,6 @@
   "license": "KI",
   "source": ""
  },
- "pute-paprika-cashew": {
-  "author": "Gemini",
-  "file": "img/pute-paprika-cashew.webp",
-  "license": "KI",
-  "source": ""
- },
  "puten-champignon-geschnetzeltes": {
   "author": "Gemini",
   "file": "img/puten-champignon-geschnetzeltes.webp",
@@ -2433,12 +2199,6 @@
  "queso-manchego-con-membrillo": {
   "author": "Gemini",
   "file": "img/queso-manchego-con-membrillo.webp",
-  "license": "KI",
-  "source": ""
- },
- "rabo-de-toro": {
-  "author": "Gemini",
-  "file": "img/rabo-de-toro.webp",
   "license": "KI",
   "source": ""
  },
@@ -2504,19 +2264,6 @@
  "rigatoni-salsiccia": {
   "author": "Gemini",
   "file": "img/rigatoni-salsiccia.webp",
-  "license": "KI",
-  "source": ""
- },
- "rind-brokkoli": {
-  "author": "jeffreyw",
-  "commonsTitle": "File:Broccoli beef (5457397534).jpg",
-  "file": "img/rind-brokkoli.webp",
-  "license": "CC BY 2.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Broccoli_beef_(5457397534).jpg"
- },
- "rind-gemuese-wok": {
-  "author": "Gemini",
-  "file": "img/rind-gemuese-wok.webp",
   "license": "KI",
   "source": ""
  },
@@ -2777,21 +2524,9 @@
   "license": "CC BY-SA 3.0",
   "source": "https://commons.wikimedia.org/wiki/File:Schweinshaxe_Chiang_Mai.JPG"
  },
- "secreto-iberico-con-patatas-panaderas": {
-  "author": "Gemini",
-  "file": "img/secreto-iberico-con-patatas-panaderas.webp",
-  "license": "KI",
-  "source": ""
- },
  "seelachs-gemuesebett": {
   "author": "Gemini",
   "file": "img/seelachs-gemuesebett.webp",
-  "license": "KI",
-  "source": ""
- },
- "seelachs-shiitake-pakchoi": {
-  "author": "Gemini",
-  "file": "img/seelachs-shiitake-pakchoi.webp",
   "license": "KI",
   "source": ""
  },
@@ -2841,22 +2576,9 @@
   "license": "KI",
   "source": ""
  },
- "shoyu-ramen": {
-  "author": "Guilhem Vellut",
-  "commonsTitle": "File:Shoyu Ramen.jpg",
-  "file": "img/shoyu-ramen.webp",
-  "license": "CC BY 2.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Shoyu_Ramen.jpg"
- },
  "shrimp-and-grits": {
   "author": "Gemini",
   "file": "img/shrimp-and-grits.webp",
-  "license": "KI",
-  "source": ""
- },
- "shrimp-etouffee": {
-  "author": "Gemini",
-  "file": "img/shrimp-etouffee.webp",
   "license": "KI",
   "source": ""
  },
@@ -3104,13 +2826,6 @@
   "license": "KI",
   "source": ""
  },
- "suan-la-tang": {
-  "author": "Evan-Amos",
-  "commonsTitle": "File:Hot-and-Sour-Soup-Bowl.jpg",
-  "file": "img/suan-la-tang.webp",
-  "license": "Public domain",
-  "source": "https://commons.wikimedia.org/wiki/File:Hot-and-Sour-Soup-Bowl.jpg"
- },
  "suquet-de-peix": {
   "author": "Gemini",
   "file": "img/suquet-de-peix.webp",
@@ -3195,13 +2910,6 @@
   "license": "CC BY 2.0",
   "source": "https://commons.wikimedia.org/wiki/File:Tom_kha_gai2.jpg"
  },
- "tomaten-ei": {
-  "author": "Huangdan2060",
-  "commonsTitle": "File:Hunan cuisine, stir-fried tomato with eggs.jpg",
-  "file": "img/tomaten-ei.webp",
-  "license": "CC BY 3.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Hunan_cuisine,_stir-fried_tomato_with_eggs.jpg"
- },
  "tomatensuppe": {
   "author": "unbekannt",
   "commonsTitle": "File:Tomato soup.jpg",
@@ -3268,13 +2976,6 @@
   "license": "CC BY 2.0",
   "source": "https://commons.wikimedia.org/wiki/File:Spaghetti_alle_vongole.jpg"
  },
- "wan-tan-suppe": {
-  "author": "Grueslayer",
-  "commonsTitle": "File:FOOD Wonton Soup.jpg",
-  "file": "img/wan-tan-suppe.webp",
-  "license": "CC BY-SA 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:FOOD_Wonton_Soup.jpg"
- },
  "wasserweck": {
   "author": "Gemini",
   "file": "img/wasserweck.webp",
@@ -3299,13 +3000,6 @@
   "file": "img/weisskohleintopf.webp",
   "license": "KI",
   "source": ""
- },
- "westfaelisches-blindhuhn": {
-  "author": "Raimond Spekking",
-  "commonsTitle": "File:Westfälisches Blindhuhn mit Mettenden und Schweinespeck-6650.jpg",
-  "file": "img/westfaelisches-blindhuhn.webp",
-  "license": "CC BY-SA 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Westf%C3%A4lisches_Blindhuhn_mit_Mettenden_und_Schweinespeck-6650.jpg"
  },
  "wiener-schnitzel": {
   "author": "Burkhard Mücke",
@@ -3340,20 +3034,6 @@
   "license": "CC0",
   "source": "https://commons.wikimedia.org/wiki/File:Pork_yakisoba_and_tofu_yakisoba,_Korpan,_Brighton.jpg"
  },
- "yangzhou-reis": {
-  "author": "LN9267",
-  "commonsTitle": "File:Yangzhou fried rice and drinks 25-09-2019.jpg",
-  "file": "img/yangzhou-reis.webp",
-  "license": "CC BY-SA 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Yangzhou_fried_rice_and_drinks_25-09-2019.jpg"
- },
- "yu-xiang-qiezi": {
-  "author": "Christian Schmitt",
-  "commonsTitle": "File:Yuxiang Eggplant in Hong Kong.jpg",
-  "file": "img/yu-xiang-qiezi.webp",
-  "license": "CC BY 2.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Yuxiang_Eggplant_in_Hong_Kong.jpg"
- },
  "zabaione-beeren": {
   "author": "stu_spivack",
   "commonsTitle": "File:Marsala sabayon with cookie and local stone fruit.jpg",
@@ -3373,26 +3053,12 @@
   "license": "KI",
   "source": ""
  },
- "zhajiangmian": {
-  "author": "N509FZ",
-  "commonsTitle": "File:Noodles with diced meat soybean paste before stirring (20210102181759).jpg",
-  "file": "img/zhajiangmian.webp",
-  "license": "CC BY-SA 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Noodles_with_diced_meat_soybean_paste_before_stirring_(20210102181759).jpg"
- },
  "zimtsterne": {
   "author": "Carport",
   "commonsTitle": "File:Zimtstern.jpg",
   "file": "img/zimtsterne.webp",
   "license": "Public domain",
   "source": "https://commons.wikimedia.org/wiki/File:Zimtstern.jpg"
- },
- "zitronen-huhn": {
-  "author": "Alpha from Melbourne, Australia",
-  "commonsTitle": "File:Lemon Chicken on Rice.jpg",
-  "file": "img/zitronen-huhn.webp",
-  "license": "CC BY-SA 2.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Lemon_Chicken_on_Rice.jpg"
  },
  "zucchine-ripiene": {
   "author": "Justwiki",

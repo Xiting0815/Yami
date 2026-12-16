@@ -65,16 +65,6 @@ export const recipesUs = [
       'Cheddar und Butter unter die Grits rühren, abschmecken, in tiefe Teller geben, die Garnelen mit der Sauce darauf verteilen und mit den restlichen Frühlingszwiebeln bestreuen.',
     ], 'shrimp and grits'),
 
-  r('shrimp-etouffee', 'Shrimp Étouffée mit Reis', 'us', 'haupt', 45,
-    '300 g Garnelen roh TK | 1 Stk Zwiebel | 1 Stk Paprika grün | 2 Stk Staudensellerie | 2 Zehe Knoblauch | 30 g Butter | 25 g Weizenmehl | 1 EL Tomatenmark | 2 TL Cajun-Gewürz | 300 ml Fischfond | 1 TL Worcestersauce | 120 g Langkornreis | 3 Stk Frühlingszwiebel | 0.5 Bund Petersilie | 0.5 Stk Zitrone | Salz',
-    [
-      'Die Garnelen im Kühlschrank auftauen lassen. Zwiebel, Paprika und Staudensellerie fein würfeln, Knoblauch hacken.',
-      'Für die blonde Roux die Butter schmelzen, das Mehl einrühren und unter Rühren 8 bis 10 Minuten rösten, bis sie die Farbe von Erdnussbutter hat.',
-      'Zwiebel, Paprika und Sellerie in der Roux weich dünsten, Knoblauch, Tomatenmark und Cajun-Gewürz kurz mitrösten.',
-      'Fond und Worcestersauce nach und nach unterrühren und 15 Minuten sämig köcheln. Inzwischen den Reis in Salzwasser garen.',
-      'Die Garnelen in die Sauce geben und 4 Minuten gar ziehen lassen. Mit Zitronensaft und Salz abschmecken, über den Reis geben und mit Frühlingszwiebeln und Petersilie bestreuen. „Étouffée“ heißt „erstickt“ – die Garnelen garen bedeckt in der dicken Sauce.',
-    ], 'shrimp etouffee'),
-
   // ───────────── Südstaaten & Diner-Klassiker ─────────────
   r('southern-fried-chicken', 'Southern Fried Chicken mit Buttermilch-Marinade und Coleslaw', 'us', 'haupt', 60,
     '2 Stk Hähnchenschenkel | 200 ml Buttermilch | 0.5 TL Cayennepfeffer | 250 g Weißkohl | 1 Stk Möhre | 4 EL Joghurt natur | 1 EL Apfelessig | 60 g Weizenmehl | 1 TL Backpulver | 1 TL Paprikapulver edelsüß | 1 TL Knoblauchpulver | 500 ml Frittieröl | Salz | Pfeffer',

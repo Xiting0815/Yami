@@ -54,18 +54,6 @@ export const recipesEs = [
       'Vom Feuer nehmen, mit einem Tuch abdecken und 5 Minuten ruhen lassen. Mit Alioli (am besten selbstgemacht) aus der Pfanne essen – erst die Alioli macht den Arroz negro rund.',
     ], 'arroz negro'),
 
-  r('arroz-a-banda', 'Arroz a banda (Reis aus Alicante im kräftigen Fischsud, mit Alioli)', 'es', 'haupt', 50,
-    '200 g Tintenfischringe TK | 150 g Garnelen roh TK | 1 Stk Ñoras getrocknet | 3 Zehe Knoblauch | 1 Stk Tomate | 1 TL Paprikapulver edelsüß | 0.1 g Safranfäden | 650 ml Fischfond | 2 EL Olivenöl | 150 g Paellareis | 40 ml Alioli | Salz',
-    [
-      '„A banda“ heißt „getrennt“: Die Fischer von Alicante kochten den Fisch in einem Sud, aßen ihn als eigenen Gang und garten den Reis im Sud. Heute kommen kleine, geschälte Meeresfrüchte in den Reis – nichts mit Schale, alles wird mit dem Löffel gegessen. Tintenfischringe und Garnelen über Nacht im Kühlschrank auftauen lassen, trocken tupfen und den Tintenfisch in kleine Stücke schneiden. Knoblauch hacken, die Tomate reiben, die Ñora entkernen und die Safranfäden in 2 EL warmem Wasser einweichen.',
-      'Das Olivenöl in der Paellapfanne (32 cm) erhitzen, die Ñora 30 Sekunden anbraten, herausnehmen und mit dem Knoblauch und 2 EL Fischfond im Mörser oder Mini-Hacker zu einer Paste zerreiben. Den Tintenfisch im Öl 4 Minuten braten, die Garnelen zugeben und 1 Minute mitbraten.',
-      'Die geriebene Tomate zugeben und 4 Minuten einkochen, die Ñora-Knoblauch-Paste unterrühren und das Paprikapulver nur einige Sekunden anrösten (Sofrito).',
-      'Sofort den Fischfond und die Safranfäden mit dem Einweichwasser angießen, aufkochen und 3 Minuten köcheln lassen. Kräftig abschmecken (leicht übersalzen).',
-      'Den Paellareis einstreuen und einmal verteilen – die Reisschicht ist beim Arroz a banda dünn, nur etwa einen Finger hoch. Ab jetzt nicht mehr rühren: 10 Minuten bei starker, dann 7 Minuten bei kleiner Hitze garen, bis die Flüssigkeit aufgesogen ist.',
-      'Für das Socarrat die Hitze 2 Minuten hochdrehen, bis es leise knistert.',
-      'Vom Feuer nehmen, mit einem Tuch abdecken und 5 Minuten ruhen lassen. Mit Alioli servieren (selbstgemacht schmeckt am besten).',
-    ], 'arroz a banda'),
-
   r('fideua', 'Fideuà (Nudel-Paella mit Meeresfrüchten aus Gandia)', 'es', 'haupt', 45,
     '180 g Spaghetti | 6 Stk Riesengarnelen mit Kopf TK | 150 g Tintenfischringe TK | 1 Stk Ñoras getrocknet | 2 Zehe Knoblauch | 1 Stk Tomate | 1 TL Paprikapulver edelsüß | 0.1 g Safranfäden | 500 ml Fischfond | 2 EL Olivenöl | 40 ml Alioli | Salz',
     [
@@ -76,17 +64,6 @@ export const recipesEs = [
       'Die Hitze 2 Minuten hochdrehen, bis es am Boden leise knistert (Socarrat) und sich die Nudelenden an der Oberfläche aufstellen („de punta“).',
       'Vom Feuer nehmen, mit einem Tuch abdecken und 3 Minuten ruhen lassen. Mit Alioli servieren – in Gandia gehört sie immer dazu.',
     ], 'fideua'),
-
-  r('arroz-caldoso-de-marisco', 'Arroz caldoso de marisco (saftiger Meeresfrüchte-Reis im Sud)', 'es', 'haupt', 50,
-    '6 Stk Riesengarnelen mit Kopf TK | 250 g Miesmuscheln | 150 g Tintenfischringe TK | 1 Stk Zwiebel | 1 Stk Paprika rot | 2 Zehe Knoblauch | 1 Stk Tomate | 1 Stk Ñoras getrocknet | 0.1 g Safranfäden | 40 ml Weinbrand | 900 ml Fischfond | 2 EL Olivenöl | 140 g Paellareis | 0.5 Bund Petersilie | Salz',
-    [
-      'Riesengarnelen und Tintenfischringe über Nacht im Kühlschrank auftauen lassen. Die Garnelen bis auf das Schwanzende schälen, Köpfe und Schalen aufheben. Die Miesmuscheln abbürsten und entbarten (offene, die sich nicht schließen, wegwerfen). Zwiebel und Paprika fein würfeln, Knoblauch hacken, die Tomate reiben. Die Ñora entkernen und in einer Tasse heißem Wasser einweichen, die Safranfäden in 2 EL warmem Wasser.',
-      'In einem breiten Topf 1 EL Olivenöl erhitzen, Garnelenköpfe und -schalen darin 3 Minuten kräftig rösten und die Köpfe dabei andrücken. Mit dem Fischfond ablöschen, 10 Minuten köcheln lassen und durch ein Sieb gießen – das ist die Seele des Gerichts.',
-      'Den Topf auswischen, das restliche Öl erhitzen und die Tintenfischringe 4 Minuten anbraten. Zwiebel und Paprika zugeben und 8 Minuten weich braten, dann Knoblauch, geriebene Tomate und das abgeschabte Ñora-Fruchtfleisch 4 Minuten einkochen (Sofrito).',
-      'Den Weinbrand angießen und fast vollständig einkochen lassen. Den Paellareis zugeben, 1 Minute im Sofrito wenden, dann den heißen Fond und die Safranfäden mit dem Einweichwasser angießen und aufkochen. Abschmecken.',
-      'Bei mittlerer Hitze 16 Minuten köcheln lassen und ab und zu umrühren – anders als bei der Paella darf man hier, der Reis soll in reichlich Brühe schwimmen. Nach 10 Minuten Muscheln und Garnelen hineinlegen. Garprobe: Der Reis ist bissfest, im Topf ist noch viel Brühe.',
-      'Die Petersilie hacken und darüberstreuen, 2 Minuten ruhen lassen und sofort in tiefen Tellern servieren – der Reis saugt sonst die Brühe auf. Für ein Fest nimmt man in Spanien einen halbierten Hummer („bogavante“) statt der Garnelen.',
-    ], 'arroz caldoso marisco'),
 
   r('arroz-al-horno', 'Arroz al horno (Ofenreis aus Valencia mit Schweinebauch, Blutwurst und Kichererbsen)', 'es', 'haupt', 80,
     '120 g Schweinebauch | 100 g Blutwurst | 0.5 Dose Kichererbsen | 150 g Kartoffeln festkochend | 2 Stk Tomate | 10 Zehe Knoblauch | 1 TL Paprikapulver edelsüß | 0.1 g Safranfäden | 400 ml Hühnerbrühe | 1 EL Olivenöl | 140 g Paellareis | Salz',
@@ -107,18 +84,6 @@ export const recipesEs = [
       'Den Fisch mit der Hautseite nach oben in die Sauce legen, Muscheln und Erbsen dazugeben und 7 Minuten sanft köcheln lassen; den Fisch nach 4 Minuten wenden. Dabei die Pfanne immer wieder hin und her schwenken („meneo“) – die Gelatine aus dem Fisch bindet so die Sauce. Garprobe: Der Fisch ist innen gerade weiß und blättert, die Muscheln sind offen (geschlossene wegwerfen).',
       'Die Petersilie unterschwenken, das Ei vierteln und dazulegen und mit den Kartoffeln servieren.',
     ], 'merluza salsa verde'),
-
-  r('bacalao-a-la-vizcaina', 'Bacalao a la vizcaína (Klippfisch in baskischer Paprika-Zwiebel-Sauce)', 'es', 'haupt', 80,
-    '400 g Klippfisch | 4 Stk Ñoras getrocknet | 3 Stk Zwiebel | 2 Zehe Knoblauch | 30 g Serrano-Schinken | 1 Scheibe Weißbrot | 3 EL Olivenöl | 400 g Kartoffeln festkochend | Salz',
-    [
-      '36 bis 48 Stunden vorher den Klippfisch (Bacalao: gesalzener, getrockneter Kabeljau – portugiesische oder spanische Lebensmittelläden, Feinkostversand; am besten dicke Rückenstücke, „Lomos“) abspülen und mit der Haut nach oben in reichlich kaltem Wasser im Kühlschrank wässern; das Wasser 3- bis 4-mal am Tag wechseln. Probe: Ein kleines Stück schmeckt nur noch angenehm salzig. In 2 Portionsstücke teilen, Gräten zupfen und trocken tupfen.',
-      'Die Ñoras entkernen und 30 Minuten in 300 ml heißem Wasser einweichen (Ersatz für die großen baskischen „Pimientos choriceros“; noch echter ist „Carne de pimiento choricero“ aus dem Glas). Die Zwiebeln in feine Streifen schneiden, den Knoblauch hacken, den Schinken klein würfeln.',
-      '2 EL Olivenöl in einem Topf erhitzen, Zwiebeln, Knoblauch und Schinken zugeben und zugedeckt bei kleiner Hitze 40 Minuten weich und süß schmoren – sie sollen nicht braun werden.',
-      'Das Fruchtfleisch der Ñoras mit einem Messer von der Haut schaben. Mit dem gewürfelten Weißbrot und 200 ml Einweichwasser zu den Zwiebeln geben, 10 Minuten köcheln lassen, fein pürieren und durch ein Sieb streichen. Die Sauce ist rotbraun, süßlich und sämig. Erst jetzt abschmecken, der Fisch salzt mit.',
-      'Inzwischen die Kartoffeln schälen, vierteln und in Salzwasser 20 bis 25 Minuten garen.',
-      'Das restliche Öl in einer flachen Pfanne erwärmen und den Fisch mit der Haut nach unten bei kleiner Hitze 4 Minuten braten, wenden und 2 Minuten weiterbraten. Die Sauce angießen, den Fisch mit der Haut nach oben hineinlegen und zugedeckt 8 Minuten sanft ziehen lassen, die Pfanne ab und zu schwenken. Garprobe: Der Fisch zerfällt in große, glasige Blätter.',
-      'Mit den Kartoffeln servieren.',
-    ], 'bacalao vizcaina'),
 
   r('zarzuela-de-mariscos', 'Zarzuela de mariscos (katalanischer Fisch- und Meeresfrüchtetopf mit Mandel-Picada)', 'es', 'haupt', 60,
     '250 g Seelachsfilet | 6 Stk Riesengarnelen mit Kopf TK | 300 g Miesmuscheln | 150 g Tintenfischringe TK | 1 Stk Zwiebel | 2 Zehe Knoblauch | 2 Stk Tomate | 1 TL Paprikapulver edelsüß | 0.1 g Safranfäden | 40 ml Weinbrand | 100 ml Weißwein | 300 ml Fischfond | 15 g Mandeln | 1 Scheibe Weißbrot | 0.5 Bund Petersilie | 1 EL Weizenmehl | 3 EL Olivenöl | Salz',
@@ -150,17 +115,6 @@ export const recipesEs = [
       'Die restliche Petersilie und den Knoblauch fein hacken und mit Olivenöl und dem Saft der übrigen Zitrone verrühren („ajo y perejil“).',
       'Die Kruste am Tisch mit dem Messerrücken aufklopfen und abheben, die Haut abziehen und die Filets von der Gräte heben. Mit Kartoffeln und dem Knoblauch-Petersilien-Öl servieren – der Fisch ist durch die Kruste saftig und genau richtig gesalzen.',
     ], 'dorada a la sal'),
-
-  r('calamares-en-su-tinta', 'Calamares en su tinta (Tintenfisch in schwarzer Sauce mit Reis)', 'es', 'haupt', 60,
-    '400 g Tintenfischringe TK | 2 Stk Zwiebel | 1 Stk Paprika grün | 2 Zehe Knoblauch | 1 Stk Tomate | 8 g Tintenfischtinte | 100 ml Weißwein | 150 ml Fischfond | 1 Scheibe Weißbrot | 3 EL Olivenöl | 120 g Langkornreis | Salz',
-    [
-      'Die Tintenfischringe über Nacht im Kühlschrank auftauen lassen und trocken tupfen. Im Baskenland nimmt man kleine ganze Kalmare („chipirones“) vom Fischhändler, hackt die Tentakel und füllt sie in die Tuben. Zwiebeln und Paprika fein würfeln, Knoblauch hacken, die Tomate reiben, das Brot würfeln.',
-      '2 EL Olivenöl in einem Topf stark erhitzen, den Tintenfisch 4 Minuten scharf anbraten und herausnehmen.',
-      'Das restliche Öl in den Topf geben, Zwiebeln und Paprika bei kleiner Hitze 15 Minuten weich und süß braten, dann Knoblauch, geriebene Tomate und Brot zugeben und 5 Minuten einkochen.',
-      'Den Tintenfisch zurück in den Topf geben, mit Weißwein ablöschen und 2 Minuten einkochen. Die Tintenfischtinte im Fischfond auflösen, angießen und zugedeckt bei kleiner Hitze 25 Minuten schmoren, bis der Tintenfisch zart ist.',
-      'Inzwischen den Reis mit 180 ml Wasser und etwas Salz zugedeckt 20 Minuten bei kleiner Hitze garen.',
-      'Den Tintenfisch herausheben, die Sauce mit dem Stabmixer fein pürieren, abschmecken und den Tintenfisch darin 2 Minuten erhitzen. Mit dem Reis servieren – klassisch als weißer Reisring neben der tiefschwarzen Sauce.',
-    ], 'calamares en su tinta'),
 
   r('marmitako', 'Marmitako (baskischer Thunfisch-Kartoffel-Eintopf)', 'es', 'eintopf', 50,
     '300 g Thunfischsteak TK | 500 g Kartoffeln festkochend | 1 Stk Zwiebel | 1 Stk Paprika grün | 2 Stk Ñoras getrocknet | 2 Zehe Knoblauch | 1 Stk Tomate | 600 ml Fischfond | 2 EL Olivenöl | 0.5 Bund Petersilie | Salz',

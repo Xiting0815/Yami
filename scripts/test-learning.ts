@@ -14,7 +14,7 @@ const ok = (c: boolean, m: string) => { console.log(`${c ? '✓' : '✗'} ${m}`)
 const today = '2026-11-16'
 
 // Hauptzutat
-ok(mainProtein(RECIPE_BY_ID['lachs-senf-dill']) === 'Fisch', 'Hauptzutat Lachs → Fisch')
+ok(mainProtein(RECIPE_BY_ID['pannfisch']) === 'Fisch', 'Hauptzutat Seelachs → Fisch')
 ok(mainProtein(RECIPE_BY_ID['frikadellen']) === 'Hackfleisch', 'Hauptzutat Frikadellen → Hackfleisch')
 ok(mainProtein(RECIPE_BY_ID['tomatensuppe']) === 'vegetarisch', 'Tomatensuppe → vegetarisch')
 

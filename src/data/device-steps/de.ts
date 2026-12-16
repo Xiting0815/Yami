@@ -918,27 +918,6 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     },
   ],
 
-  'lachs-senf-dill': [
-    {
-      text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln schälen, halbieren, auf den gelochten Garbehälter legen, salzen und gar dämpfen. In Butter mit gehackter Petersilie schwenken und zugedeckt warm halten.',
-      settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 25, note: 'gelocht' }],
-    },
-    {
-      text: 'Den Lachs salzen, pfeffern und mit Öl bestreichen. Den CombiSteamer auf 85 °C umstellen, den Lachs auf den gelochten Garbehälter legen, den Kerntemperaturfühler in die dickste Stelle stecken und garen, bis der Kern 58 °C erreicht (innen saftig und noch leicht glasig).',
-      settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 85, minutes: 10, core: 58, note: 'nach den Kartoffeln' }],
-    },
-    {
-      text: 'Sahne mit Senf und Honig aufkochen, 3 Minuten einköcheln lassen, gehackten Dill einrühren und mit Zitrone abschmecken.',
-      settings: [
-        { device: 'bora', mode: 'Kochzone', level: '8', minutes: 1, note: 'aufkochen' },
-        { device: 'bora', mode: 'Kochzone', level: '5', minutes: 3 },
-      ],
-    },
-    {
-      text: 'Lachs mit Sauce und Kartoffeln anrichten.',
-    },
-  ],
-
   'pellkartoffeln-kraeuterquark': [
     {
       text: 'Die Kartoffeln gründlich waschen und mit Schale auf dem gelochten Garbehälter im CombiSteamer garen (Wasserbehälter vorher füllen).',

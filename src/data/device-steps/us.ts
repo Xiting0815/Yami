@@ -119,28 +119,6 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       text: 'Cheddar und Butter unter die Grits rühren, abschmecken, in tiefe Teller geben, die Garnelen mit der Sauce darauf verteilen und mit den restlichen Frühlingszwiebeln bestreuen.',
     },
   ],
-  'shrimp-etouffee': [
-    {
-      text: 'Die Garnelen im Kühlschrank auftauen lassen. Zwiebel, Paprika und Staudensellerie fein würfeln (die „Holy Trinity“), Knoblauch hacken.',
-    },
-    {
-      text: 'Für die blonde Roux die Butter in einem Topf schmelzen, das Weizenmehl einrühren und unter ständigem Rühren 8 bis 10 Minuten rösten, bis sie die Farbe von Erdnussbutter hat. In der Cajun-Küche ist die Roux für Étouffée heller als für Gumbo.',
-      settings: [bora('4', { minutes: 10, note: 'ständig rühren' })],
-    },
-    {
-      text: 'Zwiebel, Paprika und Sellerie in der Roux 5 Minuten weich dünsten, Knoblauch, Tomatenmark und Cajun-Gewürz 1 Minute mitrösten – das Tomatenmark ist die Creole-Note aus New Orleans.',
-      settings: [bora('4', { minutes: 6 })],
-    },
-    {
-      text: 'Fischfond und Worcestersauce nach und nach unterrühren und 15 Minuten sämig köcheln.',
-      settings: [bora('3', { minutes: 15 })],
-    },
-    reis(120, 'Gleichzeitig'),
-    {
-      text: 'Die Garnelen in die Sauce geben und 4 Minuten gar ziehen lassen. Mit Zitronensaft und Salz abschmecken, über den Reis geben und mit Frühlingszwiebeln und Petersilie bestreuen. „Étouffée“ heißt „erstickt“ – die Garnelen garen bedeckt in der dicken Sauce.',
-      settings: [bora('Simmern', { minutes: 4 })],
-    },
-  ],
   'southern-fried-chicken': [
     {
       text: 'Die Hähnchenschenkel im Gelenk in Ober- und Unterschenkel teilen. Buttermilch mit 1 TL Salz und der Hälfte des Cayennepfeffers verrühren und das Fleisch darin zugedeckt mindestens 4 Stunden, besser über Nacht im Kühlschrank marinieren („Buttermilk Brine“: die milde Säure macht das Fleisch zart und saftig).',

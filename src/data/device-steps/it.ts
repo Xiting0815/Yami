@@ -113,12 +113,6 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Spaghetti mit etwas Nudelwasser in die Pfanne geben, Parmigiano Reggiano unterrühren und cremig schwenken.', settings: [bora('4', { minutes: 2 })] },
     { text: 'Mit Pfeffer und Basilikum servieren.' },
   ],
-  nerano: [
-    { text: 'Zucchini in dünne Scheiben schneiden und im heißen Sonnenblumenöl goldbraun frittieren. Abtropfen lassen und salzen. Beim Frittieren den Abzug eine Stufe höher stellen.', settings: [bora('7', { minutes: 10, note: 'Abzug höher' })] },
-    { text: 'Zwei Drittel der Zucchini mit etwas Nudelwasser zu einer Creme pürieren.' },
-    { text: 'Spaghetti bissfest kochen und mit Zucchinicreme, Butter, Zucchinischeiben, Provolone und Parmigiano Reggiano vermengen.', settings: pasta(9) },
-    { text: 'Mit Basilikum und Pfeffer servieren.' },
-  ],
   'linguine-gamberi': [
     { text: 'Garnelen auftauen und trocken tupfen.' },
     { text: 'Knoblauch und Chili im Olivenöl anschwitzen, Garnelen 2 Minuten scharf anbraten und herausnehmen.', settings: [bora('4', { minutes: 2, note: 'Knoblauch' }), bora('8', { minutes: 2, note: 'Garnelen' })] },
@@ -172,12 +166,6 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Bällchen im Olivenöl rundum anbraten.', settings: [bora('6', { minutes: 8 })] },
     { text: 'Zwiebel fein würfeln und kurz mitdünsten, Geschälte Tomaten und Passierte Tomaten zugeben und die Polpette darin 30 Minuten sanft schmoren.', settings: [bora('3', { minutes: 30, note: 'Deckel drauf' })] },
     { text: 'In den letzten 15 Minuten der Schmorzeit Salzwasser aufkochen und die Spaghetti darin bissfest kochen. Abgießen, mit etwas Sauce vermengen und mit den Polpette und gezupftem Basilikum servieren.', settings: pasta(9) },
-  ],
-  'penne-salmone': [
-    { text: 'Lachs würfeln. Schalotte in Butter dünsten und Tomatenmark kurz mitrösten.', settings: [bora('4', { minutes: 4 })] },
-    { text: 'Mit Wodka ablöschen, Sahne zugeben und 5 Minuten einkochen.', settings: [bora('5', { minutes: 5 })] },
-    { text: 'Lachs in der Sauce 3 Minuten gar ziehen lassen und mit Zitrone abschmecken.', settings: [bora('Simmern', { minutes: 3 })] },
-    { text: 'Penne bissfest kochen, mit der Sauce vermengen und mit Dill bestreuen.', settings: pasta(10) },
   ],
   'pesto-rosso': [
     { text: 'Getrocknete Tomaten, Mandeln, Knoblauch, Basilikum, Chili, Ricotta, Parmigiano Reggiano und Olivenöl zu einem Pesto pürieren.' },
@@ -288,15 +276,6 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Die Kartoffeln hauchdünn hobeln und mit dem restlichen Olivenöl, den Nadeln vom Rosmarin, Salz und Pfeffer mischen. Die Salsiccia aus der Haut drücken und in kleine Stücke zupfen.' },
     { text: 'Den Combair auf 250 °C PizzaPlus vorheizen – die Teglia ist ein Blech und passt nicht auf den runden Stein des Witt Rotante. Den Teig mit dem Mozzarella in Stücken, den Kartoffeln und der Salsiccia belegen.', settings: [dev('combair', 'PizzaPlus', 250, { note: 'vorheizen, Ebene 2' })] },
     { text: 'Die Teglia auf Ebene 2 18–22 Minuten backen, bis der Boden knusprig ist und die Kartoffeln goldbraun sind. In Rechtecke schneiden.', settings: [dev('combair', 'PizzaPlus', 250, { minutes: 20, note: 'dunkles Blech, ohne Backpapier' })] },
-  ],
-  'pinsa-romana': [
-    { text: 'Am Vortag starten: Weizenmehl Tipo 00, Reismehl und Sojamehl in der Schüssel des Famag mischen. Hefe und 150 ml kaltes Wasser zugeben und 5 Minuten kneten. Dann 6 g Salz, 1 EL vom Olivenöl und schluckweise die restlichen 50 ml Wasser zugeben und weitere 7 Minuten kneten, bis der Teig glatt und glänzend ist.', settings: [famag(5), famag(7, { note: 'Wasser schluckweise' })] },
-    { text: 'Den Teig abgedeckt 1 Stunde bei Raumtemperatur ruhen lassen, dann in einer geölten Dose 24–48 Stunden im Kühlschrank reifen lassen.' },
-    { text: 'Den Teig 3 Stunden vor dem Backen in 2 Stücke teilen, zu länglichen Laiben formen und abgedeckt bei Raumtemperatur gehen lassen.' },
-    { text: 'Den Witt Rotante 25 Minuten vorheizen, dann die Flamme klein stellen, bis der Stein etwa 380 °C hat – die dickere Pinsa braucht weniger Hitze als eine Neapolitana. Bei Regen oder im Winter stattdessen den Combair mit dem dunklen Blech auf Ebene 2 auf 280 °C PizzaPlus vorheizen.', settings: wittVorheizen(380) },
-    { text: 'Die Teiglinge auf einer bemehlten Fläche mit den Fingerspitzen zu ovalen Fladen (ca. 30 × 20 cm) drücken, die Luftblasen sollen bleiben. Auf die bemehlte Pizzaschaufel legen, mit den Passierten Tomaten bestreichen, leicht salzen und mit dem Mozzarella in Stücken belegen.' },
-    { text: 'Die Pinsa auf den drehenden Stein schieben und 2–3 Minuten (ca. 150 Sekunden) backen, bis der Rand goldbraun und knusprig ist. Im Combair jede Pinsa 8–10 Minuten auf dem heißen Blech backen.', settings: wittBacken(380, 150, 9, 280, 'Flamme klein, je Pinsa') },
-    { text: 'Mit Parmaschinken und Rucola belegen, mit dem restlichen Olivenöl beträufeln und sofort servieren.' },
   ],
   'pizza-bianca-mortadella': [
     { text: 'Am Vortag starten: Mehl, Hefe und 175 ml kaltes Wasser in den Famag geben und 2 Minuten mischen. 6 g Salz zugeben und weitere 10 Minuten kneten, bis der Teig glatt ist. Abgedeckt 1 Stunde bei Raumtemperatur ruhen lassen.', settings: [famag(2, { mode: 'Mischen' }), famag(10, { note: 'nach dem Salz' })] },
@@ -535,19 +514,6 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Für die Salsa verde das Weißbrot im Essig einweichen. Petersilie, Kapern, Sardellenfilets und Knoblauch fein hacken, mit dem ausgedrückten Brot und dem Olivenöl mischen und mit Salz abschmecken.' },
     { text: 'Die Kartoffeln und die zweite Möhre in Salzwasser etwa 20 Minuten garen. Das Fleisch in Scheiben schneiden, mit Gemüse, etwas Brühe und der Salsa verde anrichten.', settings: [bora('6', { minutes: 20, note: 'Kartoffeln, Möhre' })] },
   ],
-  peposo: [
-    { text: 'Die Rinderbeinscheibe in 4 cm große Würfel schneiden, dabei Sehnen am Fleisch lassen, sie machen die Sauce sämig. Mit Salz würzen. Den CombiSteamer auf 140 °C Heißluft feucht vorheizen.', settings: [dev('steamer', 'Heißluft feucht', 140, { note: 'vorheizen' })] },
-    { text: 'Die Knoblauchzehen ungeschält leicht andrücken. Den Pfeffer in einer trockenen Pfanne kurz anrösten und grob zerstoßen.', settings: [bora('5', { minutes: 2, note: 'Pfeffer rösten' })] },
-    { text: 'Fleisch, Knoblauch, Pfeffer, Tomatenmark, passierte Tomaten und Rotwein in einen Schmortopf mit Deckel geben und auf dem Herd aufkochen.', settings: [bora('Power', { note: 'aufkochen' })] },
-    { text: 'Den Topf mit Deckel auf Ebene 2 in den vorgeheizten CombiSteamer schieben und 3,5 Stunden schmoren, bis das Fleisch zerfällt. Kein Wasser zugeben, nur bei Bedarf einen Schluck Wein. Die Sauce soll am Ende dick sein und deutlich nach Pfeffer schmecken.', settings: [dev('steamer', 'Heißluft feucht', 140, { minutes: 210, note: 'Ebene 2, Deckel drauf' })] },
-    { text: 'Mit dem Toskanischen Brot servieren.' },
-  ],
-  'salsiccia-friarielli': [
-    { text: 'Die Cime di rapa verlesen, dicke Stiele schälen oder entfernen, Blätter und Röschen grob schneiden. In reichlich Salzwasser 3 Minuten blanchieren und abgießen.', settings: [boil(), bora('6', { minutes: 3, note: 'blanchieren' })] },
-    { text: 'Knoblauch in Scheiben, Chili in Ringe schneiden. In einer großen Pfanne in 2 Esslöffeln Olivenöl bei kleiner Hitze anschwitzen. Das Gemüse zugeben und 8 bis 10 Minuten bei mittlerer Hitze schmoren, bis es weich ist und etwas Röstaroma hat.', settings: [bora('3', { minutes: 2 }), bora('5', { minutes: 9 })] },
-    { text: 'Die Salsiccia in einer zweiten Pfanne im restlichen Olivenöl rundum 12 bis 15 Minuten bei mittlerer Hitze braten, bis sie durchgegart ist.', settings: [bora('5', { minutes: 13, note: 'wenden' })] },
-    { text: 'Die Würste in Stücke schneiden, auf dem Gemüse anrichten und mit dem Toskanischen Brot servieren.' },
-  ],
   'polpettone-ripieno': [
     { text: 'Das Weißbrot in der Milch einweichen und ausdrücken. Mit Hackfleisch, Ei, Parmigiano, gepresstem Knoblauch, gehackter Petersilie, Salz und Pfeffer gut verkneten.' },
     { text: 'Die Hackmasse auf Backpapier zu einem Rechteck von etwa 1,5 cm Dicke formen. Mit Kochschinken belegen, den Provolone in Streifen darauflegen und mit Hilfe des Papiers fest zu einer Rolle aufrollen. Die Enden zudrücken und die Rolle im Paniermehl wenden.' },
@@ -566,12 +532,6 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Den Reis zugeben und 1 bis 2 Minuten glasig rösten. Mit dem Rotwein ablöschen und einkochen lassen. Dann kellenweise heiße Brühe angießen und unter häufigem Rühren in etwa 17 Minuten garen. Garprobe: Die Körner sollen innen noch einen leichten Biss haben.', settings: [bora('5', { minutes: 19, note: 'rühren' })] },
     { text: 'Vom Herd nehmen, Butter und Parmigiano kräftig unterrühren und 2 Minuten zugedeckt ruhen lassen. Mit Salz und Pfeffer abschmecken.' },
   ],
-  pizzoccheri: [
-    { text: 'Kartoffeln in 1,5 cm große Würfel schneiden, den Wirsing vom Strunk befreien und in 2 cm breite Streifen schneiden. Bergkäse würfeln, Parmigiano reiben. Einen großen Topf Salzwasser aufsetzen.', settings: [boil()] },
-    { text: 'Zuerst die Kartoffeln 5 Minuten kochen, dann Wirsing und Pizzoccheri zugeben und weitere 10 bis 12 Minuten garen, bis die Nudeln bissfest sind. Eine halbe Tasse Kochwasser aufheben und alles abgießen.', settings: [bora('7', { minutes: 16, note: 'Kartoffeln, dann Nudeln und Wirsing' })] },
-    { text: 'Die Butter mit Knoblauch und Salbei in einer Pfanne leicht bräunen.', settings: [bora('4', { minutes: 4 })] },
-    { text: 'Nudeln und Gemüse in den Topf zurückgeben, dabei in Lagen mit Bergkäse und Parmigiano bestreuen. Die Salbeibutter darübergeben, mit Pfeffer würzen und 2 Minuten zugedeckt ziehen lassen, bis der Käse schmilzt.', settings: [bora('Warmhalten', { minutes: 2 })] },
-  ],
   'gnocchi-romana': [
     { text: 'Die Milch mit 1 TL Salz, einer Prise Muskatnuss und 20 g Butter aufkochen. Den Hartweizengrieß unter ständigem Rühren einrieseln lassen und bei kleiner Hitze etwa 8 Minuten zu einem festen Brei rühren.', settings: [bora('Power', { note: 'aufkochen' }), bora('3', { minutes: 8, note: 'rühren' })] },
     { text: 'Vom Herd nehmen, die Eigelbe und die Hälfte des Parmigiano unterrühren. Die Masse 1 cm dick auf ein mit Backpapier belegtes Blech streichen und mindestens 30 Minuten (oder über Nacht) auskühlen lassen.' },
@@ -583,12 +543,6 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Die Form auf Ebene 2 in den vorgeheizten Combair schieben und 20 Minuten vorgaren. Oliven, Kapern und Weißwein zugeben.', settings: [dev('combair', 'Heißluft', 200, { minutes: 20, note: 'Ebene 2' })] },
     { text: 'Die Doradenfilets salzen, pfeffern und mit der Hautseite nach oben auf die Kartoffeln legen. Mit dem restlichen Olivenöl beträufeln und 10 bis 12 Minuten garen, bis das Fleisch milchig weiß und gerade gar ist.', settings: [dev('combair', 'Heißluft', 200, { minutes: 11, note: 'Ebene 2' })] },
     { text: 'Mit Zitronenspalten servieren.' },
-  ],
-  'cotechino-lenticchie': [
-    { text: 'Zwiebel, Möhre und Sellerie fein würfeln und im Olivenöl 8 Minuten sanft andünsten. Tomatenmark kurz mitrösten.', settings: [bora('4', { minutes: 9 })] },
-    { text: 'Die Alblinsen mit dem Rosmarin und der Hühnerbrühe zugeben und zugedeckt 25 bis 30 Minuten köcheln, bis sie weich sind, aber noch Form haben. Bei Bedarf Wasser nachgießen, mit Salz und Pfeffer abschmecken.', settings: [bora('Power', { note: 'aufkochen' }), bora('3', { minutes: 28, note: 'Deckel drauf' })] },
-    { text: 'Den vorgegarten Cotechino laut Packung im Wasserbad erwärmen, das Wasser soll knapp unter dem Siedepunkt bleiben (20 bis 30 Minuten). Nicht kochen, sonst platzt die Haut.', settings: [bora('Simmern', { minutes: 25, note: 'zweiter Topf' })] },
-    { text: 'Den Cotechino in dicke Scheiben schneiden und auf den Linsen servieren.' },
   ],
   'maiale-al-latte': [
     { text: 'Den Schweinenacken salzen und pfeffern. In einem Schmortopf in Butter und Olivenöl rundum goldbraun anbraten.', settings: [bora('7', { minutes: 10, note: 'Brücke' })] },

@@ -131,44 +131,6 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [paella('32', 'Ruhen', { minutes: 5 }), gross('Ruhen', { minutes: 5 })],
     },
   ],
-  'arroz-a-banda': [
-    {
-      text: '„A banda“ heißt „getrennt“: Die Fischer von Alicante kochten den Fisch in einem Sud, aßen ihn als eigenen Gang und garten den Reis im Sud. Heute kommen kleine, geschälte Meeresfrüchte in den Reis – nichts mit Schale, alles wird mit dem Löffel gegessen. Tintenfischringe und Garnelen über Nacht im Kühlschrank auftauen lassen, trocken tupfen und den Tintenfisch in kleine Stücke schneiden. Knoblauch hacken, die Tomate reiben, die Ñora entkernen und die Safranfäden in 2 EL warmem Wasser einweichen.',
-    },
-    {
-      text: 'Die Paellapfanne (32 cm) auf den BORA setzen und die Brücke einschalten – für Gäste die große Pfanne auf den vorgeheizten Gasgrill, Deckel offen. Das Olivenöl erhitzen, die Ñora 30 Sekunden anbraten, herausnehmen und mit dem Knoblauch und 2 EL Fischfond im Mörser oder Mini-Hacker zu einer Paste zerreiben. Den Tintenfisch im Öl 4 Minuten braten, die Garnelen zugeben und 1 Minute mitbraten.',
-      settings: [
-        paella('32', 'Anbraten', { level: '7', minutes: 5 }),
-        grillVorheizen,
-        gross('Anbraten', { level: 'hoch', minutes: 5, note: 'große Runde 6–8 Personen: alle Mengen ×3' }),
-      ],
-    },
-    {
-      text: 'Die geriebene Tomate zugeben und 4 Minuten einkochen, die Ñora-Knoblauch-Paste unterrühren und das Paprikapulver nur einige Sekunden anrösten (Sofrito).',
-      settings: [paella('32', 'Sofrito', { level: '5', minutes: 5 }), gross('Sofrito', { level: 'mittel', minutes: 5 })],
-    },
-    {
-      text: 'Sofort den Fischfond (große Pfanne ca. 2 Liter) und die Safranfäden mit dem Einweichwasser angießen, aufkochen und 3 Minuten köcheln lassen. Kräftig abschmecken (leicht übersalzen).',
-      settings: [paella('32', 'Köcheln', { level: '8', minutes: 3 }), gross('Köcheln', { level: 'hoch', minutes: 3 })],
-    },
-    {
-      text: 'Den Paellareis einstreuen und einmal verteilen – die Reisschicht ist beim Arroz a banda dünn, nur etwa einen Finger hoch. Ab jetzt nicht mehr rühren: 10 Minuten bei starker, dann 7 Minuten bei kleiner Hitze garen, bis die Flüssigkeit aufgesogen ist; die Pfanne alle 3 bis 4 Minuten eine Vierteldrehung weiterdrehen.',
-      settings: [
-        paella('32', 'Köcheln', { level: '8', minutes: 10 }),
-        paella('32', 'Köcheln', { level: '4', minutes: 7 }),
-        gross('Köcheln', { level: 'hoch', minutes: 10 }),
-        gross('Köcheln', { level: 'niedrig', minutes: 7, note: 'Pfanne alle 2 Min. eine Vierteldrehung' }),
-      ],
-    },
-    {
-      text: 'Für das Socarrat die Hitze 2 Minuten hochdrehen, bis es leise knistert.',
-      settings: [paella('32', 'Socarrat', { level: '9', minutes: 2 }), gross('Socarrat', { level: 'hoch', minutes: 2 })],
-    },
-    {
-      text: 'Vom Feuer nehmen, mit einem Tuch abdecken und 5 Minuten ruhen lassen. Mit Alioli servieren (selbstgemacht schmeckt am besten).',
-      settings: [paella('32', 'Ruhen', { minutes: 5 }), gross('Ruhen', { minutes: 5 })],
-    },
-  ],
   fideua: [
     {
       text: 'Riesengarnelen und Tintenfischringe über Nacht im Kühlschrank auftauen lassen und trocken tupfen. Die Spaghetti in ein Küchentuch wickeln und über der Tischkante in 2 bis 3 cm lange Stücke brechen – Ersatz für die kurzen dünnen „Fideos Nr. 2“ (spanische Feinkost: „Fideos para fideuà“). Die Ñora entkernen und in 100 ml heißem Fischfond 15 Minuten einweichen, dann das Fruchtfleisch mit einem Messer von der Haut schaben. Knoblauch hacken, die Tomate reiben, die Safranfäden in den restlichen Fischfond geben und den Fond erhitzen.',
@@ -201,30 +163,6 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     {
       text: 'Vom Feuer nehmen, mit einem Tuch abdecken und 3 Minuten ruhen lassen. Mit Alioli servieren – in Gandia gehört sie immer dazu.',
       settings: [paella('32', 'Ruhen', { minutes: 3 }), gross('Ruhen', { minutes: 3 })],
-    },
-  ],
-  'arroz-caldoso-de-marisco': [
-    {
-      text: 'Riesengarnelen und Tintenfischringe über Nacht im Kühlschrank auftauen lassen. Die Garnelen bis auf das Schwanzende schälen, Köpfe und Schalen aufheben. Die Miesmuscheln abbürsten und entbarten (offene, die sich nicht schließen, wegwerfen). Zwiebel und Paprika fein würfeln, Knoblauch hacken, die Tomate reiben. Die Ñora entkernen und in einer Tasse heißem Wasser einweichen, die Safranfäden in 2 EL warmem Wasser.',
-    },
-    {
-      text: 'In einem breiten Topf 1 EL Olivenöl erhitzen, Garnelenköpfe und -schalen darin 3 Minuten kräftig rösten und die Köpfe dabei andrücken. Mit dem Fischfond ablöschen, 10 Minuten köcheln lassen und durch ein Sieb gießen – das ist die Seele des Gerichts.',
-      settings: [bora('8', { minutes: 3 }), bora('4', { minutes: 10 })],
-    },
-    {
-      text: 'Den Topf auswischen, das restliche Öl erhitzen und die Tintenfischringe 4 Minuten anbraten. Zwiebel und Paprika zugeben und 8 Minuten weich braten, dann Knoblauch, geriebene Tomate und das abgeschabte Ñora-Fruchtfleisch 4 Minuten einkochen (Sofrito).',
-      settings: [bora('7', { minutes: 4 }), bora('4', { minutes: 12 })],
-    },
-    {
-      text: 'Den Weinbrand angießen und fast vollständig einkochen lassen. Den Paellareis zugeben, 1 Minute im Sofrito wenden, dann den heißen Fond und die Safranfäden mit dem Einweichwasser angießen und aufkochen. Abschmecken.',
-      settings: [bora('6', { minutes: 2 }), bora('Power', { note: 'aufkochen' })],
-    },
-    {
-      text: 'Bei mittlerer Hitze 16 Minuten köcheln lassen und ab und zu umrühren – anders als bei der Paella darf man hier, der Reis soll in reichlich Brühe schwimmen. Nach 10 Minuten Muscheln und Garnelen hineinlegen. Garprobe: Der Reis ist bissfest, im Topf ist noch viel Brühe.',
-      settings: [bora('5', { minutes: 16 })],
-    },
-    {
-      text: 'Die Petersilie hacken und darüberstreuen, 2 Minuten ruhen lassen und sofort in tiefen Tellern servieren – der Reis saugt sonst die Brühe auf. Für ein Fest nimmt man in Spanien einen halbierten Hummer („bogavante“) statt der Garnelen.',
     },
   ],
   'arroz-al-horno': [
@@ -266,33 +204,6 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     },
     {
       text: 'Die Petersilie unterschwenken, das Ei vierteln und dazulegen und mit den Kartoffeln servieren.',
-    },
-  ],
-  'bacalao-a-la-vizcaina': [
-    {
-      text: '36 bis 48 Stunden vorher den Klippfisch (Bacalao: gesalzener, getrockneter Kabeljau – portugiesische oder spanische Lebensmittelläden, Feinkostversand; am besten dicke Rückenstücke, „Lomos“) abspülen und mit der Haut nach oben in reichlich kaltem Wasser im Kühlschrank wässern; das Wasser 3- bis 4-mal am Tag wechseln. Probe: Ein kleines Stück schmeckt nur noch angenehm salzig. In 2 Portionsstücke teilen, Gräten zupfen und trocken tupfen.',
-    },
-    {
-      text: 'Die Ñoras entkernen und 30 Minuten in 300 ml heißem Wasser einweichen (Ersatz für die großen baskischen „Pimientos choriceros“; noch echter ist „Carne de pimiento choricero“ aus dem Glas). Die Zwiebeln in feine Streifen schneiden, den Knoblauch hacken, den Schinken klein würfeln.',
-    },
-    {
-      text: '2 EL Olivenöl in einem Topf erhitzen, Zwiebeln, Knoblauch und Schinken zugeben und zugedeckt bei kleiner Hitze 40 Minuten weich und süß schmoren – sie sollen nicht braun werden.',
-      settings: [bora('3', { minutes: 40, note: 'Deckel drauf' })],
-    },
-    {
-      text: 'Das Fruchtfleisch der Ñoras mit einem Messer von der Haut schaben. Mit dem gewürfelten Weißbrot und 200 ml Einweichwasser zu den Zwiebeln geben, 10 Minuten köcheln lassen, fein pürieren und durch ein Sieb streichen. Die Sauce ist rotbraun, süßlich und sämig. Erst jetzt abschmecken, der Fisch salzt mit.',
-      settings: [bora('3', { minutes: 10 })],
-    },
-    {
-      text: 'Inzwischen den Wasserbehälter des CombiSteamers füllen, die Kartoffeln schälen, vierteln und im gelochten Garbehälter bei 100 °C 25 Minuten dämpfen.',
-      settings: [vzug('steamer', 'Dämpfen', 100, { minutes: 25, note: 'gelochter Garbehälter, Ebene 2' })],
-    },
-    {
-      text: 'Das restliche Öl in einer flachen Pfanne erwärmen und den Fisch mit der Haut nach unten bei kleiner Hitze 4 Minuten braten, wenden und 2 Minuten weiterbraten. Die Sauce angießen, den Fisch mit der Haut nach oben hineinlegen und zugedeckt 8 Minuten sanft ziehen lassen, die Pfanne ab und zu schwenken. Garprobe: Der Fisch zerfällt in große, glasige Blätter.',
-      settings: [bora('3', { minutes: 6 }), bora('Simmern', { minutes: 8, note: 'Deckel drauf' })],
-    },
-    {
-      text: 'Mit den Kartoffeln servieren.',
     },
   ],
   'zarzuela-de-mariscos': [
@@ -359,31 +270,6 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     },
     {
       text: 'Die Kruste am Tisch mit dem Messerrücken aufklopfen und abheben, die Haut abziehen und die Filets von der Gräte heben. Mit Kartoffeln und dem Knoblauch-Petersilien-Öl servieren – der Fisch ist durch die Kruste saftig und genau richtig gesalzen.',
-    },
-  ],
-  'calamares-en-su-tinta': [
-    {
-      text: 'Die Tintenfischringe über Nacht im Kühlschrank auftauen lassen und trocken tupfen. Im Baskenland nimmt man kleine ganze Kalmare („chipirones“) vom Fischhändler, hackt die Tentakel und füllt sie in die Tuben. Zwiebeln und Paprika fein würfeln, Knoblauch hacken, die Tomate reiben, das Brot würfeln.',
-    },
-    {
-      text: '2 EL Olivenöl in einem Topf stark erhitzen, den Tintenfisch 4 Minuten scharf anbraten und herausnehmen.',
-      settings: [bora('8', { minutes: 4 })],
-    },
-    {
-      text: 'Das restliche Öl in den Topf geben, Zwiebeln und Paprika bei kleiner Hitze 15 Minuten weich und süß braten, dann Knoblauch, geriebene Tomate und Brot zugeben und 5 Minuten einkochen.',
-      settings: [bora('3', { minutes: 20 })],
-    },
-    {
-      text: 'Den Tintenfisch zurück in den Topf geben, mit Weißwein ablöschen und 2 Minuten einkochen. Die Tintenfischtinte im Fischfond auflösen, angießen und zugedeckt bei kleiner Hitze 25 Minuten schmoren, bis der Tintenfisch zart ist.',
-      settings: [bora('6', { minutes: 2 }), bora('2', { minutes: 25, note: 'Deckel drauf' })],
-    },
-    {
-      text: 'Inzwischen den Wasserbehälter des CombiSteamers füllen. Den Reis mit 180 ml Wasser und etwas Salz in einer flachen Schale auf den gelochten Garbehälter stellen und bei 100 °C 20 Minuten dämpfen.',
-      settings: [vzug('steamer', 'Dämpfen', 100, { minutes: 20, note: 'Schale auf gelochtem Garbehälter, Ebene 2' })],
-    },
-    {
-      text: 'Den Tintenfisch herausheben, die Sauce mit dem Stabmixer fein pürieren, abschmecken und den Tintenfisch darin 2 Minuten erhitzen. Mit dem Reis servieren – klassisch als weißer Reisring neben der tiefschwarzen Sauce.',
-      settings: [bora('4', { minutes: 2 })],
     },
   ],
   marmitako: [
