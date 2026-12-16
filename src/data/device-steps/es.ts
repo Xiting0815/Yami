@@ -15,7 +15,7 @@ const grillVorheizen = { ...gasgrill('Vorheizen', 260, 'hoch', 'alle', { minutes
 export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   'paella-valenciana': [
     {
-      text: 'Hähnchenschenkel und Kaninchen mit Knochen in 4 bis 5 cm große Stücke hacken (oder vom Metzger hacken lassen) und salzen. Die grünen Bohnen putzen und in 4 cm lange Stücke brechen (Ersatz für die breiten „Ferraura“), die weißen Bohnen abspülen (Ersatz für die großen Limabohnen „Garrofó“). Die Tomate auf einer Reibe reiben, die Haut bleibt in der Hand. Die Safranfäden in 2 EL warmem Wasser einweichen.',
+      text: 'Die Hähnchenschenkel mit Knochen in 4 bis 5 cm große Stücke hacken (oder vom Metzger hacken lassen) und salzen. In Valencia kommt zusätzlich Kaninchen hinein. Die grünen Bohnen putzen und in 4 cm lange Stücke brechen (Ersatz für die breiten „Ferraura“), die weißen Bohnen abspülen (Ersatz für die großen Limabohnen „Garrofó“). Die Tomate auf einer Reibe reiben, die Haut bleibt in der Hand. Die Safranfäden in 2 EL warmem Wasser einweichen.',
     },
     {
       text: 'Die Paellapfanne (32 cm) auf den BORA setzen und beide Kochzonen mit der Brücke koppeln – für die große Runde stattdessen den Gasgrill vorheizen und dann den Deckel öffnen. Das Olivenöl erhitzen und das Fleisch 15 Minuten rundum langsam goldbraun anbraten – diese Bräune ist der Geschmack der Paella.',
@@ -95,10 +95,10 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   ],
   'arroz-negro': [
     {
-      text: 'Die Tintenfischringe über Nacht im Kühlschrank auftauen lassen, trocken tupfen und halbieren. Original nimmt man Sepia mit ihrem Tintenbeutel (Fischhändler, Asia-Markt); die Tintenfischtinte gibt es in kleinen Tütchen beim Fischhändler und im spanischen Feinkostversand. Zwiebel und Paprika fein würfeln, den Knoblauch hacken, die Tomate reiben. Die Ñora (kleine, süße getrocknete Paprika aus Murcia) aufbrechen und die Kerne ausschütteln.',
+      text: 'Die Tintenfischringe über Nacht im Kühlschrank auftauen lassen, trocken tupfen und halbieren. Original nimmt man Sepia mit ihrem Tintenbeutel (Fischhändler, Asia-Markt); die Tintenfischtinte gibt es in kleinen Tütchen beim Fischhändler und im spanischen Feinkostversand. Zwiebel und Paprika fein würfeln, den Knoblauch hacken, die Tomate reiben.',
     },
     {
-      text: 'Die Paellapfanne (32 cm) auf den BORA setzen und die Brücke einschalten – für Gäste die große Pfanne auf den vorgeheizten Gasgrill, Deckel offen. Das Olivenöl erhitzen, die Ñora darin 30 Sekunden anbraten – sie darf nicht schwarz werden – und herausnehmen; mit 2 EL Fischfond im Mörser oder Mini-Hacker zu einer Paste zerreiben. Den Tintenfisch im Öl 5 Minuten braten, bis der Saft verdampft ist und er leicht Farbe nimmt.',
+      text: 'Die Paellapfanne (32 cm) auf den BORA setzen und die Brücke einschalten – für Gäste die große Pfanne auf den vorgeheizten Gasgrill, Deckel offen. Das Olivenöl erhitzen und den Tintenfisch darin 5 Minuten braten, bis der Saft verdampft ist und er leicht Farbe nimmt.',
       settings: [
         paella('32', 'Anbraten', { level: '7', minutes: 6 }),
         grillVorheizen,
@@ -106,7 +106,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       ],
     },
     {
-      text: 'Zwiebel und Paprika zugeben und 8 Minuten weich braten, dann Knoblauch, geriebene Tomate und Ñora-Paste zugeben und 4 Minuten einkochen (Sofrito).',
+      text: 'Zwiebel und Paprika zugeben und 8 Minuten weich braten, dann Knoblauch, geriebene Tomate und Tomatenmark zugeben und 4 Minuten einkochen (Sofrito). Das Paprikapulver nur einige Sekunden darin anrösten, es verbrennt schnell.',
       settings: [paella('32', 'Sofrito', { level: '4', minutes: 12 }), gross('Sofrito', { level: 'mittel', minutes: 12 })],
     },
     {
@@ -133,7 +133,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   ],
   fideua: [
     {
-      text: 'Riesengarnelen und Tintenfischringe über Nacht im Kühlschrank auftauen lassen und trocken tupfen. Die Spaghetti in ein Küchentuch wickeln und über der Tischkante in 2 bis 3 cm lange Stücke brechen – Ersatz für die kurzen dünnen „Fideos Nr. 2“ (spanische Feinkost: „Fideos para fideuà“). Die Ñora entkernen und in 100 ml heißem Fischfond 15 Minuten einweichen, dann das Fruchtfleisch mit einem Messer von der Haut schaben. Knoblauch hacken, die Tomate reiben, die Safranfäden in den restlichen Fischfond geben und den Fond erhitzen.',
+      text: 'Riesengarnelen und Tintenfischringe über Nacht im Kühlschrank auftauen lassen und trocken tupfen. Die Spaghetti in ein Küchentuch wickeln und über der Tischkante in 2 bis 3 cm lange Stücke brechen – Ersatz für die kurzen dünnen „Fideos Nr. 2“ (spanische Feinkost: „Fideos para fideuà“). Knoblauch hacken, die Tomate reiben, die Safranfäden in den Fischfond geben und den Fond erhitzen.',
     },
     {
       text: 'Die Paellapfanne (32 cm) auf den BORA setzen und die Brücke einschalten – für Gäste die große Pfanne auf den vorgeheizten Gasgrill, Deckel offen. Das Olivenöl erhitzen, die Garnelen 1 Minute je Seite anbraten und herausnehmen. Die Tintenfischringe 3 Minuten braten, an den Rand schieben und die Nudelstücke in der Mitte unter Wenden 3 Minuten goldbraun rösten – so bleiben sie später bissfest.',
@@ -144,11 +144,11 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       ],
     },
     {
-      text: 'Knoblauch, geriebene Tomate und Ñora-Fruchtfleisch zugeben und 4 Minuten einkochen (Sofrito), dann das Paprikapulver nur einige Sekunden anrösten.',
+      text: 'Knoblauch, geriebene Tomate und Tomatenmark zugeben und 4 Minuten einkochen (Sofrito), dann das Paprikapulver nur einige Sekunden anrösten.',
       settings: [paella('32', 'Sofrito', { level: '5', minutes: 5 }), gross('Sofrito', { level: 'mittel', minutes: 5 })],
     },
     {
-      text: 'Den heißen Fond samt Einweichfond angießen (große Pfanne ca. 1,5 Liter) und einmal verteilen – ab jetzt nicht mehr rühren. 8 Minuten bei starker Hitze kochen, die Garnelen auflegen und 4 Minuten bei kleiner Hitze garen, bis die Flüssigkeit aufgesogen ist.',
+      text: 'Den heißen Fond angießen (große Pfanne ca. 1,5 Liter) und einmal verteilen – ab jetzt nicht mehr rühren. 8 Minuten bei starker Hitze kochen, die Garnelen auflegen und 4 Minuten bei kleiner Hitze garen, bis die Flüssigkeit aufgesogen ist.',
       settings: [
         paella('32', 'Köcheln', { level: '8', minutes: 8 }),
         paella('32', 'Köcheln', { level: '4', minutes: 4 }),
@@ -232,10 +232,10 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   ],
   'suquet-de-peix': [
     {
-      text: 'Die Ñora entkernen und 20 Minuten in heißem Wasser einweichen, die Garnelen im Kühlschrank auftauen lassen. Den Seelachs (die Fischer der Costa Brava nehmen Drachenkopf, Seeteufel oder Knurrhahn; Kabeljau geht auch) in große Stücke schneiden und salzen. Die Kartoffeln schälen und „chascar“: mit dem Messer etwas einschneiden und das Stück abbrechen – die rauen Kanten geben Stärke ab und binden die Brühe. Die Tomate reiben.',
+      text: 'Die Garnelen im Kühlschrank auftauen lassen. Den Seelachs (die Fischer der Costa Brava nehmen Drachenkopf, Seeteufel oder Knurrhahn; Kabeljau geht auch) in große Stücke schneiden und salzen. Die Kartoffeln schälen und „chascar“: mit dem Messer etwas einschneiden und das Stück abbrechen – die rauen Kanten geben Stärke ab und binden die Brühe. Die Tomate reiben.',
     },
     {
-      text: 'Das Olivenöl in einem breiten Topf erhitzen und 2 ganze Knoblauchzehen, die Mandeln und die Brotscheibe darin 3 Minuten goldbraun rösten. Herausnehmen und mit der Petersilie und dem abgeschabten Ñora-Fruchtfleisch im Mörser oder Mini-Hacker zur Picada zerreiben.',
+      text: 'Das Olivenöl in einem breiten Topf erhitzen und 2 ganze Knoblauchzehen, die Mandeln und die Brotscheibe darin 3 Minuten goldbraun rösten. Herausnehmen und mit der Petersilie im Mörser oder Mini-Hacker zur Picada zerreiben.',
       settings: [bora('5', { minutes: 3 })],
     },
     {
@@ -274,14 +274,14 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   ],
   marmitako: [
     {
-      text: 'Die Thunfischsteaks über Nacht im Kühlschrank auftauen lassen (Original: weißer Thun, „Bonito del Norte“, im Sommer frisch an der Fischtheke), in 3 cm große Würfel schneiden, salzen und kalt stellen. Die Ñoras entkernen und 20 Minuten in heißem Wasser einweichen (Ersatz für die baskischen „Pimientos choriceros“). Zwiebel und Paprika würfeln, Knoblauch hacken, die Tomate reiben. Die Kartoffeln schälen und „chascar“: einschneiden und in Stücke brechen, damit sie Stärke abgeben und die Brühe binden.',
+      text: 'Die Thunfischsteaks über Nacht im Kühlschrank auftauen lassen (Original: weißer Thun, „Bonito del Norte“, im Sommer frisch an der Fischtheke), in 3 cm große Würfel schneiden, salzen und kalt stellen. Zwiebel und beide Paprika würfeln, Knoblauch hacken, die Tomate reiben. Die Kartoffeln schälen und „chascar“: einschneiden und in Stücke brechen, damit sie Stärke abgeben und die Brühe binden.',
     },
     {
       text: 'Das Olivenöl in einem Topf erhitzen und Zwiebel, Paprika und Knoblauch 10 Minuten weich braten.',
       settings: [bora('4', { minutes: 10 })],
     },
     {
-      text: 'Die geriebene Tomate und das abgeschabte Ñora-Fruchtfleisch zugeben und 4 Minuten einkochen. Die Kartoffeln 2 Minuten darin wenden, den Fischfond angießen, aufkochen und 20 Minuten köcheln lassen, bis die Kartoffeln weich sind und die Brühe leicht gebunden ist. Abschmecken.',
+      text: 'Die geriebene Tomate, Tomatenmark und Paprikapulver zugeben und 4 Minuten einkochen. Die Kartoffeln 2 Minuten darin wenden, den Fischfond angießen, aufkochen und 20 Minuten köcheln lassen, bis die Kartoffeln weich sind und die Brühe leicht gebunden ist. Abschmecken.',
       settings: [bora('4', { minutes: 6 }), bora('Power', { note: 'aufkochen' }), bora('3', { minutes: 20 })],
     },
     {

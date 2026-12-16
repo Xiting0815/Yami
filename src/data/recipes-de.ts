@@ -395,7 +395,7 @@ export const recipesDe = [
     ], 'Semmelknödel Pilze'),
 
   r('linsen-spaetzle', 'Linsen mit Spätzle und Saitenwürstle', 'de', 'haupt', 60,
-    '200 g Alblinsen | 1 Stk Zwiebel | 1 Stk Möhre | 100 g Knollensellerie | 50 g Speckwürfel | 1 EL Weizenmehl | 600 ml Gemüsebrühe | 3 EL Rotweinessig | 1 Blatt Lorbeerblatt | 4 Stk Wiener Würstchen | 300 g Spätzle frisch | 1 EL Butter | Salz | Pfeffer | Zucker',
+    '200 g Tellerlinsen | 1 Stk Zwiebel | 1 Stk Möhre | 100 g Knollensellerie | 50 g Speckwürfel | 1 EL Weizenmehl | 600 ml Gemüsebrühe | 3 EL Rotweinessig | 1 Blatt Lorbeerblatt | 4 Stk Wiener Würstchen | 300 g Spätzle frisch | 1 EL Butter | Salz | Pfeffer | Zucker',
     [
       'Speck auslassen und Zwiebel, Möhre und Sellerie fein gewürfelt anschwitzen. Mehl darüber stäuben und kurz mitrösten.',
       'Linsen, Brühe und Lorbeer zugeben und 35 bis 40 Minuten weich köcheln lassen.',
@@ -430,14 +430,14 @@ export const recipesDe = [
       'Fisch und Kartoffeln in der Pfanne anrichten und mit Senfsauce servieren.',
     ], 'Pannfisch'),
 
-  r('gruenkohl', 'Grünkohl mit Kasseler und Pinkel', 'de', 'haupt', 120,
-    '800 g Grünkohl | 2 Stk Zwiebel | 2 EL Schweineschmalz | 2 Stk Pinkelwurst | 300 g Kasseler Nacken | 2 EL Haferflocken | 500 ml Gemüsebrühe | 1 EL Senf mittelscharf | 600 g Kartoffeln festkochend | 1 EL Butter | 1 EL Zucker | Salz | Pfeffer',
+  r('gruenkohl', 'Grünkohl mit Kasseler und Mettenden', 'de', 'haupt', 120,
+    '800 g Grünkohl | 2 Stk Zwiebel | 2 EL Schweineschmalz | 2 Stk Mettenden | 300 g Kasseler Nacken | 2 EL Haferflocken | 500 ml Gemüsebrühe | 1 EL Senf mittelscharf | 600 g Kartoffeln festkochend | 1 EL Butter | 1 EL Zucker | Salz | Pfeffer',
     [
       'Grünkohl von den Strünken zupfen, waschen, kurz blanchieren und grob hacken.',
       'Zwiebeln im Schmalz andünsten, Grünkohl und Brühe zugeben und 1 Stunde zugedeckt schmoren.',
-      'Kasseler und Pinkel auf den Kohl legen und weitere 45 Minuten mitgaren. Mit Haferflocken binden und mit Senf, Salz, Pfeffer und Zucker abschmecken.',
+      'Kasseler und Mettenden auf den Kohl legen und weitere 45 Minuten mitgaren. Mit Haferflocken binden und mit Senf, Salz, Pfeffer und Zucker abschmecken.',
       'Kartoffeln kochen, in Butter und Zucker karamellisieren und dazu servieren.',
-    ], 'Grünkohl Pinkel'),
+    ], 'Grünkohl Mettenden'),
 
   r('schaschlik-pfanne', 'Schaschlik-Pfanne mit Reis', 'de', 'haupt', 50,
     '400 g Schweinenacken | 100 g Bacon | 1 Stk Paprika rot | 1 Stk Paprika grün | 2 Stk Zwiebel | 2 EL Tomatenmark | 300 g Passierte Tomaten | 150 ml Gemüsebrühe | 3 EL Tomatenketchup | 1 EL Worcestersauce | 1 TL Paprikapulver edelsüß | 2 EL Sonnenblumenöl | 150 g Langkornreis | Salz | Pfeffer',

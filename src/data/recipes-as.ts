@@ -31,16 +31,16 @@ export const recipesAs = [
     ], 'Red curry prawns'),
 
   r('tom-kha-gai', 'Tom Kha Gai (Kokos-Hühnersuppe)', 'as', 'suppe', 30,
-    '250 g Hähnchenbrustfilet | 400 ml Kokosmilch | 400 ml Hühnerbrühe | 2 Stk Zitronengras | 30 g Galgant | 4 Blatt Kaffirlimettenblätter | 150 g Champignons | 3 EL Fischsauce | 2 Stk Limette | 1 TL Palmzucker | 2 Stk Chili rot | 0.5 Bund Koriander',
+    '250 g Hähnchenbrustfilet | 400 ml Kokosmilch | 400 ml Hühnerbrühe | 2 Stk Zitronengras | 30 g Ingwer | 4 Blatt Kaffirlimettenblätter | 150 g Champignons | 3 EL Fischsauce | 2 Stk Limette | 1 TL Palmzucker | 2 Stk Chili rot | 0.5 Bund Koriander',
     [
-      'Zitronengras andrücken und in Stücke schneiden, Galgant in Scheiben schneiden. Mit Limettenblättern in Brühe und Kokosmilch aufkochen.',
+      'Zitronengras andrücken und in Stücke schneiden, Ingwer in Scheiben schneiden. Mit Limettenblättern in Brühe und Kokosmilch aufkochen.',
       'Hähnchen in dünnen Scheiben und Champignons zugeben und 10 Minuten sanft köcheln lassen.',
       'Vom Herd nehmen und mit Fischsauce, Limettensaft, Zucker und zerdrückten Chilis abschmecken.',
-      'Mit Koriander servieren. Zitronengras und Galgant werden nicht mitgegessen.',
+      'Mit Koriander servieren. Zitronengras und Ingwer werden nicht mitgegessen. Im Original kommt Galgant statt Ingwer hinein.',
     ], 'Tom kha gai'),
 
   r('pad-kra-pao', 'Pad Kra Pao mit Spiegelei', 'as', 'haupt', 30,
-    '300 g Hähnchenschenkelfilet | 4 Zehe Knoblauch | 4 Stk Chili rot | 1 Bund Thai-Basilikum | 2 EL Austernsauce | 1 EL Sojasauce | 1 EL Fischsauce | 1 TL Zucker | 2 Stk Ei | 3 EL Sonnenblumenöl | 150 g Jasminreis',
+    '300 g Hähnchenschenkelfilet | 4 Zehe Knoblauch | 4 Stk Chili rot | 1 Bund Basilikum | 2 EL Austernsauce | 1 EL Sojasauce | 1 EL Fischsauce | 1 TL Zucker | 2 Stk Ei | 3 EL Sonnenblumenöl | 150 g Jasminreis',
     [
       'Hähnchen grob hacken. Knoblauch und Chili im Mörser zerstoßen. Reis kochen.',
       'Spiegeleier in reichlich heißem Öl mit knusprigem Rand braten.',
@@ -68,8 +68,9 @@ export const recipesAs = [
     ], 'Chicken teriyaki'),
 
   r('yakisoba', 'Yakisoba mit Schweinefleisch und Kohl', 'as', 'haupt', 20,
-    '300 g Yakisoba-Nudeln | 200 g Schweinebauch dünn geschnitten | 150 g Weißkohl | 1 Stk Möhre | 1 Stk Zwiebel | 4 EL Yakisoba-Sauce | 1 EL Sonnenblumenöl | 2 Stk Frühlingszwiebel | 1 TL Sesam',
+    '200 g Mie-Nudeln | 200 g Schweinebauch dünn geschnitten | 150 g Weißkohl | 1 Stk Möhre | 1 Stk Zwiebel | 2 EL Worcestersauce | 1 EL Sojasauce | 1 EL Tomatenketchup | 1 TL Zucker | 1 EL Sonnenblumenöl | 2 Stk Frühlingszwiebel | 1 TL Sesam',
     [
+      'Nudeln nach Packungsanweisung garen, kalt abschrecken und abtropfen lassen. Für die Sauce Worcestersauce, Sojasauce, Ketchup und Zucker verrühren.',
       'Fleisch in Stücke schneiden und im Öl knusprig braten.',
       'Zwiebel, Möhrenstreifen und Kohl zugeben und 3 Minuten braten.',
       'Nudeln mit einem Schuss Wasser zugeben und lockern.',
@@ -122,11 +123,12 @@ export const recipesAs = [
     ], 'Bami goreng'),
 
   r('katsu-curry', 'Japanisches Katsu-Curry', 'as', 'haupt', 45,
-    '2 Stk Schweineschnitzel | 1 Stk Ei | 2 EL Weizenmehl | 80 g Panko | 100 g Japanische Curry-Würfel | 1 Stk Zwiebel | 1 Stk Möhre | 150 g Kartoffeln festkochend | 300 ml Frittieröl | 150 g Sushireis',
+    '2 Stk Schweineschnitzel | 1 Stk Ei | 4 EL Weizenmehl | 80 g Panko | 30 g Butter | 2 EL Currypulver | 500 ml Hühnerbrühe | 1 EL Sojasauce | 1 TL Honig | 1 Stk Zwiebel | 1 Stk Möhre | 150 g Kartoffeln festkochend | 300 ml Frittieröl | 150 g Sushireis',
     [
-      'Reis kochen. Zwiebel, Möhre und Kartoffel würfeln, im Topf anbraten, mit 500 ml Wasser aufgießen und 15 Minuten köcheln lassen.',
-      'Vom Herd nehmen, Curry-Würfel darin auflösen und unter Rühren noch 5 Minuten köcheln lassen, bis die Sauce dick ist.',
-      'Schnitzel salzen, mehlieren und durch Ei und Panko ziehen. In 2 cm Öl je Seite 3 Minuten goldbraun ausbacken.',
+      'Reis kochen. Zwiebel, Möhre und Kartoffel würfeln, im Topf anbraten, mit der Hühnerbrühe aufgießen und 15 Minuten köcheln lassen.',
+      'Für die Curry-Roux die Butter in einer kleinen Pfanne schmelzen, 2 EL Mehl einrühren und bei kleiner Hitze 5 Minuten hellbraun rösten. Das Currypulver 30 Sekunden mitrösten.',
+      'Die Roux nach und nach in die Brühe rühren, Sojasauce und Honig zugeben und unter Rühren 5 Minuten köcheln lassen, bis die Sauce dick ist.',
+      'Schnitzel salzen, im restlichen Mehl wenden und durch Ei und Panko ziehen. In 2 cm Öl je Seite 3 Minuten goldbraun ausbacken.',
       'Schnitzel in Streifen schneiden und mit Curry und Reis anrichten.',
     ], 'Katsu curry'),
 ]

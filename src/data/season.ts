@@ -9,8 +9,8 @@ import { EXTRA_SEASON } from './extra'
  * Bewusst NICHT aufgeführt (= immer „passt“, kein Eintrag):
  * - Lagerware aus Deutschland das ganze Jahr: Kartoffeln, Zwiebeln, Möhren, Knoblauch, Weißkohl,
  *   Rotkohl, Knollensellerie, Rote Bete, Äpfel, Schalotten, Lauch
- * - Importware: Ananas, Banane, Zitrone, Limette, Ingwer, Galgant, Zitronengras, Kaffirlimettenblätter,
- *   Pak Choi, Shiitake, Sojasprossen, Champignons, Kräuterseitlinge
+ * - Importware: Ananas, Banane, Zitrone, Limette, Ingwer, Zitronengras, Kaffirlimettenblätter,
+ *   Shiitake, Sojasprossen, Champignons, Kräuterseitlinge
  * - Kräuter (ganzjährig erhältlich)
  */
 export const SEASON: Record<string, number[]> = {
@@ -40,9 +40,7 @@ export const SEASON: Record<string, number[]> = {
   'Rosenkohl': [10, 11, 12, 1, 2],
   'Rucola': [4, 5, 6, 7, 8, 9, 10, 11],
   'Salatgurke': [6, 7, 8, 9],
-  'Schwarzkohl': [10, 11, 12, 1, 2, 3],
   'Spargel weiß': [4, 5, 6],
-  'Spitzpaprika grün': [7, 8, 9],
   'Staudensellerie': [6, 7, 8, 9, 10],
   'Steckrübe': [10, 11, 12, 1, 2, 3],
   'Tomate': [7, 8, 9],

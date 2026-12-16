@@ -80,7 +80,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   'pesto-genovese': [
     { text: 'Basilikumblätter, Pinienkerne, Knoblauch und eine Prise grobes Salz im Mörser oder kurz im Mixer zerkleinern. Parmigiano Reggiano, Pecorino Romano und Olivenöl einarbeiten, nicht zu warm werden lassen.' },
     { text: 'Einen großen Topf Salzwasser aufkochen. Kartoffeln schälen und in 1 cm kleine Würfel schneiden, grüne Bohnen putzen und in 3 cm lange Stücke schneiden. Beides ins kochende Nudelwasser geben und vorgaren.', settings: [boil(), bora('7', { minutes: 8, note: 'Kartoffeln, Bohnen' })] },
-    { text: 'Trofie zum Gemüse in den Topf geben und bissfest garen. Die Kartoffeln dürfen dabei leicht zerfallen, das macht die Sauce cremig.', settings: [bora('7', { minutes: 10 })] },
+    { text: 'Spaghetti zum Gemüse in den Topf geben und bissfest garen. Die Kartoffeln dürfen dabei leicht zerfallen, das macht die Sauce cremig.', settings: [bora('7', { minutes: 9 })] },
     { text: 'Eine Tasse Nudelwasser auffangen, dann alles abgießen. Nudeln und Gemüse in einer Schüssel mit dem Pesto und 2 bis 3 EL Nudelwasser vermengen, bis das Pesto cremig gebunden ist. Das Pesto nicht erhitzen, sonst wird das Basilikum braun und bitter.' },
   ],
   'orecchiette-salsiccia': [
@@ -153,7 +153,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Rindergulasch in großen Stücken im Olivenöl anbraten. Fein gewürfelte Möhre und Sellerie zugeben.', settings: [bora('8', { minutes: 8, note: 'Brücke' })] },
     { text: 'Zwiebeln in feine Streifen schneiden und zugeben. Salzen und mit Weißwein ablöschen.', settings: [bora('5', { minutes: 5 })] },
     { text: 'Zugedeckt bei kleinster Hitze 3 Stunden schmoren, bis die Zwiebeln zu einer goldbraunen Creme zerfallen. Das Fleisch dabei zerfasern.', settings: [bora('2', { minutes: 180, note: 'Deckel drauf' })] },
-    { text: 'Ziti in Stücke brechen, in Salzwasser kochen, mit dem Ragù vermengen und mit Parmigiano Reggiano servieren.', settings: pasta(11) },
+    { text: 'Rigatoni in Salzwasser bissfest kochen, mit dem Ragù vermengen und mit Parmigiano Reggiano servieren.', settings: pasta(12) },
   ],
   'rigatoni-salsiccia': [
     { text: 'Salsiccia aus der Haut drücken und zerbröselt im Olivenöl mit Schalotte und Rosmarin anbraten.', settings: [bora('7', { minutes: 8 })] },
@@ -426,8 +426,8 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   ],
   ribollita: [
     { text: 'Soffritto aus Zwiebel, Möhren und Sellerie im Olivenöl anschwitzen.', settings: [bora('4', { minutes: 8 })] },
-    { text: 'Schwarzkohl und Wirsing in Streifen schneiden, zugeben, dann Geschälte Tomaten, Gemüsebrühe, Thymian und die Hälfte der Cannellini-Bohnen zugeben. 40 Minuten köcheln lassen.', settings: [bora('Power', { note: 'aufkochen' }), bora('3', { minutes: 40, note: 'Deckel drauf' })] },
-    { text: 'Restliche Bohnen pürieren und unterrühren. Das Toskanische Brot in Stücken einlegen und 10 Minuten ziehen lassen, bis es zerfällt.', settings: [bora('Simmern', { minutes: 10 })] },
+    { text: 'Wirsing in Streifen schneiden, zugeben, dann Geschälte Tomaten, Gemüsebrühe, Thymian und die Hälfte der Cannellini-Bohnen zugeben. 40 Minuten köcheln lassen.', settings: [bora('Power', { note: 'aufkochen' }), bora('3', { minutes: 40, note: 'Deckel drauf' })] },
+    { text: 'Restliche Bohnen pürieren und unterrühren. Das Ciabatta (gern vom Vortag) in Stücken einlegen und 10 Minuten ziehen lassen, bis es zerfällt.', settings: [bora('Simmern', { minutes: 10 })] },
     { text: 'Mit reichlich Olivenöl servieren. Am nächsten Tag die Reste im CombiSteamer regenerieren, das schmeckt noch besser.', settings: [dev('steamer', 'Regenerieren', 120, { minutes: 15, note: 'Deckel' })] },
   ],
   stracciatella: [
@@ -533,7 +533,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Vom Herd nehmen, Butter und Parmigiano kräftig unterrühren und 2 Minuten zugedeckt ruhen lassen. Mit Salz und Pfeffer abschmecken.' },
   ],
   'gnocchi-romana': [
-    { text: 'Die Milch mit 1 TL Salz, einer Prise Muskatnuss und 20 g Butter aufkochen. Den Hartweizengrieß unter ständigem Rühren einrieseln lassen und bei kleiner Hitze etwa 8 Minuten zu einem festen Brei rühren.', settings: [bora('Power', { note: 'aufkochen' }), bora('3', { minutes: 8, note: 'rühren' })] },
+    { text: 'Die Milch mit 1 TL Salz, einer Prise Muskatnuss und 20 g Butter aufkochen. Den Grieß unter ständigem Rühren einrieseln lassen und bei kleiner Hitze etwa 8 Minuten zu einem festen Brei rühren.', settings: [bora('Power', { note: 'aufkochen' }), bora('3', { minutes: 8, note: 'rühren' })] },
     { text: 'Vom Herd nehmen, die Eigelbe und die Hälfte des Parmigiano unterrühren. Die Masse 1 cm dick auf ein mit Backpapier belegtes Blech streichen und mindestens 30 Minuten (oder über Nacht) auskühlen lassen.' },
     { text: 'Mit einem Glas Kreise von 5 cm Durchmesser ausstechen und dachziegelartig in eine gebutterte Form legen. Mit der restlichen Butter in Flocken und dem restlichen Parmigiano belegen, den Salbei in Streifen darüberstreuen. Den Combair auf 220 °C Ober-/Unterhitze vorheizen.', settings: [dev('combair', 'Ober-/Unterhitze', 220, { note: 'vorheizen' })] },
     { text: 'Die Form auf Ebene 2 in den vorgeheizten Combair schieben und etwa 15 Minuten überbacken, bis die Oberfläche goldbraun ist.', settings: [dev('combair', 'Ober-/Unterhitze', 220, { minutes: 15, note: 'Ebene 2' })] },

@@ -156,13 +156,12 @@ export const recipesUs = [
     ], 'pulled pork nachos'),
 
   // ───────────── Resteessen mit Brisket aus dem Vorrat (Zutat „Pulled Beef“ → „Brisket (vakuumiert)“ geht vor) ─────────────
-  r('brisket-chili', 'Brisket Chili mit Ancho und Bohnen (Texas)', 'us', 'eintopf', 55,
-    '300 g Pulled Beef | 2 Stk Ancho-Chili getrocknet | 250 ml Rinderbrühe | 1 Stk Zwiebel | 1 Stk Paprika rot | 1 Stk Jalapeño | 3 Zehe Knoblauch | 1 EL Sonnenblumenöl | 1 EL Tomatenmark | 2 TL Kreuzkümmel | 1 TL Paprikapulver geräuchert | 1 TL Oregano getrocknet | 165 ml Dunkelbier | 1 Dose Gehackte Tomaten | 1 Dose Kidneybohnen | 1 TL Brauner Zucker | 1 TL Apfelessig | 40 g Cheddar gerieben | 60 g Saure Sahne | 2 Stk Frühlingszwiebel | Salz | Pfeffer',
+  r('brisket-chili', 'Brisket Chili mit Bohnen (Texas)', 'us', 'eintopf', 55,
+    '300 g Pulled Beef | 2 TL Chilipulver | 250 ml Rinderbrühe | 1 Stk Zwiebel | 1 Stk Paprika rot | 1 Stk Jalapeño | 3 Zehe Knoblauch | 1 EL Sonnenblumenöl | 1 EL Tomatenmark | 2 TL Kreuzkümmel | 2 TL Paprikapulver geräuchert | 1 TL Oregano getrocknet | 165 ml Dunkelbier | 1 Dose Gehackte Tomaten | 1 Dose Kidneybohnen | 1 TL Brauner Zucker | 1 TL Apfelessig | 40 g Cheddar gerieben | 60 g Saure Sahne | 2 Stk Frühlingszwiebel | Salz | Pfeffer',
     [
       'Das Pulled Beef bzw. den Brisket-Rest (aus dem Vorrat am Vortag im Kühlschrank auftauen) grob zerzupfen. Fett und Bark (die dunkle Gewürzkruste vom Smoker) dranlassen – sie bringen den Rauchgeschmack ins Chili.',
-      'Von den Ancho-Chilis Stiele und Kerne entfernen, die Schoten in einer trockenen Pfanne je Seite 20 Sekunden rösten, bis sie duften, und in der heißen Rinderbrühe 15 Minuten einweichen. Dann mit der Brühe glatt pürieren. Ancho ist getrocknete Poblano: mild, fruchtig, leicht rosinig.',
-      'Zwiebel, Paprika und Jalapeño würfeln, Knoblauch hacken. Im Öl in einem Topf 6 Minuten weich dünsten, Knoblauch, Tomatenmark, Kreuzkümmel, geräuchertes Paprikapulver und Oregano 1 Minute mitrösten.',
-      'Mit dem Dunkelbier ablöschen, Chili-Paste, Gehackte Tomaten und das Brisket zugeben und offen 25 Minuten leise köcheln, ab und zu umrühren.',
+      'Zwiebel, Paprika und Jalapeño würfeln, Knoblauch hacken. Im Öl in einem Topf 6 Minuten weich dünsten, Knoblauch, Tomatenmark, Chilipulver, Kreuzkümmel, geräuchertes Paprikapulver und Oregano 1 Minute mitrösten. In Texas nimmt man dafür getrocknete Ancho-Chilis.',
+      'Mit dem Dunkelbier ablöschen, Rinderbrühe, Gehackte Tomaten und das Brisket zugeben und offen 25 Minuten leise köcheln, ab und zu umrühren.',
       'Die Kidneybohnen abspülen und mit braunem Zucker und Apfelessig unterrühren, weitere 10 Minuten köcheln und mit Salz und Pfeffer abschmecken. Der texanische „Bowl of Red“ kommt ohne Bohnen aus – Brisket Chili mit Bohnen ist dagegen das typische Resteessen der BBQ-Lokale in Texas.',
       'In Schalen füllen und mit Cheddar, einem Klecks Saurer Sahne und Frühlingszwiebelringen servieren. Dazu passt Cornbread.',
     ], 'brisket chili'),
@@ -181,10 +180,12 @@ export const recipesUs = [
 
 /** Neue Zutaten der Küche „Amerikanisch“ (Form wie die Extra-Gruppen, ohne Rezepte) */
 export const usZutaten: ExtraIngredients = {
-  catalog: { vorrat: ['Cajun-Gewürz', 'Hot Sauce'], molkerei: ['Cheddar gerieben', 'Blätterteig'] },
-  spices: ['Cajun-Gewürz'],
+  catalog: { vorrat: ['Cajun-Gewürz', 'Chilipulver', 'Hot Sauce'], molkerei: ['Cheddar gerieben', 'Blätterteig'] },
+  spices: ['Cajun-Gewürz', 'Chilipulver'],
   products: {
     'Cajun-Gewürz': prod(50, 'g', 1.99, 730, 730, 'Dose'),
+    // mildes Chilipulver nach US-Art (Chili mit Kreuzkümmel, Oregano, Knoblauch)
+    Chilipulver: prod(40, 'g', 1.79, 730, 730, 'Dose'),
     'Cheddar gerieben': prod(150, 'g', 1.89, 30, 7, 'Beutel'),
     // Frank’s RedHot (Original Buffalo-Basis) oder eine andere milde Cayenne-Chilisauce
     'Hot Sauce': prod(148, 'ml', 2.99, 730, 180, 'Flasche'),
@@ -192,9 +193,10 @@ export const usZutaten: ExtraIngredients = {
   },
   nutrition: {
     'Cajun-Gewürz': [300, 12, 8, 50, 20],
+    Chilipulver: [310, 13, 14, 50, 30],
     'Cheddar gerieben': [400, 25, 33, 1, 0],
     'Hot Sauce': [15, 0.5, 0.5, 1.5, 0.5],
     Blätterteig: [400, 5.5, 26, 35, 1.5],
   },
-  grams: { 'Cajun-Gewürz': { EL: 7, TL: 2.5 }, 'Hot Sauce': { EL: 15, TL: 5 } },
+  grams: { 'Cajun-Gewürz': { EL: 7, TL: 2.5 }, Chilipulver: { EL: 7, TL: 2.5 }, 'Hot Sauce': { EL: 15, TL: 5 } },
 }

@@ -1095,7 +1095,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       ],
     },
     {
-      text: 'Die Alblinsen, Brühe und Lorbeer zugeben, mit Deckel aufkochen und 35 bis 40 Minuten weich köcheln lassen.',
+      text: 'Die Tellerlinsen, Brühe und Lorbeer zugeben, mit Deckel aufkochen und 35 bis 40 Minuten weich köcheln lassen.',
       settings: [
         { device: 'bora', mode: 'Kochzone', level: '8', minutes: 3, note: 'aufkochen' },
         { device: 'bora', mode: 'Kochzone', level: '3', minutes: 38, note: 'Deckel drauf' },
@@ -1190,7 +1190,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       ],
     },
     {
-      text: 'Kasseler und Pinkel auf den Kohl legen und weitere 45 Minuten mitgaren. Mit Haferflocken binden und mit Senf, Salz, Pfeffer und einer Prise Zucker abschmecken.',
+      text: 'Kasseler und Mettenden auf den Kohl legen und weitere 45 Minuten mitgaren. Mit Haferflocken binden und mit Senf, Salz, Pfeffer und einer Prise Zucker abschmecken.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '3', minutes: 45, note: 'Deckel drauf' }],
     },
     {

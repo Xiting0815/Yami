@@ -10,15 +10,15 @@ import type { ExtraIngredients } from './extra/types'
  * 2 Portionen, Einweichzeit über Nacht im ersten Schritt nennen (nicht in `minuten`). Geräte-Schritte: src/data/device-steps/es2.ts.
  *
  * Neue Zutaten NUR unten in `es2Zutaten` – zentral eingetragen über src/data/extra/index.ts. Gemeinsame Spanien-Zutaten
- * (Chorizo, Serrano-Schinken, Fabes getrocknet, Sherry fino, Kaninchenkeule …): src/data/extra/zutaten-es.ts – nicht neu anlegen.
+ * (Chorizo, Serrano-Schinken, Weiße Bohnen getrocknet, Sherry fino …): src/data/extra/zutaten-es.ts – nicht neu anlegen.
  * Regeln: docs/spanien-regeln.md. Neue Fotos: Zeilen in scripts/fotos-neu-es2.md („| id | Bildbeschreibung |“).
  */
 export const recipesEs2 = [
-  r('fabada-asturiana', 'Fabada asturiana (asturischer Bohneneintopf mit Chorizo und Morcilla)', 'es', 'eintopf', 200,
-    '160 g Fabes getrocknet | 70 g Chorizo | 60 g Blutwurst | 60 g Schweinebauch geräuchert | 1 Stk Zwiebel | 2 Zehe Knoblauch | 1 Blatt Lorbeerblatt | 0.05 g Safranfäden | 1 TL Paprikapulver edelsüß | Salz',
+  r('fabada-asturiana', 'Fabada asturiana (asturischer Bohneneintopf mit Chorizo und Blutwurst)', 'es', 'eintopf', 200,
+    '160 g Weiße Bohnen getrocknet | 70 g Chorizo | 60 g Blutwurst | 60 g Schweinebauch geräuchert | 1 Stk Zwiebel | 2 Zehe Knoblauch | 1 Blatt Lorbeerblatt | 0.05 g Safranfäden | 1 TL Paprikapulver edelsüß | Salz',
     [
-      'Die Fabes (große, buttrige weiße Bohnen aus Asturien) am Vortag in reichlich kaltem Wasser 12 Stunden einweichen. Den geräucherten Schweinebauch ebenfalls 1 Stunde wässern, damit er nicht zu salzig ist.',
-      'Die Bohnen abgießen und in einen breiten Topf geben, knapp mit kaltem Wasser bedecken. Die halbierte Zwiebel, Knoblauch, Lorbeer sowie Chorizo, Blutwurst (Ersatz für die asturische Morcilla) und Schweinebauch im Ganzen darauflegen – dieses „Compango“ gibt den Geschmack. Langsam aufkochen und den Schaum abschöpfen.',
+      'Die Bohnen am Vortag in reichlich kaltem Wasser 12 Stunden einweichen. Am besten große weiße Bohnen nehmen; in Asturien sind es die buttrigen „Fabes“. Den geräucherten Schweinebauch ebenfalls 1 Stunde wässern, damit er nicht zu salzig ist.',
+      'Die Bohnen abgießen und in einen breiten Topf geben, knapp mit kaltem Wasser bedecken. Die halbierte Zwiebel, Knoblauch, Lorbeer sowie Chorizo, Blutwurst (in Asturien Morcilla) und Schweinebauch im Ganzen darauflegen – dieses „Compango“ gibt den Geschmack. Langsam aufkochen und den Schaum abschöpfen.',
       'Die Safranfäden und das Paprikapulver in etwas Kochwasser verrühren und zugeben. Den Eintopf zugedeckt 2,5 Stunden ganz leise simmern lassen. Nicht umrühren – die Bohnen platzen sonst –, nur ab und zu den Topf schwenken. Zwei- bis dreimal einen Schuss kaltes Wasser zugeben („asustar las fabes“, die Bohnen erschrecken): so bleibt die Haut zart und ganz.',
       'Wenn die Bohnen butterweich sind, Wurst und Fleisch herausnehmen und in Scheiben schneiden, Zwiebel und Lorbeer entfernen. Erst jetzt salzen, die Wurst gibt viel Salz ab.',
       'Den Eintopf 15 Minuten ruhen lassen, damit er sämig wird. In tiefen Tellern servieren und das Compango obenauf legen oder getrennt reichen.',
@@ -87,12 +87,11 @@ export const recipesEs2 = [
       'Die Bäckchen in der Sauce wenden und auf dem Püree anrichten.',
     ], 'carrillada al pedro ximenez'),
   r('cordero-al-chilindron', 'Cordero al chilindrón (Lammragout mit Paprika und Serrano aus Aragón)', 'es', 'haupt', 110,
-    '450 g Lammschulter | 2 Stk Paprika rot | 1 Stk Zwiebel | 3 Zehe Knoblauch | 2 Stk Tomate | 40 g Serrano-Schinken | 2 Stk Ñoras getrocknet | 100 ml Weißwein | 1 TL Paprikapulver edelsüß | 1 Blatt Lorbeerblatt | 2 EL Olivenöl | Salz | Pfeffer',
+    '450 g Lammschulter | 3 Stk Paprika rot | 1 Stk Zwiebel | 3 Zehe Knoblauch | 2 Stk Tomate | 1 EL Tomatenmark | 40 g Serrano-Schinken | 100 ml Weißwein | 2 TL Paprikapulver edelsüß | 1 Blatt Lorbeerblatt | 2 EL Olivenöl | Salz | Pfeffer',
     [
-      'Die Ñoras (getrocknete runde Paprika; in Aragón nimmt man die ähnliche „Pimiento choricero“) entkernen und 30 Minuten in heißem Wasser einweichen. Danach das rote Fruchtfleisch mit einem Löffel von der Haut kratzen.',
       'Die Lammschulter von groben Fettstücken befreien, in 4 cm große Stücke schneiden, salzen und pfeffern. Paprika und Zwiebel in Streifen, Knoblauch in Scheiben und den Serrano-Schinken in feine Streifen schneiden.',
       'Das Olivenöl im Schmortopf erhitzen und das Lamm in zwei Portionen rundum kräftig anbraten, herausnehmen.',
-      'Zwiebel, Paprika, Knoblauch und Serrano-Schinken im Bratfett 10 Minuten weich schmoren. Die Tomaten hineinreiben und 5 Minuten einkochen. Vom Herd ziehen, Paprikapulver und Ñora-Fruchtfleisch einrühren.',
+      'Zwiebel, Paprika, Knoblauch und Serrano-Schinken im Bratfett 10 Minuten weich schmoren. Die Tomaten hineinreiben, das Tomatenmark zugeben und 5 Minuten einkochen. Vom Herd ziehen und das Paprikapulver einrühren. In Aragón kommt dazu das Fruchtfleisch getrockneter „Pimientos choriceros“.',
       'Das Lamm zurück in den Topf geben, mit dem Weißwein ablöschen, den Lorbeer zugeben und zugedeckt 75 Minuten leise schmoren; nur so viel Wasser nachgießen, dass eine dicke Sauce bleibt. Garprobe: Das Fleisch lässt sich mit der Gabel zerteilen.',
       'Abschmecken und mit Brot servieren. Der Name kommt von einem alten Kartenspiel; in Aragón und Navarra wird so auch Huhn geschmort.',
     ], 'cordero al chilindron'),
@@ -139,17 +138,15 @@ export const recipesEs2 = [
 export const es2Zutaten: ExtraIngredients = {
   catalog: {
     konserven: ['Kichererbsen getrocknet', 'Sherry Pedro Ximénez'],
-    fleisch: ['Ochsenschwanz', 'Schweinebäckchen', 'Secreto ibérico'],
+    fleisch: ['Schweinebäckchen'],
   },
   products: {
     'Kichererbsen getrocknet': prod(500, 'g', 1.79, 365, 180, 'Pck'),
     'Sherry Pedro Ximénez': prod(750, 'ml', 12.99, 730, 60, 'Flasche'),
     // beim Metzger vorbestellen oder TK (Kaufland, Metro)
-    Ochsenschwanz: prod(1000, 'g', 14.99, 4, 2, 'Pck'),
     // normale Bäckchen beim Metzger, Ibérico-Bäckchen bei spanischen Feinkost-Versänden/Großmarkt
     Schweinebäckchen: prod(500, 'g', 7.99, 4, 2, 'Pck'),
     // spanische Feinkost-Versände, Metro, oft TK
-    'Secreto ibérico': prod(500, 'g', 12.99, 5, 2, 'Pck'),
   },
   // je 100 g/ml: kcal, Eiweiß, Fett, Kohlenhydrate, Ballaststoffe (BLS/USDA bzw. Herstellerangaben, gerundet)
   nutrition: {
@@ -157,9 +154,7 @@ export const es2Zutaten: ExtraIngredients = {
     // Pedro Ximénez: ca. 15 % vol., 400 g Zucker je Liter
     'Sherry Pedro Ximénez': [245, 0.2, 0, 40, 0],
     // Gewicht mit Knochen: gut die Hälfte ist Fleisch
-    Ochsenschwanz: [145, 10, 11, 0, 0],
     Schweinebäckchen: [170, 19, 10.5, 0, 0],
-    'Secreto ibérico': [290, 16, 25, 0, 0],
   },
   grams: {},
 }

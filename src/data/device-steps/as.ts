@@ -92,7 +92,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
 
   'tom-kha-gai': [
     {
-      text: 'Das Zitronengras andrücken und in Stücke schneiden, den Galgant in Scheiben schneiden. Mit den Kaffirlimettenblättern in Hühnerbrühe und Kokosmilch aufkochen.',
+      text: 'Das Zitronengras andrücken und in Stücke schneiden, den Ingwer in Scheiben schneiden. Mit den Kaffirlimettenblättern in Hühnerbrühe und Kokosmilch aufkochen.',
       settings: [bora('Power', undefined, 'aufkochen')],
     },
     {
@@ -103,7 +103,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       text: 'Vom Herd nehmen und mit Fischsauce, Limettensaft, Palmzucker und zerdrückten roten Chilis abschmecken.',
     },
     {
-      text: 'Mit Koriander servieren. Zitronengras und Galgant werden nicht mitgegessen.',
+      text: 'Mit Koriander servieren. Zitronengras und Ingwer werden nicht mitgegessen.',
     },
   ],
 
@@ -121,7 +121,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [bora('9', 4, 'Abzug Power')],
     },
     {
-      text: 'Austernsauce, Sojasauce, Fischsauce und Zucker zugeben, das Thai-Basilikum unterheben und mit dem Reis und dem Spiegelei servieren.',
+      text: 'Austernsauce, Sojasauce, Fischsauce und Zucker zugeben, das Basilikum unterheben und mit dem Reis und dem Spiegelei servieren.',
       settings: [bora('7', 1)],
     },
   ],
@@ -169,6 +169,10 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
 
   yakisoba: [
     {
+      text: 'Die Mie-Nudeln nach Packungsanweisung in kochendem Wasser garen, kalt abschrecken und abtropfen lassen. Für die Sauce Worcestersauce, Sojasauce, Tomatenketchup und Zucker verrühren.',
+      settings: [bora('Power', undefined, 'Wasser aufkochen'), bora('7', 4, 'Nudeln')],
+    },
+    {
       text: 'Den Schweinebauch in Stücke schneiden und im Sonnenblumenöl knusprig braten.',
       settings: [bora('8', 2, 'Pfanne vorheizen'), bora('7', 5, 'knusprig')],
     },
@@ -177,11 +181,11 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [bora('8', 3)],
     },
     {
-      text: 'Die Yakisoba-Nudeln mit einem Schuss Wasser zugeben und lockern.',
+      text: 'Die Nudeln mit einem Schuss Wasser zugeben und lockern.',
       settings: [bora('7', 2)],
     },
     {
-      text: 'Yakisoba-Sauce untermischen und mit Frühlingszwiebeln und Sesam servieren.',
+      text: 'Die Sauce untermischen und mit Frühlingszwiebeln und Sesam servieren.',
       settings: [bora('7', 1)],
     },
   ],
@@ -292,15 +296,19 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   'katsu-curry': [
     rice('Sushireis', 180),
     {
-      text: 'Zwiebel, Möhre und Kartoffel würfeln, im Topf anbraten, mit 500 ml Wasser aufgießen und 15 Minuten köcheln lassen.',
+      text: 'Zwiebel, Möhre und Kartoffel würfeln, im Topf anbraten, mit der Hühnerbrühe aufgießen und 15 Minuten köcheln lassen.',
       settings: [bora('5', 4, 'anbraten'), bora('Power', undefined, 'aufkochen'), bora('4', 15, 'köcheln')],
     },
     {
-      text: 'Vom Herd nehmen, die Curry-Würfel darin auflösen und unter Rühren noch 5 Minuten köcheln lassen, bis die Sauce dick ist.',
+      text: 'Für die Curry-Roux die Butter in einer kleinen Pfanne schmelzen, 2 EL Mehl einrühren und 5 Minuten hellbraun rösten. Das Currypulver 30 Sekunden mitrösten.',
+      settings: [bora('3', 5, 'Roux rösten')],
+    },
+    {
+      text: 'Die Roux nach und nach in die Brühe rühren, Sojasauce und Honig zugeben und unter Rühren 5 Minuten köcheln lassen, bis die Sauce dick ist.',
       settings: [bora('3', 5, 'Sauce eindicken')],
     },
     {
-      text: 'Die Schweineschnitzel salzen, im Mehl wenden, durch das verquirlte Ei ziehen und im Panko (grobes japanisches Paniermehl) wenden, die Panade gut andrücken.',
+      text: 'Die Schweineschnitzel salzen, im restlichen Mehl wenden, durch das verquirlte Ei ziehen und im Panko (grobes japanisches Paniermehl) wenden, die Panade gut andrücken.',
     },
     {
       text: 'Den Airfryer vorheizen. Die Schnitzel in den Korb legen, mit etwas Frittieröl einsprühen und goldbraun garen. Einmal wenden.',

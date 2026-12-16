@@ -8,9 +8,9 @@ import { bora, plancha, vakuum, vzug } from '../device-helpers'
  */
 export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   'fabada-asturiana': [
-    { text: 'Die Fabes (große, buttrige weiße Bohnen aus Asturien) am Vortag in reichlich kaltem Wasser 12 Stunden einweichen. Den geräucherten Schweinebauch ebenfalls 1 Stunde wässern, damit er nicht zu salzig ist.' },
+    { text: 'Die Bohnen am Vortag in reichlich kaltem Wasser 12 Stunden einweichen. Am besten große weiße Bohnen nehmen; in Asturien sind es die buttrigen „Fabes“. Den geräucherten Schweinebauch ebenfalls 1 Stunde wässern, damit er nicht zu salzig ist.' },
     {
-      text: 'Die Bohnen abgießen und in einen breiten Topf geben, knapp mit kaltem Wasser bedecken. Die halbierte Zwiebel, Knoblauch, Lorbeer sowie Chorizo, Blutwurst (Ersatz für die asturische Morcilla) und Schweinebauch im Ganzen darauflegen – dieses „Compango“ gibt den Geschmack. Auf dem BORA langsam aufkochen und den Schaum abschöpfen.',
+      text: 'Die Bohnen abgießen und in einen breiten Topf geben, knapp mit kaltem Wasser bedecken. Die halbierte Zwiebel, Knoblauch, Lorbeer sowie Chorizo, Blutwurst (in Asturien Morcilla) und Schweinebauch im Ganzen darauflegen – dieses „Compango“ gibt den Geschmack. Auf dem BORA langsam aufkochen und den Schaum abschöpfen.',
       settings: [bora('6', { note: 'langsam aufkochen' })],
     },
     {
@@ -147,14 +147,13 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Die Bäckchen in der Sauce wenden und auf dem Püree anrichten.' },
   ],
   'cordero-al-chilindron': [
-    { text: 'Die Ñoras (getrocknete runde Paprika; in Aragón nimmt man die ähnliche „Pimiento choricero“) entkernen und 30 Minuten in heißem Wasser einweichen. Danach das rote Fruchtfleisch mit einem Löffel von der Haut kratzen.' },
     { text: 'Die Lammschulter von groben Fettstücken befreien, in 4 cm große Stücke schneiden, salzen und pfeffern. Paprika und Zwiebel in Streifen, Knoblauch in Scheiben und den Serrano-Schinken in feine Streifen schneiden.' },
     {
       text: 'Das Olivenöl im Schmortopf auf dem BORA stark erhitzen und das Lamm in zwei Portionen rundum kräftig anbraten, herausnehmen.',
       settings: [bora('8', { note: 'portionsweise anbraten' })],
     },
     {
-      text: 'Zwiebel, Paprika, Knoblauch und Serrano-Schinken im Bratfett 10 Minuten weich schmoren. Die Tomaten hineinreiben und 5 Minuten einkochen. Von der Kochzone ziehen, Paprikapulver und Ñora-Fruchtfleisch einrühren.',
+      text: 'Zwiebel, Paprika, Knoblauch und Serrano-Schinken im Bratfett 10 Minuten weich schmoren. Die Tomaten hineinreiben, das Tomatenmark zugeben und 5 Minuten einkochen. Von der Kochzone ziehen und das Paprikapulver einrühren.',
       settings: [bora('4', { minutes: 15 })],
     },
     {

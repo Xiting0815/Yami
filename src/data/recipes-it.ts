@@ -93,14 +93,14 @@ export const recipesIt = [
       'Großzügig mit geriebener Ricotta salata bestreuen.',
     ], 'Pasta alla Norma'),
 
-  r('pesto-genovese', 'Trofie al Pesto Genovese mit Kartoffeln und Bohnen', 'it', 'pasta', 30,
-    '250 g Trofie | 2 Bund Basilikum | 30 g Pinienkerne | 1 Zehe Knoblauch | 40 g Parmigiano Reggiano | 20 g Pecorino Romano | 80 ml Olivenöl | 150 g Kartoffeln festkochend | 100 g Grüne Bohnen | Salz',
+  r('pesto-genovese', 'Spaghetti al Pesto Genovese mit Kartoffeln und Bohnen', 'it', 'pasta', 30,
+    '250 g Spaghetti | 2 Bund Basilikum | 30 g Pinienkerne | 1 Zehe Knoblauch | 40 g Parmigiano Reggiano | 20 g Pecorino Romano | 80 ml Olivenöl | 150 g Kartoffeln festkochend | 100 g Grüne Bohnen | Salz',
     [
       'Basilikumblätter, Pinienkerne, Knoblauch und eine Prise grobes Salz im Mörser oder kurz im Mixer zerkleinern. Käse und Olivenöl einarbeiten, nicht zu warm werden lassen.',
       'Kartoffel klein würfeln und Bohnen in Stücke schneiden. Im Nudelwasser mitkochen.',
-      'Trofie zugeben und bissfest garen.',
+      'Spaghetti zugeben und bissfest garen. In Ligurien nimmt man dafür Trofie oder Trenette.',
       'Abgießen und mit Pesto und etwas Nudelwasser vermengen.',
-    ], 'Trofie al pesto'),
+    ], 'Pasta al pesto genovese'),
 
   r('orecchiette-salsiccia', 'Orecchiette mit Salsiccia und Brokkoli', 'it', 'pasta', 30,
     '250 g Orecchiette | 250 g Salsiccia | 400 g Brokkoli | 2 Zehe Knoblauch | 1 Stk Chili rot | 3 EL Olivenöl | 40 g Pecorino Romano | Salz',
@@ -201,13 +201,13 @@ export const recipesIt = [
       'Mit den gekochten Spaghetti vermengen und Petersilie unterheben.',
     ], 'Pasta al tonno'),
 
-  r('pasta-genovese', 'Ziti alla Genovese (Neapolitanisches Zwiebelragù)', 'it', 'pasta', 200,
-    '250 g Ziti | 300 g Rindergulasch | 1 kg Zwiebel | 1 Stk Möhre | 1 Stk Staudensellerie | 100 ml Weißwein | 4 EL Olivenöl | 40 g Parmigiano Reggiano | Salz | Pfeffer',
+  r('pasta-genovese', 'Rigatoni alla Genovese (Neapolitanisches Zwiebelragù)', 'it', 'pasta', 200,
+    '250 g Rigatoni | 300 g Rindergulasch | 1 kg Zwiebel | 1 Stk Möhre | 1 Stk Staudensellerie | 100 ml Weißwein | 4 EL Olivenöl | 40 g Parmigiano Reggiano | Salz | Pfeffer',
     [
       'Fleisch in großen Stücken im Olivenöl anbraten. Fein gewürfelte Möhre und Sellerie zugeben.',
       'Zwiebeln in feine Streifen schneiden und zugeben. Salzen und mit Wein ablöschen.',
       'Zugedeckt bei kleinster Hitze 3 Stunden schmoren, bis die Zwiebeln zu einer goldbraunen Creme zerfallen. Das Fleisch dabei zerfasern.',
-      'Ziti in Stücke brechen, kochen, mit dem Ragù vermengen und mit Parmesan servieren.',
+      'Rigatoni kochen, mit dem Ragù vermengen und mit Parmesan servieren. In Neapel nimmt man dafür Ziti, in Stücke gebrochen.',
     ], 'Pasta alla genovese'),
 
   r('rigatoni-salsiccia', 'Rigatoni mit Salsiccia-Sahnesauce', 'it', 'pasta', 30,
@@ -599,11 +599,11 @@ export const recipesIt = [
     ], 'Pasta e ceci'),
 
   r('ribollita', 'Ribollita (Toskanischer Brotsuppen-Eintopf)', 'it', 'eintopf', 75,
-    '1 Stk Zwiebel | 2 Stk Möhre | 1 Stk Staudensellerie | 300 g Schwarzkohl | 150 g Wirsing | 1 Dose Cannellini-Bohnen | 1 Dose Geschälte Tomaten | 1 l Gemüsebrühe | 4 Scheibe Toskanisches Brot | 4 EL Olivenöl | 1 Zweig Thymian | Salz | Pfeffer',
+    '1 Stk Zwiebel | 2 Stk Möhre | 1 Stk Staudensellerie | 450 g Wirsing | 1 Dose Cannellini-Bohnen | 1 Dose Geschälte Tomaten | 1 l Gemüsebrühe | 5 Scheibe Ciabatta | 4 EL Olivenöl | 1 Zweig Thymian | Salz | Pfeffer',
     [
       'Soffritto im Olivenöl anschwitzen.',
-      'Kohl in Streifen schneiden, zugeben, dann Tomaten, Brühe, Thymian und die Hälfte der Bohnen zugeben. 40 Minuten köcheln lassen.',
-      'Restliche Bohnen pürieren und unterrühren. Das Brot in Stücken einlegen und 10 Minuten ziehen lassen, bis es zerfällt.',
+      'Wirsing in Streifen schneiden, zugeben, dann Tomaten, Brühe, Thymian und die Hälfte der Bohnen zugeben. 40 Minuten köcheln lassen.',
+      'Restliche Bohnen pürieren und unterrühren. Das Ciabatta (gern vom Vortag) in Stücken einlegen und 10 Minuten ziehen lassen, bis es zerfällt.',
       'Mit reichlich Olivenöl servieren. Am nächsten Tag aufgewärmt schmeckt sie noch besser.',
     ], 'Ribollita'),
 
@@ -755,9 +755,9 @@ export const recipesIt = [
     ], 'risotto al radicchio e salsiccia'),
 
   r('gnocchi-romana', 'Gnocchi alla Romana (Grießgnocchi, überbacken)', 'it', 'haupt', 60,
-    '500 ml Milch | 125 g Hartweizengrieß | 2 Stk Eigelb | 60 g Parmigiano Reggiano | 50 g Butter | 3 Blatt Salbei | Muskatnuss | Salz',
+    '500 ml Milch | 125 g Weichweizengrieß | 2 Stk Eigelb | 60 g Parmigiano Reggiano | 50 g Butter | 3 Blatt Salbei | Muskatnuss | Salz',
     [
-      'Die Milch mit 1 Teelöffel Salz, einer Prise Muskatnuss und 20 g Butter aufkochen. Den Hartweizengrieß unter ständigem Rühren einrieseln lassen und bei kleiner Hitze etwa 8 Minuten zu einem festen Brei rühren.',
+      'Die Milch mit 1 Teelöffel Salz, einer Prise Muskatnuss und 20 g Butter aufkochen. Den Grieß unter ständigem Rühren einrieseln lassen und bei kleiner Hitze etwa 8 Minuten zu einem festen Brei rühren.',
       'Vom Herd nehmen, die Eigelbe und die Hälfte des Parmigiano unterrühren. Die Masse 1 cm dick auf ein mit Backpapier belegtes Blech streichen und mindestens 30 Minuten (oder über Nacht) auskühlen lassen.',
       'Mit einem Glas oder Ausstecher Kreise von 5 cm Durchmesser ausstechen und dachziegelartig in eine gebutterte Form legen. Mit der restlichen Butter in Flocken und dem restlichen Parmigiano belegen, den Salbei in Streifen darüberstreuen.',
       'Bei 220 °C Ober-/Unterhitze etwa 15 Minuten überbacken, bis die Oberfläche goldbraun ist.',

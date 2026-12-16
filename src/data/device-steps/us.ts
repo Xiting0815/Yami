@@ -301,15 +301,11 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       text: 'Das Pulled Beef bzw. den Brisket-Rest (aus dem Vorrat am Vortag im Kühlschrank auftauen) grob zerzupfen. Fett und Bark (die dunkle Gewürzkruste vom Smoker) dranlassen – sie bringen den Rauchgeschmack ins Chili.',
     },
     {
-      text: 'Von den Ancho-Chilis Stiele und Kerne entfernen und die Schoten in der trockenen Pfanne je Seite 20 Sekunden rösten, bis sie duften – nicht schwärzen, sonst werden sie bitter. In der heißen Rinderbrühe 15 Minuten einweichen und mit dem Stabmixer glatt pürieren. Ancho ist getrocknete Poblano: mild, fruchtig, leicht rosinig.',
-      settings: [bora('5', { minutes: 1, note: 'trocken rösten' })],
-    },
-    {
-      text: 'Zwiebel, Paprika und Jalapeño würfeln, Knoblauch hacken. Im Sonnenblumenöl im Topf 6 Minuten weich dünsten, Knoblauch, Tomatenmark, Kreuzkümmel, geräuchertes Paprikapulver und Oregano 1 Minute mitrösten.',
+      text: 'Zwiebel, Paprika und Jalapeño würfeln, Knoblauch hacken. Im Sonnenblumenöl im Topf 6 Minuten weich dünsten, Knoblauch, Tomatenmark, Chilipulver, Kreuzkümmel, geräuchertes Paprikapulver und Oregano 1 Minute mitrösten.',
       settings: [bora('4', { minutes: 7 })],
     },
     {
-      text: 'Mit dem Dunkelbier ablöschen, Chili-Paste, Gehackte Tomaten und das Brisket zugeben. Auf Powerstufe aufkochen und offen 25 Minuten leise köcheln, ab und zu umrühren.',
+      text: 'Mit dem Dunkelbier ablöschen, Rinderbrühe, Gehackte Tomaten und das Brisket zugeben. Auf Powerstufe aufkochen und offen 25 Minuten leise köcheln, ab und zu umrühren.',
       settings: [bora('Power', { note: 'aufkochen' }), bora('3', { minutes: 25, note: 'ohne Deckel' })],
     },
     {

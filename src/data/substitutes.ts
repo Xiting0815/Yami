@@ -10,7 +10,7 @@ export const SUBSTITUTE_GROUPS: Record<string, string[]> = {
   /** Trockenpasta */
   pasta: [
     'Nudeln', 'Spaghetti', 'Penne', 'Fusilli', 'Rigatoni', 'Linguine', 'Tagliatelle', 'Fettuccine', 'Bandnudeln',
-    'Orecchiette', 'Trofie', 'Ziti', 'Bucatini', 'Ditalini',
+    'Orecchiette', 'Ziti', 'Bucatini', 'Ditalini',
   ],
   /** Saure Milchprodukte zum Verfeinern (Sahne gehört nicht dazu) */
   sauerrahm: ['Crème fraîche', 'Schmand', 'Saure Sahne'],

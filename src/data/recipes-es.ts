@@ -12,15 +12,15 @@ import type { ExtraIngredients } from './extra/types'
  *
  * Neue Zutaten NUR unten in `esZutaten` (Kategorie, Produkt, Nährwerte, Gewicht …) – sie werden zentral eingetragen
  * (src/data/extra/index.ts). Gemeinsame Spanien-Zutaten (Paellareis, Chorizo, Riesengarnelen mit Kopf TK,
- * Tintenfischringe TK, Tintenfischtinte, Kaninchenkeule, Ñoras getrocknet …): src/data/extra/zutaten-es.ts – nicht neu anlegen.
+ * Tintenfischringe TK, Tintenfischtinte, Ñoras getrocknet …): src/data/extra/zutaten-es.ts – nicht neu anlegen.
  * Regeln: docs/spanien-regeln.md (Paella-Regeln!) · Geräte: docs/geraete/paella-plancha.md.
  * Neue Fotos: Zeilen in scripts/fotos-neu-es.md („| id | Bildbeschreibung |“).
  */
 export const recipesEs = [
-  r('paella-valenciana', 'Paella valenciana (Paella mit Hähnchen, Kaninchen und Bohnen)', 'es', 'haupt', 75,
-    '1 Stk Hähnchenschenkel | 150 g Kaninchenkeule | 150 g Grüne Bohnen | 0.5 Dose Weiße Bohnen | 1 Stk Tomate | 1 TL Paprikapulver edelsüß | 0.1 g Safranfäden | 2 Zweig Rosmarin | 2 EL Olivenöl | 140 g Paellareis | Salz',
+  r('paella-valenciana', 'Paella valenciana (Paella mit Hähnchen und Bohnen)', 'es', 'haupt', 75,
+    '2 Stk Hähnchenschenkel | 150 g Grüne Bohnen | 0.5 Dose Weiße Bohnen | 1 Stk Tomate | 1 TL Paprikapulver edelsüß | 0.1 g Safranfäden | 2 Zweig Rosmarin | 2 EL Olivenöl | 140 g Paellareis | Salz',
     [
-      'Hähnchenschenkel und Kaninchen mit Knochen in 4 bis 5 cm große Stücke hacken (oder vom Metzger hacken lassen) und salzen. Die grünen Bohnen putzen und in 4 cm lange Stücke brechen (Ersatz für die breiten „Ferraura“), die weißen Bohnen abspülen (Ersatz für die großen Limabohnen „Garrofó“). Die Tomate auf einer Reibe reiben, die Haut bleibt in der Hand. Die Safranfäden in 2 EL warmem Wasser einweichen.',
+      'Die Hähnchenschenkel mit Knochen in 4 bis 5 cm große Stücke hacken (oder vom Metzger hacken lassen) und salzen. In Valencia kommt zusätzlich Kaninchen hinein. Die grünen Bohnen putzen und in 4 cm lange Stücke brechen (Ersatz für die breiten „Ferraura“), die weißen Bohnen abspülen (Ersatz für die großen Limabohnen „Garrofó“). Die Tomate auf einer Reibe reiben, die Haut bleibt in der Hand. Die Safranfäden in 2 EL warmem Wasser einweichen.',
       'Das Olivenöl in der Paellapfanne (32 cm für 2 Personen) erhitzen und das Fleisch bei mittlerer Hitze 15 Minuten rundum langsam goldbraun anbraten – diese Bräune ist der Geschmack der Paella.',
       'Grüne und weiße Bohnen zugeben und 5 Minuten mitbraten. Alles an den Rand schieben, die geriebene Tomate in die Mitte geben und 3 Minuten einkochen (Sofrito), dann das Paprikapulver nur einige Sekunden darin anrösten – es verbrennt sehr schnell und wird bitter.',
       'Sofort 700 ml Wasser angießen (bis knapp unter die Nieten der Griffe), Safranfäden mit dem Einweichwasser zugeben, aufkochen und 20 Minuten kräftig köcheln lassen, damit eine kräftige Brühe entsteht. Abschmecken: leicht übersalzen, der Reis nimmt das Salz auf.',
@@ -43,11 +43,11 @@ export const recipesEs = [
     ], 'paella de marisco'),
 
   r('arroz-negro', 'Arroz negro (schwarzer Reis mit Tintenfisch und Alioli)', 'es', 'haupt', 55,
-    '300 g Tintenfischringe TK | 1 Stk Zwiebel | 1 Stk Paprika grün | 2 Zehe Knoblauch | 1 Stk Tomate | 1 Stk Ñoras getrocknet | 8 g Tintenfischtinte | 650 ml Fischfond | 2 EL Olivenöl | 150 g Paellareis | 40 ml Alioli | Salz',
+    '300 g Tintenfischringe TK | 1 Stk Zwiebel | 1 Stk Paprika grün | 2 Zehe Knoblauch | 1 Stk Tomate | 1 EL Tomatenmark | 1 TL Paprikapulver edelsüß | 8 g Tintenfischtinte | 650 ml Fischfond | 2 EL Olivenöl | 150 g Paellareis | 40 ml Alioli | Salz',
     [
-      'Die Tintenfischringe über Nacht im Kühlschrank auftauen lassen, trocken tupfen und halbieren. Original nimmt man Sepia mit ihrem Tintenbeutel (Fischhändler, Asia-Markt); die Tintenfischtinte gibt es in kleinen Tütchen beim Fischhändler und im spanischen Feinkostversand. Zwiebel und Paprika fein würfeln, den Knoblauch hacken, die Tomate reiben. Die Ñora (kleine, süße getrocknete Paprika aus Murcia) aufbrechen und die Kerne ausschütteln.',
-      'Das Olivenöl in der Paellapfanne (32 cm) erhitzen, die Ñora darin 30 Sekunden anbraten – sie darf nicht schwarz werden – und herausnehmen. Mit 2 EL Fischfond im Mörser oder Mini-Hacker zu einer Paste zerreiben. Den Tintenfisch im Öl 5 Minuten braten, bis der Saft verdampft ist und er leicht Farbe nimmt.',
-      'Zwiebel und Paprika zugeben und 8 Minuten weich braten, dann Knoblauch, geriebene Tomate und Ñora-Paste zugeben und 4 Minuten einkochen (Sofrito).',
+      'Die Tintenfischringe über Nacht im Kühlschrank auftauen lassen, trocken tupfen und halbieren. Original nimmt man Sepia mit ihrem Tintenbeutel (Fischhändler, Asia-Markt); die Tintenfischtinte gibt es in kleinen Tütchen beim Fischhändler und im spanischen Feinkostversand. Zwiebel und Paprika fein würfeln, den Knoblauch hacken, die Tomate reiben.',
+      'Das Olivenöl in der Paellapfanne (32 cm) erhitzen und den Tintenfisch darin 5 Minuten braten, bis der Saft verdampft ist und er leicht Farbe nimmt.',
+      'Zwiebel und Paprika zugeben und 8 Minuten weich braten, dann Knoblauch, geriebene Tomate und Tomatenmark zugeben und 4 Minuten einkochen (Sofrito). Das Paprikapulver nur einige Sekunden darin anrösten, es verbrennt schnell.',
       'Den Fischfond angießen, die Tintenfischtinte in einer Kelle Fond auflösen und dazugießen. Aufkochen, 5 Minuten köcheln lassen und kräftig abschmecken (leicht übersalzen).',
       'Den Paellareis gleichmäßig einstreuen und einmal verteilen – ab jetzt nicht mehr rühren. 10 Minuten bei starker, dann 8 Minuten bei kleiner Hitze garen, bis die Flüssigkeit aufgesogen ist.',
       'Für das Socarrat die Hitze 2 Minuten hochdrehen, bis es leise knistert.',
@@ -55,12 +55,12 @@ export const recipesEs = [
     ], 'arroz negro'),
 
   r('fideua', 'Fideuà (Nudel-Paella mit Meeresfrüchten aus Gandia)', 'es', 'haupt', 45,
-    '180 g Spaghetti | 6 Stk Riesengarnelen mit Kopf TK | 150 g Tintenfischringe TK | 1 Stk Ñoras getrocknet | 2 Zehe Knoblauch | 1 Stk Tomate | 1 TL Paprikapulver edelsüß | 0.1 g Safranfäden | 500 ml Fischfond | 2 EL Olivenöl | 40 ml Alioli | Salz',
+    '180 g Spaghetti | 6 Stk Riesengarnelen mit Kopf TK | 150 g Tintenfischringe TK | 2 Zehe Knoblauch | 1 Stk Tomate | 1 EL Tomatenmark | 2 TL Paprikapulver edelsüß | 0.1 g Safranfäden | 500 ml Fischfond | 2 EL Olivenöl | 40 ml Alioli | Salz',
     [
-      'Riesengarnelen und Tintenfischringe über Nacht im Kühlschrank auftauen lassen und trocken tupfen. Die Spaghetti in ein Küchentuch wickeln und über der Tischkante in 2 bis 3 cm lange Stücke brechen – Ersatz für die kurzen dünnen „Fideos Nr. 2“ (spanische Feinkost: „Fideos para fideuà“). Die Ñora entkernen und in 100 ml heißem Fischfond 15 Minuten einweichen, dann das Fruchtfleisch mit einem Messer von der Haut schaben. Knoblauch hacken, die Tomate reiben, die Safranfäden in den restlichen Fischfond geben und den Fond erhitzen.',
+      'Riesengarnelen und Tintenfischringe über Nacht im Kühlschrank auftauen lassen und trocken tupfen. Die Spaghetti in ein Küchentuch wickeln und über der Tischkante in 2 bis 3 cm lange Stücke brechen – Ersatz für die kurzen dünnen „Fideos Nr. 2“ (spanische Feinkost: „Fideos para fideuà“). Knoblauch hacken, die Tomate reiben, die Safranfäden in den Fischfond geben und den Fond erhitzen.',
       'Das Olivenöl in der Paellapfanne (32 cm) erhitzen, die Garnelen 1 Minute je Seite anbraten und herausnehmen. Die Tintenfischringe 3 Minuten braten, an den Rand schieben und die Nudelstücke in der Mitte unter Wenden 3 Minuten goldbraun rösten – so bleiben sie später bissfest.',
-      'Knoblauch, geriebene Tomate und Ñora-Fruchtfleisch zugeben und 4 Minuten einkochen (Sofrito), dann das Paprikapulver nur einige Sekunden anrösten.',
-      'Den heißen Fond samt Einweichfond angießen und einmal verteilen – ab jetzt nicht mehr rühren. 8 Minuten bei starker Hitze kochen, die Garnelen auflegen und 4 Minuten bei kleiner Hitze garen, bis die Flüssigkeit aufgesogen ist.',
+      'Knoblauch, geriebene Tomate und Tomatenmark zugeben und 4 Minuten einkochen (Sofrito), dann das Paprikapulver nur einige Sekunden anrösten.',
+      'Den heißen Fond angießen und einmal verteilen – ab jetzt nicht mehr rühren. 8 Minuten bei starker Hitze kochen, die Garnelen auflegen und 4 Minuten bei kleiner Hitze garen, bis die Flüssigkeit aufgesogen ist.',
       'Die Hitze 2 Minuten hochdrehen, bis es am Boden leise knistert (Socarrat) und sich die Nudelenden an der Oberfläche aufstellen („de punta“).',
       'Vom Feuer nehmen, mit einem Tuch abdecken und 3 Minuten ruhen lassen. Mit Alioli servieren – in Gandia gehört sie immer dazu.',
     ], 'fideua'),
@@ -97,11 +97,11 @@ export const recipesEs = [
     ], 'zarzuela mariscos'),
 
   r('suquet-de-peix', 'Suquet de peix (katalanischer Fischeintopf mit Kartoffeln und Picada)', 'es', 'eintopf', 50,
-    '300 g Seelachsfilet | 150 g Garnelen roh TK | 400 g Kartoffeln festkochend | 3 Zehe Knoblauch | 1 Stk Tomate | 1 Stk Ñoras getrocknet | 1 TL Paprikapulver edelsüß | 500 ml Fischfond | 15 g Mandeln | 1 Scheibe Weißbrot | 0.5 Bund Petersilie | 3 EL Olivenöl | Salz',
+    '300 g Seelachsfilet | 150 g Garnelen roh TK | 400 g Kartoffeln festkochend | 3 Zehe Knoblauch | 1 Stk Tomate | 1 EL Tomatenmark | 2 TL Paprikapulver edelsüß | 500 ml Fischfond | 15 g Mandeln | 1 Scheibe Weißbrot | 0.5 Bund Petersilie | 3 EL Olivenöl | Salz',
     [
-      'Die Ñora entkernen und 20 Minuten in heißem Wasser einweichen, die Garnelen im Kühlschrank auftauen lassen. Den Seelachs (die Fischer der Costa Brava nehmen Drachenkopf, Seeteufel oder Knurrhahn; Kabeljau geht auch) in große Stücke schneiden und salzen. Die Kartoffeln schälen und „chascar“: mit dem Messer etwas einschneiden und das Stück abbrechen – die rauen Kanten geben Stärke ab und binden die Brühe. Die Tomate reiben.',
-      'Das Olivenöl in einem breiten Topf erhitzen und 2 ganze Knoblauchzehen, die Mandeln und die Brotscheibe darin 3 Minuten goldbraun rösten. Herausnehmen und mit der Petersilie und dem abgeschabten Ñora-Fruchtfleisch im Mörser oder Mini-Hacker zur Picada zerreiben.',
-      'Die restliche Knoblauchzehe hacken und mit der geriebenen Tomate im Öl 4 Minuten einkochen, das Paprikapulver nur einige Sekunden anrösten. Die Kartoffeln 2 Minuten darin wenden, den Fischfond angießen, aufkochen und 15 Minuten köcheln lassen, bis die Kartoffeln fast weich sind.',
+      'Die Garnelen im Kühlschrank auftauen lassen. Den Seelachs (die Fischer der Costa Brava nehmen Drachenkopf, Seeteufel oder Knurrhahn; Kabeljau geht auch) in große Stücke schneiden und salzen. Die Kartoffeln schälen und „chascar“: mit dem Messer etwas einschneiden und das Stück abbrechen – die rauen Kanten geben Stärke ab und binden die Brühe. Die Tomate reiben.',
+      'Das Olivenöl in einem breiten Topf erhitzen und 2 ganze Knoblauchzehen, die Mandeln und die Brotscheibe darin 3 Minuten goldbraun rösten. Herausnehmen und mit der Petersilie im Mörser oder Mini-Hacker zur Picada zerreiben.',
+      'Die restliche Knoblauchzehe hacken und mit der geriebenen Tomate und dem Tomatenmark im Öl 4 Minuten einkochen, das Paprikapulver nur einige Sekunden anrösten. Die Kartoffeln 2 Minuten darin wenden, den Fischfond angießen, aufkochen und 15 Minuten köcheln lassen, bis die Kartoffeln fast weich sind.',
       'Die Picada einrühren und abschmecken. Fisch und Garnelen auf die Kartoffeln legen und zugedeckt 6 Minuten sanft ziehen lassen; den Topf schwenken statt umzurühren, damit der Fisch nicht zerfällt. Garprobe: Der Fisch ist innen gerade weiß.',
       '2 Minuten ruhen lassen und im Topf servieren – „suc“ heißt Saft: Die gebundene Brühe wird mit Brot aufgetunkt.',
     ], 'suquet de peix'),
@@ -117,11 +117,11 @@ export const recipesEs = [
     ], 'dorada a la sal'),
 
   r('marmitako', 'Marmitako (baskischer Thunfisch-Kartoffel-Eintopf)', 'es', 'eintopf', 50,
-    '300 g Thunfischsteak TK | 500 g Kartoffeln festkochend | 1 Stk Zwiebel | 1 Stk Paprika grün | 2 Stk Ñoras getrocknet | 2 Zehe Knoblauch | 1 Stk Tomate | 600 ml Fischfond | 2 EL Olivenöl | 0.5 Bund Petersilie | Salz',
+    '300 g Thunfischsteak TK | 500 g Kartoffeln festkochend | 1 Stk Zwiebel | 1 Stk Paprika grün | 1 Stk Paprika rot | 2 TL Paprikapulver edelsüß | 1 EL Tomatenmark | 2 Zehe Knoblauch | 1 Stk Tomate | 600 ml Fischfond | 2 EL Olivenöl | 0.5 Bund Petersilie | Salz',
     [
-      'Die Thunfischsteaks über Nacht im Kühlschrank auftauen lassen (Original: weißer Thun, „Bonito del Norte“, im Sommer frisch an der Fischtheke), in 3 cm große Würfel schneiden, salzen und kalt stellen. Die Ñoras entkernen und 20 Minuten in heißem Wasser einweichen (Ersatz für die baskischen „Pimientos choriceros“). Zwiebel und Paprika würfeln, Knoblauch hacken, die Tomate reiben. Die Kartoffeln schälen und „chascar“: einschneiden und in Stücke brechen, damit sie Stärke abgeben und die Brühe binden.',
+      'Die Thunfischsteaks über Nacht im Kühlschrank auftauen lassen (Original: weißer Thun, „Bonito del Norte“, im Sommer frisch an der Fischtheke), in 3 cm große Würfel schneiden, salzen und kalt stellen. Zwiebel und beide Paprika würfeln, Knoblauch hacken, die Tomate reiben. Die Kartoffeln schälen und „chascar“: einschneiden und in Stücke brechen, damit sie Stärke abgeben und die Brühe binden.',
       'Das Olivenöl in einem Topf erhitzen und Zwiebel, Paprika und Knoblauch 10 Minuten weich braten.',
-      'Die geriebene Tomate und das abgeschabte Ñora-Fruchtfleisch zugeben und 4 Minuten einkochen. Die Kartoffeln 2 Minuten darin wenden, den Fischfond angießen, aufkochen und 20 Minuten köcheln lassen, bis die Kartoffeln weich sind und die Brühe leicht gebunden ist. Abschmecken.',
+      'Die geriebene Tomate, Tomatenmark und Paprikapulver zugeben und 4 Minuten einkochen. Im Baskenland nimmt man dafür getrocknete „Pimientos choriceros“. Die Kartoffeln 2 Minuten darin wenden, den Fischfond angießen, aufkochen und 20 Minuten köcheln lassen, bis die Kartoffeln weich sind und die Brühe leicht gebunden ist. Abschmecken.',
       'Den Herd ausschalten, die Thunfischwürfel in die heiße Brühe geben und zugedeckt 5 Minuten ziehen lassen – so bleibt der Thunfisch saftig und innen zart rosa; gekocht wird er trocken.',
       'Mit gehackter Petersilie bestreuen und im Topf servieren.',
     ], 'marmitako'),
@@ -130,13 +130,12 @@ export const recipesEs = [
 /** Neue Zutaten der Datei recipes-es.ts (zentral eingetragen über src/data/extra/index.ts) */
 export const esZutaten: ExtraIngredients = {
   catalog: {
-    fleisch: ['Klippfisch', 'Dorade ganz'],
+    fleisch: ['Dorade ganz'],
     tk: ['Thunfischsteak TK'],
     vorrat: ['Meersalz grob'],
   },
   products: {
     // Bacalao: gesalzener, getrockneter Kabeljau (Lomos), vor dem Kochen 36–48 h wässern
-    Klippfisch: prod(400, 'g', 9.99, 180, 7, 'Pck'),
     'Dorade ganz': prod(400, 'g', 5.99, 2, 1, 'Stk'),
     'Thunfischsteak TK': prod(250, 'g', 5.99, 180, 180, 'Pck'),
     'Meersalz grob': prod(1000, 'g', 0.99, 1460, 1460, 'Pck'),
@@ -144,7 +143,6 @@ export const esZutaten: ExtraIngredients = {
   // je 100 g: kcal, Eiweiß, Fett, Kohlenhydrate, Ballaststoffe
   nutrition: {
     // Einkaufsgewicht (halbtrocken gesalzen); nach dem Wässern ca. 75 kcal je 100 g
-    Klippfisch: [130, 29, 1, 0, 0],
     // ganzer Fisch mit Kopf und Gräten: gut die Hälfte ist Filet
     'Dorade ganz': [62, 10, 2.3, 0, 0],
     'Thunfischsteak TK': [110, 24, 1, 0, 0],

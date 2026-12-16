@@ -7,7 +7,7 @@ import type { ExtraIngredients } from './types'
  */
 export const zutatenDe: ExtraIngredients = {
   catalog: {
-    fleisch: ['Gans ganz', 'Saumagen', 'Eisbein gepökelt', 'Kalbsgulasch', 'Hirschgulasch', 'Heringsfilet frisch', 'Weißwurst'],
+    fleisch: ['Gans ganz', 'Eisbein gepökelt', 'Kalbsgulasch', 'Hirschgulasch', 'Heringsfilet frisch', 'Weißwurst'],
     gemuese: ['Schwarzwurzeln'],
     molkerei: ['Kartoffelklöße fertig'],
     konserven: ['Apfelrotkohl', 'Portwein', 'Preiselbeeren', 'Backpflaumen'],
@@ -23,7 +23,6 @@ export const zutatenDe: ExtraIngredients = {
     Preiselbeeren: prod(400, 'g', 2.49, 365, 60, 'Glas'),
     'Beifuß getrocknet': prod(15, 'g', 1.99, 730, 730, 'Dose'),
     // Regionalgerichte: vom Metzger bzw. Fischhändler (kurz haltbar)
-    Saumagen: prod(600, 'g', 6.99, 7, 3, 'Stück'),
     'Eisbein gepökelt': prod(1, 'Stk', 6.99, 7, 2, 'Stück'),
     Kalbsgulasch: prod(500, 'g', 9.99, 3, 1, 'Pck'),
     Hirschgulasch: prod(500, 'g', 11.99, 3, 1, 'Pck'),
@@ -39,7 +38,6 @@ export const zutatenDe: ExtraIngredients = {
     Portwein: [150, 0, 0, 12, 0],
     Preiselbeeren: [150, 0.3, 0.2, 36, 2],
     'Beifuß getrocknet': [250, 10, 5, 40, 20],
-    Saumagen: [250, 12, 20, 6, 0.5],
     'Eisbein gepökelt': [150, 12, 11, 0, 0],
     Kalbsgulasch: [110, 21, 3, 0, 0],
     Hirschgulasch: [120, 22, 3, 0, 0],

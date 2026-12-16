@@ -3,7 +3,7 @@ import { SHOP_ORDER, type ShopCat, type ShopSection } from './types'
 /**
  * Einkaufsabschnitt „Nudeln & Mehl“: wird erst beim Bauen der Liste aus Name und Katalog-Kategorie abgeleitet –
  * die Zutaten-Kategorien (Katalog, Lernen, Vegetarisch, check-data) bleiben unverändert.
- * – Trockenpasta und -nudeln (frische Pasta wie Gnocchi, Spätzle, Tortellini, Maultaschen, Yakisoba-Nudeln liegt im Kühlregal → „Butter & Käse“)
+ * – Trockenpasta und -nudeln (frische Pasta wie Gnocchi, Spätzle, Tortellini, Maultaschen liegt im Kühlregal → „Butter & Käse“)
  * – alle Mehle (…mehl, außer Paniermehl), Grieß, Polenta
  * – Reis (steht im Kaufland neben den Nudeln)
  * – Backzutaten (Zucker, Backpulver, Speisestärke, Paniermehl; liegen beim Mehl)
@@ -11,8 +11,8 @@ import { SHOP_ORDER, type ShopCat, type ShopSection } from './types'
  */
 const DRY_PASTA = new Set([
   'Nudeln', 'Spaghetti', 'Penne', 'Fusilli', 'Rigatoni', 'Linguine', 'Tagliatelle', 'Fettuccine', 'Bandnudeln',
-  'Orecchiette', 'Trofie', 'Ziti', 'Bucatini', 'Ditalini', 'Cannelloni', 'Lasagneplatten', 'Kritharaki', 'Suppennudeln',
-  'Reisbandnudeln', 'Mie-Nudeln', 'Ramen-Nudeln', 'Weizennudeln asiatisch',
+  'Orecchiette', 'Ziti', 'Bucatini', 'Ditalini', 'Cannelloni', 'Lasagneplatten', 'Kritharaki', 'Suppennudeln',
+  'Reisbandnudeln', 'Mie-Nudeln',
 ])
 const BAKING = new Set(['Zucker', 'Puderzucker', 'Brauner Zucker', 'Vanillezucker', 'Backpulver', 'Speisestärke', 'Paniermehl', 'Polenta', 'Reis'])
 /** nur diese Katalog-Kategorien kommen für den Abschnitt in Frage (Gemüse, Fleisch, TK … nie) */
