@@ -20,8 +20,6 @@
 | orata-forno | baked sea bream fillet with sliced potatoes, olives and capers |
 | maiale-al-latte | pork roast braised in milk sliced with brown sauce and boiled potatoes |
 | vitello-tonnato | sliced cold veal with creamy tuna sauce and capers |
-| baozi-schwein | Baozi mit Schweinefleisch: Drei gedämpfte, weiche Hefeteig-Taschen mit gefalteter Oberseite in einer Frühstücksdose, eine aufgebrochen mit saftiger Hackfleisch-Füllung. Fotorealistisch, natürliches Licht. |
-| congee-haehnchen | Congee mit Hähnchen und Ingwer: Cremiger Reisbrei im Glas mit zerzupftem Hähnchen, Shiitake, Frühlingszwiebelringen, Sesam, Erdnüssen und halbiertem Ei. Fotorealistisch, natürliches Licht. |
 | boerek-schnecken | Börek-Schnecken mit Spinat und Feta: Zwei goldbraune Blätterteig-Schnecken mit sichtbarer grüner Spinat-Feta-Füllung und Sesam in einer Dose. Fotorealistisch, natürliches Licht. |
 | quiche-lorraine | Quiche Lorraine: Ein Stück Quiche mit Mürbeteigboden, gestockter Eiermasse und Speckwürfeln in einer Dose. Fotorealistisch, natürliches Licht. |
 | kartoffel-speck-muffins | Kartoffel-Speck-Muffins: Drei goldbraune Kartoffelmuffins mit Speck und Schnittlauch in einer Dose, daneben Gewürzgurken. Fotorealistisch, natürliches Licht. |
@@ -46,7 +44,6 @@
 | wefr-strapatsada | Greek strapatsada: soft creamy scrambled eggs cooked in grated tomato, crumbled feta and dried oregano in a small frying pan, toasted white bread slices beside it, photorealistic, natural daylight, 45-degree angle |
 | wefr-migas | Migas extremeñas: golden fried bread crumbs with slices of chorizo, bacon pieces, green pepper strips and whole garlic cloves in a rustic clay dish, a fried egg on top, photorealistic, natural daylight, top-down view |
 | wefr-hash-browns | American diner breakfast: crispy golden hash browns cut into wedges, crispy bacon strips and two sunny-side-up eggs on a white plate, chives on top, a small bowl of ketchup, photorealistic, natural daylight, 45-degree angle |
-| wefr-cong-you-bing | Chinese scallion pancakes (cong you bing) with a thin egg layer, cut into wedges showing flaky spiral layers with green spring onions, a small bowl of soy-vinegar dipping sauce with chili oil, photorealistic, natural daylight, top-down view |
 | wefr-pancakes | Stack of fluffy American buttermilk pancakes with blueberries, maple syrup dripping down the sides, a small piece of butter on top, on a white plate, photorealistic, natural daylight, 45-degree angle |
 | wefr-arme-ritter | German Arme Ritter: golden pan-fried soaked bread roll halves coated in cinnamon sugar, a small bowl of warm sour cherry compote beside them on a plate, photorealistic, natural daylight, top-down view |
 | wefr-palatschinken | Austrian Palatschinken: thin rolled crêpes filled with apricot jam, dusted with powdered sugar, on a white plate, photorealistic, natural daylight, 45-degree angle |

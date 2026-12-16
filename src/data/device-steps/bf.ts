@@ -1,5 +1,4 @@
 import type { DeviceStep } from '../../types'
-import { famag } from '../device-helpers'
 
 /** Geräte-Schritte (Rezept-ID → Schritte), Gruppe: bf. Stil siehe docs/geraete/regeln.md */
 export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
@@ -282,42 +281,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
 
   // ───────────── Weitere Meal-Prep-Frühstücke (süß 6, herzhaft 6) ─────────────
   // Hefeteig im Famag, Baozi im CombiSteamer dämpfen, Füllung roh
-  'baozi-schwein': [
-    {
-      text: 'Weizenmehl, Trockenhefe, Zucker, Salz und Milch im Famag 8 Minuten langsam zu einem glatten, weichen Teig kneten (bei nur einer Portion von Hand kneten). Zugedeckt gehen lassen, bis er sich verdoppelt hat (ca. 45 Minuten).',
-      settings: [famag(8, { mode: 'Kneten langsam' })],
-    },
-    { text: 'Chinakohl fein hacken, mit einer Prise Salz mischen, kurz stehen lassen und kräftig ausdrücken. Frühlingszwiebel und Ingwer fein hacken.' },
-    { text: 'Schweinehackfleisch mit Chinakohl, Frühlingszwiebel, Ingwer, Sojasauce, Shaoxing-Reiswein und Sesamöl kräftig verkneten.' },
-    { text: 'Den Teig in 3 Stücke teilen, jedes zu einem Kreis ausrollen, Füllung in die Mitte setzen und oben zu einem Beutel zusammenfalten. Auf Backpapier 10 Minuten ruhen lassen.' },
-    {
-      text: 'Den Wasserbehälter des CombiSteamers füllen und die Baozi auf Backpapier im gelochten Garbehälter 18 Minuten dämpfen.',
-      settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 18, note: 'Wasserbehälter füllen, Ebene 2' }],
-    },
-    { text: 'Abkühlen lassen und in eine Dose legen. Baozi für Do/Fr einfrieren. Auf der Arbeit gekühlt 1 Minute bei 600 W in der Mikrowelle erwärmen, gefroren 2 Minuten, mit einem feuchten Küchenpapier abgedeckt.' },
-  ],
-
   // Reis und Hähnchen sanft auf dem BORA, Ei im CombiSteamer
-  'congee-haehnchen': [
-    {
-      text: 'Jasminreis kurz abspülen, mit Hühnerbrühe und einigen Ingwerscheiben aufkochen und bei kleiner Hitze 28 Minuten köcheln lassen, dabei gelegentlich umrühren.',
-      settings: [
-        { device: 'bora', mode: 'Kochzone', level: 'Power', note: 'aufkochen' },
-        { device: 'bora', mode: 'Kochzone', level: '2', minutes: 28, note: 'köcheln' },
-      ],
-    },
-    {
-      text: 'Das Hähnchenschenkelfilet in Streifen schneiden und 12 Minuten im Congee gar ziehen lassen, bis der Reis zerfällt und ein dicker Brei entsteht. Hähnchen herausnehmen und mit zwei Gabeln zerzupfen.',
-      settings: [{ device: 'bora', mode: 'Kochzone', level: '2', minutes: 12, note: 'gar ziehen' }],
-    },
-    {
-      text: 'Den Wasserbehälter des CombiSteamers füllen. Das Ei 10 Minuten hart dämpfen und kurz in kaltes Wasser legen.',
-      settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 10, note: 'Wasserbehälter füllen' }],
-    },
-    { text: 'Congee mit Sojasauce und weißem Pfeffer abschmecken, Hähnchen und Sesamöl unterrühren und ins Glas füllen. Frühlingszwiebel in Ringen separat einpacken, das Ei ungeschält dazulegen.' },
-    { text: 'Abkühlen lassen, verschließen und kühlen. Congee für Do/Fr einfrieren. Auf der Arbeit einen Schuss Wasser dazugeben und 3 Minuten bei 600 W in der Mikrowelle erwärmen (nach der Hälfte umrühren), dann Ei pellen und mit der Frühlingszwiebel obendrauf geben.' },
-  ],
-
   // Blätterteig im Combair, Spinat und Zwiebel in der Pfanne
   'boerek-schnecken': [
     {

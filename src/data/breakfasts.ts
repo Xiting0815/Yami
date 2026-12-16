@@ -270,31 +270,8 @@ export const breakfasts = [
     ],
     'Kalt oder 1 Minute in der Mikrowelle erwärmen.', 'quark casserole apple'),
 
-  // ───────────── Weitere Meal-Prep-Frühstücke (süß 6, herzhaft 6) ─────────────
+  // ───────────── Weitere Meal-Prep-Frühstücke ─────────────
   // Herzhaft
-  b('baozi-schwein', 'Baozi mit Schweinefleisch und Ingwer (3 Stück)', 'herzhaft', 90, 4, true, 'Dose',
-    '90 g Weizenmehl | 2 g Trockenhefe | 50 ml Milch | 1 TL Zucker | 80 g Schweinehackfleisch | 40 g Chinakohl | 1 Stk Frühlingszwiebel | 5 g Ingwer | 1 EL Sojasauce | 1 TL Shaoxing-Reiswein | 1 TL Sesamöl | 1 Prise Salz',
-    [
-      'Mehl, Trockenhefe, Zucker, Salz und Milch zu einem glatten, weichen Teig kneten. Zugedeckt gehen lassen, bis er sich verdoppelt hat (ca. 45 Minuten).',
-      'Chinakohl fein hacken, mit Salz mischen, kurz stehen lassen und kräftig ausdrücken. Frühlingszwiebel und Ingwer fein hacken.',
-      'Hackfleisch mit Chinakohl, Frühlingszwiebel, Ingwer, Sojasauce, Reiswein und Sesamöl kräftig verkneten.',
-      'Teig in 3 Stücke teilen, jedes zu einem Kreis ausrollen, Füllung in die Mitte setzen und oben zu einem Beutel zusammenfalten.',
-      'Auf Backpapier 10 Minuten ruhen lassen und über Dampf 18 Minuten garen.',
-      'Abkühlen lassen und in eine Dose legen. Für Do/Fr einfrieren.',
-    ],
-    'Gekühlt 1 Minute bei 600 W in der Mikrowelle, gefroren 2 Minuten (dazu ein feuchtes Küchenpapier drüberlegen, damit der Teig weich bleibt).', 'baozi pork steamed buns'),
-
-  b('congee-haehnchen', 'Congee mit Hähnchen und Ingwer', 'warm', 60, 4, true, 'Glas',
-    '50 g Jasminreis | 350 ml Hühnerbrühe flüssig | 100 g Hähnchenschenkelfilet | 10 g Ingwer | 1 Stk Frühlingszwiebel | 1 Stk Ei | 1 EL Sojasauce | 1 TL Sesamöl | 1 Prise Pfeffer weiß',
-    [
-      'Reis kurz abspülen. Mit Brühe und Ingwerscheiben aufkochen und bei kleiner Hitze 40 Minuten köcheln lassen, dabei gelegentlich umrühren, bis der Reis zerfällt und ein dicker Brei entsteht.',
-      'Hähnchen in Streifen schneiden, in den letzten 12 Minuten im Congee gar ziehen lassen, herausnehmen und mit zwei Gabeln zerzupfen.',
-      'Ei 10 Minuten hart kochen.',
-      'Congee mit Sojasauce und weißem Pfeffer abschmecken, Hähnchen und Sesamöl unterrühren und ins Glas füllen. Frühlingszwiebel in Ringen separat einpacken.',
-      'Ei ungeschält dazulegen. Abkühlen lassen, verschließen und kühlen. Für Do/Fr einfrieren.',
-    ],
-    'Einen Schuss Wasser dazu, 3 Minuten bei 600 W in der Mikrowelle erwärmen (nach der Hälfte umrühren), Ei pellen, halbieren und mit der Frühlingszwiebel obendrauf geben. Der Brei wird kalt fest und zieht beim Erwärmen wieder an.', 'congee chicken ginger'),
-
   b('boerek-schnecken', 'Börek-Schnecken mit Spinat und Feta (2 Stück)', 'herzhaft', 50, 4, true, 'Dose',
     '70 g Blätterteig | 80 g Blattspinat TK | 40 g Feta | 0.5 Stk Ei | 0.25 Stk Zwiebel | 1 TL Olivenöl | 1 Prise Muskatnuss | Salz | Pfeffer',
     [

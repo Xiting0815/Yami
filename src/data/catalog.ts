@@ -8,7 +8,7 @@ import { EXTRA_CATALOG, EXTRA_NON_VEG, EXTRA_SPICES, EXTRA_YIELDS } from './extr
 const groups: Record<ShopCat, string[]> = {
   gemuese: [
     'Banane', 'Ananas', 'Apfel', 'Apfel säuerlich', 'Aubergine', 'Basilikum', 'Birne', 'Blattspinat frisch', 'Blumenkohl', 'Bohnenkraut',
-    'Brokkoli', 'Champignons', 'Champignons braun', 'Chicorée', 'Chili rot', 'Chinakohl', 'Datteltomaten', 'Dill',
+    'Brokkoli', 'Champignons', 'Champignons braun', 'Chicorée', 'Chili rot', 'Datteltomaten', 'Dill',
     'Feldsalat', 'Frühlingszwiebel', 'Grüne Bohnen', 'Grünkohl', 'Hokkaido-Kürbis', 'Ingwer',
     'Kaffirlimettenblätter', 'Kartoffeln festkochend', 'Kartoffeln mehligkochend', 'Kirschtomaten', 'Knoblauch',
     'Knollensellerie', 'Kohlrabi', 'Kopfsalat', 'Koriander', 'Kräuter für Grüne Soße', 'Kräuterseitlinge', 'Lauch',
@@ -22,7 +22,7 @@ const groups: Record<ShopCat, string[]> = {
   konserven: [
     'Chiasamen', 'Leinsamen geschrotet', 'Backkakao', 'Erdnussmus', 'Kokosraspeln', 'Haselnusskerne', 'Kidneybohnen',
     'Apfelmus', 'Austernsauce', 'Bambussprossen', 'Bier hell', 'Borlotti-Bohnen', 'Cannellini-Bohnen',
-    'Chiliöl', 'Chinkiang-Essig', 'Corned Beef', 'Currypaste grün', 'Currypaste Massaman',
+    'Corned Beef', 'Currypaste grün', 'Currypaste Massaman',
     'Currypaste rot', 'Dunkelbier', 'Erdnüsse geröstet', 'Fischfond',
     'Fischsauce', 'Garnelenpaste', 'Gehackte Tomaten', 'Geschälte Tomaten', 'Getrocknete Tomaten in Öl',
     'Gewürzgurke', 'Gochujang', 'Haferflocken', 'Jasminreis', 'Kalbsfond',
@@ -31,7 +31,7 @@ const groups: Record<ShopCat, string[]> = {
     'Oliven schwarz', 'Palmzucker', 'Paniermehl', 'Panko', 'Passierte Tomaten',
     'Perlgraupen', 'Pesto Genovese', 'Pfeffer grün eingelegt', 'Pinienkerne', 'Pistazien', 'Polenta', 'Rahmmais', 'Reisessig',
     'Rinderfond', 'Risottoreis', 'Rosinen', 'Röstzwiebeln', 'Rotwein', 'Safranfäden', 'Sake', 'Sardellenfilet',
-    'Sauerkraut', 'Schälerbsen gelb', 'Sesam', 'Shaoxing-Reiswein',
+    'Sauerkraut', 'Schälerbsen gelb', 'Sesam',
     'Steinpilze getrocknet', 'Sushireis', 'Tamarindenpaste', 'Tellerlinsen', 'Thunfisch in Olivenöl', 'Tomatenmark',
     'Walnusskerne', 'Metaxa', 'Trockenhefe', 'Weinbrand', 'Lammfond', 'Weiße Bohnen', 'Weißwein', 'Weizenmehl Tipo 00', 'Wodka',
     'Zuckerrübensirup',
@@ -75,7 +75,7 @@ const groups: Record<ShopCat, string[]> = {
   ],
   vorrat: [
     'BBQ-Sauce', 'Zimt gemahlen', 'Backpulver', 'Kreuzkümmel',
-    'Apfelessig', 'Chili getrocknet', 'Chiliflocken', 'Currypulver', 'Frittieröl', 'Fünf-Gewürze-Pulver',
+    'Apfelessig', 'Chili getrocknet', 'Chiliflocken', 'Currypulver', 'Frittieröl',
     'Gemüsebrühe', 'Honig', 'Hühnerbrühe', 'Kümmel', 'Kümmel gemahlen', 'Kürbiskernöl', 'Leinöl', 'Lorbeerblatt',
     'Majoran', 'Muskatnuss', 'Nelke', 'Olivenöl', 'Oregano getrocknet', 'Paprikapulver edelsüß',
     'Paprikapulver rosenscharf', 'Pfeffer', 'Pfeffer schwarz grob', 'Pfeffer weiß', 'Pfefferkörner', 'Puderzucker',
@@ -97,7 +97,7 @@ const groups: Record<ShopCat, string[]> = {
 export const SPICES = new Set([
   'Salz', 'Pfeffer', 'Pfeffer schwarz grob', 'Pfeffer weiß', 'Pfefferkörner', 'Muskatnuss', 'Paprikapulver edelsüß',
   'Paprikapulver rosenscharf', 'Kümmel', 'Kümmel gemahlen', 'Kreuzkümmel', 'Majoran', 'Oregano getrocknet', 'Lorbeerblatt',
-  'Nelke', 'Zimt gemahlen', 'Zimtstange', 'Sternanis', 'Fünf-Gewürze-Pulver', 'Currypulver',
+  'Nelke', 'Zimt gemahlen', 'Zimtstange', 'Sternanis', 'Currypulver',
   'Chili getrocknet', 'Chiliflocken', 'Wacholderbeere',
   // neue Gewürze aus src/data/extra (BBQ-Rubs, Cajun …)
   ...EXTRA_SPICES,

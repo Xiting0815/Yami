@@ -68,16 +68,6 @@ export const breakfastsWe = [
       'Mit Bacon und Schnittlauch anrichten, Tomatenketchup dazu.',
     ]),
 
-  f('wefr-cong-you-bing', 'Cong you bing (chinesische Frühlingszwiebel-Pfannkuchen) mit Ei', { style: 'herzhaft', cuisine: 'as', time: 60 },
-    '250 g Weizenmehl | 4 Stk Frühlingszwiebel | 4 EL Sonnenblumenöl | 1 TL Fünf-Gewürze-Pulver | 2 Stk Ei | 2 EL Sojasauce | 1 EL Chinkiang-Essig | 1 TL Chiliöl | Salz',
-    [
-      'Weizenmehl mit etwas Salz, 100 ml kochendem und 50 ml kaltem Wasser zu einem weichen Teig kneten und 30 Minuten ruhen lassen.',
-      'Frühlingszwiebeln in Ringe schneiden. 2 EL Öl mit 1 EL Mehl und Fünf-Gewürze-Pulver zur Paste rühren.',
-      'Teig in 4 Stücke teilen, dünn ausrollen, mit Paste bestreichen, mit Frühlingszwiebeln bestreuen, aufrollen, zur Schnecke drehen und flach ausrollen.',
-      'Fladen im restlichen Öl goldbraun braten, nach dem Wenden verquirlte Eier darunter stocken lassen.',
-      'Sojasauce, Chinkiang-Essig und Chiliöl zum Dip verrühren und dazu servieren.',
-    ]),
-
   // ───────────── Süß ─────────────
   f('wefr-pancakes', 'Buttermilch-Pancakes mit Ahornsirup und Heidelbeeren', { style: 'suess', cuisine: 'us', time: 30 },
     '200 g Weizenmehl | 1 EL Zucker | 1 TL Backpulver | 0.5 TL Backnatron | 1 Prise Salz | 300 ml Buttermilch | 1 Stk Ei | 30 g Butter | 125 g Heidelbeeren TK | 4 EL Ahornsirup',

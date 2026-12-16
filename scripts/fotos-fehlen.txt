@@ -18,8 +18,6 @@ gnocchi-romana
 orata-forno
 maiale-al-latte
 vitello-tonnato
-baozi-schwein
-congee-haehnchen
 boerek-schnecken
 quiche-lorraine
 kartoffel-speck-muffins
@@ -44,7 +42,6 @@ wefr-huevos-rancheros
 wefr-strapatsada
 wefr-migas
 wefr-hash-browns
-wefr-cong-you-bing
 wefr-pancakes
 wefr-arme-ritter
 wefr-palatschinken

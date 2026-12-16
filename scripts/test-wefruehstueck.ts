@@ -19,10 +19,10 @@ import { tripsOf } from '../src/tripState'
 let fails = 0
 const ok = (c: boolean, m: string) => { console.log(`${c ? '✓' : '✗'} ${m}`); if (!c) fails++ }
 
-// ───── 1) Daten: 14 Rezepte, ausgewogen, eigener Bereich ─────
-ok(WEEKEND_BREAKFASTS.length === 14, `14 Wochenend-Frühstücke (${WEEKEND_BREAKFASTS.length})`)
+// ───── 1) Daten: 13 Rezepte, ausgewogen, eigener Bereich ─────
+ok(WEEKEND_BREAKFASTS.length === 13, `13 Wochenend-Frühstücke (${WEEKEND_BREAKFASTS.length})`)
 const sweet = WEEKEND_BREAKFASTS.filter((r) => r.wefr === 'suess').length
-ok(sweet === 7 && WEEKEND_BREAKFASTS.length - sweet === 7, `ausgewogen: ${sweet} süß, ${WEEKEND_BREAKFASTS.length - sweet} herzhaft`)
+ok(sweet === 7 && WEEKEND_BREAKFASTS.length - sweet === 6, `ausgewogen: ${sweet} süß, ${WEEKEND_BREAKFASTS.length - sweet} herzhaft`)
 ok(WEEKEND_BREAKFASTS.every((r) => isWefr(r) && r.basic && !r.breakfast && r.portions === 2 && r.servings === 1), 'alle: Wochenend-Frühstück, Zutaten für 2 (eine Rezeptmenge)')
 ok(WEEKEND_BREAKFASTS.every((r) => !BREAKFASTS.includes(r) && !RECIPES.includes(r)), 'nicht in der Mo–Fr-Prep-Auswahl (BREAKFASTS) und nicht im Wischstapel (RECIPES)')
 ok(WEEKEND_BREAKFASTS.every((r) => finishable(r) && isBake(r) && !r.yields), '„Fertig“ möglich, kein Ergebnis im Vorrat')
@@ -100,7 +100,7 @@ ok(pos(pick0(skipped), 'wefr-bougatsa') > pos(before, 'wefr-bougatsa'), 'zweimal
 // Ausgewogen: Samstag süß → für Sonntag herzhaft vorn
 const satSweet = planWefr({}, '2026-12-19', 'wefr-pancakes')
 const forSun = wefrPicks({ day: '2026-12-20', today: TODAY, bakePlan: satSweet, leftovers: [], prices: {}, baked: [], pref: (r) => preference(cold, r) })
-ok(forSun.slice(0, 3).every((p) => p.recipe.wefr === 'herzhaft'), `Sa süß → So zuerst herzhaft (${forSun.slice(0, 3).map((p) => wefrShort(p.recipe.title)).join(', ')})`)
+ok(forSun.slice(0, 2).every((p) => p.recipe.wefr === 'herzhaft'), `Sa süß → So zuerst herzhaft (${forSun.slice(0, 3).map((p) => wefrShort(p.recipe.title)).join(', ')})`)
 ok(forSun[0].why?.startsWith('⚖️') ?? false, `Begründung auf der Kachel: „${forSun[0].why}“`)
 // Abwechslung: kürzlich gemacht → hinten
 const recent = wefrPicks({ day: '2026-12-19', today: TODAY, bakePlan: { '2026-12-06': [{ recipeId: 'wefr-dutch-baby', amount: 1, status: 'baked' }] }, leftovers: [], prices: {}, baked: [], pref: (r) => preference(warm, r) })

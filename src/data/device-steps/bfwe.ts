@@ -96,21 +96,6 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Hash Browns mit Bacon und Spiegeleiern anrichten, mit geschnittenem Schnittlauch bestreuen und Tomatenketchup dazu reichen.' },
   ],
 
-  'wefr-cong-you-bing': [
-    { text: 'Weizenmehl mit einer halben Teelöffel Salz mischen, 100 ml kochendes und 50 ml kaltes Wasser einrühren und von Hand zu einem glatten, weichen Teig kneten. Abgedeckt 30 Minuten ruhen lassen.' },
-    { text: 'Frühlingszwiebeln in feine Ringe schneiden. 2 EL Sonnenblumenöl mit 1 EL Mehl und dem Fünf-Gewürze-Pulver zu einer Paste verrühren.' },
-    { text: 'Den Teig in 4 Stücke teilen. Jedes dünn ausrollen, mit Paste bestreichen und mit Frühlingszwiebeln bestreuen. Wie eine Zigarre aufrollen, zur Schnecke drehen und wieder zu einem Fladen von etwa 18 cm ausrollen.' },
-    {
-      text: 'Restliches Öl in einer Pfanne erhitzen und die Fladen bei mittlerer Hitze je Seite 3 Minuten goldbraun braten.',
-      settings: [bora('5', { minutes: 3, note: 'je Seite' })],
-    },
-    {
-      text: 'Die Eier verquirlen. Nach dem Wenden jeden Fladen kurz anheben, ein Viertel der Eier darunter gießen, den Fladen daraufdrücken und eine Minute stocken lassen.',
-      settings: [bora('5', { minutes: 1 })],
-    },
-    { text: 'Sojasauce, Chinkiang-Essig und Chiliöl zu einem Dip verrühren. Die Fladen in Stücke schneiden und warm mit dem Dip servieren.' },
-  ],
-
   // ───────────── Süß ─────────────
   'wefr-pancakes': [
     { text: 'Weizenmehl, Zucker, Backpulver, Backnatron und Salz in einer Schüssel mischen.' },
