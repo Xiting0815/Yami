@@ -1,7 +1,7 @@
 # Rezept-Import per „Teilen“ – Design
 
 ## Ziel und Warum
-Rezepte aus Instagram, TikTok, YouTube und Chrome-Webseiten mit „Teilen → Gusto“ übernehmen, ohne abzutippen. Das Rezept steht mal im Text unter dem Video, mal nur gesprochen. Dauer ist egal (Nutzer). Alles lokal: KI läuft auf dem HP im Heimnetz (Ollama, Gemma 4, http://192.168.0.48:11434), der immer läuft.
+Rezepte aus Instagram, TikTok, YouTube und Chrome-Webseiten mit „Teilen → Gusto“ übernehmen, ohne abzutippen. Das Rezept steht mal im Text unter dem Video, mal nur gesprochen. Dauer ist egal (Nutzer). Alles lokal: KI (Ollama, gemma4:26b) läuft auf dem Mac im Heimnetz (http://192.168.0.48:11434), der Abhol-Dienst mit Whisper als Docker-Container auf dem HP (Linux). Beide laufen immer.
 
 ## Nicht-Ziele / Anti-Ziele
 - Keine native Android-App, keine Cloud-KI, kein API-Schlüssel nötig.
@@ -9,7 +9,7 @@ Rezepte aus Instagram, TikTok, YouTube und Chrome-Webseiten mit „Teilen → Gu
 - Keine Kalorien/Nährwerte anzeigen. Kein Login bei Instagram/TikTok.
 
 ## Ansätze
-1. **Gewählt: Abhol-Dienst auf dem HP + Home Assistant als Vermittler.** Dienst (Docker) holt Link-Inhalt (schema.org/Recipe, yt-dlp-Text, sonst Ton → Whisper), Ollama macht daraus ein Rezept. Gusto erreicht den Dienst über die vorhandene HA-WebSocket-Verbindung (Gusto läuft auf HTTPS im Internet und darf das Heimnetz nicht direkt ansprechen). Funktioniert auch unterwegs.
+1. **Gewählt: Abhol-Dienst auf dem HP (Docker) + KI auf dem Mac + Home Assistant als Vermittler.** Dienst (Docker) holt Link-Inhalt (schema.org/Recipe, yt-dlp-Text, sonst Ton → Whisper), Ollama macht daraus ein Rezept. Gusto erreicht den Dienst über die vorhandene HA-WebSocket-Verbindung (Gusto läuft auf HTTPS im Internet und darf das Heimnetz nicht direkt ansprechen). Funktioniert auch unterwegs.
 2. Cloud-KI (Claude-Schlüssel) direkt aus Gusto: verworfen, Nutzer will die lokale KI; Video-Ton ginge so nicht.
 3. Nur Text einfügen ohne Dienst: verworfen, gesprochene Rezepte und Webseiten wären nicht abgedeckt.
 
@@ -28,7 +28,7 @@ Rezepte aus Instagram, TikTok, YouTube und Chrome-Webseiten mit „Teilen → Gu
 Ein importiertes und gespeichertes Rezept ist ein starkes Vorliebe-Signal (Küche, Hauptzutat, Zeit, Art) in `src/learning.ts`, stärker als ein Wisch nach rechts. Importierte Rezepte kommen wie eigene Rezepte in Wisch-Stapel/Wochenvorschlag. Abgebrochene Importe zählen nicht.
 
 ## Rahmen
-- Dienst: Python, FastAPI, Docker Compose, Port 8765, Umgebungsvariablen OLLAMA_URL, OLLAMA_MODEL (Standard: erstes gemma-Modell aus /api/tags), WHISPER_MODEL (small). Kein Zugriff von außen nötig, nur aus dem Heimnetz (HA). Einfacher Schlüssel im Header (vom Nutzer gesetzt, in HA-secrets), damit nicht jedes Gerät im Netz Jobs starten kann.
+- Dienst: Python, FastAPI, Docker Compose, Port 8765, Umgebungsvariablen OLLAMA_URL, OLLAMA_MODEL (Standard gemma4:26b, Ersatz qwen3:8b), WHISPER_MODEL (small). Kein Zugriff von außen nötig, nur aus dem Heimnetz (HA). Einfacher Schlüssel im Header (vom Nutzer gesetzt, in HA-secrets), damit nicht jedes Gerät im Netz Jobs starten kann.
 - HA: `rest_command` (YAML, Zeitlimit großzügig) + zwei Skripte mit Antwort. Token bleibt lokal wie bisher.
 - Fehler sprechend auf Deutsch: Dienst nicht erreichbar / kein Rezept gefunden / Video privat.
 - Texte mit unslop prüfen.
