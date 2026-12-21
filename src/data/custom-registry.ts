@@ -7,9 +7,13 @@ import { CONVERT, PRODUCTS } from './products'
 export const CAT_DEFAULTS: Record<ShopCat, { kcal: number; protein: number; fiber: number; price: number; shelf: number; fatShare: number }> = {
   gemuese: { kcal: 40, protein: 1.5, fiber: 2.5, price: 1.49, shelf: 7, fatShare: 0.1 },
   konserven: { kcal: 200, protein: 8, fiber: 4, price: 1.49, shelf: 365, fatShare: 0.25 },
+  saucen: { kcal: 150, protein: 3, fiber: 1, price: 1.99, shelf: 365, fatShare: 0.3 },
   backwaren: { kcal: 250, protein: 8, fiber: 4, price: 1.99, shelf: 5, fatShare: 0.15 },
+  nudeln: { kcal: 350, protein: 11, fiber: 3, price: 1.29, shelf: 365, fatShare: 0.1 },
+  gewuerze: { kcal: 300, protein: 8, fiber: 10, price: 1.49, shelf: 365, fatShare: 0.2 },
   molkerei: { kcal: 150, protein: 8, fiber: 0, price: 1.49, shelf: 14, fatShare: 0.6 },
   fleisch: { kcal: 180, protein: 20, fiber: 0, price: 3.49, shelf: 4, fatShare: 0.7 },
+  fisch: { kcal: 120, protein: 19, fiber: 0, price: 4.49, shelf: 2, fatShare: 0.5 },
   tk: { kcal: 80, protein: 4, fiber: 2.5, price: 1.99, shelf: 365, fatShare: 0.15 },
   vorrat: { kcal: 300, protein: 5, fiber: 2, price: 1.49, shelf: 365, fatShare: 0.3 },
 }
@@ -49,6 +53,8 @@ export function registerCustomIngredients(list: CustomIngredient[]): void {
     const carbKcal = Math.max(0, c.kcal - c.protein * 4 - fatKcal)
     NUTRI[c.name] = [c.kcal, c.protein, Math.round((fatKcal / 9) * 10) / 10, Math.round((carbKcal / 4) * 10) / 10, d.fiber]
     GRAMS[c.name] = c.gramsPerPiece ? { Stk: c.gramsPerPiece } : {}
+    // eigene Zutat unter „Vorrat prüfen“ = Grundzutat ohne Packung (siehe isStaple in src/staples.ts); alle anderen Abschnitte
+    // bekommen ein Produkt – auch „Saucen“ oder „Gewürze“: eigene Zutaten dort werden wie normale Zutaten mit Menge geführt
     if (c.cat !== 'vorrat') {
       const pack = c.unit === 'g' ? (c.cat === 'fleisch' ? 400 : 250) : c.unit === 'ml' ? 500 : 1
       PRODUCTS[c.name] = { pack, unit: c.unit, price: d.price, shelf: d.shelf }

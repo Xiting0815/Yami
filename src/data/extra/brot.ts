@@ -378,8 +378,9 @@ export const brot: ExtraGroup = {
       ]),
   ],
   catalog: {
-    vorrat: ['Roggenmehl', 'Dinkelmehl', 'Dinkelvollkornmehl', 'Hartweizengrieß', 'Backnatron', 'Weizenvollkornmehl'],
     konserven: ['Sonnenblumenkerne'],
+    nudeln: ['Roggenmehl', 'Dinkelmehl', 'Dinkelvollkornmehl', 'Hartweizengrieß', 'Weizenvollkornmehl'],
+    gewuerze: ['Backnatron'],
   },
   products: {
     Roggenmehl: prod(1000, 'g', 1.19, 365, 180, 'Pck'),

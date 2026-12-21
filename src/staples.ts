@@ -1,5 +1,5 @@
 /**
- * Grundzutaten (Kategorie "vorrat"): Mengen-Grundzutaten und Gewürze.
+ * Grundzutaten: Mengen-Grundzutaten und Gewürze (unabhängig vom Einkaufs-Abschnitt, siehe SPICES/QTY_STAPLES in catalog.ts).
  *
  * – Mengen-Grundzutaten (Öl, Brühe, Mehl, Zucker, Saucen …) liegen wie jede Zutat mit Menge im Vorrat und werden beim
  *   Kochen abgezogen. Brühe gibt es als Pulver, Würfel oder flüssig – alles in ml fertiger Brühe.
@@ -8,19 +8,26 @@
  * Rein rechnerische Hilfen (ohne Zugriff auf die App): Merken der zuletzt gekauften Brühen-Form, Verbrauch aus den
  * gekochten Gerichten lernen und abschätzen, wann etwas leer ist.
  */
-import { BROTH_FORMS, CATALOG, SHOP_ALIAS, SPICES } from './data/catalog'
+import { BROTH_FORMS, CATALOG, QTY_STAPLES, SHOP_ALIAS, SPICES } from './data/catalog'
+import { shopSection } from './shopSection'
 import { PRODUCTS } from './data/products'
-import type { WeekPlan } from './types'
+import type { ShopSection, WeekPlan } from './types'
 
 export type SpiceStatus = 'da' | 'alle'
 
 /** nur der Name zählt – dieselbe Zusammenfassung wie `canonical` in kitchen.ts (ohne Zyklus) */
 const canon = (n: string) => SHOP_ALIAS[n] ?? n
 
+/**
+ * Grundzutat (Mengen-Grundzutat oder Gewürz)? Entscheidet NICHT der Einkaufs-Abschnitt allein: feste Mengen SPICES und
+ * QTY_STAPLES (catalog.ts) – Sojasauce bleibt Grundzutat, auch wenn sie unter „Saucen & International“ steht. Was (noch) unter
+ * 'vorrat' steht (Zusatzdateien, eigene Zutaten), zählt weiter als Grundzutat. Nur Zutaten aus dem Katalog.
+ */
+export const isStaple = (name: string) => !!CATALOG[name] && (SPICES.has(name) || QTY_STAPLES.has(name) || CATALOG[name] === 'vorrat')
+/** Gewürz: im Vorrat nur „da“/„alle“ */
 export const isSpice = (name: string) => SPICES.has(name)
-/** Mengen-Grundzutat: Kategorie "vorrat", aber kein Gewürz */
-export const isQtyStaple = (name: string) => CATALOG[name] === 'vorrat' && !SPICES.has(name)
-export const isStaple = (name: string) => CATALOG[name] === 'vorrat'
+/** Mengen-Grundzutat: Grundzutat, aber kein Gewürz (Menge im Vorrat, Verbrauch wird gelernt) */
+export const isQtyStaple = (name: string) => isStaple(name) && !SPICES.has(name)
 
 const BASE_OF = new Map<string, string>()
 for (const [base, forms] of Object.entries(BROTH_FORMS)) for (const f of forms) BASE_OF.set(f, base)
@@ -33,8 +40,17 @@ export const brothForms = (base: string) => BROTH_FORMS[base] ?? []
 /** alle Gewürze mit eigener Packung (Varianten wie „Pfeffer schwarz grob“ stehen unter „Pfeffer“) */
 export const SPICE_NAMES: string[] = [...SPICES].filter((n) => canon(n) === n && PRODUCTS[n]).sort((a, b) => a.localeCompare(b, 'de'))
 
-/** Einkaufslisten-Abschnitt für gekaufte Grundzutaten */
+/** Einkaufslisten-Abschnitt für gekaufte Grundzutaten, die noch unter „Vorrat prüfen“ einsortiert sind */
 export const STAPLE_SHOP_CAT = 'konserven' as const
+
+/**
+ * Abschnitt einer gekauften Grundzutat bzw. eines Gewürzes: ihr Katalog-Abschnitt (z. B. Sojasauce → „Saucen & International“,
+ * Pfeffer → „Gewürze & Backzutaten“); steht sie noch unter 'vorrat', bei den Konserven (Mehl, Zucker … → „Nudeln, Reis & Mehl“).
+ */
+export function stapleShopSection(name: string): ShopSection {
+  const cat = CATALOG[name]
+  return shopSection(name, !cat || cat === 'vorrat' ? STAPLE_SHOP_CAT : cat)
+}
 
 // ───────────── Standardmengen ─────────────
 

@@ -179,9 +179,9 @@ export const dutchOven: ExtraGroup = {
       ]),
   ],
   catalog: {
-    fleisch: ['Rinderschulter'],
-    vorrat: ['Ancho-Chili getrocknet', 'Guajillo-Chili getrocknet'],
     konserven: ['Pfirsichhälften'],
+    gewuerze: ['Ancho-Chili getrocknet', 'Guajillo-Chili getrocknet'],
+    fleisch: ['Rinderschulter'],
   },
   products: {
     // Metzger: dicke Schulter / Schaufelstück (amerikanisch „Chuck“)

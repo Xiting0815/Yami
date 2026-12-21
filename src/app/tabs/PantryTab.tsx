@@ -20,6 +20,7 @@ export function PantryTab({ m }: { m: AppModel }) {
       onStore={act.setLotStore}
       onThaw={act.thawLot}
       storePrefs={state.storePrefs}
+      learnedCats={state.customIngredients}
     />
   )
 }

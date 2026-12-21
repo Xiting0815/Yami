@@ -2,7 +2,7 @@
 import { RAW_BASICS, RAW_BREAKFASTS, RAW_RECIPES, BREAKFASTS, RECIPES } from '../src/data/recipes'
 import { GRAMS, NUTRI } from '../src/data/nutrition'
 import { gramsOf } from '../src/data/nutrition-calc'
-import { BROTH_FORMS, CATALOG, EXTRA_DUPLICATES, SPICES } from '../src/data/catalog'
+import { BROTH_FORMS, CATALOG, EXTRA_DUPLICATES, QTY_STAPLES, SPICES } from '../src/data/catalog'
 import { EXTRA_PRODUCT_DUPLICATES, PRODUCTS } from '../src/data/products'
 import { EXTRA_NUTRI_DUPLICATES } from '../src/data/nutrition'
 import { BASICS } from '../src/data/recipes'
@@ -10,7 +10,7 @@ import { yieldStock } from '../src/data/define'
 import { EXTRA_GROUPS, EXTRA_INGREDIENT_GROUPS, EXTRA_SUBSTITUTE_GROUPS, EXTRA_PREFERRED } from '../src/data/extra'
 import { STAND_INS, SUBSTITUTE_GROUPS } from '../src/data/substitutes'
 import { canonical, convertAmount, toBase } from '../src/kitchen'
-import { isSpice } from '../src/staples'
+import { isQtyStaple, isSpice, isStaple } from '../src/staples'
 import { DEVICE_STEPS } from '../src/data/device-steps'
 import { validateSetting } from '../src/deviceText'
 import { deviceTextFindings } from './device-text-rules'
@@ -48,19 +48,24 @@ for (const r of [...RAW_RECIPES, ...RAW_BREAKFASTS, ...RAW_BASICS]) {
 }
 // Grundzutaten: Gewürze und Brühen-Formen vollständig
 for (const n of SPICES) {
-  if (CATALOG[n] !== 'vorrat') { console.error(`Gewürz "${n}" fehlt im Katalog (vorrat)`); errors++ }
+  if (!CATALOG[n]) { console.error(`Gewürz "${n}" fehlt im Katalog`); errors++ }
   if (!PRODUCTS[canonical(n)]) { console.error(`Gewürz "${n}": kein Produkt für "${canonical(n)}"`); errors++ }
   if (!NUTRI[n]) { console.error(`Gewürz "${n}": keine Nährwerte`); errors++ }
 }
 for (const [base, forms] of Object.entries(BROTH_FORMS)) {
   if (!PRODUCTS[base] || PRODUCTS[base].unit !== 'ml') { console.error(`Brühe "${base}": Produkt in ml fehlt`); errors++ }
   for (const f of forms) {
-    if (CATALOG[f] !== 'vorrat') { console.error(`Brühen-Form "${f}" fehlt im Katalog`); errors++ }
+    if (!CATALOG[f] || !isQtyStaple(f)) { console.error(`Brühen-Form "${f}" fehlt im Katalog oder ist keine Grundzutat`); errors++ }
     if (!PRODUCTS[f] || PRODUCTS[f].unit !== 'ml') { console.error(`Brühen-Form "${f}": Produkt in ml fehlt`); errors++ }
     if (!NUTRI[f]) { console.error(`Brühen-Form "${f}": keine Nährwerte`); errors++ }
   }
 }
-for (const n of Object.keys(CATALOG)) if (CATALOG[n] === 'vorrat' && !PRODUCTS[canonical(n)]) { console.error(`Grundzutat "${n}": kein Produkt`); errors++ }
+for (const n of Object.keys(CATALOG)) if (isStaple(n) && !PRODUCTS[canonical(n)]) { console.error(`Grundzutat "${n}": kein Produkt`); errors++ }
+// Grundzutaten sind vom Abschnitt entkoppelt (QTY_STAPLES/SPICES): jeder Name muss im Katalog stehen, keiner in beiden Mengen
+for (const n of QTY_STAPLES) {
+  if (!CATALOG[n]) { console.error(`Grundzutat "${n}" (QTY_STAPLES) fehlt im Katalog`); errors++ }
+  if (SPICES.has(n)) { console.error(`"${n}" ist zugleich Gewürz und Mengen-Grundzutat`); errors++ }
+}
 // Tiefkühlware (lose gefroren): der Rest einer angebrochenen Packung kommt zurück ins Gefrierfach – „angebrochen 1 Tag“ wäre ein
 // falscher Verderb-Alarm. Ausnahme: eingefrorene Portionen (selbstgemachter Fond), die als Ganzes auftauen
 for (const n of Object.keys(CATALOG)) {
@@ -190,9 +195,9 @@ for (const [file, g] of Object.entries(EXTRA_INGREDIENT_GROUPS))
     if (!g.products[n] && !PRODUCTS[n]) { console.error(`${file}: "${n}" ohne Produkt`); errors++ }
     if (!g.nutrition[n]) { console.error(`${file}: "${n}" ohne Nährwerte`); errors++ }
   }
-// neue Gewürze: im Katalog unter Vorrat
+// neue Gewürze: in derselben Datei im Katalog (unter Vorrat oder „Gewürze & Backzutaten“)
 for (const g of [...Object.values(EXTRA_GROUPS), ...Object.values(EXTRA_INGREDIENT_GROUPS)])
-  for (const n of g.spices ?? []) if (CATALOG[n] !== 'vorrat' || !(g.catalog.vorrat ?? []).includes(n)) { console.error(`extra: Gewürz "${n}" muss in catalog.vorrat derselben Datei stehen`); errors++ }
+  for (const n of g.spices ?? []) if (![...(g.catalog.vorrat ?? []), ...(g.catalog.gewuerze ?? [])].includes(n)) { console.error(`extra: Gewürz "${n}" muss in catalog.vorrat oder catalog.gewuerze derselben Datei stehen`); errors++ }
 // Austausch-Gruppen: alle Mitglieder mit Katalog + Produkt und derselben Vorratseinheit
 for (const [g, names] of Object.entries(SUBSTITUTE_GROUPS)) {
   const units = new Set(names.map((n) => PRODUCTS[n]?.unit))

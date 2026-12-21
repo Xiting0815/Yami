@@ -17,7 +17,7 @@
  * LERNEN   Was ihr beim Einräumen wählt, merkt sich Gusto je Produkt und je Gruppe (neuere Wahl zählt mehr) →
  *          künftiger Standard, solange er den nächsten Kochtag erreicht (sonst ❄️). Geteilt im Haushalt (`stor:`).
  */
-import { CATALOG } from '../data/catalog'
+import { CATALOG, isMeatOrFishCat } from '../data/catalog'
 import { PRODUCTS } from '../data/products'
 import { RECIPE_BY_ID } from '../data/recipes'
 import type { BakePlan, WeekPlan } from '../types'
@@ -59,7 +59,7 @@ export function groupOf(name: string): Group {
 
 /** Lagerung wählbar (Fleisch, Fisch, Wurst) – sonst immer Kühlschrank/Schrank */
 export function canStore(name: string): boolean {
-  return CATALOG[name] === 'fleisch' && !NOT_FREEZABLE.has(name) && !!PRODUCTS[name]
+  return isMeatOrFishCat(CATALOG[name]) && !NOT_FREEZABLE.has(name) && !!PRODUCTS[name]
 }
 
 const FREEZER: Record<Group, number> = { hack: 90, fisch: 90, gefluegel: 180, innereien: 90, wurst: 60, fleisch: 180 }

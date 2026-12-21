@@ -1,6 +1,7 @@
 // Tests: BBQ-Sparte und Küche „Amerikanisch“ – nicht im Wischstapel, Einplanen → Einkauf/Kalender, vakuumierte Reste
 // im Vorrat, Resteessen bevorzugt, Rubs/Saucen als Grundrezept bevorzugt, Saison-Karte nur März–September, Lernen, Geräte.
 //   npx vite-node scripts/test-bbq.ts
+import { isStaple } from '../src/staples'
 import { BASICS, RECIPE_BY_ID, RECIPES } from '../src/data/recipes'
 import { CATALOG, NON_VEG, SPICES } from '../src/data/catalog'
 import { PRODUCTS } from '../src/data/products'
@@ -38,7 +39,7 @@ ok(bbqSection('rub').length >= 2 && bbqSection('rub').every((r) => r.kind === 'g
 ok(CUISINE_LABEL.us === 'Amerikanisch' && !!jamb && jamb.cuisine === 'us' && RECIPES.includes(jamb), 'Jambalaya: Küche Amerikanisch, im Wischstapel')
 ok(matches(jamb, { ...EMPTY_FILTERS, cuisines: ['us'] }) && !matches(jamb, { ...EMPTY_FILTERS, cuisines: ['de'] }), 'Filter: Amerikanisch')
 ok(features(jamb).includes('cuisine:us') && featureLabel('cuisine:us') === 'Amerikanische Küche', 'Lernen: Muster „Amerikanische Küche“')
-ok(SPICES.has('Cajun-Gewürz') && SPICES.has('Paprikapulver geräuchert') && CATALOG['Cajun-Gewürz'] === 'vorrat', 'neue Gewürze aus den Gruppen-Dateien sind Gewürze im Vorrat')
+ok(SPICES.has('Cajun-Gewürz') && SPICES.has('Paprikapulver geräuchert') && isStaple('Cajun-Gewürz'), 'neue Gewürze aus den Gruppen-Dateien sind Gewürze im Vorrat')
 
 // ───── 2) Einplanen → Einkaufsliste (wie Backplan) ─────
 const TODAY = '2026-06-10' // Mittwoch, BBQ-Saison

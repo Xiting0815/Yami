@@ -180,7 +180,11 @@ export const recipesUs = [
 
 /** Neue Zutaten der Küche „Amerikanisch“ (Form wie die Extra-Gruppen, ohne Rezepte) */
 export const usZutaten: ExtraIngredients = {
-  catalog: { vorrat: ['Cajun-Gewürz', 'Chilipulver', 'Hot Sauce'], molkerei: ['Cheddar gerieben', 'Blätterteig'] },
+  catalog: {
+    saucen: ['Hot Sauce'],
+    gewuerze: ['Cajun-Gewürz', 'Chilipulver'],
+    molkerei: ['Cheddar gerieben', 'Blätterteig'],
+  },
   spices: ['Cajun-Gewürz', 'Chilipulver'],
   products: {
     'Cajun-Gewürz': prod(50, 'g', 1.99, 730, 730, 'Dose'),

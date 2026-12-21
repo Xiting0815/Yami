@@ -3,12 +3,13 @@ import { CATALOG } from '../data/catalog'
 import { CAT_DEFAULTS, baseUnitOf } from '../data/custom-registry'
 import { UNITS } from '../data/define'
 import { ingredientText, parseIngredientText, searchIngredients, titleCase, unitWorks, workingUnits, CONFIDENT } from '../customIngredients'
+import { guessCategory, guessHint, type Learned } from '../categoryGuess'
 import { shrinkDataUrl, shrinkImage } from '../imageResize'
 import type { ImportPrefill } from '../recipeImport'
 import { uid } from '../kitchen'
 import { Sheet } from './Sheet'
 import {
-  BREAKFAST_LABEL, CUISINE_ICON, CUISINE_LABEL, INGREDIENT_CATS, SHOP_LABEL, SOURCE_LABEL, TYPE_LABEL,
+  BREAKFAST_LABEL, CUISINE_ICON, CUISINE_LABEL, INGREDIENT_CATS, SHOP_ICON, SHOP_LABEL, SOURCE_LABEL, TYPE_LABEL,
   type BreakfastType, type Cuisine, type CustomIngredient, type CustomRecipe, type DishType, type ShopCat,
 } from '../types'
 
@@ -27,7 +28,17 @@ interface Row {
   picking: boolean
   q: string
   /** Formular „Als neue Zutat anlegen“ */
-  create: null | { name: string; cat: ShopCat; kcal: string; protein: string; grams: string }
+  create: null | {
+    name: string
+    cat: ShopCat
+    kcal: string
+    protein: string
+    grams: string
+    /** Abschnitt von Hand gewählt – dann nicht mehr nach dem Namen umstellen */
+    catChosen?: boolean
+    /** Hinweis, woher der Vorschlag kommt */
+    hint?: string
+  }
 }
 
 const num = (s: string): number | null => {
@@ -72,10 +83,12 @@ interface Props {
   defaultMeal: 'dinner' | 'breakfast'
   onSave: (r: Omit<CustomRecipe, 'id' | 'created'> & { id?: string }) => void
   onCreateIngredient: (c: CustomIngredient) => void
+  /** eigene Zutaten mit ihrem Abschnitt – daraus lernt der Vorschlag für neue Zutaten (src/categoryGuess.ts) */
+  learnedCats?: readonly Learned[]
   onClose: () => void
 }
 
-export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIngredient, onClose }: Props) {
+export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIngredient, learnedCats = [], onClose }: Props) {
   const [title, setTitle] = useState(initial?.title ?? prefill?.title ?? '')
   const [meal, setMeal] = useState<'dinner' | 'breakfast'>(initial?.meal ?? prefill?.meal ?? defaultMeal)
   const [cuisine, setCuisine] = useState<Cuisine>(initial?.cuisine ?? prefill?.cuisine ?? 'de')
@@ -114,6 +127,17 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
 
 
   const patch = (id: string, p: Partial<Row>) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...p } : r)))
+  // in dieser Sitzung neu angelegte Zutaten zählen sofort mit (zwei Garnelen-Zeilen im selben Rezept)
+  const [createdHere, setCreatedHere] = useState<Learned[]>([])
+
+  /** Formular „neue Zutat“: Abschnitt nach dem Namen vorschlagen (gelernt → Stichwort → ähnlich), sonst Obst & Gemüse */
+  function createFor(name: string, prev?: Row['create']): NonNullable<Row['create']> {
+    if (prev?.catChosen) return { ...prev, name }
+    const g = guessCategory(name, [...learnedCats, ...createdHere])
+    const cat = g?.cat ?? prev?.cat ?? 'gemuese'
+    const d = CAT_DEFAULTS[cat]
+    return { grams: '100', ...prev, name, cat, kcal: String(d.kcal), protein: String(d.protein), hint: guessHint(g) }
+  }
 
   function addPasted() {
     const parsed = parseIngredientText(paste)
@@ -142,6 +166,7 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
         gramsPerPiece: unit === 'Stk' ? Math.max(1, num(c.grams) || 100) : undefined,
       }
       onCreateIngredient(ci)
+      setCreatedHere((xs) => [...xs, { name, cat: c.cat }])
     }
     patch(row.id, { match: name, guess: false, picking: false, create: null })
   }
@@ -424,12 +449,7 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
                           {!r.create && (
                             <button
                               className="btn ghost wide"
-                              onClick={() => {
-                                const d = CAT_DEFAULTS.gemuese
-                                patch(r.id, {
-                                  create: { name: titleCase(r.q.trim() || r.raw.replace(/^[\d.,/½¼¾\s]+\S*\s/, '')), cat: 'gemuese', kcal: String(d.kcal), protein: String(d.protein), grams: '100' },
-                                })
-                              }}
+                              onClick={() => patch(r.id, { create: createFor(titleCase(r.q.trim() || r.raw.replace(/^[\d.,/½¼¾\s]+\S*\s/, ''))) })}
                             >
                               ➕ Als neue Zutat anlegen
                             </button>
@@ -438,7 +458,7 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
                             <div className="ed-create">
                               <label>
                                 Name
-                                <input className="ed-input" value={r.create.name} onChange={(e) => patch(r.id, { create: { ...r.create!, name: e.target.value } })} />
+                                <input className="ed-input" value={r.create.name} onChange={(e) => patch(r.id, { create: createFor(e.target.value, r.create) })} />
                               </label>
                               <label>
                                 Einkaufsliste – Abschnitt
@@ -448,16 +468,17 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
                                   onChange={(e) => {
                                     const cat = e.target.value as ShopCat
                                     const d = CAT_DEFAULTS[cat]
-                                    patch(r.id, { create: { ...r.create!, cat, kcal: String(d.kcal), protein: String(d.protein) } })
+                                    patch(r.id, { create: { ...r.create!, cat, kcal: String(d.kcal), protein: String(d.protein), catChosen: true, hint: undefined } })
                                   }}
                                 >
                                   {INGREDIENT_CATS.map((c) => (
                                     <option key={c} value={c}>
-                                      {SHOP_LABEL[c]}
+                                      {SHOP_ICON[c]} {SHOP_LABEL[c]}
                                     </option>
                                   ))}
                                 </select>
                               </label>
+                              {r.create.hint && <p className="muted small">{r.create.hint}</p>}
                               {baseUnitOf(r.unit) === 'Stk' && (
                                 <>
                                   <label>

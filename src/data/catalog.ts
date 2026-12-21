@@ -20,48 +20,64 @@ const groups: Record<ShopCat, string[]> = {
     'Zwiebel rot', 'Maronen vorgegart',
   ],
   konserven: [
-    'Chiasamen', 'Leinsamen geschrotet', 'Backkakao', 'Erdnussmus', 'Kokosraspeln', 'Haselnusskerne', 'Kidneybohnen',
-    'Apfelmus', 'Austernsauce', 'Bambussprossen', 'Bier hell', 'Borlotti-Bohnen', 'Cannellini-Bohnen',
-    'Corned Beef', 'Currypaste grün', 'Currypaste Massaman',
-    'Currypaste rot', 'Dunkelbier', 'Erdnüsse geröstet', 'Fischfond',
-    'Fischsauce', 'Garnelenpaste', 'Gehackte Tomaten', 'Geschälte Tomaten', 'Getrocknete Tomaten in Öl',
-    'Gewürzgurke', 'Gochujang', 'Haferflocken', 'Jasminreis', 'Kalbsfond',
-    'Kapern', 'Kartoffelknödel halb und halb', 'Kecap Manis', 'Kichererbsen', 'Kokosmilch',
-    'Kürbiskerne', 'Langkornreis', 'Mais', 'Mandeln', 'Mayonnaise', 'Meerrettich gerieben', 'Mirin',
-    'Oliven schwarz', 'Palmzucker', 'Paniermehl', 'Panko', 'Passierte Tomaten',
-    'Perlgraupen', 'Pesto Genovese', 'Pfeffer grün eingelegt', 'Pinienkerne', 'Pistazien', 'Polenta', 'Rahmmais', 'Reisessig',
-    'Rinderfond', 'Risottoreis', 'Rosinen', 'Röstzwiebeln', 'Rotwein', 'Safranfäden', 'Sake', 'Sardellenfilet',
-    'Sauerkraut', 'Schälerbsen gelb', 'Sesam',
-    'Steinpilze getrocknet', 'Sushireis', 'Tamarindenpaste', 'Tellerlinsen', 'Thunfisch in Olivenöl', 'Tomatenmark',
-    'Walnusskerne', 'Metaxa', 'Trockenhefe', 'Weinbrand', 'Lammfond', 'Weiße Bohnen', 'Weißwein', 'Weizenmehl Tipo 00', 'Wodka',
+    'Chiasamen', 'Leinsamen geschrotet', 'Erdnussmus', 'Haselnusskerne', 'Kidneybohnen',
+    'Apfelmus', 'Bambussprossen', 'Bier hell', 'Borlotti-Bohnen', 'Cannellini-Bohnen',
+    'Corned Beef', 'Dunkelbier', 'Erdnüsse geröstet', 'Gehackte Tomaten', 'Geschälte Tomaten', 'Getrocknete Tomaten in Öl',
+    'Gewürzgurke', 'Kapern', 'Kartoffelknödel halb und halb', 'Kichererbsen', 'Kürbiskerne', 'Mais', 'Mandeln', 'Oliven schwarz', 'Passierte Tomaten',
+    'Pfeffer grün eingelegt', 'Pinienkerne', 'Pistazien', 'Rahmmais', 'Röstzwiebeln', 'Rotwein', 'Sake', 'Sardellenfilet',
+    'Sauerkraut', 'Sesam',
+    'Steinpilze getrocknet', 'Thunfisch in Olivenöl', 'Tomatenmark',
+    'Walnusskerne', 'Metaxa', 'Weinbrand', 'Weiße Bohnen', 'Weißwein', 'Wodka',
     'Zuckerrübensirup',
+  ],
+  // Abschnitte seit Dez. 2026 (Saucen & International, Nudeln/Reis/Mehl, Gewürze & Backzutaten, Fisch & Meeresfrüchte).
+  // Grundzutat/Gewürz hängt nicht am Abschnitt, sondern an QTY_STAPLES/SPICES weiter unten.
+  saucen: [
+    'Austernsauce', 'Currypaste grün', 'Currypaste Massaman', 'Currypaste rot', 'Fischsauce', 'Garnelenpaste', 'Gochujang',
+    'Kecap Manis', 'Kokosmilch', 'Mayonnaise', 'Meerrettich gerieben', 'Mirin', 'Pesto Genovese', 'Reisessig', 'Tamarindenpaste',
+    'BBQ-Sauce', 'Senf grobkörnig', 'Senf mittelscharf', 'Senf süß', 'Sojasauce', 'Tomatenketchup', 'Worcestersauce',
+    'Fischfond', 'Kalbsfond', 'Rinderfond', 'Lammfond', 'Gemüsebrühe', 'Hühnerbrühe', 'Rinderbrühe', 'Gemüsebrühe Pulver',
+    'Gemüsebrühe Würfel', 'Gemüsebrühe flüssig', 'Hühnerbrühe Pulver', 'Hühnerbrühe Würfel', 'Hühnerbrühe flüssig',
+    'Rinderbrühe Pulver', 'Rinderbrühe Würfel', 'Rinderbrühe flüssig',
+  ],
+  nudeln: [
+    'Haferflocken', 'Jasminreis', 'Langkornreis', 'Perlgraupen', 'Polenta', 'Risottoreis', 'Sushireis', 'Weizenmehl Tipo 00',
+    'Tellerlinsen', 'Schälerbsen gelb', 'Paniermehl', 'Panko', 'Bandnudeln', 'Bucatini', 'Cannelloni', 'Ditalini', 'Kritharaki',
+    'Fettuccine', 'Fusilli', 'Lasagneplatten', 'Linguine', 'Mie-Nudeln', 'Nudeln', 'Orecchiette', 'Penne', 'Reisbandnudeln',
+    'Rigatoni', 'Spaghetti', 'Suppennudeln', 'Tagliatelle', 'Ziti', 'Weizenmehl',
+  ],
+  gewuerze: [
+    'Safranfäden', 'Trockenhefe', 'Backkakao', 'Palmzucker', 'Kokosraspeln', 'Rosinen', 'Zimt gemahlen', 'Backpulver',
+    'Kreuzkümmel', 'Chili getrocknet', 'Chiliflocken', 'Currypulver', 'Kümmel', 'Kümmel gemahlen', 'Lorbeerblatt', 'Majoran',
+    'Muskatnuss', 'Nelke', 'Oregano getrocknet', 'Paprikapulver edelsüß', 'Paprikapulver rosenscharf', 'Pfeffer',
+    'Pfeffer schwarz grob', 'Pfeffer weiß', 'Pfefferkörner', 'Puderzucker', 'Salz', 'Speisestärke', 'Sternanis', 'Vanillezucker',
+    'Wacholderbeere', 'Zimtstange', 'Zucker',
+  ],
+  fisch: [
+    'Doradenfilet', 'Kabeljaufilet', 'Lachsfilet', 'Matjesfilet', 'Miesmuscheln', 'Nordseekrabben', 'Zanderfilet', 'Rollmops',
+    'Scholle küchenfertig', 'Seelachsfilet', 'Venusmuscheln',
   ],
   backwaren: ['Burger-Brötchen', 'Laugenbrezel', 'Pitabrot', 'Vollkornbrot', 'Vollkorn-Knäckebrot', 'Vollkorn-Tortilla','Brötchen vom Vortag', 'Ciabatta', 'Printen', 'Toastbrot', 'Toskanisches Brot', 'Weißbrot'],
   molkerei: [
     'Cheddar', 'Skyr', 'Camembert', 'Magerquark', 'Hüttenkäse', 'Eiklar', 'Hummus',
-    'Bandnudeln', 'Bergkäse', 'Bucatini', 'Butter', 'Butterschmalz', 'Cannelloni', 'Ditalini', 'Ei', 'Kritharaki', 'Tzatziki', 'Eigelb',
-    'Ei hart gekocht', 'Emmentaler', 'Emmentaler gerieben', 'Feta', 'Fettuccine', 'Flammkuchenteig', 'Fusilli',
-    'Burrata', 'Gnocchi', 'Gorgonzola dolce', 'Gouda gerieben', 'Gruyère', 'Hefe frisch', 'Joghurt natur', 'Kartoffelsalat',
-    'Lasagneplatten', 'Linguine', 'Maultaschen', 'Mie-Nudeln', 'Milch', 'Mozzarella', 'Orecchiette',
-    'Parmigiano Reggiano', 'Pecorino Romano', 'Penne', 'Provolone', 'Ravioli Ricotta-Spinat frisch',
-    'Reisbandnudeln', 'Crème fraîche', 'Sauce Hollandaise', 'Nudeln', 'Frischkäse', 'Mascarpone', 'Ricotta', 'Ricotta salata', 'Rigatoni', 'Sahne', 'Saure Sahne', 'Schmand', 'Schmelzkäse',
-    'Schupfnudeln', 'Schweineschmalz', 'Spaghetti', 'Spätzle frisch', 'Speisequark', 'Suppennudeln', 'Tagliatelle',
-    'Tofu natur', 'Tortellini frisch', 'Ziti',
+    'Bergkäse', 'Butter', 'Butterschmalz', 'Ei', 'Tzatziki', 'Eigelb',
+    'Ei hart gekocht', 'Emmentaler', 'Emmentaler gerieben', 'Feta', 'Flammkuchenteig', 'Burrata', 'Gnocchi', 'Gorgonzola dolce', 'Gouda gerieben', 'Gruyère', 'Hefe frisch', 'Joghurt natur', 'Kartoffelsalat',
+    'Maultaschen', 'Milch', 'Mozzarella', 'Parmigiano Reggiano', 'Pecorino Romano', 'Provolone', 'Ravioli Ricotta-Spinat frisch',
+    'Crème fraîche', 'Sauce Hollandaise', 'Frischkäse', 'Mascarpone', 'Ricotta', 'Ricotta salata', 'Sahne', 'Saure Sahne', 'Schmand', 'Schmelzkäse',
+    'Schupfnudeln', 'Schweineschmalz', 'Spätzle frisch', 'Speisequark', 'Tofu natur', 'Tortellini frisch',
   ],
   fleisch: [
-    'Bacon', 'Blutwurst', 'Bockwurst', 'Bratwurst', 'Cabanossi', 'Doradenfilet', 'Fleischwurst', 'Guanciale',
+    'Bacon', 'Blutwurst', 'Bockwurst', 'Bratwurst', 'Cabanossi', 'Fleischwurst', 'Guanciale',
     'Gänsekeule', 'Entenbrust', 'Entenkeule', 'Gyros-Fleisch gewürzt', 'Kalbsbraten',
     'Hackfleisch gemischt', 'Hähnchenbrustfilet', 'Hähnchenflügel', 'Hähnchenschenkel', 'Hähnchenschenkelfilet',
-    'Kabeljaufilet', 'Kalbsbrät', 'Kalbshaxe in Scheiben', 'Kalbskotelett', 'Kalbsleber',
+    'Kalbsbrät', 'Kalbshaxe in Scheiben', 'Kalbskotelett', 'Kalbsleber',
     'Kalbsschnitzel', 'Kalbsschnitzel klein', 'Kasseler Kotelett', 'Kasseler Nacken', 'Katenschinken', 'Kochschinken',
-    'Lachsfilet', 'Lammschulter', 'Leberkäse', 'Markknochen', 'Matjesfilet', 'Mettenden', 'Mortadella', 'Miesmuscheln',
-    'Nordseekrabben', 'Nürnberger Rostbratwürstchen', 'Pancetta', 'Parmaschinken',
+    'Lammschulter', 'Leberkäse', 'Markknochen', 'Mettenden', 'Mortadella', 'Nürnberger Rostbratwürstchen', 'Pancetta', 'Parmaschinken',
     'Rinderbraten aus der Keule', 'Rindergulasch', 'Rinderhackfleisch', 'Rinderhüfte', 'Rinderleber', 'Rinderroulade',
-    'Rinderroulade dünn', 'Putenbrust', 'Zanderfilet', 'Rollmops', 'Rumpsteak', 'Salami', 'Salami piccante', 'Salsiccia', 'Scholle küchenfertig',
-    'Schweinebauch', 'Schweinebauch dünn geschnitten', 'Schweinebauch geräuchert', 'Schweinefilet',
+    'Rinderroulade dünn', 'Putenbrust', 'Rumpsteak', 'Salami', 'Salami piccante', 'Salsiccia', 'Schweinebauch', 'Schweinebauch dünn geschnitten', 'Schweinebauch geräuchert', 'Schweinefilet',
     'Schweinegulasch', 'Schweinehackfleisch', 'Schweinekotelett', 'Schweinenacken',
     'Schweineschnitzel', 'Schweineschnitzel klein', 'Schweineschulter mit Schwarte', 'Schweinshaxe hinten',
-    'Seelachsfilet', 'Speckwürfel', 'Suppenfleisch Rind', 'Tafelspitz', 'Venusmuscheln', 'Wiener Würstchen',
+    'Speckwürfel', 'Suppenfleisch Rind', 'Tafelspitz', 'Wiener Würstchen',
     // Braten & Schmorstücke (gehoben) und Knochen für Fonds
     'Rinderfilet', 'Roastbeef', 'Schäufele', 'Schweinebauch mit Schwarte',
     'Lammkeule ohne Knochen', 'Lammhaxe', 'Rinderknochen', 'Kalbsknochen', 'Lammknochen',
@@ -74,25 +90,22 @@ const groups: Record<ShopCat, string[]> = {
     'Rinderfond selbstgemacht', 'Kalbsfond selbstgemacht', 'Lammfond selbstgemacht',
   ],
   vorrat: [
-    'BBQ-Sauce', 'Zimt gemahlen', 'Backpulver', 'Kreuzkümmel',
-    'Apfelessig', 'Chili getrocknet', 'Chiliflocken', 'Currypulver', 'Frittieröl',
-    'Gemüsebrühe', 'Honig', 'Hühnerbrühe', 'Kümmel', 'Kümmel gemahlen', 'Kürbiskernöl', 'Leinöl', 'Lorbeerblatt',
-    'Majoran', 'Muskatnuss', 'Nelke', 'Olivenöl', 'Oregano getrocknet', 'Paprikapulver edelsüß',
-    'Paprikapulver rosenscharf', 'Pfeffer', 'Pfeffer schwarz grob', 'Pfeffer weiß', 'Pfefferkörner', 'Puderzucker',
-    'Rinderbrühe', 'Rotweinessig', 'Salz', 'Senf grobkörnig', 'Senf mittelscharf', 'Senf süß', 'Sesamöl',
-    'Sojasauce', 'Sonnenblumenöl', 'Speisestärke', 'Sternanis',
-    'Tomatenketchup', 'Vanillezucker', 'Wacholderbeere', 'Weißweinessig', 'Weizenmehl', 'Worcestersauce', 'Zimtstange',
-    'Zucker',
-    'Gemüsebrühe Pulver', 'Gemüsebrühe Würfel', 'Gemüsebrühe flüssig',
-    'Hühnerbrühe Pulver', 'Hühnerbrühe Würfel', 'Hühnerbrühe flüssig',
-    'Rinderbrühe Pulver', 'Rinderbrühe Würfel', 'Rinderbrühe flüssig',
+    'Apfelessig', 'Frittieröl',
+    'Honig', 'Kürbiskernöl', 'Leinöl', 'Olivenöl', 'Rotweinessig', 'Sesamöl',
+    'Sonnenblumenöl', 'Weißweinessig',
   ],
 }
 
 /**
- * Grundzutaten (Kategorie "vorrat") gibt es in zwei Arten:
- * – Mengen-Grundzutaten (Öl, Brühe, Mehl, Zucker, Saucen …): wie normale Zutaten im Vorrat mit Menge geführt
- * – Gewürze: nur Status „da“ / „alle“, ohne Mengen
+ * Grundzutaten gibt es in zwei Arten:
+ * – Mengen-Grundzutaten (Öl, Brühe, Mehl, Zucker, Saucen …): wie normale Zutaten im Vorrat mit Menge geführt (`QTY_STAPLES`)
+ * – Gewürze: nur Status „da“ / „alle“, ohne Mengen (`SPICES`)
+ *
+ * Entscheidung (Dez. 2026): Grundzutat sein ist vom Einkaufs-Abschnitt entkoppelt. Früher hieß „Kategorie 'vorrat'“ automatisch
+ * Grundzutat; seit es „Saucen & International“, „Nudeln, Reis & Mehl“ und „Gewürze & Backzutaten“ gibt, dürfen Sojasauce, Mehl oder
+ * Pfeffer dort einsortiert werden, ohne ihr Vorrats-Verhalten zu verlieren. Maßgeblich sind diese beiden Mengen plus – für
+ * Zusatzdateien und eigene Zutaten – alles, was (noch) unter 'vorrat' steht. Abfragen immer über `isStaple` / `isQtyStaple` /
+ * `isSpice` in src/staples.ts, nie über `CATALOG[n] === 'vorrat'`.
  */
 export const SPICES = new Set([
   'Salz', 'Pfeffer', 'Pfeffer schwarz grob', 'Pfeffer weiß', 'Pfefferkörner', 'Muskatnuss', 'Paprikapulver edelsüß',
@@ -102,6 +115,32 @@ export const SPICES = new Set([
   // neue Gewürze aus src/data/extra (BBQ-Rubs, Cajun …)
   ...EXTRA_SPICES,
 ])
+
+/**
+ * Mengen-Grundzutaten (Stand: alle Nicht-Gewürze, die bis Dez. 2026 unter 'vorrat' standen – auch aus src/data/extra und
+ * selbstgemachte Ergebnisse wie „BBQ-Sauce selbstgemacht“). Bleiben Grundzutat, egal in welchem Abschnitt sie stehen.
+ */
+export const QTY_STAPLES = new Set([
+  'BBQ-Sauce', 'Backpulver', 'Apfelessig', 'Frittieröl', 'Gemüsebrühe', 'Honig', 'Hühnerbrühe', 'Kürbiskernöl', 'Leinöl',
+  'Olivenöl', 'Puderzucker', 'Rinderbrühe', 'Rotweinessig', 'Senf grobkörnig', 'Senf mittelscharf', 'Senf süß', 'Sesamöl',
+  'Sojasauce', 'Sonnenblumenöl', 'Speisestärke', 'Tomatenketchup', 'Vanillezucker', 'Weißweinessig', 'Weizenmehl',
+  'Worcestersauce', 'Zucker',
+  'Gemüsebrühe Pulver', 'Gemüsebrühe Würfel', 'Gemüsebrühe flüssig', 'Hühnerbrühe Pulver', 'Hühnerbrühe Würfel',
+  'Hühnerbrühe flüssig', 'Rinderbrühe Pulver', 'Rinderbrühe Würfel', 'Rinderbrühe flüssig',
+  // aus src/data/extra
+  'Roggenmehl', 'Dinkelmehl', 'Dinkelvollkornmehl', 'Hartweizengrieß', 'Backnatron', 'Weizenvollkornmehl', 'Brauner Zucker',
+  'Bittermandelaroma', 'Ancho-Chili getrocknet', 'Guajillo-Chili getrocknet', 'BBQ-Rub', 'SPG-Rub', 'Honig-Senf-Sauce',
+  'Carolina-Vinegar-Sauce', 'Alabama White Sauce', 'Burgersauce', 'Chipotle-Mayo', 'Ranch-Dressing', 'Chili-Honig', 'Ahornsirup',
+  'Hot Sauce', 'Meersalz grob',
+  // selbstgemacht (Ergebnisse aus src/data/extra/bbq/rubs-saucen.ts)
+  'BBQ-Sauce selbstgemacht', 'BBQ-Rub selbstgemacht', 'SPG-Rub selbstgemacht', 'Magic Dust selbstgemacht',
+  'Cajun-Gewürz selbstgemacht', 'Carolina-Gold-Sauce selbstgemacht', 'Carolina-Vinegar-Sauce selbstgemacht',
+  'Alabama White Sauce selbstgemacht', 'Burgersauce selbstgemacht', 'Chipotle-Mayo selbstgemacht', 'Ranch-Dressing selbstgemacht',
+  'Chili-Honig selbstgemacht',
+])
+
+/** Fleisch oder Fisch (für Vegetarisch, Einfrieren, Eiweiß-Zutat …) – Fisch hat seit Dez. 2026 einen eigenen Abschnitt */
+export const isMeatOrFishCat = (cat: ShopCat | undefined) => cat === 'fleisch' || cat === 'fisch'
 
 /** Brühen: Rezeptname → Formen im Vorrat (Pulver, Würfel, flüssig – alles in ml fertiger Brühe) */
 export const BROTH_FORMS: Record<string, string[]> = {
@@ -167,4 +206,4 @@ export const NON_VEG = new Set([
 // falls ein Ergebnis aus einem anderen Ergebnis entsteht
 for (let pass = 0; pass < 2; pass++)
   for (const { name, recipe } of EXTRA_YIELDS)
-    if (recipe.ingredients.some((i) => CATALOG[i.name] === 'fleisch' || NON_VEG.has(i.name))) NON_VEG.add(name)
+    if (recipe.ingredients.some((i) => isMeatOrFishCat(CATALOG[i.name]) || NON_VEG.has(i.name))) NON_VEG.add(name)

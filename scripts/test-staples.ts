@@ -5,9 +5,9 @@ import { PRODUCTS } from '../src/data/products'
 import { NUTRI } from '../src/data/nutrition'
 import { substitutesFor, interchangeable } from '../src/data/substitutes'
 import { formatAmount, isBought, packText } from '../src/shopping'
-import { addDaysIso, cookDue, planWeek, stapleNeedsOf, uncook, type PantryLot, type BoughtMap } from '../src/kitchen'
+import { addDaysIso, cookDue, isTracked, planWeek, stapleNeedsOf, uncook, type PantryLot, type BoughtMap } from '../src/kitchen'
 import {
-  buyName, defaultAmount, isQtyStaple, isSpice, lastsText, rememberStaples, roughAmount, runningLow, stapleHints, stapleKey,
+  buyName, defaultAmount, isQtyStaple, isSpice, isStaple, stapleShopSection, lastsText, rememberStaples, roughAmount, runningLow, stapleHints, stapleKey,
   toggleSpiceBought, useEvents, useRate, type SpiceStatus, type StapleMemos,
 } from '../src/staples'
 import { sanitize } from '../src/store'
@@ -33,7 +33,7 @@ const rec = (ings: string[]): Recipe => ({
 })
 
 // ───── Daten ─────
-const staples = Object.keys(CATALOG).filter((x) => CATALOG[x] === 'vorrat')
+const staples = Object.keys(CATALOG).filter((x) => isStaple(x))
 ok(staples.every((x) => !!PRODUCTS[SHORT(x)] && !!NUTRI[x]), 'jede Grundzutat (Menge & Gewürz) hat Produkt und Nährwerte')
 function SHORT(x: string) { return ({ 'Pfeffer schwarz grob': 'Pfeffer', Pfefferkörner: 'Pfeffer', 'Kümmel gemahlen': 'Kümmel', Frittieröl: 'Sonnenblumenöl' } as Record<string, string>)[x] ?? x }
 ok(PRODUCTS.Olivenöl.pack === 750 && PRODUCTS.Olivenöl.unit === 'ml' && PRODUCTS.Sonnenblumenöl.pack === 1000, 'Olivenöl 750 ml, Sonnenblumenöl 1 l')
@@ -142,7 +142,7 @@ const sDa = sp({ Muskatnuss: 'da' })
 ok(!sDa.staples.some((s) => s.name === 'Muskatnuss') && !sDa.buy.some((b) => b.name === 'Muskatnuss'), 'Gewürz „da“: nirgends auf der Liste')
 const sAlle = sp({ Muskatnuss: 'alle' })
 const mus = sAlle.buy.find((b) => b.name === 'Muskatnuss')
-ok(!!mus && mus.note === 'alle' && mus.packs === 1 && near(mus.cost, 1.39) && mus.cat === 'konserven' && !sAlle.staples.some((s) => s.name === 'Muskatnuss'), 'Gewürz „alle“: echter Artikel (30 g für 1,39 €), nicht mehr bei „Vorrat prüfen“')
+ok(!!mus && mus.note === 'alle' && mus.packs === 1 && near(mus.cost, 1.39) && mus.cat === 'gewuerze' && !sAlle.staples.some((s) => s.name === 'Muskatnuss'), 'Gewürz „alle“: echter Artikel (30 g für 1,39 €) unter „Gewürze & Backzutaten“, nicht mehr bei „Vorrat prüfen“')
 ok(!!mus && mus.recipes.includes(spiceRec.title), 'nennt das Gericht, das es braucht')
 ok(near(sAlle.total - sUntracked.total, mus!.cost), 'Gewürz zählt in die Summe')
 ok(sAlle.leftovers.every((l) => l.name !== 'Muskatnuss'), 'Gewürz taucht nicht als Vorratsposten auf')
@@ -249,6 +249,36 @@ ok(lost === 0, `alle Mengenangaben bei Grundzutaten sind umrechenbar (${lost} ve
   ok(!wb.buy.some((b) => b.name.startsWith('Gemüsebrühe')) && wb.covered.some((b) => b.name === 'Gemüsebrühe'), 'Brühe aus Würfeln gedeckt, 3,1 l bleiben → nicht „bald leer“ auf der Liste')
   const low = planWeek(hist, days, [{ ...cube, amount: 450 }], {}, today, {}, formatAmount, {}, 11, { memo: rememberStaples({}, [cube]) })
   ok(low.buy.some((b) => b.name === 'Gemüsebrühe Würfel' && b.note === 'leer'), '… aber mit nur 50 ml Rest schon')
+}
+
+// ───── Grundzutat/Gewürz hängt nicht am Einkaufs-Abschnitt (Dez. 2026: Saucen, Gewürze, Nudeln) ─────
+// Olivenöl steht noch unter „Vorrat“, Muskatnuss und Weizenmehl schon in ihren neuen Abschnitten. Testweise jeweils in die
+// andere Richtung verschieben: Menge, Hinweis, Kosten und Art bleiben, nur der Abschnitt auf der Liste wechselt.
+{
+  const shortB = week([lot('Olivenöl', 40)], { plan: oilPlan }).buy.find((b) => b.name === 'Olivenöl')!
+  const noneB = week([], { plan: oilPlan })
+  const musB = sp({ Muskatnuss: 'alle' }).buy.find((b) => b.name === 'Muskatnuss')!
+  const keep = { o: CATALOG['Olivenöl'], m: CATALOG['Muskatnuss'], w: CATALOG['Weizenmehl'] }
+  ok(keep.o === 'vorrat' && keep.m === 'gewuerze' && keep.w === 'nudeln' && musB.cat === 'gewuerze' && shortB.cat === 'konserven', 'Ausgangslage: Olivenöl unter Vorrat (Konserven), Muskatnuss unter Gewürze, Weizenmehl unter Nudeln')
+  CATALOG['Olivenöl'] = 'saucen'
+  CATALOG['Muskatnuss'] = 'vorrat'
+  CATALOG['Weizenmehl'] = 'vorrat'
+  try {
+    ok(isStaple('Olivenöl') && isQtyStaple('Olivenöl') && !isSpice('Olivenöl') && !isTracked('Olivenöl'), 'Olivenöl testweise unter „Saucen“: bleibt Mengen-Grundzutat')
+    ok(isStaple('Muskatnuss') && isSpice('Muskatnuss') && !isQtyStaple('Muskatnuss') && !isTracked('Muskatnuss'), 'Muskatnuss testweise wieder unter „Vorrat“: bleibt Gewürz (da/alle)')
+    ok(isQtyStaple('Weizenmehl') && stapleShopSection('Weizenmehl') === 'nudeln', 'Weizenmehl unter „Vorrat“: Grundzutat, Abschnitt über den Namen weiter „Nudeln, Reis & Mehl“')
+    const s2 = week([lot('Olivenöl', 40)], { plan: oilPlan }).buy.find((b) => b.name === 'Olivenöl')
+    ok(!!s2 && s2.packs === shortB.packs && s2.note === shortB.note && near(s2.cost, shortB.cost) && s2.cat === 'saucen', `knappes Olivenöl: gleiche Menge/Hinweis, nur der Abschnitt wechselt (${shortB.cat} → ${s2?.cat})`)
+    const n2 = week([], { plan: oilPlan })
+    ok(n2.staples.some((x) => x.name === 'Olivenöl') && !n2.buy.some((b) => b.name === 'Olivenöl') && noneB.staples.some((x) => x.name === 'Olivenöl'), 'nie geführt: bleibt bei „Vorrat prüfen“')
+    const m2 = sp({ Muskatnuss: 'alle' }).buy.find((b) => b.name === 'Muskatnuss')
+    ok(!!m2 && m2.note === 'alle' && m2.packs === musB.packs && near(m2.cost, musB.cost) && m2.cat === 'konserven', 'Gewürz „alle“: gleicher Artikel, nur der Abschnitt (unter Vorrat: Konserven)')
+    ok(sanitize({ spices: { Muskatnuss: 'alle' } }).spices.Muskatnuss === 'alle', 'Gewürz-Status bleibt beim Laden erhalten')
+  } finally {
+    CATALOG['Olivenöl'] = keep.o
+    CATALOG['Muskatnuss'] = keep.m
+    CATALOG['Weizenmehl'] = keep.w
+  }
 }
 
 if (fails) { console.error(`${fails} Fehler`); process.exit(1) }

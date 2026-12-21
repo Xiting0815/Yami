@@ -1,8 +1,9 @@
 import { SHOP_ORDER, type ShopCat, type ShopSection } from './types'
 
 /**
- * Einkaufsabschnitt „Nudeln & Mehl“: wird erst beim Bauen der Liste aus Name und Katalog-Kategorie abgeleitet –
- * die Zutaten-Kategorien (Katalog, Lernen, Vegetarisch, check-data) bleiben unverändert.
+ * „Nudeln, Reis & Mehl“ ist eine echte Kategorie (`ShopCat 'nudeln'`). Zutaten, die noch unter Konserven, Butter & Käse oder
+ * Vorrat stehen (ältere Katalog-Einträge, Zusatzdateien, eigene Zutaten aus früheren Ständen), landen auf der Liste trotzdem dort –
+ * die Ableitung über den Namen bleibt als Rückfall:
  * – Trockenpasta und -nudeln (frische Pasta wie Gnocchi, Spätzle, Tortellini, Maultaschen liegt im Kühlregal → „Butter & Käse“)
  * – alle Mehle (…mehl, außer Paniermehl), Grieß, Polenta
  * – Reis (steht im Kaufland neben den Nudeln)
@@ -22,20 +23,35 @@ export function isNoodleOrFlour(name: string): boolean {
   return DRY_PASTA.has(name) || BAKING.has(name) || /(?<!Panier)mehl(?!\p{L})/u.test(name) || /grieß$/.test(name) || /reis$/.test(name)
 }
 
-/** Abschnitt einer Zutat auf der Einkaufsliste (Katalog-Kategorie + „Nudeln & Mehl“) */
+/** Abschnitt einer Zutat auf der Einkaufsliste (Katalog-Kategorie; Rückfall „Nudeln, Reis & Mehl“ über den Namen) */
 export function shopSection(name: string, cat: ShopCat): ShopSection {
   return FROM.has(cat) && isNoodleOrFlour(name) ? 'nudeln' : cat
 }
 
 /**
  * Reihenfolge der Abschnitte: Standard (`SHOP_ORDER`) oder die Haushalts-Einstellung `AppState.shopOrder`.
- * Unbekannte Einträge fallen weg, fehlende kommen in Standardreihenfolge hinten dran; „Vorrat prüfen“ bleibt immer zuletzt.
+ * Unbekannte Einträge fallen weg; „Vorrat prüfen“ bleibt immer zuletzt. Fehlende Abschnitte (z. B. die neuen „Saucen &
+ * International“, „Gewürze & Backzutaten“, „Fisch & Meeresfrüchte“ in einer früher gespeicherten Reihenfolge) kommen direkt hinter
+ * ihren Vorgänger aus der Standardreihenfolge – ohne Vorgänger vor den nächsten vorhandenen Nachfolger.
  */
 export function shopOrderOf(override?: readonly string[]): ShopSection[] {
+  const std = SHOP_ORDER.filter((c) => c !== 'vorrat')
   if (!override?.length) return [...SHOP_ORDER]
-  const known = new Set<string>(SHOP_ORDER)
-  const chosen = [...new Set(override)].filter((c): c is ShopSection => known.has(c) && c !== 'vorrat')
-  return [...chosen, ...SHOP_ORDER.filter((c) => c !== 'vorrat' && !chosen.includes(c)), 'vorrat']
+  const known = new Set<string>(std)
+  const out = [...new Set(override)].filter((c): c is ShopSection => known.has(c))
+  for (let i = 0; i < std.length; i++) {
+    const c = std[i]
+    if (out.includes(c)) continue
+    const prev = std.slice(0, i).reverse().find((p) => out.includes(p))
+    if (prev) {
+      out.splice(out.indexOf(prev) + 1, 0, c)
+      continue
+    }
+    const next = std.slice(i + 1).find((n) => out.includes(n))
+    if (next) out.splice(out.indexOf(next), 0, c)
+    else out.push(c)
+  }
+  return [...out, 'vorrat']
 }
 
 /** Sortierschlüssel für Einkaufslisten: Abschnitt (in Ladenreihenfolge), dann Name */

@@ -7,11 +7,12 @@ import type { ExtraIngredients } from './types'
  */
 export const zutatenDe: ExtraIngredients = {
   catalog: {
-    fleisch: ['Gans ganz', 'Eisbein gepökelt', 'Kalbsgulasch', 'Hirschgulasch', 'Heringsfilet frisch', 'Weißwurst'],
     gemuese: ['Schwarzwurzeln'],
-    molkerei: ['Kartoffelklöße fertig'],
     konserven: ['Apfelrotkohl', 'Portwein', 'Preiselbeeren', 'Backpflaumen'],
-    vorrat: ['Beifuß getrocknet'],
+    gewuerze: ['Beifuß getrocknet'],
+    molkerei: ['Kartoffelklöße fertig'],
+    fleisch: ['Gans ganz', 'Eisbein gepökelt', 'Kalbsgulasch', 'Hirschgulasch', 'Weißwurst'],
+    fisch: ['Heringsfilet frisch'],
   },
   spices: ['Beifuß getrocknet'],
   products: {

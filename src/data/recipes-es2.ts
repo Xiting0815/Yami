@@ -137,7 +137,8 @@ export const recipesEs2 = [
 /** Neue Zutaten der Datei recipes-es2.ts (zentral eingetragen über src/data/extra/index.ts) */
 export const es2Zutaten: ExtraIngredients = {
   catalog: {
-    konserven: ['Kichererbsen getrocknet', 'Sherry Pedro Ximénez'],
+    konserven: ['Sherry Pedro Ximénez'],
+    nudeln: ['Kichererbsen getrocknet'],
     fleisch: ['Schweinebäckchen'],
   },
   products: {

@@ -16,7 +16,7 @@ import {
   answerTrip, boughtDay, haveHint, usualHave, findHaItem, haTripItems, haveAmount, haveCounts, haveLot, isReleased, learnedShopDay, newSinceRelease, releaseTrip, reviewQueue,
   shopDaySuggestion, stockSuggestion, tripCoverText, tripReminderInput, tripsOf, unreleaseTrip,
 } from '../src/tripState'
-import type { WeekPlan } from '../src/types'
+import { SHOP_ORDER, type WeekPlan } from '../src/types'
 
 let fails = 0
 const ok = (c: boolean, m: string) => { console.log(`${c ? '✓' : '✗'} ${m}`); if (!c) fails++ }
@@ -255,11 +255,11 @@ ok(keepDays(1) === 1 && keepDays(4) === 4 && keepDays(5) === 4 && keepDays(30) =
 
 // ───── Ladenreihenfolge (Kaufland) in Liste und Google Tasks ─────
 {
-  const SECT = ['gemuese', 'konserven', 'backwaren', 'nudeln', 'molkerei', 'fleisch', 'tk', 'vorrat']
+  const SECT = SHOP_ORDER as string[]
   const tr = tripsOf(base(), TODAY)
   const t0 = tr.find((t) => t.date === '2026-11-21')!
   const st = releaseTrip({}, t0, 1)
-  ok(t0.buy.some((b) => b.cat === 'nudeln') && t0.buy.filter((b) => b.cat === 'nudeln').every((b) => /nudel|mehl|reis|penne|spaghetti|zucker|speisest|polenta|grieß/i.test(b.name)), `Einkauf hat Abschnitt „Nudeln & Mehl“: ${t0.buy.filter((b) => b.cat === 'nudeln').map((b) => b.name).join(', ')}`)
+  ok(t0.buy.some((b) => b.cat === 'nudeln') && t0.buy.filter((b) => b.cat === 'nudeln').every((b) => /nudel|mehl|reis|penne|spaghetti|zucker|speisest|polenta|grieß/i.test(b.name)), `Einkauf hat Abschnitt „Nudeln, Reis & Mehl“: ${t0.buy.filter((b) => b.cat === 'nudeln').map((b) => b.name).join(', ')}`)
   const items = haTripItems(tr, st, TODAY)
   const byKey = new Map(tr.flatMap((t) => t.buy.map((b) => [`${t.date}|${b.key}`, b.cat] as const)))
   const sections = items.filter((i) => i.key.startsWith('2026-11-21|')).map((i) => SECT.indexOf(byKey.get(i.key)!))

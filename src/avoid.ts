@@ -9,7 +9,7 @@
  *   im Rezepte-Tab bleibt es mit Hinweis. Nebenzutat → Ersatz (siehe `avoidChanges` in src/kitchen/swap.ts).
  * Rein (ohne React), testbar.
  */
-import { CATALOG } from './data/catalog'
+import { CATALOG, isMeatOrFishCat } from './data/catalog'
 import { gramsOf } from './data/nutrition-calc'
 import type { Recipe } from './types'
 
@@ -107,7 +107,7 @@ export function unionAvoid(mine: string[], others: (string[] | undefined)[] = []
 
 const SEAFOOD = /Garnelen|Thunfisch|Sardellen|Corned|Tintenfisch/
 /** Fleisch/Fisch (für die Hauptzutat) */
-export const isProteinIngredient = (name: string) => CATALOG[name] === 'fleisch' || SEAFOOD.test(name)
+export const isProteinIngredient = (name: string) => isMeatOrFishCat(CATALOG[name]) || SEAFOOD.test(name)
 
 const gramsOfIng = (i: Recipe['ingredients'][number]) => (i.amount != null ? gramsOf(i.name, i.amount, i.unit) ?? 50 : 20)
 

@@ -175,6 +175,7 @@ export function Sheets({ m }: { m: AppModel }) {
             if (editor.importId) m.imp.markSaved(editor.importId, id)
           }}
           onCreateIngredient={act.createIngredient}
+          learnedCats={state.customIngredients}
           onClose={() => ui.setEditor(null)}
         />
       )}

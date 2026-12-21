@@ -207,8 +207,9 @@ const schmelzen: Settings = [{ device: 'bora', mode: 'Kochzone', level: 'Schmelz
 export const kuchen: ExtraGroup = {
   recipes,
   catalog: {
-    konserven: ['Mandelblättchen', 'Vanillepuddingpulver', 'Mandeln gemahlen', 'Aprikosenmarmelade', 'Vanilleschote'],
     gemuese: ['Zwetschgen'],
+    konserven: ['Aprikosenmarmelade'],
+    gewuerze: ['Vanilleschote', 'Vanillepuddingpulver', 'Mandelblättchen', 'Mandeln gemahlen'],
   },
   products: {
     Mandelblättchen: prod(200, 'g', 2.29, 365, 90, 'Pck'),

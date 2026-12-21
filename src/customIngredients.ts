@@ -69,6 +69,11 @@ function tokens(s: string): string[] {
   return normalize(s).split(' ').filter(Boolean)
 }
 
+/** Wörter eines Zutatennamens zum Vergleichen: normalisiert, ohne Füllwörter („frisch“, „geschält“ …), als Wortstamm */
+export function nameStems(s: string): string[] {
+  return tokens(s).filter((t) => !STOP.has(t)).map(stem)
+}
+
 // ───────────── Synonyme ─────────────
 
 const SYN_RAW: Record<string, string> = {
@@ -455,7 +460,7 @@ export function unitWorks(name: string, unit: string): boolean {
   if (!unit) return true
   if (gramsOf(name, 1, unit) == null) return false
   // Gewürze zählen nur „da“/„alle“ – jede Einheit passt; Mengen-Grundzutaten (Öl, Mehl …) müssen sich umrechnen lassen
-  if (CATALOG[name] === 'vorrat' && SPICES.has(name)) return true
+  if (SPICES.has(name)) return true
   const prod = PRODUCTS[name]
   return !prod || toBase(name, 1, unit, prod) != null
 }

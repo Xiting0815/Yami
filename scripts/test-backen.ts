@@ -159,7 +159,7 @@ ok(summarize(m1).liked.some((l) => l.label === 'Kuchen') || summarize(m1).favori
   ok(tar.yields?.name === 'Tarte au riz (selbstgebacken)' && tar.yields.amount === 12 && tar.yields.unit === 'Stk' && tar.yields.shelf === 3 && tar.yields.store === 'im Kühlschrank', 'Tarte au riz: 12 Stück, hält 3 Tage im Kühlschrank')
   const ing = (n: string) => tar.ingredients.find((i) => i.name === n)
   ok(ing('Weizenmehl')?.amount === 250 && ing('Hefe frisch')?.amount === 10 && ing('Milch')?.amount === 1100 && ing('Milchreis')?.amount === 150 && ing('Vanilleschote')?.amount === 1 && ing('Zimtstange')?.amount === 1 && ing('Ei')?.amount === 2 && ing('Butter')?.amount === 50 && ing('Zucker')?.amount === 130, 'Tarte au riz: Zutaten (Teig + Füllung zusammengezählt)')
-  ok(CATALOG['Vanilleschote'] === 'konserven' && !!PRODUCTS['Vanilleschote'] && CATALOG['Milchreis'] === 'konserven', 'Vanilleschote neu (Katalog, Produkt), Milchreis vorhanden')
+  ok(CATALOG['Vanilleschote'] === 'gewuerze' && !!PRODUCTS['Vanilleschote'] && CATALOG['Milchreis'] === 'nudeln', 'Vanilleschote neu (Katalog unter Gewürze & Backzutaten, Produkt), Milchreis vorhanden (Nudeln, Reis & Mehl)')
   const ds = DEVICE_STEPS['tarte-au-riz'] ?? []
   const set = ds.flatMap((s) => s.settings ?? [])
   ok(set.some((x) => x.device === 'bora' && x.level === '7') && set.some((x) => x.device === 'kneter' && x.mode === 'Kneten langsam' && x.minutes === 8) && set.some((x) => x.device === 'steamer' && x.mode === 'Profi-Backen Aufgehen lassen' && x.temp === 35) && set.some((x) => x.device === 'combair' && x.mode === 'Ober-/Unterhitze' && x.temp === 250 && x.minutes === 17), 'Tarte au riz: BORA 7 → köcheln, Famag langsam 8 Min., Aufgehen lassen 35 °C, Combair O/U 250 °C ca. 15–20 Min.')

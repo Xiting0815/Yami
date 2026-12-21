@@ -442,7 +442,7 @@ const MAX_IMAGE = 300_000
 function validIngredient(x: unknown): x is CustomIngredient {
   const c = x as Partial<CustomIngredient> | null
   return (
-    !!c && typeof c.name === 'string' && c.name.trim() !== '' && c.name.length <= 60 && typeof c.cat === 'string' && c.cat in SHOP_LABEL && (c.cat as string) !== 'nudeln' &&
+    !!c && typeof c.name === 'string' && c.name.trim() !== '' && c.name.length <= 60 && typeof c.cat === 'string' && c.cat in SHOP_LABEL &&
     Number.isFinite(c.kcal) && Number.isFinite(c.protein) && typeof c.unit === 'string' && c.unit !== '' &&
     (c.gramsPerPiece == null || (Number.isFinite(c.gramsPerPiece) && c.gramsPerPiece > 0))
   )
@@ -792,7 +792,7 @@ export function sanitize(parsed: unknown): AppState {
   state.trips = sanitizeTrips(state.trips)
   if (!validWeekday(state.shopDay)) delete state.shopDay
   if (!validWeekday(state.shopDayAsked)) delete state.shopDayAsked
-  if (!(Array.isArray(state.shopOrder) && state.shopOrder.length > 0 && state.shopOrder.length <= 12 && state.shopOrder.every((c) => typeof c === 'string' && c in SHOP_LABEL))) delete state.shopOrder
+  if (!(Array.isArray(state.shopOrder) && state.shopOrder.length > 0 && state.shopOrder.length <= 20 && state.shopOrder.every((c) => typeof c === 'string' && c in SHOP_LABEL))) delete state.shopOrder
   state.removals = sanitizeRemovals(state.removals)
   state.shifts = sanitizeShifts(state.shifts)
   state.stockAsk = Object.fromEntries(Object.entries(state.stockAsk).filter(([k, v]) => k.length <= 60 && (v === 'yes' || v === 'no')).slice(-200))

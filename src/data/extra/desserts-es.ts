@@ -111,7 +111,7 @@ export const dessertsEs: ExtraGroup = {
       ]),
   ],
   catalog: {
-    konserven: ['Milchreis'],
+    nudeln: ['Milchreis'],
   },
   products: {
     Milchreis: prod(500, 'g', 1.19, 365, 180, 'Pck'),

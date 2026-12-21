@@ -90,7 +90,7 @@ export const tapasFisch: ExtraGroup = {
       ]),
   ],
   catalog: {
-    fleisch: ['Sardellen frisch'],
+    fisch: ['Sardellen frisch'],
   },
   products: {
     // Fischtheke (meist auf Bestellung), Großmarkt oder spanisch-portugiesische Händler; nach Gewicht

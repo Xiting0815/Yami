@@ -20,7 +20,7 @@ export const rubsSaucen: ExtraGroup = {
         cuisine: 'us',
         bbq: 'rub',
         time: 35,
-        yields: { name: 'BBQ-Sauce selbstgemacht', amount: 600, unit: 'ml', shelf: 28, store: 'im Kühlschrank (Glas mit Deckel)', frozen: 90, cat: 'vorrat' },
+        yields: { name: 'BBQ-Sauce selbstgemacht', amount: 600, unit: 'ml', shelf: 28, store: 'im Kühlschrank (Glas mit Deckel)', frozen: 90, cat: 'saucen' },
       },
       '20 g Butter | 1 Stk Zwiebel | 2 Zehe Knoblauch | 400 ml Tomatenketchup | 80 g Brauner Zucker | 3 EL Zuckerrübensirup | 80 ml Apfelessig | 2 EL Worcestersauce | 1 EL Senf mittelscharf | 1 EL Paprikapulver geräuchert | 1 TL Knoblauchpulver | 1 TL Zwiebelpulver | 0.5 TL Cayennepfeffer | Pfeffer | Salz',
       [
@@ -35,7 +35,7 @@ export const rubsSaucen: ExtraGroup = {
         cuisine: 'us',
         bbq: 'rub',
         time: 10,
-        yields: { name: 'BBQ-Rub selbstgemacht', amount: 160, unit: 'g', shelf: 180, store: 'luftdicht und dunkel im Schraubglas', cat: 'vorrat' },
+        yields: { name: 'BBQ-Rub selbstgemacht', amount: 160, unit: 'g', shelf: 180, store: 'luftdicht und dunkel im Schraubglas', cat: 'gewuerze' },
       },
       '60 g Brauner Zucker | 4 EL Paprikapulver geräuchert | 2 EL Paprikapulver edelsüß | 2 EL Salz | 1 EL Pfeffer schwarz grob | 1 EL Knoblauchpulver | 1 EL Zwiebelpulver | 1 TL Kreuzkümmel | 1 TL Cayennepfeffer',
       [
@@ -50,7 +50,7 @@ export const rubsSaucen: ExtraGroup = {
         cuisine: 'us',
         bbq: 'rub',
         time: 5,
-        yields: { name: 'SPG-Rub selbstgemacht', amount: 140, unit: 'g', shelf: 180, store: 'luftdicht und dunkel im Schraubglas', cat: 'vorrat' },
+        yields: { name: 'SPG-Rub selbstgemacht', amount: 140, unit: 'g', shelf: 180, store: 'luftdicht und dunkel im Schraubglas', cat: 'gewuerze' },
       },
       '60 g Pfeffer schwarz grob | 60 g Salz | 20 g Knoblauchpulver',
       [
@@ -64,7 +64,7 @@ export const rubsSaucen: ExtraGroup = {
         cuisine: 'us',
         bbq: 'rub',
         time: 10,
-        yields: { name: 'Magic Dust selbstgemacht', amount: 170, unit: 'g', shelf: 180, store: 'luftdicht und dunkel im Schraubglas', cat: 'vorrat' },
+        yields: { name: 'Magic Dust selbstgemacht', amount: 170, unit: 'g', shelf: 180, store: 'luftdicht und dunkel im Schraubglas', cat: 'gewuerze' },
       },
       '4 EL Paprikapulver edelsüß | 2 EL Paprikapulver geräuchert | 2 EL Salz | 2 EL Zucker | 2 EL Kreuzkümmel | 2 EL Knoblauchpulver | 1 EL Senfpulver | 1 EL Pfeffer schwarz grob | 1 TL Cayennepfeffer',
       [
@@ -79,7 +79,7 @@ export const rubsSaucen: ExtraGroup = {
         cuisine: 'us',
         bbq: 'rub',
         time: 5,
-        yields: { name: 'Cajun-Gewürz selbstgemacht', amount: 110, unit: 'g', shelf: 180, store: 'luftdicht und dunkel im Schraubglas', cat: 'vorrat' },
+        yields: { name: 'Cajun-Gewürz selbstgemacht', amount: 110, unit: 'g', shelf: 180, store: 'luftdicht und dunkel im Schraubglas', cat: 'gewuerze' },
       },
       '3 EL Paprikapulver edelsüß | 2 EL Salz | 1 EL Knoblauchpulver | 1 EL Zwiebelpulver | 1 EL Pfeffer | 1 TL Pfeffer weiß | 2 TL Cayennepfeffer | 1 EL Oregano getrocknet | 1 EL Thymian getrocknet',
       [
@@ -93,7 +93,7 @@ export const rubsSaucen: ExtraGroup = {
         cuisine: 'us',
         bbq: 'rub',
         time: 20,
-        yields: { name: 'Carolina-Gold-Sauce selbstgemacht', amount: 350, unit: 'ml', shelf: 28, store: 'im Kühlschrank (Glas mit Deckel)', cat: 'vorrat' },
+        yields: { name: 'Carolina-Gold-Sauce selbstgemacht', amount: 350, unit: 'ml', shelf: 28, store: 'im Kühlschrank (Glas mit Deckel)', cat: 'saucen' },
       },
       '200 ml Senf mittelscharf | 80 ml Apfelessig | 50 g Brauner Zucker | 2 EL Honig | 1 EL Worcestersauce | 15 g Butter | 1 TL Knoblauchpulver | 0.5 TL Cayennepfeffer | Pfeffer | Salz',
       [
@@ -107,7 +107,7 @@ export const rubsSaucen: ExtraGroup = {
         cuisine: 'us',
         bbq: 'rub',
         time: 10,
-        yields: { name: 'Carolina-Vinegar-Sauce selbstgemacht', amount: 300, unit: 'ml', shelf: 90, store: 'im Kühlschrank (Flasche oder Glas)', cat: 'vorrat' },
+        yields: { name: 'Carolina-Vinegar-Sauce selbstgemacht', amount: 300, unit: 'ml', shelf: 90, store: 'im Kühlschrank (Flasche oder Glas)', cat: 'saucen' },
       },
       '300 ml Apfelessig | 1 EL Brauner Zucker | 1 EL Chiliflocken | 1 TL Cayennepfeffer | 1 TL Pfeffer schwarz grob | 2 TL Salz',
       [
@@ -121,7 +121,7 @@ export const rubsSaucen: ExtraGroup = {
         cuisine: 'us',
         bbq: 'rub',
         time: 10,
-        yields: { name: 'Alabama White Sauce selbstgemacht', amount: 280, unit: 'ml', shelf: 7, store: 'im Kühlschrank (Glas mit Deckel)', cat: 'vorrat' },
+        yields: { name: 'Alabama White Sauce selbstgemacht', amount: 280, unit: 'ml', shelf: 7, store: 'im Kühlschrank (Glas mit Deckel)', cat: 'saucen' },
       },
       '200 g Mayonnaise | 60 ml Apfelessig | 1 EL Meerrettich gerieben | 0.5 Stk Zitrone | 1 TL Senf mittelscharf | 1 TL Zucker | 1 TL Pfeffer schwarz grob | 0.25 TL Cayennepfeffer | Salz',
       [
@@ -136,7 +136,7 @@ export const rubsSaucen: ExtraGroup = {
         cuisine: 'us',
         bbq: 'rub',
         time: 10,
-        yields: { name: 'Burgersauce selbstgemacht', amount: 250, unit: 'ml', shelf: 7, store: 'im Kühlschrank (Glas mit Deckel)', cat: 'vorrat' },
+        yields: { name: 'Burgersauce selbstgemacht', amount: 250, unit: 'ml', shelf: 7, store: 'im Kühlschrank (Glas mit Deckel)', cat: 'saucen' },
       },
       '150 g Mayonnaise | 3 Stk Gewürzgurke | 1 EL Senf mittelscharf | 1 TL Weißweinessig | 1 TL Zucker | 1 TL Paprikapulver edelsüß | 0.5 TL Knoblauchpulver | 0.5 TL Zwiebelpulver | Salz',
       [
@@ -150,7 +150,7 @@ export const rubsSaucen: ExtraGroup = {
         cuisine: 'us',
         bbq: 'rub',
         time: 10,
-        yields: { name: 'Chipotle-Mayo selbstgemacht', amount: 180, unit: 'ml', shelf: 7, store: 'im Kühlschrank (Glas mit Deckel)', cat: 'vorrat' },
+        yields: { name: 'Chipotle-Mayo selbstgemacht', amount: 180, unit: 'ml', shelf: 7, store: 'im Kühlschrank (Glas mit Deckel)', cat: 'saucen' },
       },
       '150 g Mayonnaise | 30 g Chipotle in Adobo | 0.5 Stk Limette | 1 Zehe Knoblauch | Salz',
       [
@@ -164,7 +164,7 @@ export const rubsSaucen: ExtraGroup = {
         cuisine: 'us',
         bbq: 'rub',
         time: 15,
-        yields: { name: 'Ranch-Dressing selbstgemacht', amount: 350, unit: 'ml', shelf: 5, store: 'im Kühlschrank (Glas mit Deckel)', cat: 'vorrat' },
+        yields: { name: 'Ranch-Dressing selbstgemacht', amount: 350, unit: 'ml', shelf: 5, store: 'im Kühlschrank (Glas mit Deckel)', cat: 'saucen' },
       },
       '100 g Mayonnaise | 100 g Saure Sahne | 150 ml Buttermilch | 0.5 Bund Dill | 0.5 Bund Schnittlauch | 0.5 Bund Petersilie | 1 TL Knoblauchpulver | 1 TL Zwiebelpulver | 0.25 Stk Zitrone | Salz | Pfeffer',
       [
@@ -193,7 +193,7 @@ export const rubsSaucen: ExtraGroup = {
         cuisine: 'us',
         bbq: 'rub',
         time: 40,
-        yields: { name: 'Chili-Honig selbstgemacht', amount: 250, unit: 'g', shelf: 90, store: 'dunkel bei Raumtemperatur im Schraubglas', cat: 'vorrat' },
+        yields: { name: 'Chili-Honig selbstgemacht', amount: 250, unit: 'g', shelf: 90, store: 'dunkel bei Raumtemperatur im Schraubglas', cat: 'saucen' },
       },
       '250 g Honig | 2 TL Chiliflocken | 1 EL Apfelessig',
       [
@@ -203,11 +203,15 @@ export const rubsSaucen: ExtraGroup = {
       ]),
   ],
   catalog: {
-    vorrat: [
-      'BBQ-Rub', 'Paprikapulver geräuchert', 'Knoblauchpulver', 'Zwiebelpulver', 'Cayennepfeffer', 'Senfpulver', 'Thymian getrocknet',
-      'SPG-Rub', 'Honig-Senf-Sauce', 'Carolina-Vinegar-Sauce', 'Alabama White Sauce', 'Burgersauce', 'Chipotle-Mayo', 'Ranch-Dressing', 'Chili-Honig',
+    konserven: ['Rote Zwiebeln eingelegt'],
+    saucen: [
+      'Chipotle in Adobo', 'Honig-Senf-Sauce', 'Carolina-Vinegar-Sauce', 'Alabama White Sauce', 'Burgersauce', 'Chipotle-Mayo',
+      'Ranch-Dressing', 'Chili-Honig',
     ],
-    konserven: ['Rote Zwiebeln eingelegt', 'Chipotle in Adobo'],
+    gewuerze: [
+      'BBQ-Rub', 'Paprikapulver geräuchert', 'Knoblauchpulver', 'Zwiebelpulver', 'Cayennepfeffer', 'Senfpulver', 'Thymian getrocknet',
+      'SPG-Rub',
+    ],
     molkerei: ['Buttermilch'],
   },
   spices: ['Paprikapulver geräuchert', 'Knoblauchpulver', 'Zwiebelpulver', 'Cayennepfeffer', 'Senfpulver', 'Thymian getrocknet'],

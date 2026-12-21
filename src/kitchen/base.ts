@@ -1,9 +1,9 @@
 /** Küchenlogik – Grundlagen: Typen, Produkte & Einheiten, Bedarf eines Rezepts, Kosten. */
-import { CATALOG, SHOP_ALIAS } from '../data/catalog'
+import { SHOP_ALIAS } from '../data/catalog'
 import { CONVERT, PRODUCTS, type Product } from '../data/products'
 import { inSeason } from '../data/season'
 import type { Recipe } from '../types'
-import { defaultAmount, isQtyStaple } from '../staples'
+import { defaultAmount, isQtyStaple, isStaple } from '../staples'
 
 export interface PantryLot {
   id: string
@@ -84,8 +84,9 @@ export function productFor(name: string, overrides?: PriceOverrides, month?: num
   return { ...p, price: Math.round(p.price * (inSeas ? 0.85 : 1.3) * 100) / 100 }
 }
 
+/** Zutat wird im Vorrat mit Menge geführt und beim Planen gegengerechnet (Grundzutaten laufen über staples.ts) */
 export function isTracked(name: string): boolean {
-  return CATALOG[name] !== 'vorrat' && !!PRODUCTS[name]
+  return !isStaple(name) && !!PRODUCTS[name]
 }
 
 const GENERIC: Record<string, Record<string, number>> = {

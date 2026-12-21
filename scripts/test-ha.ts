@@ -316,20 +316,20 @@ class FakeHa implements HaApi {
 // ───── 3b) Ladenreihenfolge (Kaufland): Abschnitte und Reihenfolge in Google Tasks ─────
 {
   const sec = (n: string, c: Parameters<typeof shopSection>[1]) => SHOP_LABEL[shopSection(n, c)]
-  ok(sec('Spaghetti', 'molkerei') === 'Nudeln & Mehl' && sec('Penne', 'molkerei') === 'Nudeln & Mehl' && sec('Lasagneplatten', 'molkerei') === 'Nudeln & Mehl', 'Abschnitt: Trockenpasta → Nudeln & Mehl')
-  ok(sec('Weizenmehl', 'vorrat') === 'Nudeln & Mehl' && sec('Weizenmehl Tipo 00', 'konserven') === 'Nudeln & Mehl' && sec('Roggenmehl', 'vorrat') === 'Nudeln & Mehl' && sec('Hartweizengrieß', 'vorrat') === 'Nudeln & Mehl', 'Abschnitt: Mehl und Grieß → Nudeln & Mehl')
-  ok(sec('Reis', 'konserven') === 'Nudeln & Mehl' && sec('Risottoreis', 'konserven') === 'Nudeln & Mehl' && sec('Jasminreis', 'konserven') === 'Nudeln & Mehl' && sec('Polenta', 'konserven') === 'Nudeln & Mehl', 'Abschnitt: Reis und Polenta → Nudeln & Mehl')
+  ok(sec('Spaghetti', 'molkerei') === 'Nudeln, Reis & Mehl' && sec('Penne', 'molkerei') === 'Nudeln, Reis & Mehl' && sec('Lasagneplatten', 'molkerei') === 'Nudeln, Reis & Mehl', 'Abschnitt: Trockenpasta → Nudeln, Reis & Mehl')
+  ok(sec('Weizenmehl', 'vorrat') === 'Nudeln, Reis & Mehl' && sec('Weizenmehl Tipo 00', 'konserven') === 'Nudeln, Reis & Mehl' && sec('Roggenmehl', 'vorrat') === 'Nudeln, Reis & Mehl' && sec('Hartweizengrieß', 'vorrat') === 'Nudeln, Reis & Mehl', 'Abschnitt: Mehl und Grieß → Nudeln, Reis & Mehl')
+  ok(sec('Reis', 'konserven') === 'Nudeln, Reis & Mehl' && sec('Risottoreis', 'konserven') === 'Nudeln, Reis & Mehl' && sec('Jasminreis', 'konserven') === 'Nudeln, Reis & Mehl' && sec('Polenta', 'konserven') === 'Nudeln, Reis & Mehl', 'Abschnitt: Reis und Polenta → Nudeln, Reis & Mehl')
   ok(sec('Haferflocken', 'konserven') === 'Konserven' && sec('Reisessig', 'konserven') === 'Konserven' && sec('Shaoxing-Reiswein', 'konserven') === 'Konserven' && sec('Kartoffeln mehligkochend', 'gemuese') === 'Obst & Gemüse', 'Abschnitt: Haferflocken, Reisessig, mehligkochende Kartoffeln bleiben')
   ok(sec('Gnocchi', 'molkerei') === 'Butter & Käse' && sec('Tortellini frisch', 'molkerei') === 'Butter & Käse' && sec('Butter', 'molkerei') === 'Butter & Käse' && sec('Gouda gerieben', 'molkerei') === 'Butter & Käse', 'Abschnitt: Butter, Gouda, frische Pasta → Butter & Käse')
-  ok(sec('Hackfleisch gemischt', 'fleisch') === 'Wurst & Fleisch' && sec('Salami', 'fleisch') === 'Wurst & Fleisch' && sec('Erbsen TK', 'tk') === 'Tiefkühl' && sec('Paniermehl', 'konserven') === 'Nudeln & Mehl', 'Abschnitt: Hackfleisch/Salami → Wurst & Fleisch, TK bleibt, Paniermehl beim Mehl')
-  ok(SHOP_ORDER.map((c) => SHOP_LABEL[c]).join(' → ') === 'Obst & Gemüse → Konserven → Backwaren → Nudeln & Mehl → Butter & Käse → Wurst & Fleisch → Tiefkühl → Vorrat prüfen', 'Reihenfolge: Kaufland-Rundgang, Vorrat prüfen zuletzt')
+  ok(sec('Hackfleisch gemischt', 'fleisch') === 'Wurst & Fleisch' && sec('Salami', 'fleisch') === 'Wurst & Fleisch' && sec('Erbsen TK', 'tk') === 'Tiefkühl' && sec('Paniermehl', 'konserven') === 'Nudeln, Reis & Mehl', 'Abschnitt: Hackfleisch/Salami → Wurst & Fleisch, TK bleibt, Paniermehl beim Mehl')
+  ok(SHOP_ORDER.map((c) => SHOP_LABEL[c]).join(' → ') === 'Obst & Gemüse → Konserven → Saucen & International → Backwaren → Nudeln, Reis & Mehl → Gewürze & Backzutaten → Butter & Käse → Wurst & Fleisch → Fisch & Meeresfrüchte → Tiefkühl → Vorrat prüfen', 'Reihenfolge: Kaufland-Rundgang, Vorrat prüfen zuletzt')
   const o = shopOrderOf(['tk', 'gemuese', 'xyz', 'vorrat'])
-  ok(o.join() === 'tk,gemuese,konserven,backwaren,nudeln,molkerei,fleisch,vorrat' && shopOrderOf().join() === SHOP_ORDER.join(), 'Reihenfolge: Haushalts-Überschreibung (unbekannt fällt weg, Rest hinten, Vorrat zuletzt)')
+  ok(o.join() === 'tk,gemuese,konserven,saucen,backwaren,nudeln,gewuerze,molkerei,fleisch,fisch,vorrat' && shopOrderOf().join() === SHOP_ORDER.join(), 'Reihenfolge: Haushalts-Überschreibung (unbekannt fällt weg, Fehlendes hinter seinen Vorgänger, Vorrat zuletzt)')
 
   const mk = (name: string, cat: Parameters<typeof shopSection>[1]) => ({ name, cat: shopSection(name, cat) })
   const shop = [mk('Salami', 'fleisch'), mk('Butter', 'molkerei'), mk('Erbsen TK', 'tk'), mk('Spaghetti', 'molkerei'), mk('Zwiebel', 'gemuese'), mk('Weizenmehl', 'vorrat'), mk('Kidneybohnen', 'konserven'), mk('Toastbrot', 'backwaren'), mk('Apfel', 'gemuese'), mk('Gouda gerieben', 'molkerei')]
   const names = [...shop].sort(compareShop(shopOrderOf())).map((x) => x.name)
-  ok(names.join() === 'Apfel,Zwiebel,Kidneybohnen,Toastbrot,Spaghetti,Weizenmehl,Butter,Gouda gerieben,Salami,Erbsen TK', 'Liste: Obst & Gemüse → Konserven → Backwaren → Nudeln & Mehl → Butter & Käse → Wurst & Fleisch → Tiefkühl')
+  ok(names.join() === 'Apfel,Zwiebel,Kidneybohnen,Toastbrot,Spaghetti,Weizenmehl,Butter,Gouda gerieben,Salami,Erbsen TK', 'Liste: Obst & Gemüse → Konserven → Backwaren → Nudeln, Reis & Mehl → Butter & Käse → Wurst & Fleisch → Tiefkühl')
 
   ok(planMoves(['a', 'b', 'c'], ['a', 'b', 'c']).length === 0, 'Verschieben: gleiche Reihenfolge → nichts')
   ok(planMoves(['x', 'a', 'f', 'b', 'c'], ['a', 'b', 'c']).length === 0, 'Verschieben: Fremdes dazwischen zählt nicht')

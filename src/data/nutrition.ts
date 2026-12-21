@@ -5,7 +5,7 @@
  * Fleisch mit Knochen/Muscheln mit Schale sind auf das Einkaufsgewicht bezogen (essbarer Anteil eingerechnet).
  */
 import { sliceG, type RawRecipe } from './define'
-import { CATALOG, SHOP_ALIAS } from './catalog'
+import { CATALOG, SHOP_ALIAS, isMeatOrFishCat } from './catalog'
 import { EXTRA_GRAMS, EXTRA_NUTRI, EXTRA_YIELDS } from './extra'
 
 type N = [number, number, number, number, number]
@@ -483,7 +483,7 @@ const gramsLocal = (name: string, amount: number, unit: string): number | null =
  * Gilt nur für Zutaten aus „Fleisch & Fisch“; je Gramm verlorenem Fett 9 kcal weniger.
  */
 export function lostFat(name: string, fatGrams: number, fatLoss?: number): number {
-  return fatLoss && CATALOG[name] === 'fleisch' ? fatGrams * Math.min(0.4, Math.max(0, fatLoss)) : 0
+  return fatLoss && isMeatOrFishCat(CATALOG[name]) ? fatGrams * Math.min(0.4, Math.max(0, fatLoss)) : 0
 }
 
 /** Summe der Nährwerte und Rohgewicht eines ganzen Rezepts */

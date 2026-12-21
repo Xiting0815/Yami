@@ -15,7 +15,7 @@ import { tripsOf, haTripItems } from '../src/tripState'
 import { activeShifts, autoShift, commitBuy, findShift, pushAlerts, shiftText, standInsOf, undoShift, warningsOf } from '../src/shortage'
 import { forgotLabel, forgotScores, forgottenItems } from '../src/forgot'
 import { applyRemovalReason } from '../src/app/actions/pantry'
-import { isQtyStaple, removalUseEvents } from '../src/staples'
+import { isStaple, removalUseEvents } from '../src/staples'
 import { plannedReminders, todoSummary } from '../src/haSync'
 import { extract, rebuild } from '../src/sync'
 
@@ -86,7 +86,7 @@ const generic = ins(aglio.id, [lot('Nudeln', 500, 'g', 365)])
 ok(generic.fromPantry.includes('Nudeln') && generic.buyCost < a0.buyCost - 0.8, 'generische Nudeln decken Spaghetti')
 
 // ───── freie Eingabe ─────
-const find = (q: string) => searchIngredients(q, 8).filter((x) => PRODUCTS[x] && CATALOG[x] !== 'vorrat')
+const find = (q: string) => searchIngredients(q, 8).filter((x) => PRODUCTS[x] && !isStaple(x))
 ok(find('Creme fraiche')[0] === 'Crème fraîche', `„Creme fraiche“ → ${find('Creme fraiche')[0]}`)
 ok(find('Crème fraîche')[0] === 'Crème fraîche', '„Crème fraîche“ → Crème fraîche')
 ok(find('pasta')[0] === 'Nudeln', `„pasta“ → ${find('pasta')[0]}`)
@@ -180,7 +180,7 @@ ok(!en.slice(0, 3).some((x) => x.r.title.includes('Rahmspinat') && !uses(x)), 'B
   const later = st({ plan: { '2026-11-30': { recipeId: 'haehnchen-rahm-bandnudeln', servings: 2 } }, pantry: fill(['haehnchen-rahm-bandnudeln'], ['Sahne']) })
   ok(warningsOf(later, T).length === 0, 'kommt mit dem Einkauf Sa vor dem Kochtag (Mo) → keine Warnung')
   // Gewürze/Grundzutaten nie
-  ok(!w.some((x) => x.missing.some((m) => isQtyStaple(m.name) || CATALOG[m.name] === 'vorrat')), 'Gewürze/Grundzutaten werden nicht angemahnt')
+  ok(!w.some((x) => x.missing.some((m) => isStaple(m.name))), 'Gewürze/Grundzutaten werden nicht angemahnt')
 
   // Noch kaufen → „Heute noch“ (freigegeben, geht an HA), danach nur Hinweis
   const trips = tripsOf(noSahne, T)
@@ -328,7 +328,7 @@ ok(!en.slice(0, 3).some((x) => x.r.title.includes('Rahmspinat') && !uses(x)), 'B
   const pizza = RECIPE_BY_ID['pizza-margherita']
   const need = needsOf(pizza, 2).find((x) => x.name === 'Hefe frisch')!.amount
   ok(interchangeable('Hefe frisch', 'Trockenhefe') && substitutesFor('Hefe frisch').includes('Trockenhefe') && subFactor('Hefe frisch', 'Trockenhefe') === 3 && subFactor('Trockenhefe', 'Hefe frisch') === 1 / 3, 'Austausch-Gruppe Hefe: 1 g Trockenhefe ≙ 3 g frische Hefe')
-  ok(PRODUCTS['Trockenhefe'].shelf >= 300 && PRODUCTS['Hefe frisch'].shelf <= 21 && CATALOG['Trockenhefe'] === 'konserven' && !!NUTRI['Trockenhefe'], 'Trockenhefe: lange haltbar (ca. 1 Jahr), frische 3 Wochen')
+  ok(PRODUCTS['Trockenhefe'].shelf >= 300 && PRODUCTS['Hefe frisch'].shelf <= 21 && CATALOG['Trockenhefe'] === 'gewuerze' && CATALOG['Hefe frisch'] === 'molkerei' && !!NUTRI['Trockenhefe'], 'Trockenhefe: lange haltbar (ca. 1 Jahr, Backzutaten-Regal), frische 3 Wochen (Kühlregal)')
   const dry = () => [lot('Trockenhefe', 7, 'g', 300)]
   ok(Math.abs(pantryCovering(dry(), 'Hefe frisch') - 21) < 1e-9, 'pantryCovering: 7 g Trockenhefe decken 21 g frische Hefe')
   const pz: WeekPlan = { [days[2]]: { recipeId: 'pizza-margherita', servings: 2 } }

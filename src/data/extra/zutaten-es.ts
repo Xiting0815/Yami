@@ -14,11 +14,14 @@ import type { ExtraIngredients } from './types'
 export const zutatenEs: ExtraIngredients = {
   catalog: {
     gemuese: ['Pimientos de Padrón'],
-    konserven: ['Oliven grün', 'Piquillo-Paprika', 'Paellareis', 'Weiße Bohnen getrocknet', 'Sherry fino', 'Sherryessig', 'Cidre', 'Tintenfischtinte'],
+    konserven: ['Oliven grün', 'Piquillo-Paprika', 'Sherry fino', 'Cidre', 'Tintenfischtinte'],
+    saucen: ['Sherryessig'],
+    nudeln: ['Paellareis', 'Weiße Bohnen getrocknet'],
+    gewuerze: ['Ñoras getrocknet'],
     molkerei: ['Manchego'],
-    fleisch: ['Chorizo', 'Serrano-Schinken', 'Pulpo gekocht'],
+    fleisch: ['Chorizo', 'Serrano-Schinken'],
+    fisch: ['Pulpo gekocht'],
     tk: ['Riesengarnelen mit Kopf TK', 'Tintenfischringe TK'],
-    vorrat: ['Ñoras getrocknet'],
   },
   products: {
     'Pimientos de Padrón': prod(200, 'g', 2.99, 7, 3, 'Schale'),

@@ -161,7 +161,8 @@ export const desserts: ExtraGroup = {
       semiSteps),
   ],
   catalog: {
-    konserven: ['Löffelbiskuits', 'Kaffee gemahlen', 'Zartbitterschokolade', 'Marsala', 'Pflaumenmus', 'Mohn', 'Gelatine'],
+    konserven: ['Kaffee gemahlen', 'Marsala', 'Pflaumenmus'],
+    gewuerze: ['Gelatine', 'Mohn', 'Zartbitterschokolade', 'Löffelbiskuits'],
   },
   products: {
     Löffelbiskuits: prod(200, 'g', 1.29, 365, 30, 'Pck'),

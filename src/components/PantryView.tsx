@@ -3,12 +3,13 @@ import { CATALOG, SHOP_ALIAS } from '../data/catalog'
 import { PRODUCTS } from '../data/products'
 import { SHOP_ICON, SHOP_LABEL, INGREDIENT_CATS, type CustomIngredient, type ShopCat } from '../types'
 import { searchIngredients, titleCase } from '../customIngredients'
+import { guessCategory, guessHint, type Learned } from '../categoryGuess'
 import { CAT_DEFAULTS } from '../data/custom-registry'
 import { formatAmount } from '../shopping'
 import { type LotStore, type PantryLot, type StorePrefs, addDaysIso, canStore, daysUntil, storeOf, storeText, suggestStore, uid, withStore } from '../kitchen'
 import { StoreChoice } from './StoreChoice'
 import { eatInfo } from '../bake'
-import { SPICE_NAMES, type SpiceStatus, type StapleHint, isBrothBase, isQtyStaple, roughAmount, stapleKey } from '../staples'
+import { SPICE_NAMES, type SpiceStatus, type StapleHint, isBrothBase, isQtyStaple, isSpice, isStaple, roughAmount, stapleKey } from '../staples'
 
 interface Props {
   pantry: PantryLot[]
@@ -35,15 +36,17 @@ interface Props {
   onThaw?: (lotId: string) => void
   /** gelernte Lagerung – Standard beim Hinzufügen */
   storePrefs?: StorePrefs
+  /** eigene Zutaten mit Abschnitt – daraus lernt der Abschnitts-Vorschlag für neue Zutaten */
+  learnedCats?: readonly Learned[]
 }
 
 const NEW_UNITS = ['g', 'ml', 'Stk'] as const
-const NEW_CATS = INGREDIENT_CATS.filter((c) => c !== 'vorrat')
+const NEW_CATS: ShopCat[] = INGREDIENT_CATS.filter((c) => c !== 'vorrat')
 
 /** alle Zutaten mit Produktdaten (auch selbst angelegte) – zur Laufzeit, weil eigene Zutaten dazukommen */
 const trackedNames = () =>
   Object.keys(PRODUCTS)
-    .filter((n) => CATALOG[n] && (CATALOG[n] !== 'vorrat' || isQtyStaple(n)) && !isBrothBase(n))
+    .filter((n) => CATALOG[n] && !isSpice(n) && !isBrothBase(n))
     .sort((a, b) => a.localeCompare(b, 'de'))
 
 /** Packung für die Suche: „1 Glas (ergibt 7,5 l)“, sonst Menge */
@@ -65,11 +68,16 @@ function expiryText(days: number): string {
 /** Gewürze, die fast jedes Rezept braucht – zum schnellen Antippen */
 const COMMON_SPICES = ['Salz', 'Pfeffer', 'Muskatnuss', 'Paprikapulver edelsüß', 'Majoran', 'Oregano getrocknet']
 
-export function PantryView({ pantry, leftovers, today, hints = {}, spices = {}, onSpice, onChange, onAdded, onCreate, onCook, onEat, onStore, onThaw, storePrefs }: Props) {
+export function PantryView({ pantry, leftovers, today, hints = {}, spices = {}, onSpice, onChange, onAdded, onCreate, onCook, onEat, onStore, onThaw, storePrefs, learnedCats = [] }: Props) {
   const [query, setQuery] = useState('')
   const [spiceQuery, setSpiceQuery] = useState('')
   /** Formular „neue Zutat anlegen“ */
-  const [creating, setCreating] = useState<{ name: string; cat: ShopCat; amount: string; unit: (typeof NEW_UNITS)[number] } | null>(null)
+  const [creating, setCreating] = useState<{ name: string; cat: ShopCat; amount: string; unit: (typeof NEW_UNITS)[number]; catChosen?: boolean; hint?: string } | null>(null)
+  /** Abschnitt nach dem Namen vorschlagen (gelernt → Stichwort → ähnlich); „Vorrat prüfen“ gibt es hier nicht */
+  const guessed = (name: string) => {
+    const g = guessCategory(name, learnedCats)
+    return g && NEW_CATS.includes(g.cat) ? { cat: g.cat, hint: guessHint(g) } : { cat: 'gemuese' as ShopCat, hint: undefined }
+  }
   const sorted = useMemo(() => [...pantry].sort((a, b) => a.expires.localeCompare(b.expires)), [pantry])
   const cold = sorted.filter((l) => l.store !== 'frozen')
   const groups = [
@@ -167,14 +175,14 @@ export function PantryView({ pantry, leftovers, today, hints = {}, spices = {}, 
           placeholder="➕ Zutat hinzufügen, z. B. Sahne"
           aria-label="Zutat zum Vorrat hinzufügen"
         />
-        {suggestions.length === 0 && spiceSuggestions.length === 0 && q.length >= 3 && !creating && SHOP_ALIAS[titleCase(query)] && CATALOG[titleCase(query)] === 'vorrat' && (
+        {suggestions.length === 0 && spiceSuggestions.length === 0 && q.length >= 3 && !creating && SHOP_ALIAS[titleCase(query)] && isStaple(titleCase(query)) && (
           <div className="suggest"><p className="muted small pad">„{titleCase(query)}“ zählt unter „{SHOP_ALIAS[titleCase(query)]}“.</p></div>
         )}
         {suggestions.length === 0 && spiceSuggestions.length === 0 && q.length >= 3 && !creating && !CATALOG[titleCase(query)] && (
           <div className="suggest">
             <button
               className="new-ing"
-              onClick={() => setCreating({ name: titleCase(query), cat: 'gemuese', amount: '1', unit: 'Stk' })}
+              onClick={() => setCreating({ name: titleCase(query), ...guessed(titleCase(query)), amount: '1', unit: 'Stk' })}
             >
               ➕ „{titleCase(query)}“ als neue Zutat anlegen
             </button>
@@ -200,11 +208,14 @@ export function PantryView({ pantry, leftovers, today, hints = {}, spices = {}, 
         <div className="pantry-new">
           <label>
             Name
-            <input value={creating.name} onChange={(e) => setCreating({ ...creating, name: e.target.value })} />
+            <input
+              value={creating.name}
+              onChange={(e) => setCreating({ ...creating, name: e.target.value, ...(creating.catChosen ? {} : guessed(e.target.value)) })}
+            />
           </label>
           <label>
             Einkaufsliste – Abschnitt
-            <select value={creating.cat} onChange={(e) => setCreating({ ...creating, cat: e.target.value as ShopCat })}>
+            <select value={creating.cat} onChange={(e) => setCreating({ ...creating, cat: e.target.value as ShopCat, catChosen: true, hint: undefined })}>
               {NEW_CATS.map((c) => (
                 <option key={c} value={c}>
                   {SHOP_ICON[c]} {SHOP_LABEL[c]}
@@ -212,6 +223,7 @@ export function PantryView({ pantry, leftovers, today, hints = {}, spices = {}, 
               ))}
             </select>
           </label>
+          {creating.hint && <p className="muted small">{creating.hint}</p>}
           <div className="amt-row">
             <label>
               Menge

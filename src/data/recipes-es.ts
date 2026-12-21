@@ -130,9 +130,9 @@ export const recipesEs = [
 /** Neue Zutaten der Datei recipes-es.ts (zentral eingetragen über src/data/extra/index.ts) */
 export const esZutaten: ExtraIngredients = {
   catalog: {
-    fleisch: ['Dorade ganz'],
+    gewuerze: ['Meersalz grob'],
+    fisch: ['Dorade ganz'],
     tk: ['Thunfischsteak TK'],
-    vorrat: ['Meersalz grob'],
   },
   products: {
     // Bacalao: gesalzener, getrockneter Kabeljau (Lomos), vor dem Kochen 36–48 h wässern

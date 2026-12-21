@@ -3,25 +3,37 @@ export type Cuisine = 'de' | 'it' | 'as' | 'gr' | 'us' | 'es'
 export type Festive = 'martini' | 'weihnachten' | 'plaetzchen' | 'ostern'
 export type DishType = 'haupt' | 'pasta' | 'eintopf' | 'suppe' | 'auflauf' | 'brotzeit'
 
-/** Zutaten-Kategorie im Katalog (src/data/catalog.ts, Rezepte, Lernen, check-data) */
-export type ShopCat = 'gemuese' | 'konserven' | 'backwaren' | 'molkerei' | 'fleisch' | 'tk' | 'vorrat'
-/** Einkaufslisten-Abschnitt = Kategorie + „Nudeln & Mehl“ (wird erst beim Bauen der Liste abgeleitet, siehe src/shopSection.ts) */
-export type ShopSection = ShopCat | 'nudeln'
+/**
+ * Zutaten-Kategorie im Katalog (src/data/catalog.ts, Rezepte, Lernen, check-data) = Abschnitt auf der Einkaufsliste.
+ * Die Kategorie sagt nur, WO eine Zutat im Laden liegt. Ob sie im Vorrat als Grundzutat mit Menge oder als Gewürz („da“/„alle“)
+ * geführt wird, entscheiden `isStaple`/`isQtyStaple`/`isSpice` in src/staples.ts (Mengen STAPLES/SPICES in catalog.ts) –
+ * Sojasauce unter „Saucen & International“ oder Pfeffer unter „Gewürze & Backzutaten“ bleiben also Grundzutat bzw. Gewürz.
+ */
+export type ShopCat =
+  | 'gemuese' | 'konserven' | 'saucen' | 'backwaren' | 'nudeln' | 'gewuerze' | 'molkerei' | 'fleisch' | 'fisch' | 'tk' | 'vorrat'
+/** Einkaufslisten-Abschnitt (seit „Nudeln, Reis & Mehl“ eine echte Kategorie ist, dasselbe wie ShopCat) */
+export type ShopSection = ShopCat
 
 /**
- * Abschnitte in der Reihenfolge des Rundgangs im Laden (Kaufland): Obst & Gemüse → Konserven → Backwaren →
- * Nudeln & Mehl → Butter & Käse → Wurst & Fleisch → Tiefkühl; „Vorrat prüfen“ bleibt in Yami zuletzt.
+ * Abschnitte in der Reihenfolge des Rundgangs im Laden (Kaufland): Obst & Gemüse → Konserven → Saucen & International →
+ * Backwaren → Nudeln, Reis & Mehl → Gewürze & Backzutaten → Butter & Käse → Wurst & Fleisch → Fisch & Meeresfrüchte →
+ * Tiefkühl; „Vorrat prüfen“ bleibt in Gusto zuletzt.
  * Pro Haushalt überschreibbar: `AppState.shopOrder` (geteilt, siehe `shopOrderOf` in src/shopSection.ts).
  */
-export const SHOP_ORDER: ShopSection[] = ['gemuese', 'konserven', 'backwaren', 'nudeln', 'molkerei', 'fleisch', 'tk', 'vorrat']
+export const SHOP_ORDER: ShopSection[] = [
+  'gemuese', 'konserven', 'saucen', 'backwaren', 'nudeln', 'gewuerze', 'molkerei', 'fleisch', 'fisch', 'tk', 'vorrat',
+]
 
 export const SHOP_LABEL: Record<ShopSection, string> = {
   gemuese: 'Obst & Gemüse',
   konserven: 'Konserven',
+  saucen: 'Saucen & International',
   backwaren: 'Backwaren',
-  nudeln: 'Nudeln & Mehl',
+  nudeln: 'Nudeln, Reis & Mehl',
+  gewuerze: 'Gewürze & Backzutaten',
   molkerei: 'Butter & Käse',
   fleisch: 'Wurst & Fleisch',
+  fisch: 'Fisch & Meeresfrüchte',
   tk: 'Tiefkühl',
   vorrat: 'Vorrat prüfen',
 }
@@ -29,16 +41,19 @@ export const SHOP_LABEL: Record<ShopSection, string> = {
 export const SHOP_ICON: Record<ShopSection, string> = {
   gemuese: '🥕',
   konserven: '🥫',
+  saucen: '🥢',
   backwaren: '🥖',
   nudeln: '🍝',
+  gewuerze: '🌶️',
   molkerei: '🧀',
   fleisch: '🥩',
+  fisch: '🦐',
   tk: '❄️',
   vorrat: '🧂',
 }
 
-/** Kategorien, die eine neue Zutat haben darf (ohne den abgeleiteten Abschnitt „Nudeln & Mehl“) */
-export const INGREDIENT_CATS = SHOP_ORDER.filter((c): c is ShopCat => c !== 'nudeln')
+/** Kategorien, die eine neue Zutat haben darf */
+export const INGREDIENT_CATS: ShopCat[] = [...SHOP_ORDER]
 
 export const CUISINE_LABEL: Record<Cuisine, string> = { de: 'Deutsch', it: 'Italienisch', as: 'Asiatisch', gr: 'Griechisch', us: 'Amerikanisch', es: 'Spanisch' }
 /** Symbol je Küche (Filter, Editor) */

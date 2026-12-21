@@ -118,6 +118,7 @@ export function ListTab({ m }: { m: AppModel }) {
       <ShoppingList
         header={header}
         shopOrder={state.shopOrder}
+        learnedCats={[...state.customIngredients, ...Object.keys(state.custom).sort().flatMap((k) => state.custom[k] ?? [])]}
         result={trip}
         planned={trip.days.length}
         checked={checked}

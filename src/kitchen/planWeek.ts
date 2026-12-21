@@ -7,7 +7,7 @@ import { isYeast } from '../yeast'
 import type { BakePlan, PlanEntry, Recipe, ShopSection, WeekPlan } from '../types'
 import { shopSection } from '../shopSection'
 import { bakeEntriesOf } from '../bakePlan'
-import { type SpiceStatus, isSpice, type StapleMemos, STAPLE_SHOP_CAT, buyName, isQtyStaple, isTrackedStaple, runningLow, stapleKey, type UseEvent, useEvents, useRate } from '../staples'
+import { type SpiceStatus, isSpice, type StapleMemos, stapleShopSection, buyName, isQtyStaple, isTrackedStaple, runningLow, stapleKey, type UseEvent, useEvents, useRate } from '../staples'
 import { type PantryLot, type PriceOverrides, type BoughtMap, addDaysIso, canonical, productFor, isTracked, needsOf, stapleNeedsOf, allNeedsOf } from './base'
 import { usableOn, lotsFor, consume, takeFromLot } from './pantry'
 import { entryRecipe } from './swap'
@@ -316,7 +316,7 @@ export function planWeek(
     const item: BuyItem = {
       key: itemName,
       name: itemName,
-      cat: isQtyStaple(name) ? shopSection(name, STAPLE_SHOP_CAT) : shopSection(itemName, CATALOG[itemName] ?? 'konserven'),
+      cat: isQtyStaple(name) ? stapleShopSection(name) : shopSection(itemName, CATALOG[itemName] ?? 'konserven'),
       unit: product.unit,
       required: need,
       fromPantry,
@@ -374,7 +374,7 @@ export function planWeek(
     const after = Math.max(0, pool.filter((l) => group(l.name) && usableOn(l, today)).reduce((s, l) => s + l.amount, 0))
     if (!runningLow(after, product.pack, useRate(events, key, today))) continue
     const item: BuyItem = {
-      key: name, name, cat: shopSection(name, STAPLE_SHOP_CAT), unit: product.unit, required: inCovered?.required ?? 0, fromPantry: 0, substitutes: [], packs: 1, product,
+      key: name, name, cat: stapleShopSection(name), unit: product.unit, required: inCovered?.required ?? 0, fromPantry: 0, substitutes: [], packs: 1, product,
       cost: product.price, leftover: after + product.pack, bought: bought[name]?.amount ?? 0, recipes: inCovered?.recipes ?? [], note: 'leer',
     }
     if (inCovered) covered.splice(covered.indexOf(inCovered), 1)
@@ -413,7 +413,7 @@ export function planWeek(
     if ((st !== 'alle' && !hit) || !product) continue
     const used = entries.map(([, e]) => entryRecipe(e)).filter((r) => r.ingredients.some((i) => canonical(i.name) === name))
     const item: BuyItem = {
-      key: name, name, cat: shopSection(name, STAPLE_SHOP_CAT), unit: product.unit, required: 0, fromPantry: 0, substitutes: [], packs: 1, product,
+      key: name, name, cat: stapleShopSection(name), unit: product.unit, required: 0, fromPantry: 0, substitutes: [], packs: 1, product,
       cost: product.price, leftover: 0, bought: bought[name]?.amount ?? 0, recipes: [...new Set(used.map((r) => r.title))], note: 'alle',
     }
     total += item.cost

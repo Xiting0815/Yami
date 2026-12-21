@@ -5,7 +5,7 @@ import type { ExtraIngredients } from './types'
 export const zutatenIt: ExtraIngredients = {
   catalog: {
     gemuese: ['Radicchio'],
-    konserven: ['Weichweizengrieß'],
+    nudeln: ['Weichweizengrieß'],
     fleisch: ['Lammkotelett'],
   },
   products: {

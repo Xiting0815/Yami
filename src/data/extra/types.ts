@@ -40,7 +40,7 @@ export interface ExtraIngredients {
   substitutes?: { groups?: Record<string, string[]>; preferred?: Record<string, string[]> }
   /** neue nicht-vegetarische Zutaten außerhalb von „Fleisch & Fisch“ (z. B. Gelatine, Speck-Rub) */
   nonVeg?: string[]
-  /** neue Gewürze (Kategorie 'vorrat', im Vorrat nur „da“/„alle“ statt Menge), z. B. 'Paprikapulver geräuchert' */
+  /** neue Gewürze (im Katalog unter 'vorrat' oder 'gewuerze'; im Vorrat nur „da“/„alle“ statt Menge), z. B. 'Paprikapulver geräuchert' */
   spices?: string[]
 }
 

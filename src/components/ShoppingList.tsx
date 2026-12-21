@@ -2,6 +2,7 @@ import { type ReactNode, useState } from 'react'
 import type { ShopSection } from '../types'
 import { SHOP_ICON, SHOP_LABEL } from '../types'
 import { compareShop, shopOrderOf } from '../shopSection'
+import { guessCategory, type Learned } from '../categoryGuess'
 import { forDaysText, formatAmount, isBought, missingPacks, packText } from '../shopping'
 import type { CustomItem } from '../store'
 import { type BuyItem, type LotStore, type TripItem, canStore, formatEuro } from '../kitchen'
@@ -37,6 +38,8 @@ interface Props {
   storeOf?: (item: BuyItem) => LotStore | undefined
   /** Lagerung des gekauften Postens ändern (Gusto lernt daraus den Standard) */
   onStore?: (item: BuyItem, store: LotStore) => void
+  /** eigene Zutaten und frühere eigene Artikel mit Abschnitt – daraus lernt der Abschnitts-Vorschlag */
+  learnedCats?: readonly Learned[]
 }
 
 export { isBought, missingPacks, packText }
@@ -45,10 +48,12 @@ export { isBought, missingPacks, packText }
 const NOTE_TEXT = { knapp: 'wird knapp', leer: 'bald leer', alle: 'ist alle' } as const
 
 export function ShoppingList(props: Props) {
-  const { result, planned, checked, custom, onToggleBuy, onToggleKey, onResetChecks, onAddCustom, onRemoveCustom, onEditPrice, onGoPlan, haShared, haError, haOnWeek, header, newKeys, emptyText, shopOrder, storeOf, onStore } = props
+  const { result, planned, checked, custom, onToggleBuy, onToggleKey, onResetChecks, onAddCustom, onRemoveCustom, onEditPrice, onGoPlan, haShared, haError, haOnWeek, header, newKeys, emptyText, shopOrder, storeOf, onStore, learnedCats = [] } = props
   const order = shopOrderOf(shopOrder)
   const [newName, setNewName] = useState('')
   const [newCat, setNewCat] = useState<ShopSection>('gemuese')
+  /** Abschnitt von Hand gewählt – dann nicht mehr nach dem Namen umstellen */
+  const [catChosen, setCatChosen] = useState(false)
   const [expanded, setExpanded] = useState<string | null>(null)
   const [showCovered, setShowCovered] = useState(false)
   const checkedSet = new Set(checked)
@@ -214,11 +219,27 @@ export function ShoppingList(props: Props) {
           if (!name) return
           onAddCustom({ id: Math.random().toString(36).slice(2, 9), name, cat: newCat })
           setNewName('')
+          setCatChosen(false)
         }}
       >
-        <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Eigener Artikel, z. B. Kaffee" aria-label="Eigenen Artikel hinzufügen" />
-        <select value={newCat} onChange={(e) => setNewCat(e.target.value as ShopSection)} aria-label="Kategorie">
-          {order.map((c) => (
+        <input
+          value={newName}
+          onChange={(e) => {
+            setNewName(e.target.value)
+            const g = catChosen ? null : guessCategory(e.target.value, learnedCats)
+            if (g && g.cat !== 'vorrat') setNewCat(g.cat)
+          }}
+          placeholder="Eigener Artikel, z. B. Kaffee" aria-label="Eigenen Artikel hinzufügen" />
+        <select
+          value={newCat}
+          onChange={(e) => {
+            setNewCat(e.target.value as ShopSection)
+            setCatChosen(true)
+          }}
+          aria-label="Kategorie"
+        >
+          {/* „Vorrat prüfen“ ist kein Ort im Laden – eigene Artikel dort würden in keinem Abschnitt erscheinen */}
+          {order.filter((c) => c !== 'vorrat').map((c) => (
             <option key={c} value={c}>
               {SHOP_ICON[c]} {SHOP_LABEL[c]}
             </option>

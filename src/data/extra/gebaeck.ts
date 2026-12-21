@@ -299,9 +299,8 @@ const wasserbad = (minutes?: number): Settings => [{ device: 'bora', mode: 'Koch
 export const gebaeck: ExtraGroup = {
   recipes,
   catalog: {
-    molkerei: [],
-    konserven: ['Johannisbeergelee', 'Cranberries getrocknet'],
-    vorrat: ['Brauner Zucker', 'Bittermandelaroma'],
+    konserven: ['Johannisbeergelee'],
+    gewuerze: ['Cranberries getrocknet', 'Bittermandelaroma', 'Brauner Zucker'],
   },
   products: {
     Johannisbeergelee: prod(450, 'g', 1.99, 730, 90, 'Glas'),

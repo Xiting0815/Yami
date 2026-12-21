@@ -1,5 +1,5 @@
 import type { CustomIngredient, CustomRecipe, Recipe } from '../types'
-import { CATALOG, NON_VEG } from './catalog'
+import { CATALOG, NON_VEG, isMeatOrFishCat } from './catalog'
 import { pieceSize, yieldStock, type RawRecipe } from './define'
 import { EXTRA_RECIPES } from './extra'
 import { recipesDe } from './recipes-de'
@@ -47,7 +47,7 @@ function build(r: RawRecipe, meal: Recipe['meal']): Recipe {
     steps: device ? device.map((d) => d.text) : r.steps,
     deviceSteps: device,
     classicSteps: device ? r.steps : undefined,
-    vegetarian: !r.ingredients.some((i) => CATALOG[i.name] === 'fleisch' || NON_VEG.has(i.name)),
+    vegetarian: !r.ingredients.some((i) => isMeatOrFishCat(CATALOG[i.name]) || NON_VEG.has(i.name)),
     image: images[r.id]?.file,
     festive: r.festive,
     // BBQ: Zutaten für die ganze Ladung → Nährwerte je Portion der Ladung (Tapas: je Person, Salate: je Portion)
