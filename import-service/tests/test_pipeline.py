@@ -26,6 +26,9 @@ class Fake:
     def extract(self, text, hint):
         self.calls.append("ki")
         self.llm_input = text
+        self.llm_inputs = getattr(self, "llm_inputs", []) + [text]
+        if isinstance(self.answer, list):
+            return self.answer.pop(0) if len(self.answer) > 1 else self.answer[0]
         return self.answer
 
     def fetch_html(self, url):
@@ -136,3 +139,47 @@ def test_ki_finds_nothing():
 def test_nothing_given():
     with pytest.raises(pipeline.ImportFailed):
         Fake().run()
+
+
+def no_steps():
+    a = good_answer()
+    a["steps"] = []
+    return a
+
+
+ZUTATEN_ONLY = "Ramen\nZutaten für 1-2 Personen\n250g Ramen\n5 Knoblauchzehen\n1 EL Miso Paste\n700ml Hühnerbrühe\n300ml Kokosmilch\n400g Rindshackfleisch"
+
+
+def test_caption_without_steps_listens_to_video():
+    f = Fake(video_text=vt(description=ZUTATEN_ONLY), spoken="Zuerst das Hack scharf anbraten, dann die Brühe dazugeben.",
+             answer=[no_steps(), good_answer()])
+    r = f.run(url="https://www.instagram.com/reel/ramen/")
+    assert f.calls == ["video-text", "ki", "ton", "whisper", "ki"]
+    assert "Hack scharf anbraten" in f.llm_inputs[-1] and "250g Ramen" in f.llm_inputs[-1]
+    assert r["steps"] == good_answer()["steps"]
+
+
+def test_ingredients_only_when_video_has_no_steps():
+    f = Fake(video_text=vt(description=ZUTATEN_ONLY), spoken="", answer=no_steps())
+    r = f.run(url="https://www.instagram.com/reel/ramen/")
+    assert len(r["ingredients"]) >= 2
+    assert r["steps"] == [pipeline.HINWEIS_VIDEO]
+
+
+def test_shared_caption_without_steps_listens_too():
+    f = Fake(video_text=vt(), spoken="Hack anbraten, Brühe dazu.", answer=[no_steps(), good_answer()])
+    f.run(text=ZUTATEN_ONLY + "\nhttps://www.instagram.com/reel/ramen/")
+    assert "ton" in f.calls and "Hack anbraten" in f.llm_inputs[-1]
+
+
+def test_audio_fails_but_caption_has_ingredients():
+    f = Fake(video_text=vt(description=ZUTATEN_ONLY), answer=no_steps())
+    f.download_audio = lambda url, work: (_ for _ in ()).throw(video.VideoError("Das Video ließ sich nicht abrufen."))
+    r = f.run(url="https://www.instagram.com/reel/ramen/")
+    assert r["steps"] == [pipeline.HINWEIS_VIDEO]
+
+
+def test_text_without_steps_still_fails():
+    f = Fake(answer=no_steps())
+    with pytest.raises(pipeline.ImportFailed, match="Kein Rezept"):
+        f.run(text=ZUTATEN_ONLY)

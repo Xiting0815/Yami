@@ -15,6 +15,8 @@ SCHRITT_TON = "Ton anhören"
 SCHRITT_ORDNEN = "Rezept ordnen"
 
 KEIN_REZEPT = "Kein Rezept gefunden."
+# Video zeigt die Zubereitung nur im Bild: Zutaten übernehmen, Schritt verweist aufs Original (nichts erfinden)
+HINWEIS_VIDEO = "Die Zubereitung steht nicht im Text – siehe Original-Video."
 
 
 class ImportFailed(RuntimeError):
@@ -34,9 +36,11 @@ class Deps:
 
 
 def _order(deps: Deps, step: Callable[[str], None], text: str, *, url: str | None, kind: str,
-           image_url: Any = None) -> dict[str, Any]:
+           image_url: Any = None, allow_no_steps: bool = False) -> dict[str, Any]:
     step(SCHRITT_ORDNEN)
     raw = deps.extract(text, url or "geteilter Text")
+    if allow_no_steps and raw.get("found") is not False and not raw.get("steps"):
+        raw = {**raw, "steps": [HINWEIS_VIDEO]}
     pic = deps.fetch_image(image_url) if image_url else None
     try:
         return normalize_recipe(raw, source_url=url, source_kind=kind, image=pic)
@@ -49,30 +53,43 @@ def _from_video(deps: Deps, step: Callable[[str], None], url: str, kind: str, sh
     try:
         vt = deps.read_video(url)
     except video.VideoError as e:
+        # Geteilte Bildunterschrift reicht notfalls (Zutaten, Schritte ggf. nur im Video)
+        if detect.looks_like_recipe(shared):
+            return _order(deps, step, shared, url=url, kind=kind, allow_no_steps=True)
         # Instagram gibt ohne Anmeldung oft nichts über yt-dlp her – die Seite selbst nennt die Bildunterschrift manchmal
         fallback = _page_caption(deps, url)
         if fallback and detect.looks_like_recipe(fallback.description):
-            return _order(deps, step, fallback.description, url=url, kind=kind, image_url=fallback.image_url)
+            return _order(deps, step, fallback.description, url=url, kind=kind, image_url=fallback.image_url,
+                          allow_no_steps=True)
         raise ImportFailed(str(e)) from e
     text = "\n\n".join(x for x in (shared, vt.combined()) if x)
-    if detect.looks_like_recipe(text):
-        return _order(deps, step, text, url=url, kind=kind, image_url=vt.thumbnail)
-    if not (deps.download_audio and deps.transcribe):
+    caption_ok = detect.looks_like_recipe(text)
+    can_listen = bool(deps.download_audio and deps.transcribe)
+    if caption_ok:
+        try:
+            return _order(deps, step, text, url=url, kind=kind, image_url=vt.thumbnail)
+        except ImportFailed:
+            # Oft stehen nur die Zutaten unter dem Video, die Zubereitung wird gesprochen → Ton anhören
+            if not can_listen:
+                return _order(deps, step, text, url=url, kind=kind, image_url=vt.thumbnail, allow_no_steps=True)
+    elif not can_listen:
         raise ImportFailed(KEIN_REZEPT)
     step(SCHRITT_TON)
     work = tempfile.mkdtemp(prefix="ton-", dir=deps.tmp_dir)
     try:
         try:
-            wav = deps.download_audio(url, work)
+            wav = deps.download_audio(url, work)  # type: ignore[misc]
+            spoken = deps.transcribe(wav)  # type: ignore[misc]
         except video.VideoError as e:
+            if caption_ok:
+                return _order(deps, step, text, url=url, kind=kind, image_url=vt.thumbnail, allow_no_steps=True)
             raise ImportFailed(str(e)) from e
-        spoken = deps.transcribe(wav)
     finally:
         shutil.rmtree(work, ignore_errors=True)
     if not spoken.strip() and not text.strip():
         raise ImportFailed(KEIN_REZEPT)
-    full = text + "\n\nGesprochener Text:\n" + spoken
-    return _order(deps, step, full, url=url, kind=kind, image_url=vt.thumbnail)
+    full = text + ("\n\nGesprochener Text:\n" + spoken if spoken.strip() else "")
+    return _order(deps, step, full, url=url, kind=kind, image_url=vt.thumbnail, allow_no_steps=True)
 
 
 def _page_caption(deps: Deps, url: str) -> web.PageInfo | None:
@@ -107,13 +124,9 @@ def run(url: str | None, text: str | None, deps: Deps, step: Callable[[str], Non
 
     # Geteilter Text ist schon ein Rezept (z. B. kopierte Bildunterschrift) → direkt zur KI
     if shared and (not url or detect.looks_like_recipe(shared)):
-        image_url = None
         if url and detect.is_video_link(url):
-            try:
-                image_url = deps.read_video(url).thumbnail
-            except video.VideoError:
-                image_url = None
-        return _order(deps, step, shared, url=url, kind=kind, image_url=image_url)
+            return _from_video(deps, step, url, kind, shared)
+        return _order(deps, step, shared, url=url, kind=kind)
     if not url:
         raise ImportFailed("Weder Link noch Text erhalten.")
     if detect.is_video_link(url):
