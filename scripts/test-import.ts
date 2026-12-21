@@ -8,6 +8,8 @@ import {
   MAX_IMAGES, importErrorText, limitImages, settleSaved, updateStoredJobs, visibleJobs, SAVED_SETTLE_MS,
   jobLine, loadJobs, mapType, pollJob, prefillFromImport, saveJobs, scriptResponse, shareFieldValue, startAction, startImport, validServiceRecipe,
 } from '../src/recipeImport'
+import { importedRecipes } from '../src/recipeImport'
+import { isImported } from '../src/types'
 import { CONFIDENT } from '../src/customIngredients'
 
 let fails = 0
@@ -242,6 +244,16 @@ const pastaFeature = [...model.feature.keys()].find((k) => k.includes('pasta'))
 ok(!!pastaFeature && (model.feature.get(pastaFeature)?.sum ?? 0) >= 3 - 1e-9, 'Merkmale (Art Pasta) lernen mit')
 const none = buildModel({ plan: {}, breakfast: {}, breakfastPicks: {}, rejects: [], ratings: {}, today: '2026-12-20', customRecipes: [] })
 ok(none.signals === 0, 'abgebrochener Import (nichts gespeichert) zählt nicht')
+
+// ───── Reiter „Importiert“: Filter + Reihenfolge ─────
+const bake = { ...base, id: 'my-imp3', title: 'Bananenbrot', meal: 'dinner', created: '2026-12-21', source: { kind: 'tiktok' as const, url: 'https://vm.tiktok.com/x/' } }
+const brk = { ...base, id: 'my-imp4', title: 'Overnight Oats', meal: 'breakfast', created: '2026-12-01', source: { kind: 'text' as const } }
+const st2 = sanitize({ customRecipes: [own, { ...imp, source: { kind: 'web', url: 'https://chefkoch.de/x' } }, bake, brk] })
+registerCustom(st2.customIngredients, st2.customRecipes)
+ok(!isImported(st2.customRecipes[0]) && st2.customRecipes.filter(isImported).length === 3, 'isImported: nur Rezepte mit Quelle (wie das Badge)')
+const imps = importedRecipes(st2.customRecipes)
+ok(imps.map((r) => r.id).join() === 'my-imp3,my-imp1,my-imp4', 'Reiter: alle Arten, neueste zuerst, Eigenes fehlt')
+ok(importedRecipes([own as never]).length === 0, 'ohne Import: leere Liste')
 registerCustom([], [])
 
 if (fails) {

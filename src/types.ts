@@ -298,6 +298,8 @@ export interface RecipeSource {
   /** Link zum Original; fehlt bei reinem Text */
   url?: string
 }
+/** Rezept wurde importiert (Link oder geteilter Text) – gleiche Bedingung für Badge „📥 Importiert“ und Reiter */
+export const isImported = (r: { source?: RecipeSource }): boolean => !!r.source
 
 /** Selbst angelegte Zutat (nicht im Katalog) */
 export interface CustomIngredient {

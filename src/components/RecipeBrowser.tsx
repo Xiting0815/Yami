@@ -10,7 +10,8 @@ import { type TapasIdea, TAPAS_MAX, TAPAS_MIN, shortTitle, tapasSection } from '
 import { isBbqSeason } from '../data/season'
 import { yieldText } from '../bake'
 import { BASICS, BREAKFASTS, RECIPES, WEEKEND_BREAKFASTS } from '../data/recipes'
-import { BREAKFAST_LABEL, WEFR_STYLE_ICON, WEFR_STYLE_LABEL, isWefr } from '../types'
+import { importedRecipes } from '../recipeImport'
+import { BREAKFAST_LABEL, WEFR_STYLE_ICON, WEFR_STYLE_LABEL, isImported, isWefr } from '../types'
 import type { Filters } from '../store'
 import { matches, formatTime } from '../filter'
 import { festiveOf, formatEuro, recipeCost } from '../kitchen'
@@ -46,11 +47,11 @@ interface Props {
 }
 
 /** Bereich der Rezeptliste (außer Frühstück/Abendessen) */
-type Area = 'bake' | 'bbq' | 'tapas' | 'salat'
+type Area = 'bake' | 'bbq' | 'tapas' | 'salat' | 'imported'
 /** alle Ansichten des Rezepte-Tabs (für die Suche über alle Bereiche) */
 type View = Area | 'dinner' | 'breakfast' | 'wefr' | 'basics'
 const VIEW_LABEL: Record<View, [icon: string, name: string]> = {
-  dinner: ['🌙', 'Abendessen'], breakfast: ['☀️', 'Frühstück (Arbeit)'], wefr: ['☕', 'Wochenend-Frühstück'], bake: ['🍰', 'Backen'], bbq: ['🔥', 'BBQ'], tapas: ['🫒', 'Tapas'], salat: ['🥗', 'Salate'], basics: ['🫙', 'Grundrezepte'],
+  dinner: ['🌙', 'Abendessen'], breakfast: ['☀️', 'Frühstück (Arbeit)'], wefr: ['☕', 'Wochenend-Frühstück'], bake: ['🍰', 'Backen'], bbq: ['🔥', 'BBQ'], tapas: ['🫒', 'Tapas'], salat: ['🥗', 'Salate'], imported: ['📥', 'Importiert'], basics: ['🫙', 'Grundrezepte'],
 }
 
 const BAKE_KINDS: BasicKind[] = ['dessert', 'kuchen', 'brot', 'gebaeck']
@@ -95,20 +96,25 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
   // Tapas (Auswahl für den Tapas-Abend) und „Salate & Beilagen“: eigene Ansichten (null = zu)
   const [tapas, setTapas] = useState<TapasGroup | 'alle' | null>(null)
   const [salat, setSalat] = useState<SalatGroup | 'bbq' | 'alle' | null>(null)
-  const area: Area | null = bake ? 'bake' : bbq ? 'bbq' : tapas ? 'tapas' : salat ? 'salat' : null
+  // Importiert: alle eigenen Rezepte mit Herkunft, egal welcher Art
+  const [imported, setImported] = useState(false)
+  const area: Area | null = bake ? 'bake' : bbq ? 'bbq' : tapas ? 'tapas' : salat ? 'salat' : imported ? 'imported' : null
   /** einen Bereich öffnen (die anderen schließen); null = Frühstück/Abendessen */
   const openArea = (a: Area | null) => {
     setBake(a === 'bake' ? 'alle' : null)
     setBbq(a === 'bbq' ? 'alle' : null)
     setTapas(a === 'tapas' ? 'alle' : null)
     setSalat(a === 'salat' ? 'alle' : null)
+    setImported(a === 'imported')
     if (a) {
       setBasics(false)
       setMine(false)
     }
   }
   const list = useMemo(() => {
-    const base = tapas
+    const base = imported
+      ? importedRecipes(custom)
+      : tapas
       ? tapasSection(tapas === 'alle' ? undefined : tapas)
       : salat
       ? salatSection(salat === 'alle' ? undefined : salat)
@@ -122,6 +128,7 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
           ? weekend ? WEEKEND_BREAKFASTS : BREAKFASTS
           : RECIPES.filter((r) => matches(r, filters, perPortion.get(r.id)))
     const pool = base.filter((r) => basics || area || !mine || r.custom)
+    const createdOf = new Map(custom.map((c) => [c.id, c.created]))
     const wefrView = meal === 'breakfast' && weekend && !basics
     // Backen: was du gern bäckst und isst, kommt nach vorn (gelernt)
     // Saisongebäck (Plätzchen) steht in seiner Zeit ganz oben, danach folgt die gelernte Vorliebe
@@ -131,6 +138,8 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
     const score = (r: Recipe) =>
       wefrView
         ? pref(r).score
+        : imported
+        ? Date.parse(createdOf.get(r.id) ?? '') || 0
         : area
         ? (pref(r).score) + (festiveOf(r, day)?.active ? SEASON_BOOST : 0) -
           ((bbq === 'alle' && !isBbq(r)) || (tapas === 'alle' && !isTapa(r)) ? SEASON_BOOST : 0)
@@ -139,11 +148,12 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
           : 0
     // Titel-Treffer vor Zutaten-Treffern; Tippfehler („Tortila“, „Spagetti“) über ähnlich geschriebene Titel/Zutaten
     return sortedHits(pool, dq, score, () => searchIngredients(dq, 6))
-  }, [dq, filters, perPortion, meal, mine, custom, basics, bake, bbq, tapas, salat, area, pref, weekend])
+  }, [dq, filters, perPortion, meal, mine, custom, basics, bake, bbq, tapas, salat, imported, area, pref, weekend])
   const picked = tapasPick.map((id) => BASICS.find((r) => r.id === id)).filter((r): r is Recipe => !!r)
   const togglePick = (id: string) =>
     onTapasPick?.(tapasPick.includes(id) ? tapasPick.filter((x) => x !== id) : tapasPick.length >= TAPAS_MAX ? tapasPick : [...tapasPick, id])
   // Suche über alle Bereiche: Treffer in anderen Bereichen als Hinweis („3 in Backen · 2 in Tapas“), antippen wechselt dorthin
+  const importedCount = useMemo(() => custom.filter(isImported).length, [custom])
   const view: View = area ?? (basics ? 'basics' : meal === 'breakfast' && weekend ? 'wefr' : meal)
   const elsewhere = useMemo(() => {
     const t = dq.trim()
@@ -156,6 +166,7 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
       { key: 'bbq', pool: bbqSection(undefined) },
       { key: 'tapas', pool: tapasSection(undefined) },
       { key: 'salat', pool: salatSection(undefined) },
+      { key: 'imported', pool: importedRecipes(custom) },
       { key: 'basics', pool: BASICS.filter((r) => r.kind === 'grundrezept') },
     ]
     return areaHits(areas, t, () => searchIngredients(t, 6))
@@ -226,8 +237,17 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
         <button className={bbq ? 'on' : ''} aria-pressed={!!bbq} onClick={() => openArea('bbq')}>🔥 BBQ</button>
         <button className={tapas ? 'on' : ''} aria-pressed={!!tapas} onClick={() => openArea('tapas')}>🫒 Tapas</button>
         <button className={salat ? 'on' : ''} aria-pressed={!!salat} onClick={() => openArea('salat')}>🥗 Salate</button>
+        <button className={`wide ${imported ? 'on' : ''}`} aria-pressed={imported} onClick={() => openArea('imported')}>📥 Importiert{importedCount ? ` (${importedCount})` : ''}</button>
       </div>
-      {tapas ? (
+      {imported ? (
+        <div className="chips-row own-row">
+          {onImport && (
+            <button className="chip own-new" onClick={onImport}>
+              📥 Aus Link/Text importieren
+            </button>
+          )}
+        </div>
+      ) : tapas ? (
         <div className="chips-row own-row" role="group" aria-label="Tapas">
           {(['alle', ...TAPAS_GROUPS] as const).map((k) => (
             <button key={k} className={`chip ${tapas === k ? 'on' : ''}`} aria-pressed={tapas === k} onClick={() => setTapas(k)}>
@@ -283,7 +303,15 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
         </button>
       </div>
       )}
-      {tapas ? (
+      {imported ? (
+        <p className="muted small">
+          {list.length > 0
+            ? `${list.length} importierte Rezepte · neueste zuerst.`
+            : q.trim()
+            ? 'Kein importiertes Rezept passt zur Suche.'
+            : 'Noch keine importierten Rezepte. Teile einen Link aus Instagram, TikTok oder Chrome mit Gusto oder tippe auf „Aus Link/Text importieren“.'}
+        </p>
+      ) : tapas ? (
         <>
           <p className="muted small">
             {list.length} Rezepte · Wähle 4–6 Tapas (＋) und plane sie zusammen als Tapas-Abend – ersetzt das Abendessen, alle Zutaten kommen auf die Einkaufsliste.

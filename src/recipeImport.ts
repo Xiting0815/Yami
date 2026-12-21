@@ -8,7 +8,8 @@
  * nicht in Sicherung oder Familien-Abgleich (wie `gusto-cook-steps`).
  */
 import { type ParsedLine, parseIngredientText } from './customIngredients'
-import { CUISINE_LABEL, type Cuisine, type DishType, type RecipeSource, SOURCE_LABEL, type SourceKind } from './types'
+import { RECIPE_BY_ID } from './data/recipes'
+import { CUISINE_LABEL, type Cuisine, type CustomRecipe, type DishType, type Recipe, type RecipeSource, SOURCE_LABEL, type SourceKind, isImported } from './types'
 
 // ───────────── Teilen: Link aus Text herauslösen ─────────────
 
@@ -448,4 +449,14 @@ export function prefillFromImport(r: ServiceRecipe, household = 2): ImportPrefil
     source: r.source_url ? { kind, url: r.source_url } : { kind },
     ...(KIND_NOTE[r.kind] ? { kindNote: `Im Original ${KIND_NOTE[r.kind]} – wird als Abendessen geplant. Bitte prüfen.` } : {}),
   }
+}
+
+/** Importierte Rezepte, neueste zuerst (Reihenfolge der Liste ist die Sortierung bei leerer Suche) */
+export function importedRecipes(custom: CustomRecipe[]): Recipe[] {
+  return custom
+    .filter(isImported)
+    .slice()
+    .sort((a, b) => Date.parse(b.created) - Date.parse(a.created) || 0)
+    .map((c) => RECIPE_BY_ID[c.id])
+    .filter((r): r is Recipe => !!r)
 }

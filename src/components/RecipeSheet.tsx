@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Recipe } from '../types'
-import { BBQ_GROUP_LABEL, BREAKFAST_LABEL, CUISINE_LABEL, KIND_ICON, KIND_LABEL, SALAT_GROUP_LABEL, SOURCE_LABEL, TAPAS_GROUP_LABEL, TYPE_LABEL, isBake, isBbq, isSalat, isStockDish, isTapa, isWefr, WEFR_STYLE_ICON, WEFR_STYLE_LABEL, replacesDinner } from '../types'
+import { BBQ_GROUP_LABEL, BREAKFAST_LABEL, CUISINE_LABEL, KIND_ICON, KIND_LABEL, SALAT_GROUP_LABEL, SOURCE_LABEL, TAPAS_GROUP_LABEL, TYPE_LABEL, isBake, isBbq, isImported, isSalat, isStockDish, isTapa, isWefr, WEFR_STYLE_ICON, WEFR_STYLE_LABEL, replacesDinner } from '../types'
 import { leftoverText } from '../bbq'
 import { shelfText, yieldText } from '../bake'
 import { formatTime } from '../filter'
@@ -132,7 +132,7 @@ export function RecipeSheet({ recipe: original, servings: initial, onClose, acti
               </>
             )}
             <span>⏱ {formatTime(recipe.time)}</span>
-            {recipe.custom && <span>{recipe.source ? '📥 Importiert' : '✏️ Eigenes'}</span>}
+            {recipe.custom && <span>{isImported(recipe) ? '📥 Importiert' : '✏️ Eigenes'}</span>}
           </div>
           <h2>{recipe.title}</h2>
           {avoidMain.length > 0 && (
