@@ -104,6 +104,8 @@ export function pantryActions({ state, setState, cal, flash, snapshot }: ActionC
   }
 
   function setSpice(name: string, status: SpiceStatus | null) {
+    // „nicht mehr führen“: mit Meldung und Rückgängig
+    if (!status && state.spices[name]) flash(`${name} entfernt`, snapshot())
     setState((s) => {
       const spices = { ...s.spices }
       if (status) spices[name] = status

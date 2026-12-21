@@ -165,6 +165,7 @@ export function PantryView({ pantry, leftovers, today, hints = {}, spices = {}, 
             setCreating(null)
           }}
           placeholder="➕ Zutat hinzufügen, z. B. Sahne"
+          aria-label="Zutat zum Vorrat hinzufügen"
         />
         {suggestions.length === 0 && spiceSuggestions.length === 0 && q.length >= 3 && !creating && SHOP_ALIAS[titleCase(query)] && CATALOG[titleCase(query)] === 'vorrat' && (
           <div className="suggest"><p className="muted small pad">„{titleCase(query)}“ zählt unter „{SHOP_ALIAS[titleCase(query)]}“.</p></div>

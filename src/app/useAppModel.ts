@@ -4,7 +4,8 @@ import { findHaItem } from '../tripState'
 import { useHomeAssistant } from '../useHa'
 import { useCalendar } from './useCalendar'
 import { useUi } from './useUi'
-import { useSnapshot, useToast } from './useToast'
+import { type Toast, useSnapshot, useToast } from './useToast'
+import { revertChange } from '../undo'
 import { useUpkeep } from './upkeep'
 import { usePlanning } from './usePlanning'
 import { useBreakfastPlan } from './useBreakfastPlan'
@@ -43,8 +44,10 @@ export function useAppModel() {
   useAppearance(state.appearance ?? 'system')
   const cal = useCalendar()
   const ui = useUi(cal.days, cal.weekKey)
-  const { toast, setToast, flash } = useToast()
-  const snapshot = useSnapshot({ state, rejected: ui.rejected, swipeDay: ui.swipeDay, tab: ui.tab, meal: ui.meal })
+  const { toast, flash, captureAfter, forget, dropUndo } = useToast()
+  const snapshot = useSnapshot({ state, rejected: ui.rejected, swipeDay: ui.swipeDay })
+  // nach jedem Rendern: neue Rückgängig-Einträge kennen jetzt den Stand direkt nach ihrer Aktion
+  useEffect(() => captureAfter(snapshot()))
   useUpkeep(cal.today, state, setState)
 
   // „Esse ich nicht“ des ganzen Haushalts gilt beim Planen (Stapel, Vorschläge, Ersatz in Einkauf/Vorrat)
@@ -53,7 +56,7 @@ export function useAppModel() {
   const bf = useBreakfastPlan(state, cal, ui, plan)
   const status = useStatus(state, setState, cal, ui, bf.picks)
 
-  const ctx: ActionContext = { state, setState, cal, ui, flash, setToast, snapshot }
+  const ctx: ActionContext = { state, setState, cal, ui, flash, dropUndo, snapshot }
   const act = {
     ...planActions(ctx),
     ...bakeActions(ctx),
@@ -65,17 +68,21 @@ export function useAppModel() {
     ...profileActions(ctx),
   }
 
-  function undo() {
-    const u = toast?.undo
-    if (!u) return
-    // Home-Assistant-Zuordnung bleibt, wie sie ist (sie beschreibt, was dort schon liegt)
-    // … und der Familien-Abgleich-Stand auch: das Zurückgenommene gilt dann als eigene Änderung und wird geteilt
-    setState((cur) => ({ ...u.state, ha: cur.ha, sync: cur.sync }))
-    ui.setRejected(u.rejected)
-    ui.setSwipeDay(u.swipeDay)
-    ui.setTab(u.tab)
-    ui.setMeal(u.meal)
+  /**
+   * Nimmt nur die Änderung dieser einen Aktion zurück (src/undo.ts): spätere Änderungen bleiben, Tab und Ansicht auch.
+   * Home-Assistant-Zuordnung bleibt, wie sie ist (sie beschreibt, was dort schon liegt) – und der Familien-Abgleich-Stand
+   * auch: das Zurückgenommene gilt dann als eigene Änderung und wird geteilt.
+   */
+  function undo(t: Toast | null = toast) {
+    const u = t?.undo
+    if (!t || !u) return
+    const before = u.before
+    const after = u.after ?? snapshot()
+    setState((cur) => ({ ...revertChange(before.state, after.state, cur), ha: cur.ha, sync: cur.sync }))
+    ui.setRejected((cur) => revertChange(before.rejected, after.rejected, cur))
+    ui.setSwipeDay((cur) => revertChange(before.swipeDay, after.swipeDay, cur))
     ui.setRateDay(null)
+    forget(t.id)
     flash('Rückgängig gemacht ✓')
   }
 

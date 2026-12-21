@@ -21,11 +21,12 @@ export interface EditorState {
   recipe?: CustomRecipe
 }
 
-/** Stand vor einer Aktion – „Rückgängig“ stellt ihn komplett wieder her */
+/**
+ * Stand vor (bzw. direkt nach) einer Aktion. „Rückgängig“ rechnet nur die Änderung dieser Aktion zurück
+ * (src/undo.ts) – spätere Änderungen, Tab und Ansicht bleiben.
+ */
 export interface Snapshot {
   state: AppState
   rejected: string[]
   swipeDay: string
-  tab: Tab
-  meal: Meal
 }

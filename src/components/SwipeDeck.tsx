@@ -66,14 +66,21 @@ export function SwipeDeck({ deck, insights, pantryMode, onTake, onReject, onInfo
   const top = deck[0]
   const next = deck.slice(1, 3)
 
+  /** Ansage für Bildschirmleser nach dem Wischen (die Knöpfe bleiben im Fokus, die Karte wechselt) */
+  const [announce, setAnnounce] = useState('')
+  const swiped = useRef(false)
+
   // neue oberste Karte → Zustand zurücksetzen
   useEffect(() => {
     setLeaving(null)
     setDrag({ dx: 0, dy: 0, active: false })
+    if (swiped.current) setAnnounce(top ? `Nächstes Gericht: ${top.title}` : 'Keine weiteren Gerichte')
+    swiped.current = false
   }, [top?.id])
 
   function fly(dir: 'left' | 'right') {
     if (leaving || !top) return
+    swiped.current = true
     setLeaving(dir)
     const card = top
     window.setTimeout(() => {
@@ -112,6 +119,9 @@ export function SwipeDeck({ deck, insights, pantryMode, onTake, onReject, onInfo
   if (!top) {
     return (
       <div className="deck-empty">
+        <p className="sr-only" aria-live="polite">
+          {announce}
+        </p>
         {pantryMode ? (
           <>
             <p>Mit deinem Vorrat passt kein Gericht.</p>
@@ -138,7 +148,7 @@ export function SwipeDeck({ deck, insights, pantryMode, onTake, onReject, onInfo
           .slice()
           .reverse()
           .map((r, i) => (
-            <div key={r.id} className="card behind" style={{ transform: `scale(${0.94 + i * 0.03}) translateY(${(next.length - 1 - i) * 10 + 8}px)` }}>
+            <div key={r.id} className="card behind" aria-hidden="true" style={{ transform: `scale(${0.94 + i * 0.03}) translateY(${(next.length - 1 - i) * 10 + 8}px)` }}>
               <RecipeImage recipe={r} className="card-img" />
             </div>
           ))}
@@ -180,8 +190,8 @@ export function SwipeDeck({ deck, insights, pantryMode, onTake, onReject, onInfo
           }}
         >
           <RecipeImage recipe={top} className="card-img" />
-          <div className="stamp like" style={{ opacity: likeOpacity }}>LECKER</div>
-          <div className="stamp nope" style={{ opacity: nopeOpacity }}>NÄCHSTES</div>
+          <div className="stamp like" aria-hidden="true" style={{ opacity: likeOpacity }}>LECKER</div>
+          <div className="stamp nope" aria-hidden="true" style={{ opacity: nopeOpacity }}>NÄCHSTES</div>
           <div className="card-info">
             <InsightBadges ins={ins} pantryMode={pantryMode} />
             <h2>{top.title}</h2>
@@ -201,6 +211,10 @@ export function SwipeDeck({ deck, insights, pantryMode, onTake, onReject, onInfo
           </div>
         </div>
       </div>
+      {/* Ansage nach dem Wischen: Region steht vorab im DOM, nur der Text wechselt */}
+      <p className="sr-only" aria-live="polite">
+        {announce}
+      </p>
       <div className="deck-actions">
         <button className="round nope" aria-label="Nächstes Gericht" onClick={() => fly('left')}>✕</button>
         <button className="round info" aria-label="Rezept ansehen" onClick={() => onInfo(top)}>i</button>

@@ -1105,3 +1105,39 @@ img, svg, video, canvas { max-width: 100%; }
 .avoid-note { margin: 8px 0; padding: 8px 12px; border-radius: 12px; background: var(--surface-2); font-size: 13.5px; line-height: 1.4; }
 .tile .avoid-tag { color: var(--red); font-weight: 700; }
 .avoid-impact { margin: 2px 0; }
+
+/* ───── UX-B: Sheet-Hülle (src/components/Sheet.tsx), Meldungen, Barrierefreiheit ───── */
+/* Ziehgriff oben; Herunterwischen schließt. Auf Fotos mit Schatten, damit er sichtbar bleibt. */
+.sheet-grip {
+  position: sticky; top: 0; z-index: 3; height: 0; pointer-events: none;
+}
+.sheet-grip::before {
+  content: ''; position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+  width: 36px; height: 4px; border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 35%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--bg) 40%, transparent);
+}
+.sheet { overscroll-behavior: contain; }
+.sheet:focus { outline: none; }
+body.sheet-open { overflow: hidden; }
+/* offenes Sheet: Meldung über dem Fenster-Rand statt über dessen Knöpfen */
+body.sheet-open .toast {
+  bottom: auto;
+  top: max(calc(env(safe-area-inset-top) + 8px), calc(var(--sheet-top, 0px) - var(--toast-h) - 10px));
+}
+/* Gusto-eigene Rückfrage */
+.sheet.confirm-sheet { padding-top: 26px; }
+.confirm-title { margin: 0 0 6px; font-size: 19px; line-height: 1.25; }
+.confirm-text { margin: 0 0 16px; color: var(--muted); font-size: 14.5px; line-height: 1.45; }
+.confirm-btns { display: flex; gap: 10px; }
+.confirm-btns .btn { flex: 1; min-height: 48px; }
+.confirm-btns .btn.primary.danger { background: var(--red-ink); color: var(--bg); }
+/* nur für Bildschirmleser */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* dezenter Abgleich-Status (Home Assistant) in Einkaufsliste und Woche */
+.ha-status { margin: 2px 0 8px; font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.ha-status.busy::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: ha-pulse 1s ease-in-out infinite alternate; }
+@keyframes ha-pulse { from { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .ha-status.busy::before { animation: none; } }
+/* gewählter Tag (Wischen, Einplanen): nicht nur Rahmen – Fläche und unterstrichener Wochentag */
+.dot.current { background: var(--accent-soft); }
+.dot.current b { color: var(--accent-text); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }

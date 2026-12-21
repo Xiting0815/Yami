@@ -197,7 +197,7 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
 
   return (
     <div className="browser">
-      <input className="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 Gericht oder Zutat suchen …" />
+      <input className="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 Gericht oder Zutat suchen …" aria-label="Rezepte suchen" />
       {words.length > 0 && (
         <div className="search-words" aria-label="Vorschläge">
           {words.map((w) => (
@@ -218,12 +218,12 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
         </div>
       )}
       <div className="segmented six">
-        <button className={!area && meal === 'breakfast' ? 'on' : ''} onClick={() => { openArea(null); onMeal('breakfast') }}>☀️ Frühstück</button>
-        <button className={!area && meal === 'dinner' ? 'on' : ''} onClick={() => { openArea(null); onMeal('dinner') }}>🌙 Abendessen</button>
-        <button className={bake ? 'on' : ''} onClick={() => openArea('bake')}>🍰 Backen</button>
-        <button className={bbq ? 'on' : ''} onClick={() => openArea('bbq')}>🔥 BBQ</button>
-        <button className={tapas ? 'on' : ''} onClick={() => openArea('tapas')}>🫒 Tapas</button>
-        <button className={salat ? 'on' : ''} onClick={() => openArea('salat')}>🥗 Salate</button>
+        <button className={!area && meal === 'breakfast' ? 'on' : ''} aria-pressed={!area && meal === 'breakfast'} onClick={() => { openArea(null); onMeal('breakfast') }}>☀️ Frühstück</button>
+        <button className={!area && meal === 'dinner' ? 'on' : ''} aria-pressed={!area && meal === 'dinner'} onClick={() => { openArea(null); onMeal('dinner') }}>🌙 Abendessen</button>
+        <button className={bake ? 'on' : ''} aria-pressed={!!bake} onClick={() => openArea('bake')}>🍰 Backen</button>
+        <button className={bbq ? 'on' : ''} aria-pressed={!!bbq} onClick={() => openArea('bbq')}>🔥 BBQ</button>
+        <button className={tapas ? 'on' : ''} aria-pressed={!!tapas} onClick={() => openArea('tapas')}>🫒 Tapas</button>
+        <button className={salat ? 'on' : ''} aria-pressed={!!salat} onClick={() => openArea('salat')}>🥗 Salate</button>
       </div>
       {tapas ? (
         <div className="chips-row own-row" role="group" aria-label="Tapas">

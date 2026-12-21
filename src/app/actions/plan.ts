@@ -105,7 +105,7 @@ export function moveTargets(plan: AppState['plan'], bakePlan: AppState['bakePlan
 }
 
 /** Abendessen planen: Wischen, Nehmen/Wegwischen, Tage leeren, gekocht/nicht gekocht, Bewertung, Woche wechseln */
-export function planActions({ state, setState, cal, ui, flash, setToast, snapshot }: ActionContext) {
+export function planActions({ state, setState, cal, ui, flash, dropUndo, snapshot }: ActionContext) {
   const { today, days, weekStart, setWeekStart } = cal
 
   function setEntry(day: string, entry: PlanEntry | undefined) {
@@ -176,8 +176,8 @@ export function planActions({ state, setState, cal, ui, flash, setToast, snapsho
   }
 
   function changeWeek(delta: number) {
-    // ein Snapshot gehört zur angezeigten Woche
-    setToast((t) => (t?.undo ? null : t))
+    // „Rückgängig“ gehört zur angezeigten Woche
+    dropUndo()
     const m = addDays(weekStart, delta * 7)
     setWeekStart(m)
     ui.setSwipeDay(isoDate(m))

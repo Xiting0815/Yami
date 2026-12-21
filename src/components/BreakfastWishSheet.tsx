@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { RECIPE_BY_ID } from '../data/recipes'
 import { prepDayText } from '../breakfast'
 import { shortDate, weekdayName } from '../store'
@@ -6,6 +6,7 @@ import { formatTime } from '../filter'
 import { BF_WISH_KEYS, BF_WISH_LABEL, type BfSuggestInput, type BfSuggestion, type BfWish, type BfWishKey, addWorkBreakfast, canAddWork, suggestBreakfast, swapBreakfast } from '../breakfastSuggest'
 import { RecipeImage } from './RecipeImage'
 import { Icon } from './Icon'
+import { Sheet } from './Sheet'
 
 interface Props {
   /** alles außer den Chips (Woche, Auswahl, Rankings, Sperren, „Esse ich nicht“) */
@@ -30,15 +31,6 @@ export function BreakfastWishSheet({ base, coveredText, initial, onClose, onAppl
   const [wish, setWish] = useState<BfWish>(initial)
   const [sug, setSug] = useState<BfSuggestion | null>(null)
   const tried = useRef(new Map<string, Set<string>>())
-  useEffect(() => {
-    const h = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', h)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      window.removeEventListener('keydown', h)
-      document.body.style.overflow = ''
-    }
-  }, [onClose])
 
   const input = (): BfSuggestInput => ({ ...base, wish })
   const propose = () => {
@@ -82,67 +74,65 @@ export function BreakfastWishSheet({ base, coveredText, initial, onClose, onAppl
   }
 
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet ww" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Frühstück vorschlagen">
-        <div className="ww-head">
-          <h2>{sug ? 'Vorschlag fürs Frühstück' : 'Worauf habt ihr Lust?'}</h2>
-          <button className="icon-btn" onClick={onClose} aria-label="Schließen"><Icon name="close" size={18} /></button>
-        </div>
+    <Sheet label="Frühstück vorschlagen" className="ww" onClose={onClose}>
+      <div className="ww-head">
+        <h2>{sug ? 'Vorschlag fürs Frühstück' : 'Worauf habt ihr Lust?'}</h2>
+        <button className="icon-btn" onClick={onClose} aria-label="Schließen"><Icon name="close" size={18} /></button>
+      </div>
 
-        {!sug ? (
-          <div className="ww-body">
-            <div className="ww-chips">
-              {BF_WISH_KEYS.map((k: BfWishKey) => (
-                <button key={k} className={`chip ${wish.keys.includes(k) ? 'on' : ''}`} aria-pressed={wish.keys.includes(k)} onClick={() => setWish({ keys: toggle(wish.keys, k) })}>
-                  {BF_WISH_LABEL[k]}
-                </button>
-              ))}
-            </div>
-            <p className="muted small">Süß und Herzhaft zusammen: beides ist recht. Warm, Kalt und „Morgens in 5 Min.“ gelten nur für die Arbeitsfrühstücke. Vorbelegt nach euren Vorlieben, ohne Auswahl entscheidet Gusto.</p>
-            <button className="btn primary wide big" onClick={propose}>Vorschlagen</button>
-          </div>
-        ) : (
-          <div className="ww-body">
-            {sug.notes.map((n) => (
-              <p key={n} className="ww-note">{n}</p>
+      {!sug ? (
+        <div className="ww-body">
+          <div className="ww-chips">
+            {BF_WISH_KEYS.map((k: BfWishKey) => (
+              <button key={k} className={`chip ${wish.keys.includes(k) ? 'on' : ''}`} aria-pressed={wish.keys.includes(k)} onClick={() => setWish({ keys: toggle(wish.keys, k) })}>
+                {BF_WISH_LABEL[k]}
+              </button>
             ))}
-            {total === 0 && <p className="muted">Nichts übrig. Zurück zu den Wünschen oder schließen.</p>}
-            {(sug.work.length > 0 || addable) && (
-              <>
-                <h3>{coveredText} vorbereiten ({prepDayText(base.prepDay, base.today)})</h3>
-                <ul className="ww-list">
-                  {sug.work.map((w, i) =>
-                    row(`w${w.recipeId}`, w.recipeId, w.reason, undefined, RECIPE_BY_ID[w.recipeId]?.title ?? 'Frühstück', () => swap('work', i), () => setSug({ ...sug, work: sug.work.filter((_, j) => j !== i) })),
-                  )}
-                </ul>
-                {addable && (
-                  <button className="btn ghost wide" onClick={() => setSug(addWorkBreakfast(input(), sug, tried.current.get('work')))}>
-                    ＋ Zweites Frühstück
-                  </button>
+          </div>
+          <p className="muted small">Süß und Herzhaft zusammen: beides ist recht. Warm, Kalt und „Morgens in 5 Min.“ gelten nur für die Arbeitsfrühstücke. Vorbelegt nach euren Vorlieben, ohne Auswahl entscheidet Gusto.</p>
+          <button className="btn primary wide big" onClick={propose}>Vorschlagen</button>
+        </div>
+      ) : (
+        <div className="ww-body">
+          {sug.notes.map((n) => (
+            <p key={n} className="ww-note">{n}</p>
+          ))}
+          {total === 0 && <p className="muted">Nichts übrig. Zurück zu den Wünschen oder schließen.</p>}
+          {(sug.work.length > 0 || addable) && (
+            <>
+              <h3>{coveredText} vorbereiten ({prepDayText(base.prepDay, base.today)})</h3>
+              <ul className="ww-list">
+                {sug.work.map((w, i) =>
+                  row(`w${w.recipeId}`, w.recipeId, w.reason, undefined, RECIPE_BY_ID[w.recipeId]?.title ?? 'Frühstück', () => swap('work', i), () => setSug({ ...sug, work: sug.work.filter((_, j) => j !== i) })),
                 )}
-              </>
-            )}
-            {sug.weekend.length > 0 && (
-              <>
-                <h3>Wochenende</h3>
-                <ul className="ww-list">
-                  {sug.weekend.map((w) =>
-                    row(w.day, w.recipeId, w.reason, w.day, weekdayName(w.day), () => swap(w.day, 0), () => setSug({ ...sug, weekend: sug.weekend.filter((x) => x.day !== w.day) })),
-                  )}
-                </ul>
-              </>
-            )}
-            <div className="ww-actions">
-              {total > 0 && (
-                <button className="btn primary wide" onClick={() => onApply(sug, wish, init)}>
-                  Übernehmen ({total} {total === 1 ? 'Frühstück' : 'Frühstücke'})
+              </ul>
+              {addable && (
+                <button className="btn ghost wide" onClick={() => setSug(addWorkBreakfast(input(), sug, tried.current.get('work')))}>
+                  ＋ Zweites Frühstück
                 </button>
               )}
-              <button className="btn wide ghost" onClick={() => setSug(null)}>Zurück zu den Wünschen</button>
-            </div>
+            </>
+          )}
+          {sug.weekend.length > 0 && (
+            <>
+              <h3>Wochenende</h3>
+              <ul className="ww-list">
+                {sug.weekend.map((w) =>
+                  row(w.day, w.recipeId, w.reason, w.day, weekdayName(w.day), () => swap(w.day, 0), () => setSug({ ...sug, weekend: sug.weekend.filter((x) => x.day !== w.day) })),
+                )}
+              </ul>
+            </>
+          )}
+          <div className="ww-actions">
+            {total > 0 && (
+              <button className="btn primary wide" onClick={() => onApply(sug, wish, init)}>
+                Übernehmen ({total} {total === 1 ? 'Frühstück' : 'Frühstücke'})
+              </button>
+            )}
+            <button className="btn wide ghost" onClick={() => setSug(null)}>Zurück zu den Wünschen</button>
           </div>
-        )}
-      </div>
-    </div>
+        </div>
+      )}
+    </Sheet>
   )
 }

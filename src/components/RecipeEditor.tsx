@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { CATALOG } from '../data/catalog'
 import { CAT_DEFAULTS, baseUnitOf } from '../data/custom-registry'
 import { UNITS } from '../data/define'
 import { ingredientText, parseIngredientText, searchIngredients, titleCase, unitWorks, workingUnits, CONFIDENT } from '../customIngredients'
 import { shrinkImage } from '../imageResize'
 import { uid } from '../kitchen'
+import { Sheet } from './Sheet'
 import {
   BREAKFAST_LABEL, CUISINE_ICON, CUISINE_LABEL, INGREDIENT_CATS, SHOP_LABEL, TYPE_LABEL,
   type BreakfastType, type Cuisine, type CustomIngredient, type CustomRecipe, type DishType, type ShopCat,
@@ -94,15 +95,6 @@ export function RecipeEditor({ initial, defaultMeal, onSave, onCreateIngredient,
   const [image, setImage] = useState<string | undefined>(initial?.image)
   const [imgError, setImgError] = useState('')
 
-  useEffect(() => {
-    const h = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', h)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      window.removeEventListener('keydown', h)
-      document.body.style.overflow = ''
-    }
-  }, [onClose])
 
   const patch = (id: string, p: Partial<Row>) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...p } : r)))
 
@@ -188,305 +180,303 @@ export function RecipeEditor({ initial, defaultMeal, onSave, onCreateIngredient,
   }
 
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet editor" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={initial ? 'Rezept bearbeiten' : 'Eigenes Rezept'}>
-        <button className="sheet-close dark" onClick={onClose} aria-label="Schließen">✕</button>
-        <div className="sheet-body">
-          <h2>{initial ? '✏️ Rezept bearbeiten' : '➕ Eigenes Rezept'}</h2>
+    <Sheet label={initial ? 'Rezept bearbeiten' : 'Eigenes Rezept'} className="editor" onClose={onClose}>
+      <button className="sheet-close dark" onClick={onClose} aria-label="Schließen">✕</button>
+      <div className="sheet-body">
+        <h2>{initial ? '✏️ Rezept bearbeiten' : '➕ Eigenes Rezept'}</h2>
 
-          <label className="ed-label" htmlFor="ed-title">Titel</label>
-          <input id="ed-title" className="ed-input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="z. B. Omas Gulasch" maxLength={120} />
+        <label className="ed-label" htmlFor="ed-title">Titel</label>
+        <input id="ed-title" className="ed-input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="z. B. Omas Gulasch" maxLength={120} />
 
-          <div className="ed-label">Mahlzeit</div>
-          <div className="segmented">
-            <button
-              className={meal === 'dinner' ? 'on' : ''}
-              onClick={() => {
-                setMeal('dinner')
-                if (!servingsTouched.current) setServings('2')
+        <div className="ed-label">Mahlzeit</div>
+        <div className="segmented">
+          <button
+            className={meal === 'dinner' ? 'on' : ''} aria-pressed={meal === 'dinner'}
+            onClick={() => {
+              setMeal('dinner')
+              if (!servingsTouched.current) setServings('2')
+            }}
+          >
+            🌙 Abendessen
+          </button>
+          <button
+            className={meal === 'breakfast' ? 'on' : ''} aria-pressed={meal === 'breakfast'}
+            onClick={() => {
+              setMeal('breakfast')
+              if (!servingsTouched.current) setServings('1')
+            }}
+          >
+            ☀️ Frühstück
+          </button>
+        </div>
+
+        {meal === 'dinner' ? (
+          <>
+            <div className="ed-label">Küche</div>
+            <div className="ed-chips">
+              {(Object.keys(CUISINE_LABEL) as Cuisine[]).map((c) => (
+                <button key={c} className={`chip ${cuisine === c ? 'on' : ''}`} aria-pressed={cuisine === c} onClick={() => setCuisine(c)}>
+                  {CUISINE_ICON[c]} {CUISINE_LABEL[c]}
+                </button>
+              ))}
+            </div>
+            <div className="ed-label">Art</div>
+            <div className="ed-chips">
+              {(Object.keys(TYPE_LABEL) as DishType[]).map((t) => (
+                <button key={t} className={`chip ${type === t ? 'on' : ''}`} aria-pressed={type === t} onClick={() => setType(t)}>
+                  {TYPE_LABEL[t]}
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="ed-label">Frühstückstyp</div>
+            <div className="ed-chips">
+              {(Object.keys(BREAKFAST_LABEL) as BreakfastType[]).map((t) => (
+                <button key={t} className={`chip ${bType === t ? 'on' : ''}`} aria-pressed={bType === t} onClick={() => setBType(t)}>
+                  {BREAKFAST_LABEL[t]}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        <div className="ed-grid">
+          <label>
+            Zeit (Min.)
+            <input className="ed-input" inputMode="numeric" value={time} onChange={(e) => setTime(e.target.value.replace(/\D/g, ''))} />
+          </label>
+          <label>
+            Portionen
+            <input
+              className="ed-input"
+              inputMode="numeric"
+              value={servings}
+              onChange={(e) => {
+                servingsTouched.current = true
+                setServings(e.target.value.replace(/\D/g, ''))
               }}
-            >
-              🌙 Abendessen
-            </button>
-            <button
-              className={meal === 'breakfast' ? 'on' : ''}
-              onClick={() => {
-                setMeal('breakfast')
-                if (!servingsTouched.current) setServings('1')
-              }}
-            >
-              ☀️ Frühstück
-            </button>
-          </div>
-
-          {meal === 'dinner' ? (
-            <>
-              <div className="ed-label">Küche</div>
-              <div className="ed-chips">
-                {(Object.keys(CUISINE_LABEL) as Cuisine[]).map((c) => (
-                  <button key={c} className={`chip ${cuisine === c ? 'on' : ''}`} onClick={() => setCuisine(c)}>
-                    {CUISINE_ICON[c]} {CUISINE_LABEL[c]}
-                  </button>
-                ))}
-              </div>
-              <div className="ed-label">Art</div>
-              <div className="ed-chips">
-                {(Object.keys(TYPE_LABEL) as DishType[]).map((t) => (
-                  <button key={t} className={`chip ${type === t ? 'on' : ''}`} onClick={() => setType(t)}>
-                    {TYPE_LABEL[t]}
-                  </button>
-                ))}
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="ed-label">Frühstückstyp</div>
-              <div className="ed-chips">
-                {(Object.keys(BREAKFAST_LABEL) as BreakfastType[]).map((t) => (
-                  <button key={t} className={`chip ${bType === t ? 'on' : ''}`} onClick={() => setBType(t)}>
-                    {BREAKFAST_LABEL[t]}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-
-          <div className="ed-grid">
-            <label>
-              Zeit (Min.)
-              <input className="ed-input" inputMode="numeric" value={time} onChange={(e) => setTime(e.target.value.replace(/\D/g, ''))} />
-            </label>
-            <label>
-              Portionen
-              <input
-                className="ed-input"
-                inputMode="numeric"
-                value={servings}
-                onChange={(e) => {
-                  servingsTouched.current = true
-                  setServings(e.target.value.replace(/\D/g, ''))
-                }}
-              />
-            </label>
-            {meal === 'breakfast' && (
-              <>
-                <label>
-                  Haltbar (Tage)
-                  <input className="ed-input" inputMode="numeric" value={fridgeDays} onChange={(e) => setFridgeDays(e.target.value.replace(/\D/g, ''))} />
-                </label>
-                <label>
-                  Behälter
-                  <input className="ed-input" value={container} onChange={(e) => setContainer(e.target.value)} placeholder="Glas" />
-                </label>
-              </>
-            )}
-          </div>
+            />
+          </label>
           {meal === 'breakfast' && (
             <>
-              <div className="ed-chips">
-                <button className={`chip ${freezer ? 'on' : ''}`} onClick={() => setFreezer(!freezer)}>
-                  ❄️ Einfrierbar
-                </button>
-              </div>
-              <label className="ed-label" htmlFor="ed-morning">Morgens / auf der Arbeit</label>
-              <input id="ed-morning" className="ed-input" value={morning} onChange={(e) => setMorning(e.target.value)} placeholder="z. B. 90 Sek. in der Mikrowelle erwärmen" />
+              <label>
+                Haltbar (Tage)
+                <input className="ed-input" inputMode="numeric" value={fridgeDays} onChange={(e) => setFridgeDays(e.target.value.replace(/\D/g, ''))} />
+              </label>
+              <label>
+                Behälter
+                <input className="ed-input" value={container} onChange={(e) => setContainer(e.target.value)} placeholder="Glas" />
+              </label>
             </>
           )}
-
-          <div className="ed-label">Foto (optional)</div>
-          <div className="ed-photo">
-            {image ? <img src={image} alt="Rezeptfoto" /> : <div className="ed-photo-empty">📷</div>}
-            <div className="ed-photo-btns">
-              <label className="btn ghost">
-                📷 Aufnehmen
-                <input type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void onPhoto(e.target.files?.[0]); e.target.value = '' }} />
-              </label>
-              <label className="btn ghost">
-                🖼️ Galerie
-                <input type="file" accept="image/*" hidden onChange={(e) => { void onPhoto(e.target.files?.[0]); e.target.value = '' }} />
-              </label>
-              {image && (
-                <button className="btn ghost" onClick={() => setImage(undefined)}>
-                  Entfernen
-                </button>
-              )}
-            </div>
-          </div>
-          {imgError && <p className="ed-warn">{imgError}</p>}
-
-          <h3>Zutaten</h3>
-          <label className="ed-label" htmlFor="ed-paste">Zutaten einfügen</label>
-          <textarea
-            id="ed-paste"
-            className="ed-input ed-text"
-            rows={4}
-            value={paste}
-            onChange={(e) => setPaste(e.target.value)}
-            placeholder={'400 g Hackfleisch, 2 Zwiebeln, 1 EL Tomatenmark …\noder eine Zutat pro Zeile'}
-          />
-          <button className="btn ghost wide" disabled={!paste.trim()} onClick={addPasted}>
-            Zutaten erkennen
-          </button>
-
-          {rows.length > 0 && (
-            <ul className="ed-rows">
-              {rows.map((r) => {
-                const ok = rowOk(r)
-                const known = !!r.match && !!CATALOG[r.match]
-                const unitBad = known && amountOf(r) != null && !unitWorks(r.match!, r.unit)
-                const results = r.picking ? (r.q.trim() ? searchIngredients(r.q) : r.alts) : []
-                return (
-                  <li key={r.id} className={`ed-row ${r.ignore ? 'ign' : !known ? 'bad' : unitBad || r.guess ? 'warn' : 'good'}`}>
-                    <div className="ed-row-head">
-                      <span className="ed-raw">{r.raw}</span>
-                      <button className="icon-btn tiny" onClick={() => setRows((rs) => rs.filter((x) => x.id !== r.id))} aria-label={`${r.raw} entfernen`}>
-                        ✕
-                      </button>
-                    </div>
-                    {r.ignore ? (
-                      <div className="ed-status">💧 Wasser – kommt nicht auf die Einkaufsliste</div>
-                    ) : (
-                      <>
-                        <div className="ed-line">
-                          <input
-                            className="ed-input ed-amt"
-                            inputMode="decimal"
-                            value={r.amount}
-                            onChange={(e) => patch(r.id, { amount: e.target.value })}
-                            placeholder="Menge"
-                            aria-label="Menge"
-                          />
-                          <select className="ed-input ed-unit" value={r.unit} onChange={(e) => patch(r.id, { unit: e.target.value })} aria-label="Einheit">
-                            <option value="">–</option>
-                            {UNITS.map((u) => (
-                              <option key={u} value={u}>
-                                {u}
-                                {known && !unitWorks(r.match!, u) ? ' ✗' : ''}
-                              </option>
-                            ))}
-                          </select>
-                          <span className="ed-arrow">→</span>
-                          <button className="ed-match" onClick={() => patch(r.id, { picking: !r.picking, q: r.picking ? r.q : r.match ? '' : r.q })}>
-                            {known ? r.match : 'Zutat wählen'}
-                            <i>{ok && !r.guess ? ' ✓' : ' ▾'}</i>
-                          </button>
-                        </div>
-                        {!known && <div className="ed-status bad">Unbekannt – bitte zuordnen</div>}
-                        {known && r.guess && <div className="ed-status warn">Bitte prüfen – ist das richtig?</div>}
-                        {unitBad && (
-                          <div className="ed-status warn">
-                            „{r.unit}“ passt nicht zu {r.match}. Nimm z. B. {workingUnits(r.match!).slice(0, 4).join(', ') || 'g'}.
-                          </div>
-                        )}
-                        {Number.isNaN(amountOf(r)) && <div className="ed-status warn">Menge ist keine Zahl.</div>}
-
-                        {r.picking && (
-                          <div className="ed-pick">
-                            <input
-                              className="ed-input"
-                              value={r.q}
-                              onChange={(e) => patch(r.id, { q: e.target.value })}
-                              placeholder="🔍 Zutat suchen …"
-                              aria-label="Zutat suchen"
-                            />
-                            <div className="ed-results">
-                              {results.map((n) => (
-                                <button key={n} className="chip" onClick={() => chooseMatch(r, n)}>
-                                  {n}
-                                </button>
-                              ))}
-                              {!results.length && r.q.trim() && <span className="muted small">Nichts Passendes im Katalog.</span>}
-                            </div>
-                            {!r.create && (
-                              <button
-                                className="btn ghost wide"
-                                onClick={() => {
-                                  const d = CAT_DEFAULTS.gemuese
-                                  patch(r.id, {
-                                    create: { name: titleCase(r.q.trim() || r.raw.replace(/^[\d.,/½¼¾\s]+\S*\s/, '')), cat: 'gemuese', kcal: String(d.kcal), protein: String(d.protein), grams: '100' },
-                                  })
-                                }}
-                              >
-                                ➕ Als neue Zutat anlegen
-                              </button>
-                            )}
-                            {r.create && (
-                              <div className="ed-create">
-                                <label>
-                                  Name
-                                  <input className="ed-input" value={r.create.name} onChange={(e) => patch(r.id, { create: { ...r.create!, name: e.target.value } })} />
-                                </label>
-                                <label>
-                                  Einkaufsliste – Abschnitt
-                                  <select
-                                    className="ed-input"
-                                    value={r.create.cat}
-                                    onChange={(e) => {
-                                      const cat = e.target.value as ShopCat
-                                      const d = CAT_DEFAULTS[cat]
-                                      patch(r.id, { create: { ...r.create!, cat, kcal: String(d.kcal), protein: String(d.protein) } })
-                                    }}
-                                  >
-                                    {INGREDIENT_CATS.map((c) => (
-                                      <option key={c} value={c}>
-                                        {SHOP_LABEL[c]}
-                                      </option>
-                                    ))}
-                                  </select>
-                                </label>
-                                {baseUnitOf(r.unit) === 'Stk' && (
-                                  <>
-                                    <label>
-                                      Gewicht pro Stück (g)
-                                      <input className="ed-input" inputMode="decimal" value={r.create.grams} onChange={(e) => patch(r.id, { create: { ...r.create!, grams: e.target.value } })} />
-                                    </label>
-                                    <p className="muted small">Ein grober Wert reicht – die App rechnet damit die Einkaufsmenge.</p>
-                                  </>
-                                )}
-                                <div className="row-btns">
-                                  <button className="btn ghost" onClick={() => patch(r.id, { create: null })}>
-                                    Abbrechen
-                                  </button>
-                                  <button className="btn primary grow" disabled={!r.create.name.trim()} onClick={() => createIngredient(r)}>
-                                    Zutat anlegen
-                                  </button>
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-
-          <h3>Schritte</h3>
-          <textarea
-            className="ed-input ed-text"
-            rows={5}
-            value={stepsText}
-            onChange={(e) => setStepsText(e.target.value)}
-            placeholder={'Ein Schritt pro Zeile oder nummeriert:\n1. Zwiebeln anbraten\n2. Hack dazugeben …'}
-            aria-label="Schritte"
-          />
-          {steps.length > 0 && <p className="muted small">{steps.length} {steps.length === 1 ? 'Schritt' : 'Schritte'} erkannt</p>}
-
         </div>
-        <div className="sheet-footer">
-          {!canSave && <p className="ed-missing">Noch offen: {missing.join(' · ')}</p>}
-          <div className="row-btns">
-            <button className="btn ghost" onClick={onClose}>
-              Abbrechen
-            </button>
-            <button className="btn primary grow" disabled={!canSave} onClick={save}>
-              {initial ? 'Speichern' : 'Rezept speichern'}
-            </button>
+        {meal === 'breakfast' && (
+          <>
+            <div className="ed-chips">
+              <button className={`chip ${freezer ? 'on' : ''}`} aria-pressed={freezer} onClick={() => setFreezer(!freezer)}>
+                ❄️ Einfrierbar
+              </button>
+            </div>
+            <label className="ed-label" htmlFor="ed-morning">Morgens / auf der Arbeit</label>
+            <input id="ed-morning" className="ed-input" value={morning} onChange={(e) => setMorning(e.target.value)} placeholder="z. B. 90 Sek. in der Mikrowelle erwärmen" />
+          </>
+        )}
+
+        <div className="ed-label">Foto (optional)</div>
+        <div className="ed-photo">
+          {image ? <img src={image} alt="Rezeptfoto" /> : <div className="ed-photo-empty">📷</div>}
+          <div className="ed-photo-btns">
+            <label className="btn ghost">
+              📷 Aufnehmen
+              <input type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void onPhoto(e.target.files?.[0]); e.target.value = '' }} />
+            </label>
+            <label className="btn ghost">
+              🖼️ Galerie
+              <input type="file" accept="image/*" hidden onChange={(e) => { void onPhoto(e.target.files?.[0]); e.target.value = '' }} />
+            </label>
+            {image && (
+              <button className="btn ghost" onClick={() => setImage(undefined)}>
+                Entfernen
+              </button>
+            )}
           </div>
+        </div>
+        {imgError && <p className="ed-warn">{imgError}</p>}
+
+        <h3>Zutaten</h3>
+        <label className="ed-label" htmlFor="ed-paste">Zutaten einfügen</label>
+        <textarea
+          id="ed-paste"
+          className="ed-input ed-text"
+          rows={4}
+          value={paste}
+          onChange={(e) => setPaste(e.target.value)}
+          placeholder={'400 g Hackfleisch, 2 Zwiebeln, 1 EL Tomatenmark …\noder eine Zutat pro Zeile'}
+        />
+        <button className="btn ghost wide" disabled={!paste.trim()} onClick={addPasted}>
+          Zutaten erkennen
+        </button>
+
+        {rows.length > 0 && (
+          <ul className="ed-rows">
+            {rows.map((r) => {
+              const ok = rowOk(r)
+              const known = !!r.match && !!CATALOG[r.match]
+              const unitBad = known && amountOf(r) != null && !unitWorks(r.match!, r.unit)
+              const results = r.picking ? (r.q.trim() ? searchIngredients(r.q) : r.alts) : []
+              return (
+                <li key={r.id} className={`ed-row ${r.ignore ? 'ign' : !known ? 'bad' : unitBad || r.guess ? 'warn' : 'good'}`}>
+                  <div className="ed-row-head">
+                    <span className="ed-raw">{r.raw}</span>
+                    <button className="icon-btn tiny" onClick={() => setRows((rs) => rs.filter((x) => x.id !== r.id))} aria-label={`${r.raw} entfernen`}>
+                      ✕
+                    </button>
+                  </div>
+                  {r.ignore ? (
+                    <div className="ed-status">💧 Wasser – kommt nicht auf die Einkaufsliste</div>
+                  ) : (
+                    <>
+                      <div className="ed-line">
+                        <input
+                          className="ed-input ed-amt"
+                          inputMode="decimal"
+                          value={r.amount}
+                          onChange={(e) => patch(r.id, { amount: e.target.value })}
+                          placeholder="Menge"
+                          aria-label="Menge"
+                        />
+                        <select className="ed-input ed-unit" value={r.unit} onChange={(e) => patch(r.id, { unit: e.target.value })} aria-label="Einheit">
+                          <option value="">–</option>
+                          {UNITS.map((u) => (
+                            <option key={u} value={u}>
+                              {u}
+                              {known && !unitWorks(r.match!, u) ? ' ✗' : ''}
+                            </option>
+                          ))}
+                        </select>
+                        <span className="ed-arrow">→</span>
+                        <button className="ed-match" onClick={() => patch(r.id, { picking: !r.picking, q: r.picking ? r.q : r.match ? '' : r.q })}>
+                          {known ? r.match : 'Zutat wählen'}
+                          <i>{ok && !r.guess ? ' ✓' : ' ▾'}</i>
+                        </button>
+                      </div>
+                      {!known && <div className="ed-status bad">Unbekannt – bitte zuordnen</div>}
+                      {known && r.guess && <div className="ed-status warn">Bitte prüfen – ist das richtig?</div>}
+                      {unitBad && (
+                        <div className="ed-status warn">
+                          „{r.unit}“ passt nicht zu {r.match}. Nimm z. B. {workingUnits(r.match!).slice(0, 4).join(', ') || 'g'}.
+                        </div>
+                      )}
+                      {Number.isNaN(amountOf(r)) && <div className="ed-status warn">Menge ist keine Zahl.</div>}
+
+                      {r.picking && (
+                        <div className="ed-pick">
+                          <input
+                            className="ed-input"
+                            value={r.q}
+                            onChange={(e) => patch(r.id, { q: e.target.value })}
+                            placeholder="🔍 Zutat suchen …"
+                            aria-label="Zutat suchen"
+                          />
+                          <div className="ed-results">
+                            {results.map((n) => (
+                              <button key={n} className="chip" onClick={() => chooseMatch(r, n)}>
+                                {n}
+                              </button>
+                            ))}
+                            {!results.length && r.q.trim() && <span className="muted small">Nichts Passendes im Katalog.</span>}
+                          </div>
+                          {!r.create && (
+                            <button
+                              className="btn ghost wide"
+                              onClick={() => {
+                                const d = CAT_DEFAULTS.gemuese
+                                patch(r.id, {
+                                  create: { name: titleCase(r.q.trim() || r.raw.replace(/^[\d.,/½¼¾\s]+\S*\s/, '')), cat: 'gemuese', kcal: String(d.kcal), protein: String(d.protein), grams: '100' },
+                                })
+                              }}
+                            >
+                              ➕ Als neue Zutat anlegen
+                            </button>
+                          )}
+                          {r.create && (
+                            <div className="ed-create">
+                              <label>
+                                Name
+                                <input className="ed-input" value={r.create.name} onChange={(e) => patch(r.id, { create: { ...r.create!, name: e.target.value } })} />
+                              </label>
+                              <label>
+                                Einkaufsliste – Abschnitt
+                                <select
+                                  className="ed-input"
+                                  value={r.create.cat}
+                                  onChange={(e) => {
+                                    const cat = e.target.value as ShopCat
+                                    const d = CAT_DEFAULTS[cat]
+                                    patch(r.id, { create: { ...r.create!, cat, kcal: String(d.kcal), protein: String(d.protein) } })
+                                  }}
+                                >
+                                  {INGREDIENT_CATS.map((c) => (
+                                    <option key={c} value={c}>
+                                      {SHOP_LABEL[c]}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                              {baseUnitOf(r.unit) === 'Stk' && (
+                                <>
+                                  <label>
+                                    Gewicht pro Stück (g)
+                                    <input className="ed-input" inputMode="decimal" value={r.create.grams} onChange={(e) => patch(r.id, { create: { ...r.create!, grams: e.target.value } })} />
+                                  </label>
+                                  <p className="muted small">Ein grober Wert reicht – die App rechnet damit die Einkaufsmenge.</p>
+                                </>
+                              )}
+                              <div className="row-btns">
+                                <button className="btn ghost" onClick={() => patch(r.id, { create: null })}>
+                                  Abbrechen
+                                </button>
+                                <button className="btn primary grow" disabled={!r.create.name.trim()} onClick={() => createIngredient(r)}>
+                                  Zutat anlegen
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        )}
+
+        <h3>Schritte</h3>
+        <textarea
+          className="ed-input ed-text"
+          rows={5}
+          value={stepsText}
+          onChange={(e) => setStepsText(e.target.value)}
+          placeholder={'Ein Schritt pro Zeile oder nummeriert:\n1. Zwiebeln anbraten\n2. Hack dazugeben …'}
+          aria-label="Schritte"
+        />
+        {steps.length > 0 && <p className="muted small">{steps.length} {steps.length === 1 ? 'Schritt' : 'Schritte'} erkannt</p>}
+
+      </div>
+      <div className="sheet-footer">
+        {!canSave && <p className="ed-missing">Noch offen: {missing.join(' · ')}</p>}
+        <div className="row-btns">
+          <button className="btn ghost" onClick={onClose}>
+            Abbrechen
+          </button>
+          <button className="btn primary grow" disabled={!canSave} onClick={save}>
+            {initial ? 'Speichern' : 'Rezept speichern'}
+          </button>
         </div>
       </div>
-    </div>
+    </Sheet>
   )
 }

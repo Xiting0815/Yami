@@ -1,6 +1,7 @@
 // Logiktest Kochmodus (Zutaten je Schritt):  npx vite-node scripts/test-cook.ts
 import { BREAKFASTS, RECIPE_BY_ID, RECIPES } from '../src/data/recipes'
 import { ingredientsForStep, unmatched } from '../src/cookSteps'
+import { clearCookSteps, loadCookSteps, saveCookSteps, type KV } from '../src/cookProgress'
 import type { Ingredient, Recipe } from '../src/types'
 
 let fails = 0
@@ -54,6 +55,22 @@ console.log('  Häufigste nicht zugeordnete Zutaten (zum Prüfen):')
   .slice(0, 15)
   .forEach(([n, c], i) => console.log(`    ${String(i + 1).padStart(2)}. ${n} (${c}×)`))
 ok(share >= 85, 'Mindestens 85 % der Zutaten mit Menge sind einem Schritt zugeordnet')
+
+// ───── Kochmodus: abgehakte Schritte bleiben bis zum Abschluss ─────
+{
+  const mem = new Map<string, string>()
+  const kv: KV = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => void mem.set(k, v) }
+  const t0 = Date.parse('2026-12-21T18:00:00Z')
+  saveCookSteps('carbonara', new Set([0, 2]), t0, kv)
+  ok([...loadCookSteps('carbonara', t0 + 60_000, kv)].join() === '0,2', 'Kochmodus zu und wieder auf: Schritte 1 und 3 bleiben abgehakt')
+  ok(loadCookSteps('gulasch', t0, kv).size === 0, 'anderes Rezept: nichts abgehakt')
+  ok(loadCookSteps('carbonara', t0 + 25 * 3600_000, kv).size === 0, 'nach mehr als einem Tag: neuer Kochvorgang, nichts abgehakt')
+  clearCookSteps('carbonara', kv)
+  ok(loadCookSteps('carbonara', t0 + 60_000, kv).size === 0, '„Fertig gekocht“ löscht die Haken')
+  saveCookSteps('carbonara', new Set(), t0, kv)
+  mem.set('gusto-cook-steps', 'kaputt{')
+  ok(loadCookSteps('carbonara', t0, kv).size === 0, 'kaputter Speicher: kein Absturz, nichts abgehakt')
+}
 
 if (fails) { console.error(`${fails} Test(s) fehlgeschlagen`); process.exit(1) }
 console.log('Alle Tests OK')

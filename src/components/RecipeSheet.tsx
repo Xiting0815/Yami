@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { Recipe } from '../types'
 import { BBQ_GROUP_LABEL, BREAKFAST_LABEL, CUISINE_LABEL, KIND_ICON, KIND_LABEL, SALAT_GROUP_LABEL, TAPAS_GROUP_LABEL, TYPE_LABEL, isBake, isBbq, isSalat, isStockDish, isTapa, isWefr, WEFR_STYLE_ICON, WEFR_STYLE_LABEL, replacesDinner } from '../types'
 import { leftoverText } from '../bbq'
@@ -20,6 +20,7 @@ import { DeviceChips } from './DeviceChip'
 import { basicFor } from '../data/recipes'
 import { BakeDays } from './BakeDays'
 import type { DayNote } from './DayPicker'
+import { Sheet } from './Sheet'
 
 /** kurze Erklärung für Zutaten, die man leicht verwechselt */
 const INGREDIENT_HINT: Record<string, string> = {
@@ -87,261 +88,250 @@ export function RecipeSheet({ recipe: original, servings: initial, onClose, acti
   const stepYeast = yeastStepHint(recipe, recipe.steps)
   const classicYeast = recipe.classicSteps ? yeastStepHint(recipe, recipe.classicSteps) : undefined
 
-  useEffect(() => {
-    // Escape schließt zuerst den Kochmodus (dort), nicht das Sheet
-    const h = (e: KeyboardEvent) => e.key === 'Escape' && !cooking && onClose()
-    window.addEventListener('keydown', h)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      window.removeEventListener('keydown', h)
-      document.body.style.overflow = ''
-    }
-  }, [onClose, cooking])
+  // Escape schließt zuerst den Kochmodus (liegt im Fenster-Stapel oben, siehe Sheet.tsx), dann das Sheet
 
   return (
     <>
-    <div className="sheet-backdrop" onClick={onClose}>
-        <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={recipe.title}>
-          <button className="sheet-close" onClick={onClose} aria-label="Schließen">✕</button>
-          <div className="sheet-hero">
-            <RecipeImage recipe={recipe} className="sheet-img" />
-          </div>
-          <div className="sheet-body">
-            <div className="card-tags dark">
-              {bbq ? (
-                <span>{KIND_ICON.bbq} BBQ{recipe.bbq ? ` · ${BBQ_GROUP_LABEL[recipe.bbq]}` : ''}</span>
-              ) : tapa ? (
-                <>
-                  <span>{KIND_ICON.tapas} Tapas{recipe.tapas ? ` · ${TAPAS_GROUP_LABEL[recipe.tapas]}` : ''}</span>
-                  {recipe.vegetarian && <span>🌱 Veggie</span>}
-                </>
-              ) : salat ? (
-                <>
-                  <span>{KIND_ICON.salat} {recipe.salat ? SALAT_GROUP_LABEL[recipe.salat] : KIND_LABEL.salat}</span>
-                  <span>{CUISINE_LABEL[recipe.cuisine]}</span>
-                </>
-              ) : wefr ? (
-                <>
-                  <span>{KIND_ICON.fruehstueck} {KIND_LABEL.fruehstueck}</span>
-                  {recipe.wefr && <span>{WEFR_STYLE_ICON[recipe.wefr]} {WEFR_STYLE_LABEL[recipe.wefr]}</span>}
-                </>
-              ) : isBasic ? (
-                <span>{KIND_ICON[recipe.kind ?? 'grundrezept']} {recipe.kind && recipe.kind !== 'grundrezept' ? KIND_LABEL[recipe.kind] : 'Grundrezept'}</span>
-              ) : recipe.breakfast ? (
-                <>
-                  <span>☀️ Frühstück</span>
-                  <span>{BREAKFAST_LABEL[recipe.breakfast.type]}</span>
-                  {recipe.breakfast.quick && <span>⚡ morgens in 5 Min.</span>}
-                </>
-              ) : (
-                <>
-                  <span>{CUISINE_LABEL[recipe.cuisine]}</span>
-                  <span>{TYPE_LABEL[recipe.type]}</span>
-                  {recipe.vegetarian && <span>🌱 Veggie</span>}
-                </>
-              )}
-              <span>⏱ {formatTime(recipe.time)}</span>
-              {recipe.custom && <span>✏️ Eigenes</span>}
-            </div>
-            <h2>{recipe.title}</h2>
-            {avoidMain.length > 0 && (
-              <p className="avoid-note">🚫 Enthält {avoidMain.join(', ')} – steht auf „Esse ich nicht“. Gusto schlägt das Gericht deshalb nicht vor.</p>
-            )}
-            {avoidCh.length > 0 && (
-              <p className="avoid-note">🔄 {avoidText(avoidCh)} (Esse ich nicht). Einkaufsliste und Vorrat rechnen mit dem Ersatz.</p>
-            )}
-            {insight && <div className="sheet-badges"><InsightBadges ins={insight} /></div>}
-
-            <div className="servings">
-              <span>{tapa ? 'Teller (für 2)' : wefr ? 'Rezeptmenge (1 = 2 Portionen)' : bake || bbq ? 'Rezeptmenge' : isBasic ? 'Ansätze' : 'Portionen'}</span>
-              <div className="stepper">
-                <button onClick={() => setServings((s) => Math.max(1, s - 1))} aria-label="weniger">−</button>
-                <b>{servings}</b>
-                <button onClick={() => setServings((s) => Math.min(12, s + 1))} aria-label="mehr">+</button>
-              </div>
-            </div>
-
-            {(isBasic || bbq || wefr) && bakePlanner && (
-              <div className="bake-plan">
-                <div className="bake-plan-head">
-                  <b>Einplanen für</b>
-                  <span className="muted small">Zutaten kommen auf die Einkaufsliste{replaces ? ', der Tag in den Kalender' : wefr ? ' – Frühstück zu Hause' : salat || bbq ? ' – als Zusatz zum Abendessen' : ''}</span>
-                </div>
-                {replaces && (
-                  <label className="small bbq-replace">
-                    <input type="checkbox" checked={replaceDinner} onChange={(e) => setReplaceDinner(e.target.checked)} /> Ersetzt das Abendessen an dem Tag (geplantes Gericht wird gestrichen)
-                  </label>
-                )}
-                <BakeDays
-                  today={bakePlanner.today}
-                  marked={(d) => bakePlanner.plannedDays.includes(d)}
-                  onPick={(d) => bakePlanner.onPlan(d, servings, replaces && replaceDinner && !!bakePlanner.dinnerOn?.(d))}
-                  note={bakePlanner.dayNote}
-                  replaces={replaces && replaceDinner ? bakePlanner.dinnerOn : undefined}
-                />
-              </div>
-            )}
-
-            {recipe.breakfast && (
-              <p className="muted small bf-portion-hint">
-                1 Portion = 1 Frühstück ({recipe.breakfast.container}). Vorbelegt mit deinen Frühstückstagen dieser Woche – „Fertig vorbereitet“ am Ende des Kochmodus legt sie in den Vorrat.
-              </p>
-            )}
-
-            {wefr ? (
-              <div className="prep-facts bake-facts">
-                <div>{KIND_ICON.fruehstueck} Für <b>{(recipe.portions ?? 2) * servings} Portionen</b> · frisch am Wochenende</div>
-                <div className="muted small">Einplanen in der Woche unter „☕ Wochenend-Frühstück“ oder hier. ✓ „Fertig“ im Kochmodus zieht die Zutaten ab.</div>
-              </div>
+      <Sheet label={recipe.title} onClose={onClose}>
+        <button className="sheet-close" onClick={onClose} aria-label="Schließen">✕</button>
+        <div className="sheet-hero">
+          <RecipeImage recipe={recipe} className="sheet-img" />
+        </div>
+        <div className="sheet-body">
+          <div className="card-tags dark">
+            {bbq ? (
+              <span>{KIND_ICON.bbq} BBQ{recipe.bbq ? ` · ${BBQ_GROUP_LABEL[recipe.bbq]}` : ''}</span>
             ) : tapa ? (
-              <div className="prep-facts bake-facts">
-                <div>{KIND_ICON.tapas} Ein Teller für 2 – als eine von ca. 5 Tapas</div>
-                <div>🍽️ Kommt {recipe.serve === 'kalt' ? 'kalt' : recipe.serve === 'lauwarm' ? 'lauwarm' : 'heiß, ganz zum Schluss'} auf den Tisch{recipe.ahead ? ` · Vorher: ${recipe.ahead}` : ''}</div>
-                <div className="muted small">Tapas planst du zusammen: im Rezepte-Tab „🫒 Tapas“ 4–6 auswählen → „Planen“. Die Mengen passt Gusto an die Zahl der Tapas an.</div>
-              </div>
-            ) : bbq ? (
-              <div className="prep-facts bake-facts">
-                <div>{KIND_ICON.bbq} Ladung für ca. <b>{(recipe.portions ?? 2) * servings} Portionen</b></div>
-                {y && <div>❄️ Rest: <b>{leftoverText(recipe, servings)}</b> · hält ca. {shelfText(y.shelf)} – Gusto schlägt dann Resteessen vor</div>}
-                <div className="muted small">✓ „Fertig gegrillt“ im Kochmodus zieht die Zutaten ab{y ? ' und legt den Rest in den Vorrat' : ''}.</div>
-              </div>
-            ) : bake ? (
-              <div className="prep-facts bake-facts">
-                <div>{KIND_ICON[recipe.kind!]} Ergibt <b>{yieldText(recipe, servings)}</b> · hält <b>{shelfText(y!.shelf)}</b>{y!.store ? ` ${y!.store}` : ''}</div>
-                {y!.frozen ? <div>❄️ Eingefroren ca. {shelfText(y!.frozen)} haltbar</div> : null}
-                <div className="muted small">
-                  {salat
-                    ? '✓ „Fertig“ im Kochmodus legt alle Portionen in den Vorrat (Kühlschrank). Dort „1 Portion gegessen“ tippen – so weiß Gusto, was noch da ist.'
-                    : `✓ „${recipe.kind === 'dessert' ? 'Fertig' : 'Fertig gebacken'}“ im Kochmodus legt alles in den Vorrat. Dort „1 gegessen“ tippen – so weiß Gusto, was noch da ist.`}
-                </div>
-              </div>
-            ) : isBasic ? (
-              <div className="prep-facts">
-                <div>🫙 Ergibt <b>{yieldText(recipe, servings)} {y!.name}</b></div>
-                <div>
-                  {y!.shelf >= 60 ? `❄️ Portionsweise eingefroren ca. ${shelfText(y!.shelf)} haltbar` : `🧊 Hält ${shelfText(y!.shelf)}${y!.store ? ` ${y!.store}` : ''}`}
-                </div>
-                <div>✓ „Fertig gekocht“ im Kochmodus legt es in den Vorrat – Rezepte damit nehmen dann zuerst das Selbstgemachte.</div>
-              </div>
-            ) : null}
-
-            {householdNote && !recipe.breakfast && !recipe.basic && (
-              <p className="muted small portion-note">👥 Erfahrungsgemäß: {householdNote}. Fürs Einkaufen rechne ich damit.</p>
-            )}
-
-            {recipe.breakfast && (
-              <div className="prep-facts">
-                <div>🧊 Hält <b>{recipe.breakfast.fridgeDays} Tage</b> im Kühlschrank</div>
-                <div>{recipe.breakfast.freezer ? '❄️ Lässt sich portionsweise einfrieren' : '🚫 Nicht zum Einfrieren geeignet'}</div>
-                <div>🫙 Pro Portion: 1 {recipe.breakfast.container}</div>
-              </div>
-            )}
-
-            <p className="muted small cost-line">
-              {tapa
-                ? `Warenwert ≈ ${formatEuro(recipeCost(recipe, servings, prices))} für ${servings === 1 ? 'den Teller' : `${servings} Teller`} (2 Personen, ohne Gewürze)`
-                : bbq
-                ? `Warenwert ≈ ${formatEuro(recipeCost(recipe, servings, prices))} für die Ladung · ${formatEuro(recipeCost(recipe, servings, prices) / ((recipe.portions ?? 2) * servings))} pro Portion (ohne Gewürze)`
-                : isBasic
-                ? `Warenwert ≈ ${formatEuro(recipeCost(recipe, servings, prices))} für ${yieldText(recipe, servings)} (ohne Gewürze und Grundzutaten)`
-                : `Warenwert ≈ ${formatEuro(recipeCost(recipe, servings, prices))} · ${formatEuro(recipeCost(recipe, servings, prices) / (wefr ? (recipe.portions ?? 2) * servings : servings))} pro Portion (ohne Gewürze)`}
-            </p>
-
-            <button className="btn ghost wide cook-start" onClick={() => onCooking(true)}>
-              👩‍🍳 Kochmodus starten
-            </button>
-
-            <h3>Zutaten</h3>
-            <ul className="ingredients">
-              {recipe.ingredients.map((ing, i) => {
-                const alt = yeastAlt(ing.name, scale(ing, recipe.servings, servings), ing.unit)
-                return (
-                  <li key={i}>
-                    <span className="amt">{formatAmount(scale(ing, recipe.servings, servings), ing.unit, !!recipe.kind && recipe.kind !== 'grundrezept') || 'n. B.'}</span>
-                    <span>
-                      {ing.name}
-                      {avoidCh.find((c) => c.to === ing.name) && <small className="ing-hint">statt {avoidCh.find((c) => c.to === ing.name)!.from}</small>}
-                      {INGREDIENT_HINT[ing.name] && <small className="ing-hint">{INGREDIENT_HINT[ing.name]}</small>}
-                      {alt && <small className="ing-hint yeast-alt">{alt}</small>}
-                    </span>
-                  </li>
-                )
-              })}
-            </ul>
-
-            {basicTips.map((b) => (
-              <button key={b.id} className="basic-tip small" onClick={() => onOpenRecipe?.(b)}>
-                {b.kind === 'brot'
-                  ? <>🍞 Tipp: Brot selbst backen – <u>{b.title}</u></>
-                  : isBbq(b)
-                    ? <>🔥 Tipp: Reste vom BBQ (vakuumiert im Vorrat) – <u>{b.title}</u></>
-                  : b.bbq === 'rub' || b.tapas === 'sauce'
-                    ? <>🫙 Tipp: selbst gemacht schmeckt’s besser – <u>{b.title}</u></>
-                  : isBake(b)
-                    ? <>💡 Tipp: selbst gemacht – <u>{b.title}</u></>
-                    : b.yields && /fond/i.test(b.yields.name)
-                      ? <>💡 Tipp: mit selbstgemachtem Fond (Grundrezept) noch besser – <u>{b.title}</u></>
-                      : <>💡 Grundrezept dazu – <u>{b.title}</u></>}
-              </button>
-            ))}
-
-            <h3>{recipe.breakfast ? 'Vorbereitung (am Prep-Tag)' : 'Zubereitung'}</h3>
-            {hasDevice && (
-              <p className="dev-toggle muted small">
-                <span>{classic ? 'Klassische Schritte' : 'Für deine Geräte angepasst'}</span>
-                <button onClick={() => onShowClassic?.(!classic)}>{classic ? 'Für meine Geräte anzeigen' : 'Klassisch anzeigen'}</button>
-              </p>
-            )}
-            <ol className="steps">
-              {classic
-                ? recipe.classicSteps!.map((s, i) => (
-                    <li key={i}>
-                      {s}
-                      {classicYeast?.step === i && <small className="yeast-hint">🍞 {classicYeast.text}</small>}
-                    </li>
-                  ))
-                : recipe.steps.map((s, i) => (
-                    <li key={i}>
-                      {s}
-                      <DeviceChips settings={recipe.deviceSteps?.[i]?.settings} />
-                      {stepYeast?.step === i && <small className="yeast-hint">🍞 {stepYeast.text}</small>}
-                    </li>
-                  ))}
-            </ol>
-
-            {recipe.breakfast && (
               <>
-                <h3>Morgens / auf der Arbeit</h3>
-                <p className="morning">☀️ {recipe.breakfast.morning}</p>
+                <span>{KIND_ICON.tapas} Tapas{recipe.tapas ? ` · ${TAPAS_GROUP_LABEL[recipe.tapas]}` : ''}</span>
+                {recipe.vegetarian && <span>🌱 Veggie</span>}
+              </>
+            ) : salat ? (
+              <>
+                <span>{KIND_ICON.salat} {recipe.salat ? SALAT_GROUP_LABEL[recipe.salat] : KIND_LABEL.salat}</span>
+                <span>{CUISINE_LABEL[recipe.cuisine]}</span>
+              </>
+            ) : wefr ? (
+              <>
+                <span>{KIND_ICON.fruehstueck} {KIND_LABEL.fruehstueck}</span>
+                {recipe.wefr && <span>{WEFR_STYLE_ICON[recipe.wefr]} {WEFR_STYLE_LABEL[recipe.wefr]}</span>}
+              </>
+            ) : isBasic ? (
+              <span>{KIND_ICON[recipe.kind ?? 'grundrezept']} {recipe.kind && recipe.kind !== 'grundrezept' ? KIND_LABEL[recipe.kind] : 'Grundrezept'}</span>
+            ) : recipe.breakfast ? (
+              <>
+                <span>☀️ Frühstück</span>
+                <span>{BREAKFAST_LABEL[recipe.breakfast.type]}</span>
+                {recipe.breakfast.quick && <span>⚡ morgens in 5 Min.</span>}
+              </>
+            ) : (
+              <>
+                <span>{CUISINE_LABEL[recipe.cuisine]}</span>
+                <span>{TYPE_LABEL[recipe.type]}</span>
+                {recipe.vegetarian && <span>🌱 Veggie</span>}
               </>
             )}
-
-            {recipe.custom && (
-              <div className="own-actions">
-                <button className="btn ghost" onClick={onEdit}>✏️ Bearbeiten</button>
-                <button className="btn ghost danger" onClick={onDelete}>🗑️ Löschen</button>
-              </div>
-            )}
-
-            {credit && credit.license === 'KI' && <p className="credit">Bild: KI-generiert ({credit.author})</p>}
-            {credit && credit.license !== 'KI' && (
-              <p className="credit">
-                Foto: {credit.author} ·{' '}
-                <a href={credit.source} target="_blank" rel="noreferrer">
-                  {credit.license}, Wikimedia Commons
-                </a>
-              </p>
-            )}
+            <span>⏱ {formatTime(recipe.time)}</span>
+            {recipe.custom && <span>✏️ Eigenes</span>}
           </div>
-          {action && (
-            <div className="sheet-footer">
-              <button className="btn primary wide" onClick={() => action.onClick(servings)}>
-                {action.label}
-              </button>
+          <h2>{recipe.title}</h2>
+          {avoidMain.length > 0 && (
+            <p className="avoid-note">🚫 Enthält {avoidMain.join(', ')} – steht auf „Esse ich nicht“. Gusto schlägt das Gericht deshalb nicht vor.</p>
+          )}
+          {avoidCh.length > 0 && (
+            <p className="avoid-note">🔄 {avoidText(avoidCh)} (Esse ich nicht). Einkaufsliste und Vorrat rechnen mit dem Ersatz.</p>
+          )}
+          {insight && <div className="sheet-badges"><InsightBadges ins={insight} /></div>}
+
+          <div className="servings">
+            <span>{tapa ? 'Teller (für 2)' : wefr ? 'Rezeptmenge (1 = 2 Portionen)' : bake || bbq ? 'Rezeptmenge' : isBasic ? 'Ansätze' : 'Portionen'}</span>
+            <div className="stepper">
+              <button onClick={() => setServings((s) => Math.max(1, s - 1))} aria-label="weniger">−</button>
+              <b>{servings}</b>
+              <button onClick={() => setServings((s) => Math.min(12, s + 1))} aria-label="mehr">+</button>
+            </div>
+          </div>
+
+          {(isBasic || bbq || wefr) && bakePlanner && (
+            <div className="bake-plan">
+              <div className="bake-plan-head">
+                <b>Einplanen für</b>
+                <span className="muted small">Zutaten kommen auf die Einkaufsliste{replaces ? ', der Tag in den Kalender' : wefr ? ' – Frühstück zu Hause' : salat || bbq ? ' – als Zusatz zum Abendessen' : ''}</span>
+              </div>
+              {replaces && (
+                <label className="small bbq-replace">
+                  <input type="checkbox" checked={replaceDinner} onChange={(e) => setReplaceDinner(e.target.checked)} /> Ersetzt das Abendessen an dem Tag (geplantes Gericht wird gestrichen)
+                </label>
+              )}
+              <BakeDays
+                today={bakePlanner.today}
+                marked={(d) => bakePlanner.plannedDays.includes(d)}
+                onPick={(d) => bakePlanner.onPlan(d, servings, replaces && replaceDinner && !!bakePlanner.dinnerOn?.(d))}
+                note={bakePlanner.dayNote}
+                replaces={replaces && replaceDinner ? bakePlanner.dinnerOn : undefined}
+              />
             </div>
           )}
+
+          {recipe.breakfast && (
+            <p className="muted small bf-portion-hint">
+              1 Portion = 1 Frühstück ({recipe.breakfast.container}). Vorbelegt mit deinen Frühstückstagen dieser Woche – „Fertig vorbereitet“ am Ende des Kochmodus legt sie in den Vorrat.
+            </p>
+          )}
+
+          {wefr ? (
+            <div className="prep-facts bake-facts">
+              <div>{KIND_ICON.fruehstueck} Für <b>{(recipe.portions ?? 2) * servings} Portionen</b> · frisch am Wochenende</div>
+              <div className="muted small">Einplanen in der Woche unter „☕ Wochenend-Frühstück“ oder hier. ✓ „Fertig“ im Kochmodus zieht die Zutaten ab.</div>
+            </div>
+          ) : tapa ? (
+            <div className="prep-facts bake-facts">
+              <div>{KIND_ICON.tapas} Ein Teller für 2 – als eine von ca. 5 Tapas</div>
+              <div>🍽️ Kommt {recipe.serve === 'kalt' ? 'kalt' : recipe.serve === 'lauwarm' ? 'lauwarm' : 'heiß, ganz zum Schluss'} auf den Tisch{recipe.ahead ? ` · Vorher: ${recipe.ahead}` : ''}</div>
+              <div className="muted small">Tapas planst du zusammen: im Rezepte-Tab „🫒 Tapas“ 4–6 auswählen → „Planen“. Die Mengen passt Gusto an die Zahl der Tapas an.</div>
+            </div>
+          ) : bbq ? (
+            <div className="prep-facts bake-facts">
+              <div>{KIND_ICON.bbq} Ladung für ca. <b>{(recipe.portions ?? 2) * servings} Portionen</b></div>
+              {y && <div>❄️ Rest: <b>{leftoverText(recipe, servings)}</b> · hält ca. {shelfText(y.shelf)} – Gusto schlägt dann Resteessen vor</div>}
+              <div className="muted small">✓ „Fertig gegrillt“ im Kochmodus zieht die Zutaten ab{y ? ' und legt den Rest in den Vorrat' : ''}.</div>
+            </div>
+          ) : bake ? (
+            <div className="prep-facts bake-facts">
+              <div>{KIND_ICON[recipe.kind!]} Ergibt <b>{yieldText(recipe, servings)}</b> · hält <b>{shelfText(y!.shelf)}</b>{y!.store ? ` ${y!.store}` : ''}</div>
+              {y!.frozen ? <div>❄️ Eingefroren ca. {shelfText(y!.frozen)} haltbar</div> : null}
+              <div className="muted small">
+                {salat
+                  ? '✓ „Fertig“ im Kochmodus legt alle Portionen in den Vorrat (Kühlschrank). Dort „1 Portion gegessen“ tippen – so weiß Gusto, was noch da ist.'
+                  : `✓ „${recipe.kind === 'dessert' ? 'Fertig' : 'Fertig gebacken'}“ im Kochmodus legt alles in den Vorrat. Dort „1 gegessen“ tippen – so weiß Gusto, was noch da ist.`}
+              </div>
+            </div>
+          ) : isBasic ? (
+            <div className="prep-facts">
+              <div>🫙 Ergibt <b>{yieldText(recipe, servings)} {y!.name}</b></div>
+              <div>
+                {y!.shelf >= 60 ? `❄️ Portionsweise eingefroren ca. ${shelfText(y!.shelf)} haltbar` : `🧊 Hält ${shelfText(y!.shelf)}${y!.store ? ` ${y!.store}` : ''}`}
+              </div>
+              <div>✓ „Fertig gekocht“ im Kochmodus legt es in den Vorrat – Rezepte damit nehmen dann zuerst das Selbstgemachte.</div>
+            </div>
+          ) : null}
+
+          {householdNote && !recipe.breakfast && !recipe.basic && (
+            <p className="muted small portion-note">👥 Erfahrungsgemäß: {householdNote}. Fürs Einkaufen rechne ich damit.</p>
+          )}
+
+          {recipe.breakfast && (
+            <div className="prep-facts">
+              <div>🧊 Hält <b>{recipe.breakfast.fridgeDays} Tage</b> im Kühlschrank</div>
+              <div>{recipe.breakfast.freezer ? '❄️ Lässt sich portionsweise einfrieren' : '🚫 Nicht zum Einfrieren geeignet'}</div>
+              <div>🫙 Pro Portion: 1 {recipe.breakfast.container}</div>
+            </div>
+          )}
+
+          <p className="muted small cost-line">
+            {tapa
+              ? `Warenwert ≈ ${formatEuro(recipeCost(recipe, servings, prices))} für ${servings === 1 ? 'den Teller' : `${servings} Teller`} (2 Personen, ohne Gewürze)`
+              : bbq
+              ? `Warenwert ≈ ${formatEuro(recipeCost(recipe, servings, prices))} für die Ladung · ${formatEuro(recipeCost(recipe, servings, prices) / ((recipe.portions ?? 2) * servings))} pro Portion (ohne Gewürze)`
+              : isBasic
+              ? `Warenwert ≈ ${formatEuro(recipeCost(recipe, servings, prices))} für ${yieldText(recipe, servings)} (ohne Gewürze und Grundzutaten)`
+              : `Warenwert ≈ ${formatEuro(recipeCost(recipe, servings, prices))} · ${formatEuro(recipeCost(recipe, servings, prices) / (wefr ? (recipe.portions ?? 2) * servings : servings))} pro Portion (ohne Gewürze)`}
+          </p>
+
+          <button className="btn ghost wide cook-start" onClick={() => onCooking(true)}>
+            👩‍🍳 Kochmodus starten
+          </button>
+
+          <h3>Zutaten</h3>
+          <ul className="ingredients">
+            {recipe.ingredients.map((ing, i) => {
+              const alt = yeastAlt(ing.name, scale(ing, recipe.servings, servings), ing.unit)
+              return (
+                <li key={i}>
+                  <span className="amt">{formatAmount(scale(ing, recipe.servings, servings), ing.unit, !!recipe.kind && recipe.kind !== 'grundrezept') || 'n. B.'}</span>
+                  <span>
+                    {ing.name}
+                    {avoidCh.find((c) => c.to === ing.name) && <small className="ing-hint">statt {avoidCh.find((c) => c.to === ing.name)!.from}</small>}
+                    {INGREDIENT_HINT[ing.name] && <small className="ing-hint">{INGREDIENT_HINT[ing.name]}</small>}
+                    {alt && <small className="ing-hint yeast-alt">{alt}</small>}
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
+
+          {basicTips.map((b) => (
+            <button key={b.id} className="basic-tip small" onClick={() => onOpenRecipe?.(b)}>
+              {b.kind === 'brot'
+                ? <>🍞 Tipp: Brot selbst backen – <u>{b.title}</u></>
+                : isBbq(b)
+                  ? <>🔥 Tipp: Reste vom BBQ (vakuumiert im Vorrat) – <u>{b.title}</u></>
+                : b.bbq === 'rub' || b.tapas === 'sauce'
+                  ? <>🫙 Tipp: selbst gemacht schmeckt’s besser – <u>{b.title}</u></>
+                : isBake(b)
+                  ? <>💡 Tipp: selbst gemacht – <u>{b.title}</u></>
+                  : b.yields && /fond/i.test(b.yields.name)
+                    ? <>💡 Tipp: mit selbstgemachtem Fond (Grundrezept) noch besser – <u>{b.title}</u></>
+                    : <>💡 Grundrezept dazu – <u>{b.title}</u></>}
+            </button>
+          ))}
+
+          <h3>{recipe.breakfast ? 'Vorbereitung (am Prep-Tag)' : 'Zubereitung'}</h3>
+          {hasDevice && (
+            <p className="dev-toggle muted small">
+              <span>{classic ? 'Klassische Schritte' : 'Für deine Geräte angepasst'}</span>
+              <button onClick={() => onShowClassic?.(!classic)}>{classic ? 'Für meine Geräte anzeigen' : 'Klassisch anzeigen'}</button>
+            </p>
+          )}
+          <ol className="steps">
+            {classic
+              ? recipe.classicSteps!.map((s, i) => (
+                  <li key={i}>
+                    {s}
+                    {classicYeast?.step === i && <small className="yeast-hint">🍞 {classicYeast.text}</small>}
+                  </li>
+                ))
+              : recipe.steps.map((s, i) => (
+                  <li key={i}>
+                    {s}
+                    <DeviceChips settings={recipe.deviceSteps?.[i]?.settings} />
+                    {stepYeast?.step === i && <small className="yeast-hint">🍞 {stepYeast.text}</small>}
+                  </li>
+                ))}
+          </ol>
+
+          {recipe.breakfast && (
+            <>
+              <h3>Morgens / auf der Arbeit</h3>
+              <p className="morning">☀️ {recipe.breakfast.morning}</p>
+            </>
+          )}
+
+          {recipe.custom && (
+            <div className="own-actions">
+              <button className="btn ghost" onClick={onEdit}>✏️ Bearbeiten</button>
+              <button className="btn ghost danger" onClick={onDelete}>🗑️ Löschen</button>
+            </div>
+          )}
+
+          {credit && credit.license === 'KI' && <p className="credit">Bild: KI-generiert ({credit.author})</p>}
+          {credit && credit.license !== 'KI' && (
+            <p className="credit">
+              Foto: {credit.author} ·{' '}
+              <a href={credit.source} target="_blank" rel="noreferrer">
+                {credit.license}, Wikimedia Commons
+              </a>
+            </p>
+          )}
         </div>
-      </div>
+        {action && (
+          <div className="sheet-footer">
+            <button className="btn primary wide" onClick={() => action.onClick(servings)}>
+              {action.label}
+            </button>
+          </div>
+        )}
+      </Sheet>
       {cooking && <CookMode recipe={recipe} servings={servings} finish={onFinish} onClose={() => onCooking(false)} />}
     </>
   )

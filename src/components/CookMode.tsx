@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Ingredient, Recipe } from '../types'
 import { formatAmount, scale } from '../shopping'
 import { yeastAlt, yeastStepHint } from '../yeast'
@@ -6,6 +6,8 @@ import { ingredientsForStep, unmatched } from '../cookSteps'
 import { DeviceChips } from './DeviceChip'
 import { isBake, isBbq, isTapa, isWefr } from '../types'
 import { shelfText, yieldText } from '../bake'
+import { clearCookSteps, loadCookSteps, saveCookSteps } from '../cookProgress'
+import { useModalLayer } from './Sheet'
 
 /** „Fertig gekocht/gebacken/vorbereitet“ am Ende des Kochmodus */
 export interface CookFinish {
@@ -65,18 +67,16 @@ function Chip({ ing, base, servings, exact = false }: { ing: Ingredient; base: n
 }
 
 export function CookMode({ recipe, servings, finish, onClose }: Props) {
-  const [done, setDone] = useState<Set<number>>(() => new Set())
+  // abgehakte Schritte bleiben erhalten, wenn man mit Zurück rausgeht – bis das Rezept abgeschlossen ist
+  const [done, setDone] = useState<Set<number>>(() => loadCookSteps(recipe.id))
   const [asking, setAsking] = useState(false)
   const [wake, setWake] = useState<Wake>('checking')
   const loose = unmatched(recipe)
   const yeast = yeastStepHint(recipe, recipe.steps)
 
-  // Zurück-Taste/Escape schließen die Ansicht über App bzw. diese Taste
-  useEffect(() => {
-    const h = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', h)
-    return () => window.removeEventListener('keydown', h)
-  }, [onClose])
+  // Zurück-Taste schließt über App, Escape über den Fenster-Stapel; Hintergrund gesperrt, Fokus auf ✕
+  const root = useRef<HTMLDivElement>(null)
+  useModalLayer(root, onClose, () => root.current?.querySelector<HTMLElement>('.cook-close'))
 
   // Bildschirm anlassen (Screen Wake Lock); nach Wechsel in eine andere App neu anfordern
   useEffect(() => {
@@ -123,11 +123,16 @@ export function CookMode({ recipe, servings, finish, onClose }: Props) {
       const next = new Set(prev)
       if (next.has(i)) next.delete(i)
       else next.add(i)
+      saveCookSteps(recipe.id, next)
       return next
     })
+  const finishRun = (replace: boolean) => {
+    clearCookSteps(recipe.id)
+    finish?.run(servings, replace)
+  }
 
   return (
-    <div className="cook" role="dialog" aria-modal="true" aria-label={`Kochmodus: ${recipe.title}`}>
+    <div ref={root} className="cook" role="dialog" aria-modal="true" aria-label={`Kochmodus: ${recipe.title}`}>
       <header className="cook-head">
         <div className="cook-title">
           <h2>{recipe.title}</h2>
@@ -199,7 +204,7 @@ export function CookMode({ recipe, servings, finish, onClose }: Props) {
               <>
                 <p>Statt <b>{finish.conflict}</b> heute eintragen?</p>
                 <div className="cook-finish-btns">
-                  <button className="btn primary" onClick={() => finish.run(servings, true)}>Ja</button>
+                  <button className="btn primary" onClick={() => finishRun(true)}>Ja</button>
                   <button className="btn ghost" onClick={onClose}>Nein</button>
                 </div>
               </>
@@ -211,7 +216,7 @@ export function CookMode({ recipe, servings, finish, onClose }: Props) {
                 {!finish.stock && stockText(recipe, servings) && (
                   <p className="muted small">Kommt in den Vorrat: <b>{stockText(recipe, servings)}</b> ({keepText(recipe)}). Die Zutaten werden abgezogen.</p>
                 )}
-                <button className="btn primary wide" onClick={() => (finish.conflict ? setAsking(true) : finish.run(servings, false))}>
+                <button className="btn primary wide" onClick={() => (finish.conflict ? setAsking(true) : finishRun(false))}>
                   {finish.label ?? finishLabel(recipe)}
                 </button>
               </>
