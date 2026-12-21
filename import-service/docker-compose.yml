@@ -1,0 +1,24 @@
+# Gusto-Import-Dienst – Start: docker compose up -d
+services:
+  gusto-import:
+    build: .
+    image: gusto-import:latest
+    container_name: gusto-import
+    restart: unless-stopped
+    ports:
+      - "8765:8765"
+    env_file:
+      - .env
+    environment:
+      # Ollama auf dem Mac im Heimnetz (dieselbe Adresse, die Home Assistant nutzt)
+      OLLAMA_URL: ${OLLAMA_URL:-http://192.168.0.48:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-gemma4:26b}
+      WHISPER_MODEL: ${WHISPER_MODEL:-small}
+      WHISPER_THREADS: ${WHISPER_THREADS:-2}
+    volumes:
+      # Aufträge (jobs.db) und heruntergeladene Whisper-Modelle bleiben bei Updates erhalten
+      - ./data:/data
+    # CPU schonen: Dienst bekommt bei Last weniger Rechenzeit als andere Programme
+    cpu_shares: 512
+    # Obergrenze Arbeitsspeicher (Whisper braucht während eines Imports ca. 1–1,5 GB)
+    mem_limit: 1536m

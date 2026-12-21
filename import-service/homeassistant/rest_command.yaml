@@ -1,0 +1,18 @@
+# In configuration.yaml unter „rest_command:“ einfügen.
+# LXC-IP durch die Adresse des Containers gusto-import ersetzen (dort: hostname -I), z. B. 192.168.0.61.
+# Schlüssel in secrets.yaml:  gusto_import_key: <derselbe Wert wie GUSTO_KEY in import-service/.env>
+gusto_import_start:
+  url: "http://LXC-IP:8765/jobs"
+  method: post
+  content_type: "application/json"
+  headers:
+    X-Gusto-Key: !secret gusto_import_key
+  payload: '{{ {"url": url | default(""), "text": text | default("")} | to_json }}'
+  timeout: 30
+
+gusto_import_status:
+  url: "http://LXC-IP:8765/jobs/{{ id }}"
+  method: get
+  headers:
+    X-Gusto-Key: !secret gusto_import_key
+  timeout: 30

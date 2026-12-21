@@ -1,0 +1,73 @@
+# In scripts.yaml einfügen. Beide Skripte geben eine Antwort zurück (Gusto ruft sie mit return_response auf).
+
+gusto_rezept_import:
+  alias: "Gusto: Rezept-Import starten"
+  description: "Schickt einen Link oder Text an den Import-Dienst. Antwort: {ok, id} oder {ok: false, fehler}."
+  mode: parallel
+  max: 10
+  fields:
+    url:
+      name: Link
+      description: "Link zum Rezept (Instagram, TikTok, YouTube, Webseite)"
+      selector:
+        text:
+    text:
+      name: Text
+      description: "Geteilter oder kopierter Text (z. B. Bildunterschrift)"
+      selector:
+        text:
+          multiline: true
+  sequence:
+    - action: rest_command.gusto_import_start
+      data:
+        url: "{{ url | default('') }}"
+        text: "{{ text | default('') }}"
+      response_variable: antwort
+      continue_on_error: true
+    - variables:
+        ergebnis: >-
+          {% if antwort is not defined %}
+            {{ {"ok": false, "fehler": "Import-Dienst nicht erreichbar."} }}
+          {% elif antwort.status == 200 %}
+            {{ {"ok": true, "id": antwort.content.id} }}
+          {% elif antwort.status == 401 %}
+            {{ {"ok": false, "fehler": "Schlüssel passt nicht (gusto_import_key in HA und GUSTO_KEY im Container vergleichen)."} }}
+          {% elif antwort.content is mapping and antwort.content.detail is defined %}
+            {{ {"ok": false, "fehler": antwort.content.detail} }}
+          {% else %}
+            {{ {"ok": false, "fehler": "Import-Dienst meldet Fehler " ~ antwort.status ~ "."} }}
+          {% endif %}
+    - stop: "Antwort"
+      response_variable: ergebnis
+
+gusto_rezept_status:
+  alias: "Gusto: Rezept-Import abfragen"
+  description: "Fragt den Stand eines Imports ab. Antwort: {ok, id, status, schritt, recipe?, fehler?}."
+  mode: parallel
+  max: 20
+  fields:
+    id:
+      name: Auftrag
+      description: "Nummer aus gusto_rezept_import"
+      required: true
+      selector:
+        text:
+  sequence:
+    - action: rest_command.gusto_import_status
+      data:
+        id: "{{ id }}"
+      response_variable: antwort
+      continue_on_error: true
+    - variables:
+        ergebnis: >-
+          {% if antwort is not defined %}
+            {{ {"ok": false, "fehler": "Import-Dienst nicht erreichbar."} }}
+          {% elif antwort.status == 200 %}
+            {{ dict(antwort.content, ok=true) }}
+          {% elif antwort.status == 404 %}
+            {{ {"ok": false, "status": "fehler", "fehler": "Auftrag nicht gefunden (älter als 7 Tage?)."} }}
+          {% else %}
+            {{ {"ok": false, "fehler": "Import-Dienst meldet Fehler " ~ antwort.status ~ "."} }}
+          {% endif %}
+    - stop: "Antwort"
+      response_variable: ergebnis
