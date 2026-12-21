@@ -5,6 +5,7 @@ import { sanitize } from '../src/store'
 import { parseBackup, backupBody } from '../src/backup'
 import {
   type ImportApi, type ImportJob, type KV, MAX_MISSES, applyStatus, cleanStartUrl, cleanupJobs, extractLink, fieldInput, giveUp, importInput, isPending,
+  MAX_IMAGES, importErrorText, limitImages, settleSaved, updateStoredJobs, visibleJobs, SAVED_SETTLE_MS,
   jobLine, loadJobs, mapType, pollJob, prefillFromImport, saveJobs, scriptResponse, shareFieldValue, startAction, startImport, validServiceRecipe,
 } from '../src/recipeImport'
 import { CONFIDENT } from '../src/customIngredients'
@@ -65,7 +66,11 @@ ok(pf.title === 'Spaghetti Carbonara' && pf.cuisine === 'it' && pf.type === 'pas
 ok(pf.servings === 2, 'keine Portionen im Original → Haushaltsgröße 2')
 ok(prefillFromImport({ ...r, servings: 4 }, 2).servings === 4, 'Portionen aus dem Original bleiben')
 ok(pf.time === 25 && prefillFromImport({ ...r, minutes: null }).time === 30, 'Zeit übernommen, sonst 30 Min.')
-ok(pf.steps.length === 2 && pf.image === 'data:image/jpeg;base64,AAAA', 'Schritte und Foto übernommen')
+ok(pf.steps.length === 3 && pf.steps[2] === 'Hinweis: Sofort essen.' && pf.image === 'data:image/jpeg;base64,AAAA', 'Schritte, Hinweis aus dem Original als letzter Schritt, Foto übernommen')
+ok(prefillFromImport({ ...r, notes: undefined }).steps.length === 2, 'ohne Hinweis keine Extra-Zeile')
+ok(!pf.kindNote, 'Hauptgericht: kein Art-Hinweis')
+ok(prefillFromImport({ ...r, kind: 'beilage', title: 'Kartoffelsalat' }).kindNote === 'Im Original eine Beilage – wird als Abendessen geplant. Bitte prüfen.', 'Beilage: deutlicher Hinweis im Editor')
+ok(['salat', 'dessert', 'backen'].every((k) => !!prefillFromImport({ ...r, kind: k }).kindNote), 'Salat/Dessert/Backen: Hinweis')
 ok(pf.source.kind === 'instagram' && pf.source.url === 'https://www.instagram.com/reel/abc/', 'Quelle mit Link und Art')
 const line = (t: string) => pf.lines.find((l) => l.raw.includes(t))
 ok(line('Spaghetti')?.match === 'Spaghetti' && line('Spaghetti')?.amount === 200 && line('Spaghetti')?.unit === 'g', 'Zuordnung: 200 g Spaghetti erkannt')
@@ -138,6 +143,11 @@ ok(msg === 'Schlüssel passt nicht.', 'Start: Fehler des Skripts als Meldung')
 const apiMissing = fakeApi([new Error('Service script.gusto_rezept_import not found')])
 try { await startImport(apiMissing, { url: 'https://a.de', text: '' }, t0) } catch (e) { msg = (e as Error).message }
 ok(msg.includes('Skript gusto_rezept_import'), 'Start: fehlendes HA-Skript sprechend gemeldet')
+ok(importErrorText(Object.assign(new Error('Service not available'), { code: 'not_found' }), 'gusto_rezept_status').includes('Skript gusto_rezept_status'), 'Fehlercode not_found → richtiger Skriptname')
+ok(importErrorText(new Error('Unknown error occurred'), 'gusto_rezept_import') === 'Unknown error occurred', '„unknown“ allein ist kein fehlendes Skript')
+const apiStatusMissing = fakeApi([new Error('Service script.gusto_rezept_status not found')])
+const missJob = await pollJob(apiStatusMissing, { ...job, status: 'läuft' }, t0)
+ok(!!missJob.error?.includes('gusto_rezept_status') && missJob.misses === 1, 'Abfrage: fehlendes Status-Skript mit richtigem Namen')
 
 // Aufräumen und Speicher
 const DAY = 86_400_000
@@ -149,8 +159,32 @@ const jobs: ImportJob[] = [
   { id: 'e', label: '', started: t0, updated: t0, status: 'läuft', step: '' },
 ]
 const kept = cleanupJobs(jobs, t0 + 4 * DAY).map((j) => j.id)
-ok(kept.join() === 'b,c,e', 'Aufräumen: alte Fehler und uralte offene fallen weg, fertige bleiben 14 Tage')
-ok(!cleanupJobs(jobs, t0 + 15 * DAY).some((j) => j.id === 'c'), 'fertige nach 14 Tagen weg')
+ok(kept.join() === 'b,c,e', 'Aufräumen: alte Fehler und uralte offene fallen weg, fertige bleiben')
+ok(!cleanupJobs(jobs, t0 + 8 * DAY).some((j) => j.id === 'c'), 'fertige nach 7 Tagen weg')
+
+// Fotos: nur die neuesten fertigen behalten ihr Bild
+const many: ImportJob[] = Array.from({ length: MAX_IMAGES + 2 }, (_, i) => ({ id: `f${i}`, label: '', started: t0, updated: t0 + i, status: 'fertig', step: '', recipe: r }))
+const lim = limitImages(many)
+ok(lim.filter((j) => j.recipe?.image).length === MAX_IMAGES && !lim[0].recipe?.image && !lim[1].recipe?.image && !!lim[6].recipe?.image, `höchstens ${MAX_IMAGES} Fotos, älteste ohne Bild`)
+ok(lim.every((j) => j.recipe?.title === 'Spaghetti Carbonara'), 'Rezept bleibt, nur das Bild fällt weg')
+const few = many.slice(0, 3)
+ok(limitImages(few) === few, 'unter der Grenze: dieselbe Liste')
+
+// Gespeichert → ausgeblendet; endgültig weg erst nach dem Rückgängig-Fenster; „Rückgängig“ → wieder sichtbar
+const savedJob: ImportJob = { id: 's1', label: '', started: t0, updated: t0, status: 'fertig', step: '', recipe: r, savedAs: 'my-x', savedAt: t0 }
+const idsWith = new Set(['my-x'])
+ok(visibleJobs([savedJob], idsWith).length === 0, 'gespeichert und Rezept da → Kachel ausgeblendet')
+ok(settleSaved([savedJob], idsWith, t0 + 1000)[0] === savedJob, 'im Rückgängig-Fenster bleibt der Auftrag (mit Rezept)')
+ok(settleSaved([savedJob], idsWith, t0 + SAVED_SETTLE_MS).length === 0, 'nach dem Rückgängig-Fenster: Auftrag weg')
+const undone = settleSaved([savedJob], new Set(), t0 + 5000)
+ok(undone.length === 1 && !undone[0].savedAs && visibleJobs(undone, new Set()).length === 1 && !!undone[0].recipe, '„Rückgängig“: Rezept fehlt → Auftrag wieder sichtbar, Ergebnis erhalten')
+ok(settleSaved([savedJob], new Set(), t0 + 500)[0].savedAs === 'my-x', 'direkt nach dem Speichern (Zustand noch nicht da) nicht zurücksetzen')
+const plainJobs = [{ ...savedJob, savedAs: undefined, savedAt: undefined }]
+ok(settleSaved(plainJobs, idsWith, t0) === plainJobs, 'ohne gespeicherte Aufträge: unverändert')
+const memS: Record<string, string> = {}
+const kvS: KV = { getItem: (k) => memS[k] ?? null, setItem: (k, v) => { memS[k] = v } }
+saveJobs([savedJob], kvS)
+ok(loadJobs(kvS)[0]?.savedAs === 'my-x' && loadJobs(kvS)[0]?.savedAt === t0, 'Markierung „gespeichert“ übersteht Neustart')
 const mem: Record<string, string> = {}
 const kv: KV = { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = v } }
 saveJobs(jobs, kv)
@@ -159,6 +193,19 @@ mem['gusto-imports'] = '[{"id":"x","status":"komisch","started":1},{"id":"y","st
 ok(loadJobs(kv).map((j) => j.id).join() === 'z', 'kaputte Einträge verworfen')
 mem['gusto-imports'] = '{kaputt'
 ok(loadJobs(kv).length === 0, 'kaputter Speicher → leer')
+// Zwei Fenster (Browser-Tab + PWA): Änderungen werden auf dem frischen Stand angewandt, nichts geht verloren
+const memW: Record<string, string> = {}
+const kvW: KV = { getItem: (k) => memW[k] ?? null, setItem: (k, v) => { memW[k] = v } }
+const ja: ImportJob = { id: 'wa', label: '', started: t0, updated: t0, status: 'läuft', step: '' }
+const jb: ImportJob = { id: 'wb', label: '', started: t0, updated: t0, status: 'wartet', step: '' }
+const winA = updateStoredJobs((cur) => [...cur, ja], kvW).jobs // Fenster A startet einen Import
+const winB = updateStoredJobs((cur) => [...cur, jb], kvW, []).jobs // Fenster B (kennt A nicht) startet einen
+ok(winA.length === 1 && winB.length === 2 && loadJobs(kvW).length === 2, 'zwei Fenster: beide Aufträge bleiben')
+const upd = updateStoredJobs((cur) => cur.map((x) => (x.id === 'wa' ? { ...x, status: 'fehler' as const, error: 'x' } : x)), kvW)
+ok(upd.changed && loadJobs(kvW).find((x) => x.id === 'wb')?.status === 'wartet' && loadJobs(kvW).find((x) => x.id === 'wa')?.status === 'fehler', 'Änderung eines Auftrags lässt den des anderen Fensters stehen')
+const same2 = updateStoredJobs((cur) => cur, kvW)
+ok(!same2.changed, 'nichts geändert → nichts geschrieben')
+
 let full = false
 const kvFull: KV = { getItem: () => null, setItem: (_k, v) => { if (v.includes('base64')) { full = true; throw new Error('voll') } mem.full = v } }
 saveJobs(jobs, kvFull)

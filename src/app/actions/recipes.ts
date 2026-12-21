@@ -9,7 +9,8 @@ export function recipeActions({ state, setState, cal, ui, flash, snapshot }: Act
   const { today } = cal
 
   /** Eigenes Rezept anlegen oder ändern */
-  function saveCustom(r: Omit<CustomRecipe, 'id' | 'created'> & { id?: string }) {
+  /** ergibt die Id des gespeicherten Rezepts */
+  function saveCustom(r: Omit<CustomRecipe, 'id' | 'created'> & { id?: string }): string {
     const snap = snapshot()
     const old = state.customRecipes.find((c) => c.id === r.id)
     const rec: CustomRecipe = { ...r, id: old?.id ?? `my-${uid()}`, created: old?.created ?? today }
@@ -20,6 +21,7 @@ export function recipeActions({ state, setState, cal, ui, flash, snapshot }: Act
     ui.setEditor(null)
     ui.setMeal(rec.meal)
     flash(old ? `${rec.title} gespeichert ✓` : `${rec.title} angelegt ✓`, snap)
+    return rec.id
   }
 
   function createIngredient(c: CustomIngredient) {

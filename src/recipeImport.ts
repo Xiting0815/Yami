@@ -117,6 +117,9 @@ export interface ImportJob {
   error?: string
   /** Fehlversuche beim Nachfragen in Folge (Netz/HA) */
   misses?: number
+  /** als eigenes Rezept gespeichert (Id) – ausgeblendet, entfernt erst nach dem Rückgängig-Fenster (`settleSaved`) */
+  savedAs?: string
+  savedAt?: number
 }
 
 /** Antwort eines Skripts mit return_response: `{context, response}`; ältere Wege liefern direkt das Objekt */
@@ -175,10 +178,11 @@ export interface ImportApi {
 }
 
 /** Text einer Ausnahme beim Skript-Aufruf → verständliche Meldung */
-export function importErrorText(e: unknown): string {
+export function importErrorText(e: unknown, script: string): string {
   const msg = e instanceof Error ? e.message : String(e ?? '')
-  if (/not found|nicht gefunden|unknown|service_not_found/i.test(msg))
-    return 'In Home Assistant fehlt das Skript gusto_rezept_import (siehe import-service/README.md).'
+  const code = (e as { code?: unknown } | null)?.code
+  if (code === 'not_found' || code === 'service_not_found' || /not[ _]found/i.test(msg))
+    return `In Home Assistant fehlt das Skript ${script} (siehe import-service/README.md).`
   if (/nicht verbunden|network|socket/i.test(msg)) return 'Keine Verbindung zu Home Assistant.'
   return msg || 'Unbekannter Fehler.'
 }
@@ -189,7 +193,7 @@ export async function startImport(api: ImportApi, input: ImportInput, now: numbe
   try {
     res = await api.callService('script', 'gusto_rezept_import', { url: input.url, text: input.text }, undefined, true)
   } catch (e) {
-    throw new Error(importErrorText(e))
+    throw new Error(importErrorText(e, 'gusto_rezept_import'))
   }
   const r = scriptResponse(res)
   const id = typeof r.id === 'string' && r.id ? r.id : null
@@ -203,7 +207,7 @@ export async function pollJob(api: ImportApi, job: ImportJob, now: number): Prom
     const res = await api.callService('script', 'gusto_rezept_status', { id: job.id }, undefined, true)
     return applyStatus(job, res, now)
   } catch (e) {
-    return { ...job, misses: (job.misses ?? 0) + 1, error: importErrorText(e) }
+    return { ...job, misses: (job.misses ?? 0) + 1, error: importErrorText(e, 'gusto_rezept_status') }
   }
 }
 
@@ -242,14 +246,61 @@ export function jobLine(j: ImportJob): string {
 // ───────────── Aufräumen & Speicher ─────────────
 
 const DAY = 24 * 3600 * 1000
-/** Fehler bleiben 3 Tage sichtbar, fertige (noch nicht gespeicherte) 14 Tage, offene höchstens 7 Tage (so lange kennt der Dienst sie) */
+/** Fehler bleiben 3 Tage sichtbar, fertige (noch nicht gespeicherte) und offene höchstens 7 Tage (so lange kennt der Dienst sie) */
 export function cleanupJobs(jobs: ImportJob[], now: number): ImportJob[] {
-  return jobs.filter((j) => {
+  const kept = jobs.filter((j) => {
     if (j.status === 'fehler') return now - j.updated < 3 * DAY
-    if (j.status === 'fertig') return now - j.updated < 14 * DAY
+    if (j.status === 'fertig') return now - j.updated < 7 * DAY
     return now - j.started < 7 * DAY
   })
+  return limitImages(kept)
 }
+
+/** höchstens so viele fertige Aufträge behalten ihr Foto (Platz im localStorage neben dem App-Zustand) */
+export const MAX_IMAGES = 5
+
+/** nur die neuesten fertigen Aufträge behalten das Foto, ältere ohne */
+export function limitImages(jobs: ImportJob[], max = MAX_IMAGES): ImportJob[] {
+  const withImg = jobs.filter((j) => j.recipe?.image).sort((a, b) => b.updated - a.updated)
+  if (withImg.length <= max) return jobs
+  const drop = new Set(withImg.slice(max).map((j) => j.id))
+  return jobs.map((j) => (drop.has(j.id) && j.recipe ? { ...j, recipe: { ...j.recipe, image: null } } : j))
+}
+
+/** nach so langer Zeit gilt „gespeichert“ als endgültig (Rückgängig ist längst vorbei) */
+export const SAVED_SETTLE_MS = 60_000
+
+/**
+ * Gespeicherte Aufträge: existiert das Rezept noch und ist das Rückgängig-Fenster vorbei → Auftrag weg.
+ * Gibt es das Rezept nicht (mehr) – „Rückgängig“ –, wird der Auftrag wieder sichtbar.
+ */
+export function settleSaved(jobs: ImportJob[], recipeIds: Set<string>, now: number): ImportJob[] {
+  let changed = false
+  const out: ImportJob[] = []
+  for (const j of jobs) {
+    if (!j.savedAs) {
+      out.push(j)
+      continue
+    }
+    const exists = recipeIds.has(j.savedAs)
+    if (exists && now - (j.savedAt ?? 0) >= SAVED_SETTLE_MS) {
+      changed = true
+      continue
+    }
+    if (!exists && now - (j.savedAt ?? 0) >= 2000) {
+      // Rezept nicht (mehr) da: Speichern wurde zurückgenommen
+      changed = true
+      const { savedAs: _s, savedAt: _t, ...rest } = j
+      out.push(rest)
+      continue
+    }
+    out.push(j)
+  }
+  return changed ? out : jobs
+}
+
+/** in der Kachel zeigen: alles außer gespeicherten Aufträgen, deren Rezept existiert */
+export const visibleJobs = (jobs: ImportJob[], recipeIds: Set<string>) => jobs.filter((j) => !j.savedAs || !recipeIds.has(j.savedAs))
 
 const KEY = 'gusto-imports'
 
@@ -287,6 +338,7 @@ export function sanitizeJobs(x: unknown): ImportJob[] {
       ...(recipe ? { recipe } : {}),
       ...(typeof j.error === 'string' && j.error ? { error: j.error } : {}),
       ...(typeof j.misses === 'number' && j.misses > 0 ? { misses: j.misses } : {}),
+      ...(typeof j.savedAs === 'string' && j.savedAs ? { savedAs: j.savedAs, savedAt: typeof j.savedAt === 'number' ? j.savedAt : 0 } : {}),
     })
   }
   return out
@@ -313,6 +365,23 @@ export function saveJobs(jobs: ImportJob[], kv: KV | undefined = defaultKv()): v
   }
 }
 
+/**
+ * Ändern über mehrere Fenster hinweg (Browser-Tab + PWA): frisch laden, Änderung anwenden, speichern.
+ * So überschreibt ein Fenster nicht, was das andere inzwischen eingetragen hat.
+ */
+export function updateStoredJobs(
+  fn: (cur: ImportJob[]) => ImportJob[],
+  kv: KV | undefined = defaultKv(),
+  fallback: ImportJob[] = [],
+): { jobs: ImportJob[]; changed: boolean } {
+  const cur = kv ? loadJobs(kv) : fallback
+  const next = fn(cur)
+  if (next !== cur) saveJobs(next, kv)
+  return { jobs: next, changed: next !== cur }
+}
+
+export const JOBS_KEY = KEY
+
 // ───────────── Dienst-Rezept → Editor ─────────────
 
 /** Vorbelegung des Rezept-Editors aus einem Import */
@@ -328,6 +397,16 @@ export interface ImportPrefill {
   steps: string[]
   image?: string
   source: RecipeSource
+  /** Art im Original, die Gusto nicht als eigenes Rezept führt (Beilage, Salat …) → Hinweis im Editor */
+  kindNote?: string
+}
+
+const KIND_NOTE: Record<string, string> = {
+  beilage: 'eine Beilage',
+  salat: 'ein Salat',
+  dessert: 'ein Dessert',
+  backen: 'Gebäck',
+  snack: 'ein Snack',
 }
 
 const CUISINE_MAP: Record<string, Cuisine> = { fr: 'de', tr: 'gr', mx: 'us', in: 'as', other: 'de' }
@@ -363,8 +442,10 @@ export function prefillFromImport(r: ServiceRecipe, household = 2): ImportPrefil
     servings: r.servings ?? Math.max(1, household),
     // jede Zeile einzeln: der Dienst liefert schon eine Zutat je Zeile
     lines: r.ingredients.flatMap((l) => parseIngredientText(l)),
-    steps: r.steps,
+    // Hinweis aus dem Original (z. B. Haltbarkeit) als letzter Schritt – der Editor hat kein eigenes Feld dafür
+    steps: r.notes ? [...r.steps, `Hinweis: ${r.notes}`] : r.steps,
     ...(r.image ? { image: r.image } : {}),
     source: r.source_url ? { kind, url: r.source_url } : { kind },
+    ...(KIND_NOTE[r.kind] ? { kindNote: `Im Original ${KIND_NOTE[r.kind]} – wird als Abendessen geplant. Bitte prüfen.` } : {}),
   }
 }

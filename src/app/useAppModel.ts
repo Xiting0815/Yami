@@ -113,7 +113,7 @@ export function useAppModel() {
   })
 
   // ───── Rezept-Import (Teilen → Import-Dienst über HA → Editor) ─────
-  const imp = useImports({ ha: state.ha, ui, flash, household: state.defaultServings })
+  const imp = useImports({ ha: state.ha, ui, flash, household: state.defaultServings, customRecipes: state.customRecipes })
 
   return { state, setState, cal, ui, toast, flash, snapshot, undo, plan, bf, status, act, ha, imp }
 }

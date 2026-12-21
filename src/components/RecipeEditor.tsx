@@ -205,6 +205,7 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
         {prefill && !initial && (
           <p className="muted small">Bitte prüfen: Zutaten zuordnen, Angaben anpassen, dann speichern.</p>
         )}
+        {prefill?.kindNote && !initial && <p className="ed-warn">{prefill.kindNote}</p>}
         {source && (
           <p className="muted small ed-source">
             Quelle: {SOURCE_LABEL[source.kind]}

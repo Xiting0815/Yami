@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { HaSettings } from '../store'
 import { haClient } from '../useHa'
+import { shrinkDataUrl } from '../imageResize'
 import {
-  type ImportJob, type ImportApi, cleanStartUrl, cleanupJobs, fieldInput, giveUp, isPending, loadJobs, pollJob, prefillFromImport, saveJobs,
-  startAction, startImport,
+  type ImportJob, type ImportApi, JOBS_KEY, cleanStartUrl, cleanupJobs, fieldInput, giveUp, isPending, loadJobs, pollJob, prefillFromImport, settleSaved,
+  startAction, startImport, updateStoredJobs, visibleJobs,
 } from '../recipeImport'
+import type { CustomRecipe } from '../types'
 import type { Flash } from './useToast'
 import type { Ui } from './useUi'
 
@@ -20,29 +22,73 @@ async function waitReady(ms: number): Promise<boolean> {
   return haClient.ready
 }
 
+/** Foto eines fertigen Imports auf die Größe eigener Fotos bringen (≈ 60 KB); misslingt das, ohne Foto */
+async function smallerImage(job: ImportJob): Promise<ImportJob> {
+  const img = job.recipe?.image
+  if (!img || !job.recipe) return job
+  try {
+    return { ...job, recipe: { ...job.recipe, image: await shrinkDataUrl(img) } }
+  } catch {
+    return { ...job, recipe: { ...job.recipe, image: null } }
+  }
+}
+
+interface Input {
+  ha?: HaSettings
+  ui: Ui
+  flash: Flash
+  household: number
+  customRecipes: CustomRecipe[]
+}
+
 /**
  * Rezept-Import: Start-Parameter (Teilen, App-Verknüpfungen), laufende Aufträge (nur dieses Gerät), Nachfragen alle 5 s,
  * Meldung „Rezept fertig – ansehen“ und Öffnen im Rezept-Editor.
+ * Aufträge liegen in `gusto-imports`; jede Änderung lädt frisch und schreibt zurück (zweites Fenster, z. B. PWA + Browser).
  */
-export function useImports({ ha, ui, flash, household }: { ha?: HaSettings; ui: Ui; flash: Flash; household: number }) {
-  const [jobs, setJobsRaw] = useState<ImportJob[]>(() => cleanupJobs(loadJobs(), Date.now()))
+export function useImports({ ha, ui, flash, household, customRecipes }: Input) {
+  const [jobs, setJobsRaw] = useState<ImportJob[]>(() => updateStoredJobs((cur) => cleanupJobs(cur, Date.now())).jobs)
   const jobsRef = useRef(jobs)
   jobsRef.current = jobs
-  const setJobs = useCallback((fn: (cur: ImportJob[]) => ImportJob[]) => {
-    setJobsRaw((cur) => {
-      const next = fn(cur)
-      if (next !== cur) saveJobs(next)
-      return next
-    })
+  /** sofort (nicht erst beim Rendern): frisch laden, ändern, speichern, anzeigen */
+  const setJobs = useCallback((fn: (cur: ImportJob[]) => ImportJob[]): ImportJob[] => {
+    const { jobs: next, changed } = updateStoredJobs(fn, undefined, jobsRef.current)
+    // unverändert: nur übernehmen, wenn ein anderes Fenster inzwischen etwas geändert hat
+    if (!changed && JSON.stringify(next) === JSON.stringify(jobsRef.current)) return jobsRef.current
+    jobsRef.current = next
+    setJobsRaw(next)
+    return next
   }, [])
   const live = useRef({ ui, flash, household })
   live.current = { ui, flash, household }
   const active = haActive(ha)
 
-  /** Rezept im Editor öffnen (vorausgefüllt) */
+  // anderes Fenster hat geändert → übernehmen
+  useEffect(() => {
+    const on = (e: StorageEvent) => e.key === JOBS_KEY && setJobsRaw(loadJobs())
+    window.addEventListener('storage', on)
+    return () => window.removeEventListener('storage', on)
+  }, [])
+
+  // gespeichert: nach dem Rückgängig-Fenster entfernen; nach „Rückgängig“ wieder zeigen
+  const recipeIds = useMemo(() => new Set(customRecipes.map((c) => c.id)), [customRecipes])
+  const hasSaved = jobs.some((j) => j.savedAs)
+  useEffect(() => {
+    if (!hasSaved) return
+    const run = () => void setJobs((cur) => settleSaved(cur, recipeIds, Date.now()))
+    run()
+    const id = window.setInterval(run, 3000)
+    return () => window.clearInterval(id)
+  }, [hasSaved, recipeIds, setJobs])
+
+  /** Rezept im Editor öffnen (vorausgefüllt) – nie über einen schon offenen Editor */
   const open = useCallback((job: ImportJob) => {
     if (!job.recipe) return
-    const { ui: u, household: h } = live.current
+    const { ui: u, household: h, flash: f } = live.current
+    if (u.editor) {
+      f('Erst das offene Rezept speichern oder schließen – der Import wartet unter Rezepte.')
+      return
+    }
     u.setImportOpen(null)
     u.setEditor({ prefill: prefillFromImport(job.recipe, h), importId: job.id })
   }, [])
@@ -71,12 +117,24 @@ export function useImports({ ha, ui, flash, household }: { ha?: HaSettings; ui: 
       busy.current = true
       try {
         for (const j of jobsRef.current.filter(isPending)) {
-          const next = giveUp(await pollJob(haClient as ImportApi, j, Date.now()), Date.now())
+          let next = giveUp(await pollJob(haClient as ImportApi, j, Date.now()), Date.now())
           if (next === j) continue
-          setJobs((cur) => cur.map((x) => (x.id === j.id ? next : x)))
-          const { flash: f } = live.current
-          if (next.status === 'fertig' && next.recipe) f(`Rezept fertig: ${next.recipe.title}`, undefined, [{ label: 'Ansehen', onPick: () => open(next) }])
-          else if (next.status === 'fehler') f(`Import fehlgeschlagen: ${next.error ?? 'unbekannter Fehler'}`)
+          if (next.status === 'fertig') next = await smallerImage(next)
+          let seen = false
+          // nur übernehmen, wenn kein anderes Fenster den Auftrag inzwischen abgeschlossen hat
+          setJobs((cur) => {
+            const now = cur.find((x) => x.id === j.id)
+            if (!now || !isPending(now)) return cur
+            seen = true
+            return cleanupJobs(cur.map((x) => (x.id === j.id ? next : x)), Date.now())
+          })
+          // (setJobs wendet die Änderung sofort an – `seen` ist hier schon gesetzt)
+          if (!seen || document.hidden) continue
+          const { flash: f, ui: u } = live.current
+          if (next.status === 'fertig' && next.recipe) {
+            if (u.editor) f(`Rezept fertig: ${next.recipe.title} – unter Rezepte ansehen`)
+            else f(`Rezept fertig: ${next.recipe.title}`, undefined, [{ label: 'Ansehen', onPick: () => open(next) }])
+          } else if (next.status === 'fehler') f(`Import fehlgeschlagen: ${next.error ?? 'unbekannter Fehler'}`)
         }
       } finally {
         busy.current = false
@@ -112,10 +170,16 @@ export function useImports({ ha, ui, flash, household }: { ha?: HaSettings; ui: 
     [active, setJobs],
   )
 
-  /** Auftrag aus der Liste nehmen (verworfen oder als Rezept gespeichert) */
-  const remove = useCallback((id: string) => setJobs((cur) => (cur.some((j) => j.id === id) ? cur.filter((j) => j.id !== id) : cur)), [setJobs])
+  /** Auftrag verwerfen (✕) */
+  const remove = useCallback((id: string) => void setJobs((cur) => (cur.some((j) => j.id === id) ? cur.filter((j) => j.id !== id) : cur)), [setJobs])
 
-  return { jobs, haReady: active, start, open, remove }
+  /** als Rezept gespeichert: ausblenden; endgültig weg erst nach dem Rückgängig-Fenster (`settleSaved`) */
+  const markSaved = useCallback(
+    (id: string, recipeId: string) => void setJobs((cur) => cur.map((j) => (j.id === id ? { ...j, savedAs: recipeId, savedAt: Date.now() } : j))),
+    [setJobs],
+  )
+
+  return { jobs: visibleJobs(jobs, recipeIds), haReady: active, start, open, remove, markSaved }
 }
 
 export type Imports = ReturnType<typeof useImports>
