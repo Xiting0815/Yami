@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Recipe } from '../types'
-import { BBQ_GROUP_LABEL, BREAKFAST_LABEL, CUISINE_LABEL, KIND_ICON, KIND_LABEL, SALAT_GROUP_LABEL, TAPAS_GROUP_LABEL, TYPE_LABEL, isBake, isBbq, isSalat, isStockDish, isTapa, isWefr, WEFR_STYLE_ICON, WEFR_STYLE_LABEL, replacesDinner } from '../types'
+import { BBQ_GROUP_LABEL, BREAKFAST_LABEL, CUISINE_LABEL, KIND_ICON, KIND_LABEL, SALAT_GROUP_LABEL, SOURCE_LABEL, TAPAS_GROUP_LABEL, TYPE_LABEL, isBake, isBbq, isSalat, isStockDish, isTapa, isWefr, WEFR_STYLE_ICON, WEFR_STYLE_LABEL, replacesDinner } from '../types'
 import { leftoverText } from '../bbq'
 import { shelfText, yieldText } from '../bake'
 import { formatTime } from '../filter'
@@ -132,7 +132,7 @@ export function RecipeSheet({ recipe: original, servings: initial, onClose, acti
               </>
             )}
             <span>⏱ {formatTime(recipe.time)}</span>
-            {recipe.custom && <span>✏️ Eigenes</span>}
+            {recipe.custom && <span>{recipe.source ? '📥 Importiert' : '✏️ Eigenes'}</span>}
           </div>
           <h2>{recipe.title}</h2>
           {avoidMain.length > 0 && (
@@ -305,6 +305,14 @@ export function RecipeSheet({ recipe: original, servings: initial, onClose, acti
               <h3>Morgens / auf der Arbeit</h3>
               <p className="morning">☀️ {recipe.breakfast.morning}</p>
             </>
+          )}
+
+          {recipe.source?.url && (
+            <p className="source-link">
+              <a href={recipe.source.url} target="_blank" rel="noreferrer noopener">
+                🔗 Original ansehen ({SOURCE_LABEL[recipe.source.kind]})
+              </a>
+            </p>
           )}
 
           {recipe.custom && (

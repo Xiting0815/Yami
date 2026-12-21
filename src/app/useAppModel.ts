@@ -10,6 +10,7 @@ import { useUpkeep } from './upkeep'
 import { usePlanning } from './usePlanning'
 import { useBreakfastPlan } from './useBreakfastPlan'
 import { useStatus } from './useStatus'
+import { useImports } from './useImports'
 import type { ActionContext } from './actions/context'
 import { planActions } from './actions/plan'
 import { bakeActions } from './actions/bake'
@@ -111,7 +112,10 @@ export function useAppModel() {
     },
   })
 
-  return { state, setState, cal, ui, toast, flash, snapshot, undo, plan, bf, status, act, ha }
+  // ───── Rezept-Import (Teilen → Import-Dienst über HA → Editor) ─────
+  const imp = useImports({ ha: state.ha, ui, flash, household: state.defaultServings })
+
+  return { state, setState, cal, ui, toast, flash, snapshot, undo, plan, bf, status, act, ha, imp }
 }
 
 export type AppModel = ReturnType<typeof useAppModel>

@@ -34,3 +34,9 @@ export async function shrinkImage(file: File, maxWidth = 480, maxBytes = 60_000)
     URL.revokeObjectURL(url)
   }
 }
+
+/** Foto als Data-URL (z. B. Vorschaubild aus dem Rezept-Import) genauso verkleinern */
+export async function shrinkDataUrl(dataUrl: string): Promise<string> {
+  const blob = await (await fetch(dataUrl)).blob()
+  return shrinkImage(new File([blob], 'bild', { type: blob.type || 'image/jpeg' }))
+}

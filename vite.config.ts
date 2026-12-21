@@ -31,7 +31,7 @@ export default defineConfig({
         short_name: 'Gusto',
         description: 'Abwechslungsreich und saisonal kochen, Vorrat aufbrauchen, günstig einkaufen – mit Original-Rezepten',
         lang: 'de',
-        theme_color: '#c65a3a',
+        theme_color: '#fff8f2',
         background_color: '#000000',
         display: 'standalone',
         start_url: './',
@@ -40,6 +40,19 @@ export default defineConfig({
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
           { src: 'icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
           { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+        // Android „Teilen → Gusto“ (Rezept-Import): Chrome hängt title/text/url als Abfrage an.
+        // Viele Apps schicken den Link im Feld „text“ – Gusto löst ihn dort heraus (src/recipeImport.ts).
+        share_target: {
+          action: './?teilen=1',
+          method: 'GET',
+          params: { title: 'title', text: 'text', url: 'url' },
+        },
+        // lange auf das App-Symbol drücken; Gusto wertet `aktion` beim Start aus (src/app/useImports.ts)
+        shortcuts: [
+          { name: 'Woche planen', short_name: 'Woche', url: './?aktion=woche', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Einkaufsliste', short_name: 'Einkauf', url: './?aktion=liste', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Rezept importieren', short_name: 'Import', url: './?aktion=import', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }] },
         ],
       },
       workbox: {

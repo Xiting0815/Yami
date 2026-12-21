@@ -1,0 +1,204 @@
+// Logiktest Rezept-Import (Teilen → Dienst → Editor):  npx vite-node scripts/test-import.ts
+import { RECIPE_BY_ID, registerCustom } from '../src/data/recipes'
+import { buildModel, W_IMPORTED } from '../src/learning'
+import { sanitize } from '../src/store'
+import { parseBackup, backupBody } from '../src/backup'
+import {
+  type ImportApi, type ImportJob, type KV, MAX_MISSES, applyStatus, cleanStartUrl, cleanupJobs, extractLink, fieldInput, giveUp, importInput, isPending,
+  jobLine, loadJobs, mapType, pollJob, prefillFromImport, saveJobs, scriptResponse, shareFieldValue, startAction, startImport, validServiceRecipe,
+} from '../src/recipeImport'
+import { CONFIDENT } from '../src/customIngredients'
+
+let fails = 0
+const ok = (c: boolean, m: string) => { console.log(`${c ? '✓' : '✗'} ${m}`); if (!c) fails++ }
+
+// ───── Link aus Text herauslösen ─────
+ok(extractLink('Schau mal https://www.instagram.com/reel/abc123/?igsh=xy.') === 'https://www.instagram.com/reel/abc123/?igsh=xy', 'Link aus Satz, Punkt am Ende gehört nicht dazu')
+ok(extractLink('(https://de.wikipedia.org/wiki/Gulasch_(Ungarn))') === 'https://de.wikipedia.org/wiki/Gulasch_(Ungarn)', 'Klammer im Link bleibt, umschließende fällt weg')
+ok(extractLink('kein Link hier') === null && extractLink(undefined) === null, 'ohne Link: null')
+
+const tiktok = importInput({ title: 'TikTok', text: 'Schaut euch dieses Video an! https://vm.tiktok.com/ZNabc/', url: '' })
+ok(tiktok?.url === 'https://vm.tiktok.com/ZNabc/' && tiktok.text === '', 'Android teilt Link im Feld text → url, kurzer Rest entfällt')
+const yt = importInput({ url: 'https://youtu.be/xyz', text: 'Pasta' })
+ok(yt?.url === 'https://youtu.be/xyz' && yt.text === '', 'Feld url hat Vorrang')
+const caption = 'Carbonara für 2\n200 g Spaghetti\n100 g Guanciale\n3 Eier\n50 g Pecorino\nhttps://www.instagram.com/p/xyz/'
+const cap = importInput({ text: caption })
+ok(cap?.url === 'https://www.instagram.com/p/xyz/' && cap.text === caption, 'Bildunterschrift mit Rezept: Link und Text gehen beide an den Dienst')
+const plain = fieldInput('500 g Hackfleisch\n1 Zwiebel')
+ok(plain?.url === '' && plain.text.includes('Hackfleisch'), 'reiner Text ohne Link')
+ok(fieldInput('   ') === null, 'leer → nichts')
+
+// Start-Parameter
+ok(shareFieldValue(new URLSearchParams('title=Video&text=Guck+mal+https%3A%2F%2Fvm.tiktok.com%2FZN1%2F')) === 'https://vm.tiktok.com/ZN1/', 'Teilen: Feld bekommt den Link')
+const sa = startAction('?teilen=1&text=https%3A%2F%2Fchefkoch.de%2Frezepte%2F1')
+ok(sa?.kind === 'import' && sa.value === 'https://chefkoch.de/rezepte/1', 'Start ?teilen=1 → Import-Sheet mit Link')
+const sb = startAction('?title=x&text=https%3A%2F%2Fa.de%2Fb')
+ok(sb?.kind === 'import' && sb.value === 'https://a.de/b', 'Start ohne teilen (Chrome ersetzt die Abfrage) wird trotzdem erkannt')
+const sc = startAction('?aktion=liste')
+ok(sc?.kind === 'tab' && sc.tab === 'liste', 'Verknüpfung Einkaufsliste')
+const sd = startAction('?aktion=import')
+ok(sd?.kind === 'import' && sd.value === '', 'Verknüpfung Rezept importieren → leeres Sheet')
+ok(startAction('') === null && startAction('?foo=1') === null, 'normaler Start: nichts')
+ok(cleanStartUrl('https://x.github.io/Yami/?teilen=1&text=a&url=b#k') === '/Yami/#k', 'Adresse ohne Start-Parameter')
+ok(cleanStartUrl('https://x.github.io/Yami/?foo=1&aktion=woche') === '/Yami/?foo=1', 'fremde Parameter bleiben')
+ok(cleanStartUrl('https://x.github.io/Yami/') === null, 'nichts zu entfernen → null')
+
+// ───── Dienst-JSON → Editor-Vorbelegung ─────
+const svc = {
+  title: 'Spaghetti Carbonara',
+  servings: null,
+  minutes: 25,
+  cuisine: 'it',
+  kind: 'haupt',
+  ingredients: ['200 g Spaghetti', '100 g Guanciale (in Streifen)', '3 Eier', '50 g Pecorino Romano', 'Pfeffer', '1 Prise Drachenschuppenpulver'],
+  steps: ['Guanciale knusprig auslassen.', 'Nudeln kochen.'],
+  source_url: 'https://www.instagram.com/reel/abc/',
+  source_kind: 'instagram',
+  image: 'data:image/jpeg;base64,AAAA',
+  notes: 'Sofort essen.',
+}
+const r = validServiceRecipe(svc)!
+ok(!!r && r.servings === null && r.minutes === 25, 'Dienst-Rezept gültig, servings null bleibt null')
+ok(validServiceRecipe({ title: '', ingredients: [], steps: [] }) === null && validServiceRecipe(null) === null, 'kaputtes Dienst-Rezept → null')
+const pf = prefillFromImport(r, 2)
+ok(pf.title === 'Spaghetti Carbonara' && pf.cuisine === 'it' && pf.type === 'pasta' && pf.meal === 'dinner', 'Titel, Küche, Art (Pasta aus dem Titel)')
+ok(pf.servings === 2, 'keine Portionen im Original → Haushaltsgröße 2')
+ok(prefillFromImport({ ...r, servings: 4 }, 2).servings === 4, 'Portionen aus dem Original bleiben')
+ok(pf.time === 25 && prefillFromImport({ ...r, minutes: null }).time === 30, 'Zeit übernommen, sonst 30 Min.')
+ok(pf.steps.length === 2 && pf.image === 'data:image/jpeg;base64,AAAA', 'Schritte und Foto übernommen')
+ok(pf.source.kind === 'instagram' && pf.source.url === 'https://www.instagram.com/reel/abc/', 'Quelle mit Link und Art')
+const line = (t: string) => pf.lines.find((l) => l.raw.includes(t))
+ok(line('Spaghetti')?.match === 'Spaghetti' && line('Spaghetti')?.amount === 200 && line('Spaghetti')?.unit === 'g', 'Zuordnung: 200 g Spaghetti erkannt')
+ok(!!line('Guanciale')?.match && line('Guanciale')!.confidence >= CONFIDENT, 'Zuordnung: Guanciale (Zusatz in Klammern stört nicht)')
+ok(line('Eier')?.match === 'Ei' && line('Eier')?.amount === 3 && line('Eier')?.unit === 'Stk', 'Zuordnung: 3 Eier → Ei, 3 Stk')
+ok(!line('Drachenschuppen')?.match, 'Unbekannte Zutat bleibt ohne Zuordnung (im Editor markiert)')
+ok(pf.lines.length === 6, 'eine Zeile je Zutat')
+const textOnly = prefillFromImport({ ...r, source_url: null, source_kind: 'text' })
+ok(textOnly.source.kind === 'text' && !textOnly.source.url, 'reiner Text: Quelle ohne Link')
+ok(prefillFromImport({ ...r, cuisine: 'mx' }).cuisine === 'us' && prefillFromImport({ ...r, cuisine: 'xx' }).cuisine === 'de', 'fremde Küchen auf Gusto-Küchen abgebildet')
+ok(prefillFromImport({ ...r, kind: 'fruehstueck', title: 'Overnight Oats' }).meal === 'breakfast', 'Frühstück → Mahlzeit Frühstück')
+ok(mapType('suppe', 'Kürbissuppe') === 'suppe' && mapType('haupt', 'Rindergulasch') === 'eintopf' && mapType('haupt', 'Lasagne') === 'auflauf' && mapType('haupt', 'Schnitzel') === 'haupt', 'Art aus Dienst-Art und Titel')
+
+// ───── Job-Polling mit gefälschtem callService ─────
+ok((scriptResponse({ context: {}, response: { ok: true, id: 'a1' } }) as { id: string }).id === 'a1', 'Skript-Antwort {context, response} entpackt')
+
+function fakeApi(answers: unknown[]): ImportApi & { calls: { service: string; data?: Record<string, unknown>; ret?: boolean }[] } {
+  const calls: { service: string; data?: Record<string, unknown>; ret?: boolean }[] = []
+  return {
+    calls,
+    async callService(_d, service, data, _t, ret) {
+      calls.push({ service, data, ret })
+      const a = answers.shift()
+      if (a instanceof Error) throw a
+      return { context: { id: 'c' }, response: a }
+    },
+  }
+}
+
+const t0 = 1_700_000_000_000
+const api = fakeApi([
+  { ok: true, id: 'job1' },
+  { ok: true, id: 'job1', status: 'wartet', schritt: 'In der Warteschlange', vor_dir: 2 },
+  { ok: true, id: 'job1', status: 'läuft', schritt: 'Ton anhören' },
+  { ok: true, id: 'job1', status: 'läuft', schritt: 'Ton anhören' },
+  new Error('Nicht verbunden'),
+  { ok: false, fehler: 'Import-Dienst nicht erreichbar.' },
+  { ok: true, id: 'job1', status: 'fertig', schritt: 'Fertig', recipe: svc },
+])
+let job = await startImport(api, { url: 'https://www.instagram.com/reel/abc/', text: '' }, t0)
+ok(job.id === 'job1' && job.status === 'wartet' && job.label === 'instagram.com', 'Start: Auftrag angelegt, Anzeige mit Seite')
+ok(api.calls[0].service === 'gusto_rezept_import' && api.calls[0].ret === true && api.calls[0].data?.url === 'https://www.instagram.com/reel/abc/', 'Start ruft script.gusto_rezept_import mit Antwort auf')
+job = await pollJob(api, job, t0 + 5000)
+ok(job.status === 'wartet' && job.ahead === 2 && jobLine(job).includes('2 Aufträge davor'), 'wartet: Anzahl davor')
+job = await pollJob(api, job, t0 + 10000)
+ok(job.status === 'läuft' && job.step === 'Ton anhören' && jobLine(job) === 'Rezept wird geholt … (Ton anhören)', 'läuft: Schritt angezeigt')
+ok(api.calls[2].service === 'gusto_rezept_status' && api.calls[2].data?.id === 'job1', 'Abfrage über script.gusto_rezept_status mit id')
+const same = await pollJob(api, job, t0 + 15000)
+ok(same === job, 'gleicher Stand → derselbe Auftrag (kein unnötiges Speichern)')
+job = await pollJob(api, job, t0 + 20000)
+ok(job.status === 'läuft' && job.misses === 1 && isPending(job), 'Verbindungsfehler: bleibt offen, zählt Fehlversuch')
+job = await pollJob(api, job, t0 + 25000)
+ok(job.status === 'läuft' && job.misses === 2, '{ok:false} ohne Status: bleibt offen')
+job = await pollJob(api, job, t0 + 30000)
+ok(job.status === 'fertig' && job.recipe?.title === 'Spaghetti Carbonara' && !job.misses, 'fertig: Rezept übernommen, Fehlversuche zurückgesetzt')
+ok(jobLine(job) === 'Rezept fertig: Spaghetti Carbonara', 'Zeile „Rezept fertig“')
+
+const failed = applyStatus({ ...job, status: 'läuft', recipe: undefined }, { response: { ok: true, status: 'fehler', schritt: 'Seite lesen', fehler: 'Das Video ist privat oder nur mit Anmeldung sichtbar.' } }, t0)
+ok(failed.status === 'fehler' && jobLine(failed).startsWith('Das Video ist privat'), 'Fehler des Dienstes wird gezeigt')
+const gone = applyStatus({ ...job, status: 'läuft' }, { response: { ok: false, status: 'fehler', fehler: 'Auftrag nicht gefunden (älter als 7 Tage?).' } }, t0)
+ok(gone.status === 'fehler' && gone.error?.includes('nicht gefunden'), '404 vom Dienst → Fehler')
+const bad = applyStatus({ ...job, status: 'läuft' }, { response: { status: 'fertig', recipe: { title: 'x' } } }, t0)
+ok(bad.status === 'fehler', 'fertig ohne brauchbares Rezept → Fehler')
+ok(giveUp({ ...job, status: 'läuft', misses: MAX_MISSES }, t0).status === 'fehler' && giveUp({ ...job, status: 'läuft', misses: 3 }, t0).status === 'läuft', 'nach zu vielen Fehlversuchen aufgeben')
+
+const apiErr = fakeApi([{ ok: false, fehler: 'Schlüssel passt nicht.' }])
+let msg = ''
+try { await startImport(apiErr, { url: 'https://a.de', text: '' }, t0) } catch (e) { msg = (e as Error).message }
+ok(msg === 'Schlüssel passt nicht.', 'Start: Fehler des Skripts als Meldung')
+const apiMissing = fakeApi([new Error('Service script.gusto_rezept_import not found')])
+try { await startImport(apiMissing, { url: 'https://a.de', text: '' }, t0) } catch (e) { msg = (e as Error).message }
+ok(msg.includes('Skript gusto_rezept_import'), 'Start: fehlendes HA-Skript sprechend gemeldet')
+
+// Aufräumen und Speicher
+const DAY = 86_400_000
+const jobs: ImportJob[] = [
+  { id: 'a', label: '', started: t0, updated: t0, status: 'fehler', step: '', error: 'x' },
+  { id: 'b', label: '', started: t0, updated: t0 + 3 * DAY, status: 'fehler', step: '', error: 'x' },
+  { id: 'c', label: '', started: t0, updated: t0, status: 'fertig', step: '', recipe: r },
+  { id: 'd', label: '', started: t0 - 8 * DAY, updated: t0, status: 'läuft', step: '' },
+  { id: 'e', label: '', started: t0, updated: t0, status: 'läuft', step: '' },
+]
+const kept = cleanupJobs(jobs, t0 + 4 * DAY).map((j) => j.id)
+ok(kept.join() === 'b,c,e', 'Aufräumen: alte Fehler und uralte offene fallen weg, fertige bleiben 14 Tage')
+ok(!cleanupJobs(jobs, t0 + 15 * DAY).some((j) => j.id === 'c'), 'fertige nach 14 Tagen weg')
+const mem: Record<string, string> = {}
+const kv: KV = { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = v } }
+saveJobs(jobs, kv)
+ok(loadJobs(kv).length === 5 && loadJobs(kv)[2].recipe?.title === 'Spaghetti Carbonara', 'Aufträge überleben Neustart')
+mem['gusto-imports'] = '[{"id":"x","status":"komisch","started":1},{"id":"y","status":"fertig","started":1},null,{"id":"z","status":"läuft","started":5}]'
+ok(loadJobs(kv).map((j) => j.id).join() === 'z', 'kaputte Einträge verworfen')
+mem['gusto-imports'] = '{kaputt'
+ok(loadJobs(kv).length === 0, 'kaputter Speicher → leer')
+let full = false
+const kvFull: KV = { getItem: () => null, setItem: (_k, v) => { if (v.includes('base64')) { full = true; throw new Error('voll') } mem.full = v } }
+saveJobs(jobs, kvFull)
+ok(full && !!mem.full && !mem.full.includes('base64'), 'Speicher voll: ohne Foto gespeichert')
+
+// ───── Speichern: Quelle am eigenen Rezept (sanitize, Backup) ─────
+const base = {
+  id: 'my-imp1', title: 'Spaghetti Carbonara', meal: 'dinner', cuisine: 'it', type: 'pasta', time: 25, servings: 2, created: '2026-12-20',
+  ingredients: [{ name: 'Spaghetti', amount: 200, unit: 'g' }, { name: 'Ei', amount: 3, unit: 'Stk' }], steps: ['Kochen.'],
+}
+const withSrc = sanitize({ customRecipes: [{ ...base, source: { kind: 'instagram', url: 'https://www.instagram.com/reel/abc/' } }] })
+ok(withSrc.customRecipes[0]?.source?.url === 'https://www.instagram.com/reel/abc/' && withSrc.customRecipes[0].source.kind === 'instagram', 'sanitize: Quelle bleibt')
+ok(RECIPE_BY_ID['my-imp1']?.source?.kind === 'instagram', 'gebautes Rezept kennt die Quelle („Original ansehen“)')
+const old = sanitize({ customRecipes: [base] })
+ok(old.customRecipes.length === 1 && !('source' in old.customRecipes[0]), 'alte Daten ohne Quelle laden weiter')
+const evil = sanitize({ customRecipes: [{ ...base, source: { kind: 'instagram', url: 'javascript:alert(1)' } }, { ...base, id: 'my-imp2', source: { kind: 'fax' } }] })
+ok(evil.customRecipes[0]?.source?.kind === 'instagram' && !evil.customRecipes[0].source.url, 'sanitize: nur http(s)-Links')
+ok(evil.customRecipes[1] && !evil.customRecipes[1].source, 'sanitize: unbekannte Art verworfen, Rezept bleibt')
+const back = parseBackup(JSON.stringify(backupBody(withSrc)))
+ok(back.customRecipes[0]?.source?.url === 'https://www.instagram.com/reel/abc/', 'Backup: Quelle übersteht Export → Import')
+const textSrc = sanitize({ customRecipes: [{ ...base, source: { kind: 'text' } }] })
+ok(textSrc.customRecipes[0]?.source?.kind === 'text' && !textSrc.customRecipes[0].source.url, 'reiner Text: Quelle ohne Link')
+
+// ───── Lernen: gespeichertes importiertes Rezept = starkes Signal ─────
+const own = { ...base, id: 'my-own1', title: 'Spaghetti selbst', source: undefined }
+const imp = { ...base, id: 'my-imp1' }
+const st = sanitize({ customRecipes: [own, { ...imp, source: { kind: 'web', url: 'https://chefkoch.de/x' } }] })
+registerCustom(st.customIngredients, st.customRecipes)
+const model = buildModel({ plan: {}, breakfast: {}, breakfastPicks: {}, rejects: [], ratings: {}, today: '2026-12-20', customRecipes: st.customRecipes })
+const sumOf = (id: string) => model.recipe.get(id)?.sum ?? 0
+ok(Math.abs(sumOf('my-imp1') - W_IMPORTED) < 1e-9 && Math.abs(sumOf('my-own1') - 1) < 1e-9, 'importiert zählt wie 👍 (+2), selbst getippt wie genommen (+1)')
+ok(W_IMPORTED > 1, 'importiert stärker als ein Wisch nach rechts')
+const pastaFeature = [...model.feature.keys()].find((k) => k.includes('pasta'))
+ok(!!pastaFeature && (model.feature.get(pastaFeature)?.sum ?? 0) >= 3 - 1e-9, 'Merkmale (Art Pasta) lernen mit')
+const none = buildModel({ plan: {}, breakfast: {}, breakfastPicks: {}, rejects: [], ratings: {}, today: '2026-12-20', customRecipes: [] })
+ok(none.signals === 0, 'abgebrochener Import (nichts gespeichert) zählt nicht')
+registerCustom([], [])
+
+if (fails) {
+  console.log(`\n${fails} Test(s) fehlgeschlagen`)
+  process.exit(1)
+}
+console.log('\nAlle Import-Tests bestanden')

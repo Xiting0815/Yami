@@ -5,6 +5,7 @@ import { householdPreference } from '../../learning'
 import { tapasIdeas } from '../../tapas'
 import type { Recipe } from '../../types'
 import type { AppModel } from '../useAppModel'
+import { ImportJobs } from '../../components/ImportJobs'
 
 /** Tab „Rezepte“: alle Rezepte durchsuchen, eigene anlegen, Tapas für den Tapas-Abend auswählen */
 export function RecipesTab({ m }: { m: AppModel }) {
@@ -19,6 +20,8 @@ export function RecipesTab({ m }: { m: AppModel }) {
     [cal.today, state.baked, state.bakeRatings, state.bakePlan, state.pantry, bakePref, avoidKey],
   )
   return (
+    <>
+    <ImportJobs jobs={m.imp.jobs} onOpen={m.imp.open} onRemove={m.imp.remove} />
     <RecipeBrowser
       filters={state.filters}
       onFilters={act.setFilters}
@@ -28,11 +31,13 @@ export function RecipesTab({ m }: { m: AppModel }) {
       onMeal={ui.setMeal}
       custom={state.customRecipes}
       onNew={() => ui.setEditor({})}
+      onImport={() => ui.setImportOpen({ value: '' })}
       bakePref={bakePref}
       tapasPick={ui.tapasPick}
       onTapasPick={ui.setTapasPick}
       onPlanTapas={() => ui.setTapasPlanOpen(true)}
       tapasIdeas={ideas}
     />
+    </>
   )
 }

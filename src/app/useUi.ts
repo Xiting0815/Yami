@@ -27,6 +27,8 @@ export function useUi(days: string[], weekKey: string) {
   const [bTypes, setBTypes] = useState<BreakfastType[]>([])
   const [bPantryOnly, setBPantryOnly] = useState(false)
   const [editor, setEditor] = useState<EditorState | null>(null)
+  /** Sheet „Rezept importieren“: vorausgefüllter Link/Text (null = zu) */
+  const [importOpen, setImportOpen] = useState<{ value: string } | null>(null)
   const [showPrep, setShowPrep] = useState(false)
   const [showProfile, setShowProfileRaw] = useState(false)
   /** Einstellungen direkt beim Home-Assistant-Abschnitt öffnen */
@@ -84,6 +86,7 @@ export function useUi(days: string[], weekKey: string) {
     [!!actionsDay, () => setActionsDay(null)],
     [!!sheet, () => setSheet(null)],
     [!!editor, () => setEditor(null)],
+    [!!importOpen, () => setImportOpen(null)],
     [cooking, () => setCooking(false)],
     [showPrep, () => setShowPrep(false)],
     [showProfile, () => setShowProfile(false)],
@@ -114,6 +117,7 @@ export function useUi(days: string[], weekKey: string) {
     bTypes, setBTypes,
     bPantryOnly, setBPantryOnly,
     editor, setEditor,
+    importOpen, setImportOpen,
     showPrep, setShowPrep,
     showProfile, setShowProfile, profileFocus,
     reviewWeek, setReviewWeek,

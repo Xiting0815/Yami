@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react'
 import type { CustomRecipe, Recipe } from '../types'
 import type { AppState } from '../store'
+import type { ImportPrefill } from '../recipeImport'
 
 export type Tab = 'woche' | 'wischen' | 'liste' | 'vorrat' | 'rezepte'
 
@@ -19,6 +20,10 @@ export interface SheetState {
 /** Rezept-Editor: leer = neues Rezept */
 export interface EditorState {
   recipe?: CustomRecipe
+  /** aus einem Import vorausgefüllt */
+  prefill?: ImportPrefill
+  /** Import-Auftrag, aus dem das Rezept stammt (nach dem Speichern erledigt) */
+  importId?: string
 }
 
 /**

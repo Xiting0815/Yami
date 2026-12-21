@@ -1,13 +1,14 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CATALOG } from '../data/catalog'
 import { CAT_DEFAULTS, baseUnitOf } from '../data/custom-registry'
 import { UNITS } from '../data/define'
 import { ingredientText, parseIngredientText, searchIngredients, titleCase, unitWorks, workingUnits, CONFIDENT } from '../customIngredients'
-import { shrinkImage } from '../imageResize'
+import { shrinkDataUrl, shrinkImage } from '../imageResize'
+import type { ImportPrefill } from '../recipeImport'
 import { uid } from '../kitchen'
 import { Sheet } from './Sheet'
 import {
-  BREAKFAST_LABEL, CUISINE_ICON, CUISINE_LABEL, INGREDIENT_CATS, SHOP_LABEL, TYPE_LABEL,
+  BREAKFAST_LABEL, CUISINE_ICON, CUISINE_LABEL, INGREDIENT_CATS, SHOP_LABEL, SOURCE_LABEL, TYPE_LABEL,
   type BreakfastType, type Cuisine, type CustomIngredient, type CustomRecipe, type DishType, type ShopCat,
 } from '../types'
 
@@ -66,34 +67,50 @@ function rowFrom(l: ReturnType<typeof parseIngredientText>[number]): Row {
 interface Props {
   /** vorhandenes Rezept bearbeiten; ohne = neues */
   initial?: CustomRecipe
+  /** aus dem Rezept-Import vorausgefüllt (neues Rezept, gespeichert wird erst auf Knopfdruck) */
+  prefill?: ImportPrefill
   defaultMeal: 'dinner' | 'breakfast'
   onSave: (r: Omit<CustomRecipe, 'id' | 'created'> & { id?: string }) => void
   onCreateIngredient: (c: CustomIngredient) => void
   onClose: () => void
 }
 
-export function RecipeEditor({ initial, defaultMeal, onSave, onCreateIngredient, onClose }: Props) {
-  const [title, setTitle] = useState(initial?.title ?? '')
-  const [meal, setMeal] = useState<'dinner' | 'breakfast'>(initial?.meal ?? defaultMeal)
-  const [cuisine, setCuisine] = useState<Cuisine>(initial?.cuisine ?? 'de')
-  const [type, setType] = useState<DishType>(initial?.type ?? 'haupt')
+export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIngredient, onClose }: Props) {
+  const [title, setTitle] = useState(initial?.title ?? prefill?.title ?? '')
+  const [meal, setMeal] = useState<'dinner' | 'breakfast'>(initial?.meal ?? prefill?.meal ?? defaultMeal)
+  const [cuisine, setCuisine] = useState<Cuisine>(initial?.cuisine ?? prefill?.cuisine ?? 'de')
+  const [type, setType] = useState<DishType>(initial?.type ?? prefill?.type ?? 'haupt')
   const [bType, setBType] = useState<BreakfastType>(initial?.breakfast?.type ?? 'herzhaft')
   const [fridgeDays, setFridgeDays] = useState(String(initial?.breakfast?.fridgeDays ?? 3))
   const [freezer, setFreezer] = useState(initial?.breakfast?.freezer ?? false)
   const [container, setContainer] = useState(initial?.breakfast?.container ?? 'Glas')
   const [morning, setMorning] = useState(initial?.breakfast?.morning ?? '')
-  const [time, setTime] = useState(String(initial?.time ?? 30))
-  const [servings, setServings] = useState(String(initial?.servings ?? (defaultMeal === 'breakfast' ? 1 : 2)))
-  const servingsTouched = useRef(!!initial)
+  const [time, setTime] = useState(String(initial?.time ?? prefill?.time ?? 30))
+  const [servings, setServings] = useState(String(initial?.servings ?? prefill?.servings ?? (defaultMeal === 'breakfast' ? 1 : 2)))
+  const servingsTouched = useRef(!!initial || !!prefill)
+  const source = initial?.source ?? prefill?.source
   const [paste, setPaste] = useState('')
   const [rows, setRows] = useState<Row[]>(() =>
-    (initial?.ingredients ?? []).map((i) => ({
+    prefill && !initial ? prefill.lines.map(rowFrom) : (initial?.ingredients ?? []).map((i) => ({
       id: uid(), raw: ingredientText(i), amount: fmt(i.amount), unit: i.unit, match: i.name, guess: false, alts: [], picking: false, q: '', create: null,
     })),
   )
-  const [stepsText, setStepsText] = useState((initial?.steps ?? []).join('\n'))
-  const [image, setImage] = useState<string | undefined>(initial?.image)
+  const [stepsText, setStepsText] = useState((initial?.steps ?? prefill?.steps ?? []).join('\n'))
+  const [image, setImage] = useState<string | undefined>(initial?.image ?? prefill?.image)
   const [imgError, setImgError] = useState('')
+
+  // Vorschaubild aus dem Import wie ein eigenes Foto verkleinern (Platz im Speicher); klappt das nicht, bleibt es, wie es ist
+  const prefillImage = !initial ? prefill?.image : undefined
+  useEffect(() => {
+    if (!prefillImage) return
+    let alive = true
+    shrinkDataUrl(prefillImage)
+      .then((small) => alive && setImage((cur) => (cur === prefillImage ? small : cur)))
+      .catch(() => undefined)
+    return () => {
+      alive = false
+    }
+  }, [prefillImage])
 
 
   const patch = (id: string, p: Partial<Row>) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...p } : r)))
@@ -156,6 +173,7 @@ export function RecipeEditor({ initial, defaultMeal, onSave, onCreateIngredient,
       ingredients,
       steps,
       image,
+      ...(source ? { source } : {}),
       breakfast:
         meal === 'breakfast'
           ? {
@@ -180,10 +198,24 @@ export function RecipeEditor({ initial, defaultMeal, onSave, onCreateIngredient,
   }
 
   return (
-    <Sheet label={initial ? 'Rezept bearbeiten' : 'Eigenes Rezept'} className="editor" onClose={onClose}>
+    <Sheet label={initial ? 'Rezept bearbeiten' : prefill ? 'Importiertes Rezept' : 'Eigenes Rezept'} className="editor" onClose={onClose}>
       <button className="sheet-close dark" onClick={onClose} aria-label="Schließen">✕</button>
       <div className="sheet-body">
-        <h2>{initial ? '✏️ Rezept bearbeiten' : '➕ Eigenes Rezept'}</h2>
+        <h2>{initial ? '✏️ Rezept bearbeiten' : prefill ? '📥 Importiertes Rezept' : '➕ Eigenes Rezept'}</h2>
+        {prefill && !initial && (
+          <p className="muted small">Bitte prüfen: Zutaten zuordnen, Angaben anpassen, dann speichern.</p>
+        )}
+        {source && (
+          <p className="muted small ed-source">
+            Quelle: {SOURCE_LABEL[source.kind]}
+            {source.url && (
+              <>
+                {' · '}
+                <a href={source.url} target="_blank" rel="noreferrer noopener">Original ansehen</a>
+              </>
+            )}
+          </p>
+        )}
 
         <label className="ed-label" htmlFor="ed-title">Titel</label>
         <input id="ed-title" className="ed-input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="z. B. Omas Gulasch" maxLength={120} />

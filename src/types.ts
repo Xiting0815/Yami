@@ -203,6 +203,8 @@ export interface Recipe {
   festive?: Festive[]
   /** selbst angelegtes Rezept (Id beginnt mit "my-") */
   custom?: boolean
+  /** importiertes eigenes Rezept: woher es stammt („Original ansehen“) */
+  source?: RecipeSource
   /**
    * Grundrezept (z. B. Brauner Rinderfond): nicht im Wischstapel, nicht planbar, zählt nicht für Abwechslung,
    * Veggie-Quote oder Geschmack. „Fertig gekocht“ zieht die Zutaten ab und legt `yields` in den Vorrat.
@@ -284,6 +286,17 @@ export interface CustomRecipe {
   breakfast?: NonNullable<Recipe['breakfast']>
   /** Anlegedatum (ISO) – zählt einmal als „genommen“ fürs Lernen */
   created: string
+  /** aus einem Link oder Text importiert (Rezept-Import); fehlt bei selbst getippten Rezepten */
+  source?: RecipeSource
+}
+
+/** Herkunft eines importierten Rezepts */
+export type SourceKind = 'web' | 'instagram' | 'tiktok' | 'youtube' | 'text'
+export const SOURCE_LABEL: Record<SourceKind, string> = { web: 'Webseite', instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', text: 'geteilter Text' }
+export interface RecipeSource {
+  kind: SourceKind
+  /** Link zum Original; fehlt bei reinem Text */
+  url?: string
 }
 
 /** Selbst angelegte Zutat (nicht im Katalog) */

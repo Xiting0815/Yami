@@ -39,6 +39,7 @@ const BreakfastWishSheet = lazyNamed(() => import('../components/BreakfastWishSh
 const PrepSheet = lazyNamed(() => import('../components/PrepSheet').then((m) => m.PrepSheet))
 const SettingsSheet = lazyNamed(() => import('../components/SettingsSheet').then((m) => m.SettingsSheet))
 const RecipeEditor = lazyNamed(() => import('../components/RecipeEditor').then((m) => m.RecipeEditor))
+const ImportSheet = lazyNamed(() => import('../components/ImportSheet').then((m) => m.ImportSheet))
 const ReviewSheet = lazyNamed(() => import('../components/ReviewSheet').then((m) => m.ReviewSheet))
 
 /**
@@ -163,12 +164,30 @@ export function Sheets({ m }: { m: AppModel }) {
 
       {editor && (
         <RecipeEditor
-          key={editor.recipe?.id ?? 'new'}
+          key={editor.recipe?.id ?? editor.importId ?? 'new'}
           initial={editor.recipe}
+          prefill={editor.prefill}
           defaultMeal={ui.meal}
-          onSave={act.saveCustom}
+          onSave={(r) => {
+            act.saveCustom(r)
+            // importiertes Rezept gespeichert → Auftrag erledigt (Abbrechen lässt ihn stehen, „Ansehen“ geht dann weiter)
+            if (editor.importId) m.imp.remove(editor.importId)
+          }}
           onCreateIngredient={act.createIngredient}
           onClose={() => ui.setEditor(null)}
+        />
+      )}
+
+      {ui.importOpen && (
+        <ImportSheet
+          initial={ui.importOpen.value}
+          haReady={m.imp.haReady}
+          onStart={m.imp.start}
+          onOpenSettings={() => {
+            ui.setImportOpen(null)
+            ui.setShowProfile(true, 'ha')
+          }}
+          onClose={() => ui.setImportOpen(null)}
         />
       )}
 

@@ -4,8 +4,8 @@ import { CATALOG, RENAMED } from './data/catalog'
 import { PRODUCTS } from './data/products'
 import { rememberStaples, sanitizeMemos, sanitizeSpices, type SpiceStatus, type StapleMemos } from './staples'
 import {
-  BREAKFAST_LABEL, CUISINE_LABEL, SHOP_LABEL, TYPE_LABEL,
-  type BreakfastType, type Cuisine, type CustomIngredient, type CustomRecipe, type DishType, type Ingredient, type BakePlan, type PlanEntry, type ShopSection, type Snack, type WeekPlan,
+  BREAKFAST_LABEL, CUISINE_LABEL, SHOP_LABEL, SOURCE_LABEL, TYPE_LABEL,
+  type BreakfastType, type Cuisine, type CustomIngredient, type CustomRecipe, type DishType, type Ingredient, type BakePlan, type PlanEntry, type RecipeSource, type SourceKind, type ShopSection, type Snack, type WeekPlan,
 } from './types'
 import { STORES, WASTED_MAX, addDaysIso, toBase, uid, type BoughtMap, type PantryLot, type PriceOverrides, type StorePrefs, type WastedItem } from './kitchen'
 import type { MoveEvent, PortionFeedback, Rating, RejectEvent } from './learning'
@@ -474,6 +474,7 @@ function validRecipe(x: unknown): CustomRecipe | null {
         }
       : undefined
   const image = typeof c.image === 'string' && c.image.startsWith('data:image/') && c.image.length <= MAX_IMAGE ? c.image : undefined
+  const source = validSource(c.source)
   return {
     id: c.id,
     title: c.title.trim().slice(0, 120),
@@ -487,7 +488,16 @@ function validRecipe(x: unknown): CustomRecipe | null {
     image,
     breakfast,
     created: typeof c.created === 'string' && ISO.test(c.created) ? c.created : '1970-01-01',
+    ...(source ? { source } : {}),
   }
+}
+
+/** Herkunft eines importierten Rezepts: bekannte Art, Link nur http(s) */
+export function validSource(x: unknown): RecipeSource | undefined {
+  const s = x as Partial<RecipeSource> | null
+  if (!s || typeof s !== 'object' || typeof s.kind !== 'string' || !(s.kind in SOURCE_LABEL)) return undefined
+  const url = typeof s.url === 'string' && /^https?:\/\/\S+$/i.test(s.url) && s.url.length <= 2000 ? s.url : undefined
+  return url ? { kind: s.kind as SourceKind, url } : { kind: s.kind as SourceKind }
 }
 
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)

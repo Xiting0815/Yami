@@ -32,6 +32,8 @@ interface Props {
   /** eigene Rezepte (ändert sich beim Anlegen/Löschen → Liste neu aufbauen) */
   custom: CustomRecipe[]
   onNew: () => void
+  /** „Aus Link/Text importieren“ (Rezept-Import) */
+  onImport?: () => void
   /** gelernte Vorliebe für Backen & Desserts (sortiert die Liste, ❤️ bei deutlicher Vorliebe) */
   bakePref?: (r: Recipe) => { score: number; reason?: string }
   /** Tapas-Auswahl für den Tapas-Abend (Rezept-IDs) */
@@ -68,7 +70,7 @@ const todayIso = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, onMeal, custom, onNew, bakePref, tapasPick = [], onTapasPick, onPlanTapas, tapasIdeas = [] }: Props) {
+export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, onMeal, custom, onNew, onImport, bakePref, tapasPick = [], onTapasPick, onPlanTapas, tapasIdeas = [] }: Props) {
   const [q, setQ] = useState('')
   // Liste/Treffer rechnen mit der „nachlaufenden“ Suche: das Eingabefeld bleibt beim Tippen flüssig
   const dq = useDeferredValue(q)
@@ -268,6 +270,11 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
         <button className="chip own-new" onClick={onNew}>
           + Eigenes Rezept
         </button>
+        {onImport && (
+          <button className="chip own-new" onClick={onImport}>
+            📥 Aus Link/Text importieren
+          </button>
+        )}
         <button className={`chip ${mine && !basics ? 'on' : ''}`} onClick={() => { setMine(!mine); setBasics(false); setWeekend(false) }} aria-pressed={mine && !basics}>
           Meine Rezepte{custom.length ? ` (${custom.length})` : ''}
         </button>

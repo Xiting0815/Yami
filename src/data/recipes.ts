@@ -119,6 +119,7 @@ function buildCustom(c: CustomRecipe): Recipe {
   )
   rec.image = c.image
   rec.custom = true
+  if (c.source) rec.source = c.source
   return rec
 }
 

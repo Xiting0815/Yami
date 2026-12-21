@@ -144,6 +144,8 @@ export function addReject(rejects: RejectEvent[], id: string, date: string): Rej
 
 const HALF_LIFE = 60
 const W = { waste: -0.3, take: 1, reject: -0.4, cooked: 0.8, skipped: -1, up: 2, again: 2.5, down: -3, eaten: 0.3, postponed: -0.2, swap: -0.3 }
+/** importiertes und gespeichertes Rezept: wie eine gute Bewertung (abgebrochene Importe zählen nicht – es gibt kein Rezept) */
+export const W_IMPORTED = W.up
 /** „mehrmals nach hinten geschoben“: zählt, wenn dasselbe Gericht innerhalb so vieler Tage schon einmal nach hinten kam */
 const POSTPONE_WINDOW = 14
 /** Frühstück: Sättigung „bis mittags satt?“ (−1 zu wenig · 0 passt · 1 zu viel) als Signal fürs Rezept */
@@ -290,8 +292,11 @@ export interface TasteInput {
   wasted?: WastedItem[]
   /** Signale vor diesem Datum ignorieren (nach „Zurücksetzen“) */
   since?: string
-  /** selbst angelegte Rezepte: Anlegen zählt einmal wie „genommen“ (+1) */
-  customRecipes?: { id: string; created: string }[]
+  /**
+   * selbst angelegte Rezepte: Anlegen zählt einmal wie „genommen“ (+1). Importiert (`source` gesetzt) zählt wie 👍 (+2):
+   * wer ein Rezept aus einem Link holt und speichert, will es kochen – stärker als ein Wisch nach rechts.
+   */
+  customRecipes?: { id: string; created: string; source?: unknown }[]
   /** Backen & Desserts: gebacken (+0,8) */
   baked?: { date: string; recipeId: string }[]
   /** Backen & Desserts: ein Stück gegessen (+0,3 je Stück) */
@@ -392,8 +397,8 @@ export function buildModel(inp: TasteInput): TasteModel {
   for (const x of inp.bfSwaps ?? []) add(x.id, x.day, W.swap)
   // Frühstück: pro Woche gewählt (nicht 5× pro Tag zählen)
   if (!inp.noTakes) for (const [week, ids] of Object.entries(inp.breakfastPicks)) for (const id of ids ?? []) add(id, week, W.take)
-  // Selbst angelegt: ein eigenes Rezept zeigt, was man gern isst
-  for (const c of inp.customRecipes ?? []) add(c.id, c.created, W.take)
+  // Selbst angelegt: ein eigenes Rezept zeigt, was man gern isst; importiert und gespeichert noch deutlicher
+  for (const c of inp.customRecipes ?? []) add(c.id, c.created, c.source ? W_IMPORTED : W.take)
   // Weggewischt (dazu: Ruheabstand verlängern, letztes Wegwischen merken)
   for (const r of inp.rejects) {
     add(r.id, r.date, W.reject)
