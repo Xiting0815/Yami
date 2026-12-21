@@ -1,4 +1,4 @@
-from app.video import VideoText, _error_text, _pick_subtitle, vtt_to_text
+from app.video import VideoText, _duration_filter, _error_text, _pick_subtitle, vtt_to_text
 
 
 def test_vtt_to_text_dedupes():
@@ -35,3 +35,10 @@ def test_error_texts_german():
 def test_combined_text():
     t = VideoText(title="Reel", description="Zutaten …", subtitles="gesagt", thumbnail=None, duration=None)
     assert "Gesprochener Text" in t.combined() and t.combined().startswith("Reel")
+
+
+def test_duration_filter_accepts_short_and_unknown_rejects_long():
+    f = _duration_filter(30)
+    assert f({"id": "a", "duration": 90}, incomplete=False) is None
+    assert f({"id": "b"}, incomplete=False) is None  # Länge unbekannt → trotzdem laden
+    assert f({"id": "c", "duration": 3600}, incomplete=False) is not None

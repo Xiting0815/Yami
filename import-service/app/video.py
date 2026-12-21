@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import glob
+import logging
 import os
 import re
 import subprocess
@@ -9,6 +10,8 @@ from dataclasses import dataclass
 from typing import Any
 
 import httpx
+
+log = logging.getLogger("gusto-import")
 
 
 class VideoError(RuntimeError):
@@ -31,6 +34,7 @@ class VideoText:
 
 
 def _error_text(e: Exception) -> str:
+    log.warning("yt-dlp: %s", e)
     msg = str(e).lower()
     if any(k in msg for k in ("private", "login", "sign in", "log in", "authentication", "cookies")):
         return "Das Video ist privat oder nur mit Anmeldung sichtbar."
@@ -93,6 +97,13 @@ def read_text(url: str) -> VideoText:
     )
 
 
+def _duration_filter(max_minutes: int):
+    """Nur Videos bis max_minutes laden; ohne Längenangabe trotzdem laden (`<?`)."""
+    import yt_dlp
+
+    return yt_dlp.utils.match_filter_func(f"duration <? {max_minutes * 60}")
+
+
 def download_audio(url: str, workdir: str, max_minutes: int) -> str:
     """Nur die Tonspur laden und als 16-kHz-Mono-WAV ablegen (für Whisper)."""
     import yt_dlp
@@ -104,7 +115,7 @@ def download_audio(url: str, workdir: str, max_minutes: int) -> str:
         "noplaylist": True,
         "format": "bestaudio/best",
         "outtmpl": os.path.join(workdir, "ton.%(ext)s"),
-        "match_filter": yt_dlp.utils.match_filter_func(f"!duration | duration < {max_minutes * 60}"),
+        "match_filter": _duration_filter(max_minutes),
     }
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
