@@ -62,7 +62,7 @@ export function DayPicker({ days, plan, bakePlan, today, onPick }: { days: strin
   const [pending, setPending] = useState<string | null>(null)
   const pendingNote = pending ? dayNote(plan, bakePlan, pending) : undefined
   return (
-    <div className="daypicker">
+    <div className="daypicker" data-sheet-keep="">
       <span>Einplanen für:</span>
       <div className="daypicker-days">
         {days.map((d) => {

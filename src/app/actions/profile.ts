@@ -42,7 +42,9 @@ export function profileActions({ state, setState, cal, ui, flash, snapshot }: Ac
   function addAvoided(term: string) {
     const t = term.trim()
     if (!t) return
+    const snap = snapshot()
     setState((s) => ({ ...s, avoid: addAvoid(s.avoid, t), avoidAsked: addAvoid(s.avoidAsked, t) }))
+    flash(`${t} steht jetzt auf „Esse ich nicht“`, snap)
   }
 
   function removeAvoided(term: string) {

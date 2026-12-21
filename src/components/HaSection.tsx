@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { HaClient, haErrorText } from '../homeassistant'
 import { type HaSettings, HA_DEFAULTS, SYNC_LIST_DEFAULT, newHa, withHaTargets } from '../store'
+import { ConfirmSheet } from './Sheet'
 
 interface Props {
   ha?: HaSettings
@@ -31,6 +32,7 @@ export function HaSection({ ha, onChange, onSyncNow, syncing, familyStatus, main
   const [show, setShow] = useState(false)
   const [testing, setTesting] = useState(false)
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null)
+  const [askDisconnect, setAskDisconnect] = useState(false)
   const [entities, setEntities] = useState({
     todo: ha?.todo ?? HA_DEFAULTS.todo,
     calendar: ha?.calendar ?? HA_DEFAULTS.calendar,
@@ -116,15 +118,24 @@ export function HaSection({ ha, onChange, onSyncNow, syncing, familyStatus, main
             <button className="btn ghost" disabled={syncing || !ha?.enabled} onClick={onSyncNow}>{syncing ? 'Gleiche ab …' : 'Jetzt abgleichen'}</button>
             <button
               className="btn ghost"
-              onClick={() => {
-                if (!window.confirm('Verbindung trennen? Der Token wird von diesem Gerät gelöscht.')) return
-                onChange(ha && { ...ha, token: '', enabled: false, error: undefined })
-                setToken('')
-                setResult(null)
-              }}
+              onClick={() => setAskDisconnect(true)}
             >
               Verbindung trennen
             </button>
+            {askDisconnect && (
+              <ConfirmSheet
+                title="Verbindung trennen?"
+                text="Der Token wird von diesem Gerät gelöscht. Zum Wiederverbinden brauchst du ihn erneut."
+                confirm="Trennen"
+                danger
+                onConfirm={() => {
+                  onChange(ha && { ...ha, token: '', enabled: false, error: undefined })
+                  setToken('')
+                  setResult(null)
+                }}
+                onClose={() => setAskDisconnect(false)}
+              />
+            )}
           </div>
         </>
       )}

@@ -50,13 +50,14 @@ export function SwipeTab({ m }: { m: AppModel }) {
             Wähle 1–2 Frühstücke zum Vorbereiten. Das kürzer haltbare kommt an die ersten Tage, das länger haltbare ans Ende.
           </p>
           <div className="chips-row" ref={bRow}>
-            <button className={`chip ${ui.bPantryOnly ? 'on' : ''}`} onClick={() => ui.setBPantryOnly((v) => !v)}>
+            <button className={`chip ${ui.bPantryOnly ? 'on' : ''}`} aria-pressed={ui.bPantryOnly} onClick={() => ui.setBPantryOnly((v) => !v)}>
               🧺 Nur mit Vorrat
             </button>
             {(Object.keys(BREAKFAST_LABEL) as BreakfastType[]).map((t) => (
               <button
                 key={t}
                 className={`chip ${ui.bTypes.includes(t) ? 'on' : ''}`}
+                aria-pressed={ui.bTypes.includes(t)}
                 onClick={() => ui.setBTypes((x) => (x.includes(t) ? x.filter((y) => y !== t) : [...x, t]))}
               >
                 {BREAKFAST_LABEL[t]}
@@ -79,7 +80,13 @@ export function SwipeTab({ m }: { m: AppModel }) {
               // Tapas- oder Grillabend ist das Abendessen → belegt
               const taken = !!state.plan[d] || !!eveningOn(state.bakePlan, d)
               return (
-                <button key={d} className={`dot ${d === swipeDay ? 'current' : ''} ${taken ? 'filled' : ''}`} onClick={() => ui.setSwipeDay(d)}>
+                <button
+                  key={d}
+                  className={`dot ${d === swipeDay ? 'current' : ''} ${taken ? 'filled' : ''}`}
+                  aria-pressed={d === swipeDay}
+                  aria-label={`${weekdayName(d)} ${shortDate(d)}${taken ? ': Gericht geplant' : ''}`}
+                  onClick={() => ui.setSwipeDay(d)}
+                >
                   <b>{weekdayName(d, true)}</b>
                   <span>{taken ? '✓' : shortDate(d)}</span>
                 </button>

@@ -6,6 +6,7 @@ import { boughtLotId } from '../actions/shopping'
 import { isBought } from '../../shopping'
 import { isReleased, newSinceRelease, shopDaySuggestion, tripCoverText, tripDateText, weekdayAdverb } from '../../tripState'
 import type { AppModel } from '../useAppModel'
+import { HaStatus } from '../../components/HaStatus'
 
 const DAY_NAMES = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag']
 const openCount = (t: Trip) => t.buy.filter((b) => !isBought(b)).length
@@ -113,6 +114,7 @@ export function ListTab({ m }: { m: AppModel }) {
 
   return (
     <>
+      {haOn && !!state.ha?.token && ha.live !== 'error' && <HaStatus lastSync={state.ha?.lastSync} syncing={ha.syncing} />}
       <ShoppingList
         header={header}
         shopOrder={state.shopOrder}

@@ -216,7 +216,7 @@ export function ShoppingList(props: Props) {
           setNewName('')
         }}
       >
-        <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Eigener Artikel, z. B. Kaffee" />
+        <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Eigener Artikel, z. B. Kaffee" aria-label="Eigenen Artikel hinzufügen" />
         <select value={newCat} onChange={(e) => setNewCat(e.target.value as ShopSection)} aria-label="Kategorie">
           {order.map((c) => (
             <option key={c} value={c}>

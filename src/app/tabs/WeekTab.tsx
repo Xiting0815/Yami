@@ -26,10 +26,11 @@ import { activeShifts, standInsOf, warningsOf } from '../../shortage'
 import { freeDays } from '../../weekSuggest'
 import { dayRangeText } from '../dates'
 import type { AppModel } from '../useAppModel'
+import { HaStatus } from '../../components/HaStatus'
 
 /** Tab „Woche“: Plan Sa–Fr mit Hinweis, Start-Checkliste, Rückblick, Bewertung und Frühstückskarte */
 export function WeekTab({ m }: { m: AppModel }) {
-  const { state, setState, cal, ui, plan, bf, status, act, flash } = m
+  const { state, setState, cal, ui, plan, bf, status, act, flash, ha } = m
   const { today, days } = cal
   const { picks, prep, covered } = bf
   const { onboarding, plannedCount, openDay, dinnersDone, somethingPlanned, listDone, urgentNames } = status
@@ -75,6 +76,8 @@ export function WeekTab({ m }: { m: AppModel }) {
 
   // Familie teilen: Frühstück ist persönlich – nicht in die Checkliste drängen
   const startSteps = shared ? allSteps.slice(1) : allSteps
+  // dezenter Abgleich-Status, solange Home Assistant verbunden ist (Fehler zeigt die Einkaufsliste/Einstellungen)
+  const haLine = !!state.ha?.enabled && !!state.ha.token && ha.live !== 'error'
   const notices = shared ? (state.sync?.notices ?? []).slice(-3).reverse() : []
   const askWho = !!state.ha?.share && !state.ha.me
   // auf einem anderen Gerät ist „Familie teilen“ an, hier nicht → dieses Gerät schreibt Einkaufsliste/Kalender nicht
@@ -199,8 +202,9 @@ export function WeekTab({ m }: { m: AppModel }) {
       plan={state.plan}
       planBy={(d) => plannedBy(state, d)}
       syncSlot={
-        notices.length || askWho || otherShare ? (
+        notices.length || askWho || otherShare || haLine ? (
           <div className="sync-notices">
+            {haLine && <HaStatus lastSync={state.ha?.lastSync} syncing={ha.syncing} />}
             {otherShare && (
               <div className="notice warn share-warn" role="alert">
                 <span className="notice-text">

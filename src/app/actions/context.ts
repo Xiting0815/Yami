@@ -1,8 +1,7 @@
-import type { Dispatch, SetStateAction } from 'react'
 import type { AppState } from '../../store'
 import type { SetAppState, Snapshot } from '../types'
 import type { Calendar } from '../useCalendar'
-import type { Flash, Toast } from '../useToast'
+import type { Flash } from '../useToast'
 import type { Ui } from '../useUi'
 
 /**
@@ -15,6 +14,7 @@ export interface ActionContext {
   cal: Calendar
   ui: Ui
   flash: Flash
-  setToast: Dispatch<SetStateAction<Toast | null>>
+  /** alle offenen „Rückgängig“ verwerfen (Wochenwechsel) */
+  dropUndo: () => void
   snapshot: () => Snapshot
 }

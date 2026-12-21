@@ -148,6 +148,8 @@ export function shoppingActions({ state: s0, setState, cal, flash, snapshot }: A
   }
 
   function removeCustomItem(id: string, list: ListRef) {
+    const item = [list.key, list.legacyKey].flatMap((k) => (k ? s0.custom[k] ?? [] : [])).find((c) => c.id === id)
+    if (item) flash(`${item.name} entfernt`, snapshot())
     setState((s) => {
       const custom = { ...s.custom }
       for (const k of [list.key, list.legacyKey]) if (k && custom[k]) custom[k] = custom[k].filter((c) => c.id !== id)

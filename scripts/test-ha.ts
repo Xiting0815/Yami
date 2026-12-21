@@ -7,6 +7,7 @@ import {
   type BoughtWhen, boughtWhen, completedDay, isDinnerTitle, isSharedReminder, noteLiveTodo, todoSummary,
 } from '../src/haSync'
 import { backupBody, parseBackup } from '../src/backup'
+import { haStatusText } from '../src/haStatus'
 import { haRound, otherHousehold, sendAlerts, splitReminders } from '../src/haRun'
 import type { AppState } from '../src/store'
 import { newHa, sanitize, withHaTargets, HA_DEFAULTS } from '../src/store'
@@ -785,6 +786,16 @@ const plan = (o: Record<string, [string, number]>) => Object.fromEntries(Object.
   ok(!plannedReminders({ breakfastPicks: {}, pantry: [], thaw }, new Date('2026-12-02T21:00:00')).some((r) => r.key.startsWith('rem:ice')), 'Auftauen: 20:00 vorbei → nicht mehr anlegen')
   const sp = splitReminders(rs, 'Marc')
   ok(sp.shared.some((r) => r.key === 'rem:ice:2026-12-02') && !sp.personal.some((r) => r.key.includes('ice')) && isSharedReminder('rem:ice:2026-12-02'), 'Auftauen aus dem Vorrat: geteilt (Schreibstab), nicht doppelt je Person')
+}
+
+// ───── Abgleich-Status in Liste und Woche ─────
+{
+  const now = new Date('2026-12-21T15:00:00')
+  ok(haStatusText(undefined, true, now) === 'Gleicht mit Home Assistant ab …', 'Status: läuft gerade')
+  ok(haStatusText(new Date('2026-12-21T14:57:00').toISOString(), false, now).endsWith('vor 3 Min.'), 'Status: vor 3 Min.')
+  ok(haStatusText(new Date('2026-12-21T09:05:00').toISOString(), false, now).includes('heute, 09:05 Uhr'), 'Status: heute mit Uhrzeit')
+  ok(haStatusText(new Date('2026-12-20T20:00:00').toISOString(), false, now).includes('gestern, 20:00 Uhr'), 'Status: gestern')
+  ok(haStatusText(undefined, false, now).includes('noch nicht'), 'Status: noch nie abgeglichen')
 }
 
 console.log(fails ? `\n${fails} Test(s) fehlgeschlagen` : '\nAlle Tests OK')

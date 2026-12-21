@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { BakeEntry, Recipe } from '../types'
 import type { Rating } from '../learning'
 import type { PantryLot } from '../kitchen'
@@ -7,6 +7,7 @@ import { tapasFactorFor } from '../bakePlan'
 import { formatAmount, scale } from '../shopping'
 import { shortDate, weekdayName } from '../store'
 import { DeviceChips } from './DeviceChip'
+import { useModalLayer } from './Sheet'
 
 const RATINGS: [Rating, string, string][] = [
   ['up', '👍', 'Gut'],
@@ -40,11 +41,9 @@ export function TapasCook({ day, today, entries, pantry, ratings, onFinish, onRa
   const status = new Map(entries.map((x) => [x.recipe.id, x.entry.status]))
   const doneCount = entries.filter((x) => x.entry.status === 'baked').length
 
-  useEffect(() => {
-    const h = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', h)
-    return () => window.removeEventListener('keydown', h)
-  }, [onClose])
+  // Zurück-Taste schließt über App, Escape über den Fenster-Stapel; Hintergrund gesperrt, Fokus auf ✕
+  const root = useRef<HTMLDivElement>(null)
+  useModalLayer(root, onClose, () => root.current?.querySelector<HTMLElement>('.cook-close'))
 
   // Bildschirm anlassen, solange der Kochmodus offen ist
   useEffect(() => {
@@ -58,7 +57,7 @@ export function TapasCook({ day, today, entries, pantry, ratings, onFinish, onRa
   }, [])
 
   return (
-    <div className="cook tapas-cook" role="dialog" aria-modal="true" aria-label="Kochmodus Tapas-Abend">
+    <div ref={root} className="cook tapas-cook" role="dialog" aria-modal="true" aria-label="Kochmodus Tapas-Abend">
       <header className="cook-head">
         <div className="cook-title">
           <h2>🫒 Tapas-Abend</h2>

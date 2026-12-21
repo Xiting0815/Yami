@@ -1,6 +1,6 @@
 import { RECIPE_BY_ID } from '../data/recipes'
 import { planWord } from '../bbq'
-import type { ShiftRecord } from '../store'
+import { type ShiftRecord, weekdayName } from '../store'
 import { type UseShortage, wdShort } from '../kitchen'
 import type { StandIn } from '../shortage'
 import { formatAmount } from '../shopping'
@@ -64,8 +64,8 @@ export function DayAlert({ day, today, warnings, shift, shiftOut, swap, standIns
       ))}
       {missing.length > 0 && (
         <span className="alert-btns">
-          <button className="chip" onClick={onBuy}>🛒 Noch kaufen</button>
-          {dinnerShort && <button className="chip" onClick={() => onShift(day)}>↪️ Verschieben</button>}
+          <button className="chip" onClick={onBuy} aria-label={`Noch kaufen für ${weekdayName(day)}: ${[...new Set(missing.flatMap((w) => w.missing.map((m) => m.name)))].join(', ')}`}>🛒 Noch kaufen</button>
+          {dinnerShort && <button className="chip" onClick={() => onShift(day)} aria-label={`Verschieben: Abendessen ${weekdayName(day)}`}>↪️ Verschieben</button>}
           {standIns.map((s) => (
             <button key={s.from} className="chip" onClick={() => onStandIn(day, s.from, s.to)}>🔁 {s.to} statt {s.from}</button>
           ))}

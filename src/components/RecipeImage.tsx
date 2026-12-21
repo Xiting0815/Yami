@@ -11,9 +11,10 @@ const EMOJI: Record<Recipe['type'], string> = {
 
 const HUE: Record<Recipe['cuisine'], number> = { de: 28, it: 4, as: 340, gr: 205, us: 15, es: 45 }
 
+/** Bild ist Schmuck: der Titel steht überall als Text daneben (sonst liest der Bildschirmleser ihn doppelt) */
 export function RecipeImage({ recipe, className }: { recipe: Recipe; className?: string }) {
   if (recipe.image) {
-    return <img className={className} src={recipe.image} alt={recipe.title} loading="lazy" draggable={false} />
+    return <img className={className} src={recipe.image} alt="" loading="lazy" draggable={false} />
   }
   const bt = recipe.breakfast?.type
   const h = bt || recipe.wefr ? 45 : HUE[recipe.cuisine]
@@ -22,7 +23,7 @@ export function RecipeImage({ recipe, className }: { recipe: Recipe; className?:
     <div
       className={`${className ?? ''} img-fallback`}
       style={{ background: `linear-gradient(135deg, hsl(${h} 75% 62%), hsl(${h + 25} 70% 45%))` }}
-      aria-label={recipe.title}
+      aria-hidden="true"
     >
       <span>{emoji}</span>
     </div>
