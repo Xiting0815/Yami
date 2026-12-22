@@ -353,6 +353,7 @@ export const NUTRI: Record<string, N> = {
   'Himbeeren TK': [45, 1.3, 0.3, 5, 5],
   'Mango TK': [60, 0.6, 0.2, 14, 1.6],
   'Pommes frites TK': [150, 2.5, 5, 24, 2.5],
+  'Kroketten TK': [190, 3.5, 8, 26, 2.5],
   'Rahmspinat TK': [70, 3, 4.5, 3, 2],
 
   // ───── Vorrat ─────
@@ -385,6 +386,7 @@ export const NUTRI: Record<string, N> = {
   Puderzucker: [400, 0, 0, 100, 0],
   Rinderbrühe: [8, 1, 0.3, 0.3, 0],
   Rotweinessig: [20, 0, 0, 0.3, 0],
+  'Balsamico-Essig': [90, 0.5, 0, 17, 0],
   Salz: [0, 0, 0, 0, 0],
   'Senf grobkörnig': [110, 7, 6, 5, 4],
   'Senf mittelscharf': [90, 6, 4, 5, 3],

@@ -182,6 +182,45 @@ export function uncook(entry: PlanEntry, pantry: PantryLot[]): PantryLot[] {
 }
 
 /**
+ * Schon gekochtes Gericht mit anderer Beilage: nur den Unterschied umbuchen. Was die neue Fassung weniger braucht, geht aus dem
+ * Entnommenen zurück in den Vorrat, was sie mehr braucht, wird entnommen. Alles andere bleibt, wie es am Kochtag gebucht wurde
+ * (ein neues Abziehen des ganzen Gerichts nähme sonst Zutaten, die erst danach gekauft wurden).
+ */
+export function recook(old: PlanEntry, next: PlanEntry, pantry: PantryLot[], day: string, factor = 1): { entry: PlanEntry; pantry: PantryLot[] } {
+  const needs = (e: PlanEntry) => new Map(allNeedsOf(entryRecipe(e), e.servings * factor).map((n) => [n.name, n.amount]))
+  const before = needs(old)
+  const after = needs(next)
+  const consumed: PantryLot[] = (old.consumed ?? []).map((c) => ({ ...c }))
+  const back: PantryLot[] = []
+  for (const [name, amount] of before) {
+    const want = after.get(name) ?? 0
+    if (want >= amount - 1e-9) continue
+    // Entnommenes für diese Zutat: sie selbst und Ersatz, der nicht selbst im Rezept steht
+    const subs = new Set([...ownTiers(name).flat(), ...substitutesFor(name)].filter((n) => n !== name && !before.has(n)))
+    const mine = [...consumed.filter((c) => subs.has(c.name)), ...consumed.filter((c) => c.name === name)]
+    // war weniger da als nötig, geht nur zurück, was über den neuen Bedarf hinaus entnommen wurde
+    let rest = mine.reduce((s, c) => s + c.amount * subFactor(name, c.name), 0) - want
+    for (const c of mine) {
+      if (rest <= 1e-9) break
+      const f = subFactor(name, c.name)
+      const t = Math.min(c.amount, rest / f)
+      c.amount -= t
+      rest -= t * f
+      const opened = PRODUCTS[c.name]?.opened
+      // ein Teil ist verbraucht: die Packung bleibt angebrochen
+      const expires = c.amount > 1e-6 && opened != null && c.store !== 'frozen' ? minIso(c.expires, addDaysIso(day, opened)) : c.expires
+      back.push({ ...c, amount: t, expires })
+    }
+  }
+  const lots = uncook({ ...old, consumed: back }, pantry)
+  const more = [...after].flatMap(([name, amount]) => {
+    const extra = amount - (before.get(name) ?? 0)
+    return extra > 1e-9 ? consume(lots, name, extra, day) : []
+  })
+  return { entry: { ...next, status: 'cooked', consumed: [...consumed.filter((c) => c.amount > 1e-6), ...more] }, pantry: lots }
+}
+
+/**
  * Abgehakten Einkauf wieder abwählen („doch nicht gekauft“): nur das, was vom gekauften Posten noch übrig ist,
  * verlässt den Vorrat. Wurde schon damit gekocht, verweisen die „entnommen“-Einträge der Gerichte auf einen Posten,
  * den es nie gab – sie werden gestrichen, damit „nicht gekocht“ später keinen Vorrat aus dem Nichts zurückbringt.

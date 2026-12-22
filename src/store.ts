@@ -10,7 +10,7 @@ import {
 } from './types'
 import { STORES, WASTED_MAX, addDaysIso, toBase, uid, type BoughtMap, type PantryLot, type PriceOverrides, type StorePrefs, type WastedItem } from './kitchen'
 import type { MoveEvent, PortionFeedback, Rating, RejectEvent } from './learning'
-import { type BfWishEntry, type SwapEntry, type SyncLocal, type WishEntry, sanitizeBfWishLog, sanitizeSwaps, sanitizeSync, sanitizeWishLog } from './syncLocal'
+import { type BfWishEntry, type SideLogEntry, type SwapEntry, type SyncLocal, type WishEntry, sanitizeBfWishLog, sanitizeSideLog, sanitizeSwaps, sanitizeSync, sanitizeWishLog } from './syncLocal'
 import { type BakeHint, sanitizeBakeHints, sanitizeBakePlan } from './bakePlan'
 import { type Appearance, isAppearance } from './theme'
 import { type BfPrep, sanitizePreps } from './breakfastPrep'
@@ -200,6 +200,8 @@ export interface AppState {
   bfWishLog: BfWishEntry[]
   /** Frühstück vorschlagen: getauschte Vorschläge (höchstens 60; Personen-Dokument `bswap:<Tag>|<Id>`) */
   bfSwaps: SwapEntry[]
+  /** angetippte Beilagen, Salate und Dressings (höchstens 300; Haushalt, geteilt) – Vorauswahl siehe src/sideLearning.ts */
+  sideLog: SideLogEntry[]
   /** gelernte Vorlieben gelten erst ab diesem Datum (nach „Zurücksetzen“) */
   tasteSince?: string
   /** Start-Checkliste: fehlt = läuft noch, 'done' = erledigt, 'dismissed' = ausgeblendet */
@@ -414,6 +416,7 @@ const INITIAL: AppState = {
   swaps: [],
   bfWishLog: [],
   bfSwaps: [],
+  sideLog: [],
   wasted: [],
   reviewDismissed: [],
   customRecipes: [],
@@ -757,6 +760,7 @@ export function sanitize(parsed: unknown): AppState {
   state.swaps = sanitizeSwaps(state.swaps)
   state.bfWishLog = sanitizeBfWishLog(state.bfWishLog)
   state.bfSwaps = sanitizeSwaps(state.bfSwaps)
+  state.sideLog = sanitizeSideLog(state.sideLog)
   state.bought = Object.fromEntries(
     Object.entries(state.bought)
       .filter(([, m]) => m && typeof m === 'object' && !Array.isArray(m))

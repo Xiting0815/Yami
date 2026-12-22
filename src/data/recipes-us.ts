@@ -79,11 +79,13 @@ export const recipesUs = [
   r('chicken-fried-steak', 'Chicken Fried Steak mit Pfeffer-Gravy, Kartoffelpüree und Bohnen', 'us', 'haupt', 50,
     '2 Stk Rinderroulade dünn | 400 g Kartoffeln mehligkochend | 250 g Grüne Bohnen | 60 g Weizenmehl | 1 TL Paprikapulver edelsüß | 0.5 TL Knoblauchpulver | 1 Prise Cayennepfeffer | 1 Stk Ei | 80 ml Buttermilch | 2 EL Sonnenblumenöl | 300 ml Milch | 15 g Butter | Salz | Pfeffer',
     [
-      'Die Kartoffeln schälen, vierteln und in Salzwasser 20 Minuten weich kochen; die Grünen Bohnen putzen und die letzten 8 Minuten mitgaren.',
+      'Die Kartoffeln schälen, vierteln und in Salzwasser 20 Minuten weich kochen.',
+      'Die Grünen Bohnen putzen und 8 Minuten in Salzwasser garen. Kocht schon ein Topf mit Salzwasser, die Bohnen für die letzten 8 Minuten dazugeben.',
       'Das Rindfleisch zwischen Frischhaltefolie dünn klopfen, salzen und pfeffern. 45 g Mehl mit Paprikapulver, Knoblauchpulver und Cayennepfeffer mischen, Ei und Buttermilch verquirlen. Das Fleisch erst im Mehl, dann im Ei, dann nochmal im Mehl wenden und gut andrücken.',
       'Das Öl in einer großen Pfanne erhitzen und die Steaks bei mittlerer Hitze 3 Minuten je Seite goldbraun braten, warm stellen.',
       'Für die Country Gravy das Bratfett bis auf 2 EL abgießen, das restliche Mehl einrühren und 1 Minute anschwitzen, 250 ml Milch einrühren und 4 Minuten sämig köcheln, kräftig mit Salz und viel grobem Pfeffer würzen.',
-      'Die Kartoffeln mit Butter und der übrigen Milch zu Püree stampfen. Die Steaks mit der Gravy übergießen, mit Püree und Bohnen servieren. Der Name: das Rindfleisch wird paniert wie Fried Chicken – ein Texas-Klassiker, den deutsche Einwanderer vom Schnitzel abgeleitet haben.',
+      'Die Kartoffeln mit Butter und der übrigen Milch zu Püree stampfen.',
+      'Die Steaks mit der Gravy übergießen und servieren. Der Name: das Rindfleisch wird paniert wie Fried Chicken – ein Texas-Klassiker, den deutsche Einwanderer vom Schnitzel abgeleitet haben.',
     ], 'chicken fried steak gravy'),
 
   r('sloppy-joes', 'Sloppy Joes mit Krautsalat', 'us', 'haupt', 30,
@@ -100,9 +102,11 @@ export const recipesUs = [
     [
       'Den Backofen auf 180 °C Umluft vorheizen. Zwiebel und Knoblauch sehr fein würfeln, das Paniermehl in 50 ml Milch einweichen.',
       'Hackfleisch, Ei, eingeweichtes Paniermehl, Zwiebel, Knoblauch, Worcestersauce, Senf, abgezupften Thymian, Salz und Pfeffer locker vermengen – nicht zu lange kneten, sonst wird der Meatloaf fest. Auf einem Blech mit Backpapier zu einem flachen Laib formen und 25 Minuten backen.',
+      'Inzwischen die Kartoffeln schälen, vierteln und in Salzwasser 20 Minuten weich kochen.',
+      'Die Grünen Bohnen putzen und 8 Minuten in Salzwasser garen. Kocht schon ein Topf mit Salzwasser, die Bohnen für die letzten 8 Minuten dazugeben.',
       'Tomatenketchup, braunen Zucker und Apfelessig verrühren, den Meatloaf damit bestreichen und weitere 15 Minuten backen, bis er innen 72 °C hat und die Glasur glänzt.',
-      'Inzwischen die Kartoffeln schälen, vierteln und in Salzwasser 20 Minuten weich kochen, die Bohnen die letzten 8 Minuten mitgaren.',
-      'Die Kartoffeln mit Butter und der restlichen Milch stampfen. Den Meatloaf 5 Minuten ruhen lassen, in Scheiben schneiden und mit Püree und Bohnen servieren.',
+      'Die Kartoffeln mit Butter und der restlichen Milch stampfen.',
+      'Den Meatloaf 5 Minuten ruhen lassen, in Scheiben schneiden und servieren.',
     ], 'meatloaf mashed potatoes'),
 
   r('chicken-pot-pie', 'Chicken Pot Pie mit Blätterteigdeckel', 'us', 'auflauf', 60,

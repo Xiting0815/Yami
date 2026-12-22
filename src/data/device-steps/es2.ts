@@ -103,7 +103,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       text: 'Währenddessen den Airfryer auf 190 °C vorheizen und die Kartoffelstäbchen darin 22 Minuten knusprig backen, zweimal schütteln.',
       settings: [{ device: 'airfryer', mode: 'Heissluft', temp: 190, minutes: 22, note: 'vorheizen, 2× schütteln' }],
     },
-    { text: 'Die Petersilie hacken, über das Huhn streuen und mit den Kartoffeln servieren; den weichen Knoblauch drückt man bei Tisch aus der Schale.' },
+    { text: 'Die Petersilie hacken, über das Huhn streuen und servieren; den weichen Knoblauch drückt man bei Tisch aus der Schale.' },
   ],
   'pollo-en-pepitoria': [
     { text: 'Die Hähnchenschenkel am Gelenk teilen, salzen, pfeffern und dünn im Weizenmehl wenden. Die Zwiebel fein würfeln.' },
@@ -144,7 +144,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       text: 'Garprobe: Die Bäckchen lassen sich mit dem Löffel teilen. Herausnehmen, Lorbeer und Thymian entfernen, die Sauce pürieren und offen 10 Minuten zu einer glänzenden, dicken Sauce einkochen; abschmecken.',
       settings: [bora('5', { minutes: 10, note: 'offen einkochen' })],
     },
-    { text: 'Die Bäckchen in der Sauce wenden und auf dem Püree anrichten.' },
+    { text: 'Die Bäckchen in der Sauce wenden und anrichten.' },
   ],
   'cordero-al-chilindron': [
     { text: 'Die Lammschulter von groben Fettstücken befreien, in 4 cm große Stücke schneiden, salzen und pfeffern. Paprika und Zwiebel in Streifen, Knoblauch in Scheiben und den Serrano-Schinken in feine Streifen schneiden.' },
@@ -184,11 +184,12 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   ],
   'solomillo-con-pimientos-asados': [
     {
-      text: 'Den Combair auf 200 °C Heißluft vorheizen. Die ganzen Paprika und die halbierten Kartoffeln mit Schale mit 1 EL Olivenöl einreiben, salzen und auf ein Blech legen.',
+      text: 'Den Combair auf 200 °C Heißluft vorheizen. Die ganzen Paprika mit 0,5 EL Olivenöl einreiben, salzen und auf ein Blech legen.',
       settings: [vzug('combair', 'Heißluft', 200, { note: 'vorheizen' })],
     },
+    { text: 'Die Kartoffeln mit Schale halbieren, mit 0,5 EL Olivenöl einreiben, salzen und mit auf das Blech legen. Sie rösten die 40 Minuten mit, bis sie weich sind.' },
     {
-      text: 'Im Combair bei 200 °C Heißluft 40 Minuten rösten, die Paprika nach der Hälfte wenden, bis die Haut schwarze Blasen wirft und die Kartoffeln weich sind.',
+      text: 'Im Combair bei 200 °C Heißluft 40 Minuten rösten, die Paprika nach der Hälfte wenden, bis die Haut schwarze Blasen wirft.',
       settings: [vzug('combair', 'Heißluft', 200, { minutes: 40, note: 'Blech, Ebene 2' })],
     },
     { text: 'Die Paprika sofort in eine Schüssel legen, abdecken und 10 Minuten ziehen lassen – dann löst sich die Haut leicht. Häuten, entkernen und in Streifen zupfen, den Saft auffangen.' },
@@ -200,7 +201,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
         plancha('bora', 'Braten', { level: '7', minutes: 6, note: 'nach 3 Min. wenden' }),
       ],
     },
-    { text: 'Die Medaillons 2 Minuten ruhen lassen und mit den Paprika und den Kartoffeln servieren.' },
+    { text: 'Die Medaillons 2 Minuten ruhen lassen und mit den Paprika servieren.' },
   ],
   'pisto-manchego-con-huevo': [
     { text: 'Die Tomaten halbieren und auf der groben Reibe reiben, die Haut bleibt in der Hand. Zwiebel, Paprika und Zucchini in 1 cm große Würfel schneiden, den Knoblauch hacken.' },

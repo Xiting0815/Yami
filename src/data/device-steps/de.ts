@@ -30,7 +30,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       ],
     },
     {
-      text: 'Den Bratensatz durch ein Sieb streichen, abschmecken und zum Braten mit den Knödeln servieren.',
+      text: 'Den Bratensatz durch ein Sieb streichen, abschmecken und zum Braten servieren.',
     },
   ],
 
@@ -81,7 +81,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       ],
     },
     {
-      text: 'Gleichzeitig für die Klöße den Wasserbehälter des CombiSteamers füllen und die Kartoffeln mit Schale auf dem gelochten Garbehälter dämpfen. Noch heiß pellen, durch die Kartoffelpresse drücken und ausdampfen und abkühlen lassen.',
+      text: 'Während die Rouladen schmoren, für die Klöße den Wasserbehälter des CombiSteamers füllen und die Kartoffeln mit Schale auf dem gelochten Garbehälter dämpfen. Noch heiß pellen, durch die Kartoffelpresse drücken und ausdampfen und abkühlen lassen.',
       settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 35, note: 'gelocht' }],
     },
     {
@@ -92,7 +92,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       ],
     },
     {
-      text: 'Die Rouladen aus dem Bräter nehmen und das Garn bzw. die Nadeln entfernen. Die Sauce durch ein Sieb passieren, abschmecken und nach Wunsch mit den restlichen 10 g Stärke, in etwas kaltem Wasser angerührt, binden. Rouladen mit Sauce, Rotkohl und Klößen servieren.',
+      text: 'Die Rouladen aus dem Bräter nehmen und das Garn bzw. die Nadeln entfernen. Die Sauce durch ein Sieb passieren, abschmecken und nach Wunsch mit den restlichen 10 g Stärke, in etwas kaltem Wasser angerührt, binden. Rouladen mit der Sauce anrichten.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '4', minutes: 3 }],
     },
   ],
@@ -122,11 +122,11 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 30, note: 'gelocht' }],
     },
     {
-      text: 'Gleichzeitig den Rotkohl fein hobeln und mit etwa 100 ml Wasser und einer Prise Salz mit Deckel weich schmoren, dabei ab und zu umrühren.',
+      text: 'Etwa 30 Minuten vor Ende der Schmorzeit den Rotkohl fein hobeln und mit etwa 100 ml Wasser und einer Prise Salz mit Deckel weich schmoren, dabei ab und zu umrühren.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '3', minutes: 25, note: 'Deckel drauf' }],
     },
     {
-      text: 'Dazu Salzkartoffeln und Rotkohl servieren.',
+      text: 'Das Fleisch in Scheiben schneiden und mit der Sauce servieren.',
     },
   ],
 
@@ -175,8 +175,11 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: '5', minutes: 5 }],
     },
     {
-      text: 'Die Spätzle in einer zweiten Pfanne in der Butter schwenken, bis sie heiß und leicht gebräunt sind, und mit Schnitzel und Pilzsauce servieren.',
+      text: 'Die Spätzle in einer zweiten Pfanne in der Butter schwenken, bis sie heiß und leicht gebräunt sind.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '5', minutes: 4 }],
+    },
+    {
+      text: 'Die Schnitzel mit der Pilzsauce servieren.',
     },
   ],
 
@@ -227,8 +230,11 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       ],
     },
     {
-      text: 'Die Spätzle in einer zweiten Pfanne in der Butter goldgelb anbraten und dazu servieren.',
+      text: 'Die Spätzle in einer zweiten Pfanne in der Butter goldgelb anbraten.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '6', minutes: 6 }],
+    },
+    {
+      text: 'Die Schnitzel mit der Sauce servieren.',
     },
   ],
 
@@ -245,11 +251,14 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: '5', minutes: 10, note: 'Pfanne vorheizen' }],
     },
     {
-      text: 'Die Kartoffelscheiben in einer zweiten Pfanne mit etwas Butterschmalz knusprig braten, Speck und gewürfelte Zwiebel zugeben und mit Salz und Pfeffer würzen. Mit Zitrone servieren.',
+      text: 'Die Kartoffelscheiben in einer zweiten Pfanne mit etwas Butterschmalz knusprig braten, Speck und gewürfelte Zwiebel zugeben und mit Salz und Pfeffer würzen.',
       settings: [
         { device: 'bora', mode: 'Kochzone', level: '6', minutes: 8, note: 'zweite Zone' },
         { device: 'bora', mode: 'Kochzone', level: '4', minutes: 5, note: 'Speck, Zwiebel' },
       ],
+    },
+    {
+      text: 'Die Cordons bleus mit Zitrone servieren.',
     },
   ],
 
@@ -276,7 +285,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       ],
     },
     {
-      text: 'Topf von der Zone nehmen, Eigelb einrühren (nicht mehr kochen) und mit Zitronensaft, Salz und Pfeffer abschmecken. Klopse in der Sauce erwärmen und mit Salzkartoffeln servieren.',
+      text: 'Topf von der Zone nehmen, Eigelb einrühren (nicht mehr kochen) und mit Zitronensaft, Salz und Pfeffer abschmecken. Klopse in der Sauce erwärmen und servieren.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: 'Warmhalten', note: 'Klopse erwärmen' }],
     },
   ],
@@ -298,12 +307,15 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: '5', minutes: 12, note: 'Pfanne vorheizen' }],
     },
     {
-      text: 'Für die letzten 8 Minuten Erbsen und Möhren mit etwas Butter und wenig Wasser in einer Schale in den CombiSteamer zu den Kartoffeln stellen, salzen und dämpfen.',
+      text: 'In den letzten 8 Minuten der Bratzeit Erbsen und Möhren mit 10 g Butter und wenig Wasser in einer Schale in den CombiSteamer stellen, salzen und dämpfen.',
       settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 8, note: 'Ebene 3' }],
     },
     {
-      text: 'Milch und restliche Butter in einem Topf erhitzen, die Kartoffeln zugeben und mit dem Kartoffelstampfer zu Püree stampfen. Mit Muskat und Salz abschmecken.',
+      text: 'Milch und 30 g Butter in einem Topf erhitzen, die Kartoffeln zugeben und mit dem Kartoffelstampfer zu Püree stampfen. Mit Muskat und Salz abschmecken.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '3', minutes: 3, note: 'Milch erhitzen' }],
+    },
+    {
+      text: 'Die Frikadellen anrichten.',
     },
   ],
 
@@ -328,15 +340,18 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'combair', mode: 'Heißluft feucht', temp: 150, minutes: 70, note: 'vorheizen, Deckel drauf' }],
     },
     {
-      text: 'Paprika würfeln, zugeben und weitere 20 Minuten garen, bis das Fleisch zart ist. Abschmecken.',
+      text: 'Paprika würfeln, zugeben und weitere 20 Minuten garen, bis das Fleisch zart ist.',
       settings: [{ device: 'combair', mode: 'Heißluft feucht', temp: 150, minutes: 20 }],
     },
     {
-      text: 'Etwa 20 Minuten vor Ende der Schmorzeit reichlich Salzwasser mit Deckel aufkochen, die Bandnudeln darin bissfest kochen, abgießen und mit dem Gulasch servieren.',
+      text: 'Etwa 20 Minuten vor Ende der Schmorzeit reichlich Salzwasser mit Deckel aufkochen, die Bandnudeln darin bissfest kochen und abgießen.',
       settings: [
         { device: 'bora', mode: 'Kochzone', level: 'Power', note: 'aufkochen' },
         { device: 'bora', mode: 'Kochzone', level: '7', minutes: 9 },
       ],
+    },
+    {
+      text: 'Das Gulasch abschmecken und servieren.',
     },
   ],
 
@@ -365,7 +380,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 25, note: 'gelocht' }],
     },
     {
-      text: 'Mit Salz und Pfeffer abschmecken. Mit einem Klecks Schmand und Salzkartoffeln servieren.',
+      text: 'Mit Salz und Pfeffer abschmecken. Mit einem Klecks Schmand servieren.',
     },
   ],
 
@@ -390,7 +405,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: '3', minutes: 3, note: 'Milch erhitzen' }],
     },
     {
-      text: 'Kasseler in Scheiben schneiden und mit Kraut und Püree servieren.',
+      text: 'Kasseler in Scheiben schneiden und mit dem Kraut servieren.',
     },
   ],
 
@@ -411,7 +426,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'airfryer', mode: 'Heissluft', temp: 180, minutes: 10, note: 'vorheizen, wenden' }],
     },
     {
-      text: 'Daneben in einer zweiten Pfanne im restlichen Butterschmalz die Eier als Spiegeleier braten.',
+      text: 'Daneben in einer Pfanne im restlichen Butterschmalz die Eier als Spiegeleier braten.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '5', minutes: 4, note: 'zweite Zone' }],
     },
     {
@@ -428,7 +443,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       ],
     },
     {
-      text: 'Während das Kraut schmort, die Kartoffeln schälen, in Stücke schneiden und im CombiSteamer weich dämpfen (Wasserbehälter vorher füllen).',
+      text: 'Etwa 35 Minuten vor dem Essen die Kartoffeln schälen, in Stücke schneiden und im CombiSteamer weich dämpfen (Wasserbehälter vorher füllen).',
       settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 25, note: 'gelocht' }],
     },
     {
@@ -440,7 +455,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: '6', minutes: 8, note: 'Pfanne vorheizen' }],
     },
     {
-      text: 'Mit Senf servieren.',
+      text: 'Die Würstchen mit Senf servieren.',
     },
   ],
 
@@ -596,11 +611,11 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
 
   senfeier: [
     {
-      text: 'Die Kartoffeln schälen, in Stücke schneiden und im CombiSteamer weich dämpfen.',
+      text: 'Die Kartoffeln schälen, in Stücke schneiden und im CombiSteamer weich dämpfen. Nach 15 Minuten kommen die Eier dazu.',
       settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 25, note: 'gelocht' }],
     },
     {
-      text: 'Für die letzten 10 Minuten die Eier zu den Kartoffeln legen und hart dämpfen, dann kalt abschrecken und pellen.',
+      text: 'Die Eier in den CombiSteamer legen und 10 Minuten hart dämpfen, dann kalt abschrecken und pellen.',
       settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 10, note: 'hart' }],
     },
     {
@@ -616,7 +631,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: '3', minutes: 3, note: 'Milch erhitzen' }],
     },
     {
-      text: 'Eier halbieren, in die Sauce legen und mit Schnittlauch und Püree servieren.',
+      text: 'Eier halbieren, in die Sauce legen und mit Schnittlauch servieren.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: 'Warmhalten', note: 'Eier erwärmen' }],
     },
   ],
@@ -645,7 +660,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 18, core: 72, note: 'Schale' }],
     },
     {
-      text: 'Den Reis mit der 1,5-fachen Menge Wasser und Salz in einer flachen Schale auf dem gelochten Garbehälter daneben mitdämpfen.',
+      text: 'Den Reis mit der 1,5-fachen Menge Wasser und Salz in einer flachen Schale auf dem gelochten Garbehälter im CombiSteamer dämpfen, am besten gleichzeitig mit dem Hähnchen.',
       settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 22, note: 'Ebene 2' }],
     },
     {
@@ -657,7 +672,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: '4', minutes: 5 }],
     },
     {
-      text: 'Den Reis zum Frikassee servieren.',
+      text: 'Das Frikassee servieren.',
     },
   ],
 
@@ -682,7 +697,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: '4', minutes: 3 }],
     },
     {
-      text: 'Hähnchen zurück in die Soße geben und nur noch erwärmen. Abschmecken, mit Petersilie bestreuen und mit den Bandnudeln servieren.',
+      text: 'Hähnchen zurück in die Soße geben und nur noch erwärmen. Abschmecken, mit Petersilie bestreuen und servieren.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: 'Simmern', minutes: 2, note: 'nur erwärmen' }],
     },
   ],
@@ -727,8 +742,11 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: '5', minutes: 8 }],
     },
     {
-      text: 'Die Spätzle in einer zweiten Pfanne in der Butter schwenken, bis sie heiß sind, und mit den Medaillons und der Sauce servieren.',
+      text: 'Die Spätzle in einer zweiten Pfanne in der Butter schwenken, bis sie heiß sind.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '5', minutes: 4 }],
+    },
+    {
+      text: 'Die Medaillons mit der Sauce servieren.',
     },
   ],
 
@@ -762,7 +780,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 25, note: 'gelocht' }],
     },
     {
-      text: 'Die Kohlrouladen aus dem Bräter nehmen und das Garn entfernen. Den Schmand in die Sauce rühren, kurz aufkochen und mit Salz und Pfeffer abschmecken. Die Rouladen mit Sauce und Salzkartoffeln servieren.',
+      text: 'Die Kohlrouladen aus dem Bräter nehmen und das Garn entfernen. Den Schmand in die Sauce rühren, kurz aufkochen und mit Salz und Pfeffer abschmecken. Die Rouladen mit der Sauce servieren.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '4', minutes: 2 }],
     },
   ],
@@ -819,7 +837,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       ],
     },
     {
-      text: 'Bratensaft mit Sahne aufkochen und abschmecken. Dazu Kartoffelpüree servieren.',
+      text: 'Bratensaft mit Sahne aufkochen und abschmecken. Zum Hackbraten servieren.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '6', minutes: 4, note: 'aufkochen' }],
     },
   ],
@@ -893,7 +911,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       text: 'Saure Sahne und Joghurt verrühren, mit Salz, Pfeffer und einer Prise Zucker würzen. Apfel, Zwiebel, Gurke und gehackten Dill unterheben.',
     },
     {
-      text: 'Matjes in mundgerechte Stücke schneiden, unter die Sauce ziehen und mit den Pellkartoffeln servieren.',
+      text: 'Matjes in mundgerechte Stücke schneiden, unter die Sauce ziehen und servieren.',
     },
   ],
 
@@ -936,11 +954,11 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
 
   'gruene-sosse': [
     {
-      text: 'Die Kartoffeln mit Schale im CombiSteamer dämpfen.',
+      text: 'Die Kartoffeln mit Schale im CombiSteamer dämpfen. Nach 24 Minuten kommen die Eier dazu.',
       settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 35, note: 'gelocht' }],
     },
     {
-      text: 'Nach 24 Minuten alle 6 Eier dazulegen und hart dämpfen. Dann kalt abschrecken und pellen.',
+      text: 'Alle 6 Eier in den CombiSteamer legen und hart dämpfen. Dann kalt abschrecken und pellen.',
       settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 11, note: 'Eier hart' }],
     },
     {
@@ -950,7 +968,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       text: 'Schmand, saure Sahne, Joghurt und Senf unterrühren. 2 Eier halbieren, die Eigelbe zerdrücken und einrühren, das Eiweiß fein hacken und ebenfalls unterheben. Mit Salz, Pfeffer und einer Prise Zucker abschmecken und 30 Minuten ziehen lassen.',
     },
     {
-      text: 'Mit den 4 übrigen, halbierten Eiern und den Kartoffeln servieren.',
+      text: 'Mit den 4 übrigen, halbierten Eiern servieren.',
     },
   ],
 
@@ -982,7 +1000,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       ],
     },
     {
-      text: 'Fleisch gegen die Faser aufschneiden und mit Gemüse, Salzkartoffeln, Sauce und Schnittlauch servieren. Die Brühe ergibt eine Suppe als Vorspeise.',
+      text: 'Fleisch gegen die Faser aufschneiden und mit Gemüse, Sauce und Schnittlauch servieren. Die Brühe ergibt eine Suppe als Vorspeise.',
     },
   ],
 
@@ -1009,7 +1027,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       ],
     },
     {
-      text: 'Den Bratensaft durch ein Sieb gießen, abschmecken und zu Haxen, Knödeln und Krautsalat reichen.',
+      text: 'Den Bratensaft durch ein Sieb gießen, abschmecken und zu Haxen und Krautsalat reichen.',
     },
   ],
 
@@ -1033,17 +1051,17 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: '7', minutes: 4, note: 'Pfanne vorheizen' }],
     },
     {
-      text: 'Leber mit Apfel- und Zwiebelringen auf dem Püree anrichten.',
+      text: 'Leber mit Apfel- und Zwiebelringen anrichten.',
     },
   ],
 
   'spargel-hollandaise': [
     {
-      text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln schälen, halbieren, auf den gelochten Garbehälter legen, salzen und auf Ebene 1 dämpfen.',
+      text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln schälen, halbieren, auf den gelochten Garbehälter legen, salzen und auf Ebene 1 dämpfen. Nach 10 Minuten kommt der Spargel dazu.',
       settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 25, note: 'gelocht, Ebene 1' }],
     },
     {
-      text: 'Inzwischen den Spargel vom Kopf zum Ende hin schälen und die holzigen Enden abschneiden. Mit Zucker, Salz und einem Stück Butter in eine Schale geben und nach 10 Minuten auf Ebene 2 zu den Kartoffeln in den CombiSteamer stellen.',
+      text: 'Den Spargel vom Kopf zum Ende hin schälen und die holzigen Enden abschneiden. Mit Zucker, Salz und einem Stück Butter in eine Schale geben und auf Ebene 2 in den CombiSteamer stellen.',
       settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 15, note: 'Ebene 2' }],
     },
     {
@@ -1055,7 +1073,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: 'Simmern', minutes: 6, note: 'Wasserbad' }],
     },
     {
-      text: 'Spargel mit Sauce, Katenschinken und Kartoffeln anrichten.',
+      text: 'Spargel mit Sauce und Katenschinken anrichten.',
     },
   ],
 
@@ -1106,8 +1124,11 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: 'Simmern', minutes: 6, note: 'Würstchen' }],
     },
     {
-      text: 'Die Spätzle in einer zweiten Pfanne in der Butter schwenken, bis sie heiß sind, und alles zusammen servieren.',
+      text: 'Die Spätzle in einer zweiten Pfanne in der Butter schwenken, bis sie heiß sind.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '5', minutes: 4, note: 'zweite Zone' }],
+    },
+    {
+      text: 'Die Linsen mit den Würstchen servieren.',
     },
   ],
 
@@ -1129,8 +1150,11 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: '7', minutes: 5, note: 'einkochen' }],
     },
     {
-      text: 'Die Spätzle in einer zweiten Pfanne in der Butter schwenken, bis sie heiß sind. Steaks mit Sauce und Röstzwiebeln anrichten und mit Butterspätzle servieren.',
+      text: 'Die Spätzle in einer zweiten Pfanne in der Butter schwenken, bis sie heiß sind.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '5', minutes: 4, note: 'Spätzle' }],
+    },
+    {
+      text: 'Steaks mit Sauce und Röstzwiebeln anrichten.',
     },
   ],
 
@@ -1160,11 +1184,11 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 35, note: 'gelocht' }],
     },
     {
-      text: 'Die Zwiebel würfeln. Die Kartoffelscheiben im Butterschmalz goldbraun braten, dabei nur ab und zu wenden, und die Zwiebel die letzten Minuten mitbraten.',
+      text: 'Die Zwiebel würfeln. Die Kartoffelscheiben in 1 EL Butterschmalz goldbraun braten, dabei nur ab und zu wenden, und die Zwiebel die letzten Minuten mitbraten.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '6', minutes: 12, note: 'Pfanne vorheizen' }],
     },
     {
-      text: 'Den Seelachs in Stücke schneiden, mit Zitrone beträufeln, salzen, mehlieren (in Mehl wenden, überschüssiges abklopfen) und in einer zweiten Pfanne in Butterschmalz goldbraun braten.',
+      text: 'Den Seelachs in Stücke schneiden, mit Zitrone beträufeln, salzen, mehlieren (in Mehl wenden, überschüssiges abklopfen) und in einer Pfanne in 1 EL Butterschmalz goldbraun braten.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '6', minutes: 6, note: 'zweite Zone' }],
     },
     {
@@ -1172,7 +1196,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: '5', minutes: 6 }],
     },
     {
-      text: 'Fisch und Kartoffeln in der Pfanne anrichten und mit Senfsauce servieren.',
+      text: 'Fisch in der Pfanne anrichten und mit Senfsauce servieren.',
     },
   ],
 
@@ -1194,11 +1218,14 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: '3', minutes: 45, note: 'Deckel drauf' }],
     },
     {
-      text: 'In den letzten 30 Minuten die Kartoffeln schälen (kleine ganz lassen, große halbieren) und im CombiSteamer dämpfen. Den restlichen Zucker in einer Pfanne hellbraun schmelzen lassen, die Butter einrühren, die gut abgetropften Kartoffeln darin schwenken, bis sie rundum glänzend überzogen sind, und dazu servieren.',
+      text: 'In den letzten 30 Minuten die Kartoffeln schälen (kleine ganz lassen, große halbieren) und im CombiSteamer dämpfen. Den restlichen Zucker in einer Pfanne hellbraun schmelzen lassen, die Butter einrühren und die gut abgetropften Kartoffeln darin schwenken, bis sie rundum glänzend überzogen sind.',
       settings: [
         { device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 25, note: 'gelocht' },
         { device: 'bora', mode: 'Kochzone', level: '5', minutes: 5, note: 'karamellisieren' },
       ],
+    },
+    {
+      text: 'Den Grünkohl mit Kasseler und Mettenden servieren.',
     },
   ],
 
@@ -1225,7 +1252,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 22, note: 'Schale' }],
     },
     {
-      text: 'Kräftig abschmecken und mit Reis servieren.',
+      text: 'Kräftig abschmecken und servieren.',
     },
   ],
 

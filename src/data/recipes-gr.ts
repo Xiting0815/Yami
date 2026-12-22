@@ -9,16 +9,19 @@ export const recipesGr = [
       'Brötchen in Wasser einweichen und gut ausdrücken. Zwiebel und Knoblauch fein hacken. Hack mit Brötchen, Ei, Zwiebel, Knoblauch, gehackter Petersilie, Salz und Pfeffer kräftig verkneten.',
       'Die Hackmasse in vier Portionen teilen und flach drücken. Auf zwei Fladen je 60 g Feta legen, mit den übrigen Fladen abdecken und die Ränder fest zusammendrücken, sodass der Käse eingeschlossen ist.',
       'Die Bifteki in einer Pfanne in etwas Olivenöl von jeder Seite 5 bis 6 Minuten braten, bis sie durchgegart sind und der Feta weich ist.',
-      'Mit Ofenkartoffeln, Tomatenspalten und Tzatziki servieren.',
+      'Mit Tomatenspalten und Tzatziki servieren.',
     ], 'bifteki feta stuffed patty'),
 
   r('gyros-metaxa-ueberbacken', 'Gyros mit Metaxa-Sahnesoße überbacken, dazu Reis', 'gr', 'auflauf', 45,
     '400 g Gyros-Fleisch gewürzt | 2 Stk Zwiebel | 200 g Champignons | 3 EL Metaxa | 150 ml Sahne | 2 EL Tomatenmark | 1 TL Paprikapulver edelsüß | 80 g Gouda gerieben | 120 g Langkornreis | 1 EL Olivenöl | Salz | Pfeffer',
     [
-      'Reis nach Packungsanweisung in Salzwasser garen. Den Backofen auf 200 °C Oberhitze vorheizen.',
-      'Zwiebeln in Streifen, Champignons in Scheiben schneiden. Gyros in Olivenöl in einer großen Pfanne scharf und knusprig anbraten, dann Zwiebeln und Champignons zugeben und mitbraten.',
-      'Tomatenmark und Paprikapulver kurz anrösten, mit Metaxa ablöschen und fast verkochen lassen. Sahne angießen und die Soße 5 Minuten sämig einköcheln, mit Salz und Pfeffer abschmecken.',
-      'Reis in eine Auflaufform geben, Gyros mit Soße darüber verteilen und mit Käse bestreuen. Im Ofen 10 bis 12 Minuten goldbraun überbacken.',
+      'Reis nach Packungsanweisung in Salzwasser garen.',
+      'Zwiebeln in Streifen, Champignons in Scheiben schneiden. Gyros in Olivenöl in einer großen Pfanne scharf und knusprig anbraten.',
+      'Zwiebeln und Champignons zugeben und mitbraten.',
+      'Den Backofen auf 200 °C Oberhitze vorheizen. Tomatenmark und Paprikapulver kurz anrösten, mit Metaxa ablöschen und fast verkochen lassen. Sahne angießen und die Soße 5 Minuten sämig einköcheln, mit Salz und Pfeffer abschmecken.',
+      'Den fertigen Reis als unterste Schicht in die Auflaufform geben.',
+      'Gyros mit Soße in der Auflaufform verteilen und mit Käse bestreuen.',
+      'Im Ofen 10 bis 12 Minuten goldbraun überbacken.',
     ], 'gyros rice cheese baked'),
 
   r('souvlaki-pita', 'Schweinefleisch-Souvlaki mit Pita und Tzatziki', 'gr', 'haupt', 40,
@@ -91,18 +94,20 @@ export const recipesGr = [
     '400 g Hackfleisch gemischt | 1 Stk Zwiebel | 1 Stk Brötchen vom Vortag | 1 Stk Ei | 1 TL Oregano getrocknet | 0.5 Bund Petersilie | 2 EL Weizenmehl | 4 EL Olivenöl | 400 g Passierte Tomaten | 1 Zehe Knoblauch | 1 Prise Zucker | 150 g Langkornreis | Salz | Pfeffer',
     [
       'Brötchen einweichen und ausdrücken. Hack mit geriebener Zwiebel, Brötchen, Ei, Oregano, gehackter Petersilie, Salz und Pfeffer gut verkneten. Walnussgroße Bällchen formen und leicht in Mehl wenden.',
+      'Den Langkornreis in Salzwasser garen.',
       'Keftedes in Olivenöl rundum goldbraun anbraten und herausnehmen.',
       'Knoblauch im Bratfett kurz anschwitzen, Passierte Tomaten und Zucker zugeben, salzen und 10 Minuten köcheln lassen. Bällchen in der Soße 10 Minuten ziehen lassen.',
-      'Reis in Salzwasser garen und mit den Keftedes und der Soße servieren.',
+      'Die Keftedes mit der Soße servieren.',
     ], 'keftedes meatballs greek'),
 
   r('soutzoukakia', 'Soutzoukakia – Hackröllchen in Kreuzkümmel-Tomatensoße', 'gr', 'haupt', 55,
     '450 g Hackfleisch gemischt | 1 Stk Brötchen vom Vortag | 3 Zehe Knoblauch | 2 TL Kreuzkümmel | 1 Stk Ei | 2 EL Rotwein | 400 g Gehackte Tomaten | 1 EL Tomatenmark | 1 Stk Zimtstange | 3 EL Olivenöl | 150 g Langkornreis | Salz | Pfeffer',
     [
       'Brötchen einweichen und ausdrücken. Mit Hack, 2 Zehen gepresstem Knoblauch, 1 TL Kreuzkümmel, Ei, Wein, Salz und Pfeffer gut verkneten. Zu daumendicken Röllchen formen.',
+      'Den Langkornreis nach Packungsangabe in Salzwasser garen.',
       'Röllchen in Olivenöl von allen Seiten anbraten und herausnehmen.',
       'Restlichen Knoblauch und Tomatenmark im Bratfett anrösten, Tomaten, Zimtstange, restlichen Kreuzkümmel und 100 ml Wasser zugeben und 10 Minuten köcheln.',
-      'Röllchen in die Soße legen und zugedeckt 15 Minuten garen. Mit Reis servieren.',
+      'Röllchen in die Soße legen und zugedeckt 15 Minuten garen. Mit der Soße servieren.',
     ], 'soutzoukakia'),
 
   r('gemista', 'Gemista – gefüllte Paprika und Tomaten mit Reis und Hack', 'gr', 'auflauf', 90,

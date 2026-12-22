@@ -221,14 +221,14 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Den Combair vorheizen. Kartoffeln in 2 cm große Würfel schneiden, mit Olivenöl, den abgezupften Rosmarinnadeln und Salz mischen, auf einem Blech verteilen und auf Ebene 2 goldbraun und knusprig rösten. Nach der Hälfte der Zeit einmal wenden.', settings: [dev('combair', 'Heißluft', 190, { minutes: 35, note: 'vorheizen, Ebene 2' })] },
     { text: 'Kalbsschnitzel dünn klopfen, pfeffern, mit je einer Scheibe Parmaschinken und einem Salbeiblatt belegen und mit einem Zahnstocher feststecken.' },
     { text: 'Die Unterseite leicht mit Mehl bestäuben. In Butter erst auf der Schinkenseite, dann auf der anderen Seite je 1 bis 2 Minuten braten.', settings: [bora('6', { minutes: 4, note: 'Pfanne vorheizen' })] },
-    { text: 'Mit Weißwein ablöschen, dabei den Bratensatz vom Pfannenboden lösen und die Sauce etwas einkochen. Über das Fleisch geben und mit den Rosmarinkartoffeln servieren.', settings: [bora('5', { minutes: 2 })] },
+    { text: 'Mit Weißwein ablöschen, dabei den Bratensatz vom Pfannenboden lösen und die Sauce etwas einkochen. Über das Fleisch geben und servieren.', settings: [bora('5', { minutes: 2 })] },
   ],
   ossobuco: [
     { text: 'Kalbshaxenscheiben am Rand einschneiden, damit sie sich nicht wölben, salzen, pfeffern und mit Mehl bestäuben. In einem ofenfesten Bräter in 20 g Butter rundum goldbraun anbraten.', settings: [bora('7', { minutes: 8, note: 'Brücke' })] },
     { text: 'Den CombiSteamer auf 150 °C Heißluft feucht vorheizen. Zwiebel, Möhre und Sellerie fein würfeln und im Bräter mitdünsten. Tomatenmark kurz mitrösten und mit Weißwein ablöschen, dabei den Bratensatz vom Boden lösen.', settings: [bora('5', { minutes: 6 }), dev('steamer', 'Heißluft feucht', 150, { note: 'vorheizen' })] },
     { text: 'Kalbsfond angießen, den Bräter mit Deckel auf Ebene 2 in den vorgeheizten CombiSteamer schieben und die Haxen 1,5 bis 2 Stunden sanft schmoren, bis sich das Fleisch leicht vom Knochen löst.', settings: [dev('steamer', 'Heißluft feucht', 150, { minutes: 105, note: 'Ebene 2, Deckel drauf' })] },
     { text: 'Etwa 25 Minuten vor Ende der Schmorzeit den Reis zubereiten: 500 ml Salzwasser aufkochen und heiß halten. Den Risottoreis in einem zweiten Topf in der restlichen Butter glasig rösten, dann kellenweise heißes Salzwasser angießen und unter Rühren garen, bis die Körner innen noch leicht bissfest sind.', settings: [boil(), bora('5', { minutes: 18, note: 'Reis, rühren' })] },
-    { text: 'Für die Gremolata die Zitronenschale fein abreiben, Knoblauch und Petersilie fein hacken und alles mischen. Die Haxen mit der Schmorsauce auf dem Reis anrichten und die Gremolata darüber streuen.' },
+    { text: 'Für die Gremolata die Zitronenschale fein abreiben, Knoblauch und Petersilie fein hacken und alles mischen. Die Haxen mit der Schmorsauce anrichten und die Gremolata darüber streuen.' },
   ],
   'pollo-cacciatora': [
     { text: 'Hähnchenschenkel salzen und pfeffern und im Olivenöl rundum goldbraun anbraten.', settings: [bora('7', { minutes: 10, note: 'Brücke' })] },
@@ -290,7 +290,8 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Eier mit geriebenem Parmigiano Reggiano verquirlen. Schweineschnitzel dünn klopfen, mit Salz und Pfeffer würzen und mit Mehl bestäuben.' },
     { text: 'Die Spaghetti ins kochende Salzwasser geben und bissfest kochen.', settings: [bora('7', { minutes: 9, note: 'Nudeln' })] },
     { text: 'Währenddessen die Schnitzel durch die Eier-Käse-Masse ziehen und im restlichen Olivenöl bei mittlerer Hitze etwa 3 Minuten je Seite goldgelb braten.', settings: [bora('6', { minutes: 6, note: 'Pfanne vorheizen' })] },
-    { text: 'Die Spaghetti abgießen, mit der Sauce mischen und mit der Piccata servieren.' },
+    { text: 'Die Spaghetti abgießen und mit der Sauce mischen.' },
+    { text: 'Die Piccata anrichten und servieren.' },
   ],
   'pollo-romana': [
     { text: 'Hähnchenschenkel würzen und im Olivenöl rundum goldbraun braten.', settings: [bora('7', { minutes: 10, note: 'Brücke' })] },
@@ -332,7 +333,8 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Petersilie und Knoblauch fein hacken. Rinderrouladen flach auslegen, leicht salzen und pfeffern, mit Parmaschinken belegen und mit geriebenem Pecorino Romano, Pinienkernen, Petersilie und Knoblauch bestreuen. Von der schmalen Seite her fest aufrollen und mit Zahnstochern oder Rouladennadeln feststecken.' },
     { text: 'Im Olivenöl rundum anbraten und mit Rotwein ablöschen.', settings: [bora('7', { minutes: 8, note: 'Brücke' })] },
     { text: 'Geschälte Tomaten zugeben und zugedeckt 60 Minuten schmoren.', settings: [bora('2', { minutes: 60, note: 'Deckel drauf' })] },
-    { text: 'Etwa 20 Minuten vor Ende der Schmorzeit Salzwasser aufkochen und die Rigatoni bissfest kochen. Abgießen und mit einem Teil der Sauce als Primo (erster Gang) servieren, danach die Involtini mit der restlichen Sauce als Secondo (Hauptgang). Zahnstocher vorher entfernen.', settings: pasta(11) },
+    { text: 'Etwa 20 Minuten vor Ende der Schmorzeit Salzwasser aufkochen und die Rigatoni bissfest kochen. Abgießen und mit einem Teil der Sauce als Primo (erster Gang) servieren.', settings: pasta(11) },
+    { text: 'Die Involtini mit der Sauce als Secondo (Hauptgang) servieren. Zahnstocher vorher entfernen.' },
   ],
   calzone: [
     { text: 'Für den Pizzateig Mehl, 190 ml lauwarmes Wasser und die Hefe im Famag 2 Minuten mischen, 7 g Salz zugeben und weitere 10 Minuten kneten. Zugedeckt 2 Stunden gehen lassen.', settings: [famag(2, { mode: 'Mischen' }), famag(10, { note: 'nach dem Salz' })] },
@@ -512,7 +514,8 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Zwiebel, eine Möhre, den Sellerie, Lorbeer, einige Pfefferkörner und 1,5 TL Salz in 2 Liter kaltes Wasser geben und den Tafelspitz einlegen. Langsam aufkochen, abschäumen und bei kleinster Hitze 1,5 Stunden ziehen lassen. Das Wasser darf nur zittern.', settings: [boil(), bora('Simmern', { minutes: 90, note: 'Deckel halb' })] },
     { text: 'Die Hähnchenschenkel zugeben und weitere 45 Minuten garen. Garprobe: Das Fleisch muss sich mit einer Gabel leicht einstechen lassen.', settings: [bora('Simmern', { minutes: 45 })] },
     { text: 'Für die Salsa verde das Weißbrot im Essig einweichen. Petersilie, Kapern, Sardellenfilets und Knoblauch fein hacken, mit dem ausgedrückten Brot und dem Olivenöl mischen und mit Salz abschmecken.' },
-    { text: 'Die Kartoffeln und die zweite Möhre in Salzwasser etwa 20 Minuten garen. Das Fleisch in Scheiben schneiden, mit Gemüse, etwas Brühe und der Salsa verde anrichten.', settings: [bora('6', { minutes: 20, note: 'Kartoffeln, Möhre' })] },
+    { text: 'Die Kartoffeln und die zweite Möhre in Salzwasser etwa 20 Minuten garen.', settings: [bora('6', { minutes: 20, note: 'Kartoffeln, Möhre' })] },
+    { text: 'Das Fleisch in Scheiben schneiden, mit Gemüse, etwas Brühe und der Salsa verde anrichten.' },
   ],
   'polpettone-ripieno': [
     { text: 'Das Weißbrot in der Milch einweichen und ausdrücken. Mit Hackfleisch, Ei, Parmigiano, gepresstem Knoblauch, gehackter Petersilie, Salz und Pfeffer gut verkneten.' },
@@ -548,7 +551,8 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Den Schweinenacken salzen und pfeffern. In einem Schmortopf in Butter und Olivenöl rundum goldbraun anbraten.', settings: [bora('7', { minutes: 10, note: 'Brücke' })] },
     { text: 'Den Knoblauch andrücken und mit Salbei und einigen Streifen Zitronenschale zugeben. Die Milch angießen und aufkochen.', settings: [bora('Power', { note: 'aufkochen, Milch steigt hoch' })] },
     { text: 'Den Topf mit Deckel bei kleinster Hitze 1,5 bis 2 Stunden schmoren, dabei gelegentlich wenden. Die Milch flockt aus und wird zu einer braunen, nussigen Sauce. Garprobe: Der Kern hat etwa 80 °C und das Fleisch lässt sich leicht einstechen.', settings: [bora('Simmern', { minutes: 105, note: 'Deckel drauf, wenden' })] },
-    { text: 'Die Kartoffeln schälen, vierteln und in Salzwasser 20 Minuten garen. Das Fleisch aufschneiden und mit der Sauce und den Kartoffeln servieren.', settings: [bora('6', { minutes: 20, note: 'Kartoffeln' })] },
+    { text: 'Die Kartoffeln schälen, vierteln und in Salzwasser 20 Minuten garen.', settings: [bora('6', { minutes: 20, note: 'Kartoffeln' })] },
+    { text: 'Das Fleisch aufschneiden und mit der Sauce servieren.' },
   ],
   'vitello-tonnato': [
     { text: 'Möhre, Sellerie und Zwiebel grob schneiden. Mit Lorbeer, Weißwein und 1 Liter Wasser aufkochen, salzen und das Kalbfleisch einlegen.', settings: [boil()] },

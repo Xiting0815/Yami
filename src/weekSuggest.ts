@@ -13,9 +13,11 @@
  */
 import { eveningOn } from './bbq'
 import { RECIPES, RECIPE_BY_ID } from './data/recipes'
-import { addDaysIso, avoidApplied, consume, daysUntil, insight, needsOf, type PantryLot } from './kitchen'
+import { addDaysIso, consume, entryRecipe, daysUntil, insight, needsOf, type PantryLot } from './kitchen'
 import { isAvoided } from './avoid'
 import { mainProtein } from './learning'
+import { type SideLogEntry, preferredChoice } from './sideLearning'
+import type { SideChoice } from './sides'
 import { CUISINE_ICON, CUISINE_LABEL, type BakePlan, type Cuisine, type Recipe, type WeekPlan } from './types'
 
 export type WishKind = 'fleisch' | 'fisch' | 'suppe' | 'pasta' | 'auflauf' | 'veggie'
@@ -88,12 +90,16 @@ export interface SuggestInput {
   pantry?: PantryLot[]
   /** Portionen je Abend (für den Vorrat in der Begründung), Standard 2 */
   servings?: number
+  /** gewählte Beilagen: der Vorschlag plant die Vorauswahl gleich mit ein (`SuggestedDay.choice`) */
+  sideLog?: SideLogEntry[]
 }
 
 export interface SuggestedDay {
   day: string
   recipeId: string
   reason: string
+  /** vorausgewählte Beilagen und Salat ({} = Original); „Übernehmen“ plant genau diese ein */
+  choice?: SideChoice
 }
 
 export interface Suggestion {
@@ -249,13 +255,19 @@ function lastCuisineDay(plan: WeekPlan, c: Cuisine, before: string): string | un
   return last
 }
 
+/** Rezept, wie es an diesem Tag gekocht wird: Geplantes mit seiner Wahl, Vorgeschlagenes mit der Vorauswahl, samt „Esse ich nicht“ */
+function asCooked(ctx: Ctx, day: string, r: Recipe): Recipe {
+  const e = nonSkipped(ctx.inp.plan, day) ? ctx.inp.plan[day] : undefined
+  return entryRecipe(e ?? { recipeId: r.id, ...preferredChoice(r, ctx.inp.sideLog ?? [], day) })
+}
+
 /** Vorrat für die Begründung: abzüglich dessen, was die übrigen (noch nicht gekochten) Gerichte der Woche brauchen */
 function pantryLeft(ctx: Ctx, day: string): PantryLot[] {
   const { inp } = ctx
   const lots = (inp.pantry ?? []).map((l) => ({ ...l }))
   for (const [d, r] of [...ctx.week.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     if (d === day || inp.plan[d]?.status) continue
-    for (const n of needsOf(avoidApplied(r), inp.servings ?? 2)) consume(lots, n.name, n.amount, d)
+    for (const n of needsOf(asCooked(ctx, d, r), inp.servings ?? 2)) consume(lots, n.name, n.amount, d)
   }
   return lots
 }
@@ -264,7 +276,7 @@ function reasonFor(ctx: Ctx, day: string, pick: Pick): string {
   const { inp } = ctx
   const r = pick.recipe
   if (inp.pantry?.length) {
-    const ins = insight(r, r.servings, pantryLeft(ctx, day), inp.today, {}, new Map(), 0, [], { day })
+    const ins = insight(asCooked(ctx, day, r), r.servings, pantryLeft(ctx, day), inp.today, {}, new Map(), 0, [], { day })
     const urgent = ins.urgent[0]
     if (urgent) return `nutzt ${urgent} aus dem Vorrat (bald fällig)`
     if (ins.fromPantry.length) return `nutzt ${ins.fromPantry.slice(0, 2).join(' und ')} aus dem Vorrat`
@@ -309,6 +321,10 @@ function collectNotes(inp: SuggestInput, picks: Pick[]): string[] {
   return notes
 }
 
+const suggested = (ctx: Ctx, day: string, pick: Pick): SuggestedDay => ({
+  day, recipeId: pick.recipe.id, reason: reasonFor(ctx, day, pick), choice: preferredChoice(pick.recipe, ctx.inp.sideLog ?? [], day),
+})
+
 /** Vorschlag für alle freien Abendessen-Tage der Woche */
 export function suggestWeek(inp: SuggestInput): Suggestion {
   const free = freeDays(inp.plan, inp.bakePlan, inp.days, inp.today)
@@ -327,7 +343,7 @@ export function suggestWeek(inp: SuggestInput): Suggestion {
     if (!pick) return
     ctx.week.set(day, pick.recipe)
     picks.push(pick)
-    days.push({ day, recipeId: pick.recipe.id, reason: reasonFor(ctx, day, pick) })
+    days.push(suggested(ctx, day, pick))
   })
   return { days, notes: [...notes, ...collectNotes(inp, picks)] }
 }
@@ -341,7 +357,7 @@ export function swapDay(inp: SuggestInput, current: Suggestion, day: string, tri
   if (cur) skip.add(cur.recipeId)
   const pick = pickDay(ctx, day, 1, skip)
   if (!pick) return current
-  const entry: SuggestedDay = { day, recipeId: pick.recipe.id, reason: reasonFor(ctx, day, pick) }
+  const entry = suggested(ctx, day, pick)
   const days = cur ? current.days.map((d) => (d.day === day ? entry : d)) : [...current.days, entry].sort((a, b) => (a.day < b.day ? -1 : 1))
   const notes = [...current.notes]
   for (const n of collectNotes(inp, [pick])) if (!notes.includes(n)) notes.push(n)

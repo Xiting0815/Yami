@@ -215,6 +215,56 @@ const pantry = [lot('Brötchen vom Vortag', 10, 'Stk'), lot('Kartoffelklöße fe
   const b = inp({ [day]: { recipeId: veg.id, servings: 2, status: 'cooked', salad: 'bohnensalat' } })
   ok(JSON.stringify([...a.feature]) === JSON.stringify([...b.feature]) && a.feature.size > 0, 'Lernen: Muster des Gerichts unabhängig von Beilage und Salat')
 }
+// ───── jedes markierte Gericht ohne seine Beilage ─────
+{
+  // Woran man die Beilage im Text erkennt; erlaubt nur, wenn das Gericht selbst noch eine solche Zutat hat
+  const KARTOFFEL = /kartoffel|püree/i
+  const WORT: Record<string, RegExp> = {
+    'kloesse-fertig': /kloß|klöß|knödel/i, 'kloesse-selbst': /kloß|klöß|knödel|kartoffel/i, serviettenknoedel: /knödel/i, semmelknoedel: /knödel/i,
+    salzkartoffeln: KARTOFFEL, petersilienkartoffeln: KARTOFFEL, kartoffelpueree: KARTOFFEL, bratkartoffeln: KARTOFFEL, kartoffelgratin: /kartoffel|gratin/i,
+    pommes: /pommes|kartoffel/i, kroketten: /kroketten|kartoffel/i, spaetzle: /spätzle/i, bandnudeln: /nudeln/i, reis: /\breis/i,
+    'apfelrotkohl-glas': /rotkohl/i, 'rotkohl-selbst': /rotkohl/i, sauerkraut: /kraut\b/i, rosenkohl: /rosenkohl/i, rahmwirsing: /wirsing/i,
+    speckbohnen: /bohnen/i, 'erbsen-moehren': /erbsen/i,
+  }
+  const bad: string[] = []
+  let n = 0
+  for (const [id, marks] of Object.entries(SIDE_MARKS)) {
+    const r = RECIPE_BY_ID[id]
+    for (const m of marks) {
+      n++
+      const o = composeEntry(r, { sides: { [m.slot]: NO_SIDE } })
+      const gone = m.parts.filter((p) => p.amount == null).map((p) => p.name)
+      if (gone.some((x) => has(o, x))) bad.push(`${id} ${m.slot}: Zutat der Beilage noch da`)
+      for (const p of m.parts) if (p.amount != null && !(marks.length > 1 ? amt(o, p.name) >= 0 : amt(o, p.name) > 0)) bad.push(`${id}: vom ${p.name} bleibt nichts fürs Gericht`)
+      if (!sameLength(o) && r.classicSteps) bad.push(`${id} ${m.slot}: Schritte ungleich lang`)
+      if (o.steps.length !== r.steps.length - m.steps.length || o.steps.at(-1) !== r.steps.at(-1)) bad.push(`${id} ${m.slot}: falsche Schritte entfernt`)
+      const words = [WORT[m.is], ...gone.map((x) => new RegExp(x.split(/[\s(,]/)[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'))].filter((w): w is RegExp => !!w)
+      for (const s of [...o.steps, ...(o.classicSteps ?? [])]) {
+        const w = words.find((x) => x.test(s) && !o.ingredients.some((i) => x.test(i.name)))
+        if (w) bad.push(`${id} ohne ${m.slot}: „${s.match(w)![0]}“ in „${s.slice(0, 90)}“`)
+      }
+    }
+  }
+  for (const b of bad) console.log(`  ${b}`)
+  ok(!bad.length, `${Object.keys(SIDE_MARKS).length} Gerichte, ${n} Beilagen: „Ohne“ entfernt Zutaten und Schritte, kein Schritt nennt die Beilage noch`)
+}
+// ───── Bibliothek vollständig ─────
+{
+  const SAETT = 'kloesse-fertig kloesse-selbst serviettenknoedel semmelknoedel salzkartoffeln petersilienkartoffeln kartoffelpueree bratkartoffeln kroketten spaetzle bandnudeln reis kartoffelgratin pommes'.split(' ')
+  const GEM = 'apfelrotkohl-glas rotkohl-selbst rosenkohl rahmwirsing speckbohnen moehrengemuese erbsen-moehren sauerkraut brokkoli blumenkohl spargel'.split(' ')
+  const slotIds = (slot: string) => SIDES.filter((x) => x.slot === slot).map((x) => x.id).sort().join()
+  ok(slotIds('saettigung') === SAETT.sort().join() && slotIds('gemuese') === GEM.sort().join(), 'alle Beilagen aus dem Plan, im richtigen Platz')
+  ok(DRESSINGS.map((d) => d.id).sort().join() === 'american,balsamico,caesar,essig-oel,italienisch,joghurt-kraeuter,schmand,senf-honig,zitrone-olivenoel', 'alle Dressings')
+  const names = (id: string) => RECIPE_BY_ID[id].ingredients.map((i) => i.name).sort().join()
+  ok(names('kopfsalat-zwiebeln') === 'Kopfsalat,Zwiebel', 'Kopfsalat: nur Kopfsalat und Zwiebel')
+  ok(DRESSING_BY_ID.schmand.ingredients.map((i) => i.name).sort().join() === 'Milch,Pfeffer,Salz,Schmand,Weißweinessig,Zucker', 'Schmand-Dressing unverändert')
+  const vorgabe: Record<string, string> = { 'kopfsalat-zwiebeln': 'schmand', 'gurkensalat-zwiebeln': 'schmand', feldsalat: 'essig-oel', 'rucola-tomaten': 'balsamico', 'gemischter-salat': 'essig-oel' }
+  for (const [id, d] of Object.entries(vorgabe)) ok(RECIPE_BY_ID[id]?.dressingChoice?.default === d, `${id}: Vorgabe ${d}`)
+  const season: Record<string, string> = { rosenkohl: '10,11,12,1,2', rahmwirsing: '9,10,11,12,1,2,3', speckbohnen: '6,7,8,9,10', brokkoli: '6,7,8,9,10', blumenkohl: '6,7,8,9,10,11', spargel: '4,5,6' }
+  ok(Object.entries(season).every(([id, m]) => SIDE_BY_ID[id]?.season?.join() === m), 'Saisongemüse mit Saison')
+  ok(SIDES.every((x) => !!season[x.id] === !!x.season), 'nur Saisongemüse hat eine Saison')
+}
+
 ok(SIDES.length >= 4 && DRESSINGS.length >= 2, `${SIDES.length} Beilagen, ${DRESSINGS.length} Dressings`)
 
 if (fails) { console.error(`${fails} fehlgeschlagen`); process.exit(1) }

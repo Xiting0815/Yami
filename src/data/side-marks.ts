@@ -17,8 +17,10 @@
  *    Salz und Pfeffer nicht aufführen, die braucht das Gericht immer.
  */
 import type { SideMark } from '../types'
+import { INTL_SIDE_MARKS } from './side-marks-intl'
 
 export const SIDE_MARKS: Record<string, SideMark[]> = {
+  ...INTL_SIDE_MARKS,
   'weihnachtsgans': [
     { slot: 'saettigung', is: 'kloesse-fertig', parts: [{ name: 'Kartoffelklöße fertig' }], steps: [7] },
     { slot: 'gemuese', is: 'apfelrotkohl-glas', parts: [{ name: 'Apfelrotkohl' }], steps: [6] },
@@ -46,5 +48,248 @@ export const SIDE_MARKS: Record<string, SideMark[]> = {
       parts: [{ name: 'Rotkohl' }, { name: 'Apfel' }, { name: 'Rotweinessig' }, { name: 'Zucker' }, { name: 'Nelke' }],
       steps: [5],
     },
+  ],
+  // ───────────── Deutsche Küche ─────────────
+  'rinderrouladen': [
+    // 10 g Stärke binden die Sauce
+    { slot: 'saettigung', is: 'kloesse-selbst', label: 'Kartoffelklöße', parts: [{ name: 'Kartoffeln mehligkochend' }, { name: 'Speisestärke', amount: 30 }, { name: 'Muskatnuss' }], steps: [5, 6] },
+    {
+      slot: 'gemuese', is: 'rotkohl-selbst', label: 'Rotkohl',
+      parts: [{ name: 'Rotkohl' }, { name: 'Apfel' }, { name: 'Rotweinessig' }, { name: 'Zucker' }, { name: 'Lorbeerblatt' }, { name: 'Nelke' }],
+      steps: [4],
+    },
+  ],
+  'sauerbraten': [
+    { slot: 'saettigung', is: 'salzkartoffeln', parts: [{ name: 'Kartoffeln mehligkochend' }], steps: [5] },
+    { slot: 'gemuese', is: 'rotkohl-selbst', label: 'Rotkohl', parts: [{ name: 'Rotkohl' }], steps: [6] },
+  ],
+  'schweinebraten': [
+    { slot: 'saettigung', is: 'semmelknoedel', parts: [{ name: 'Brötchen vom Vortag' }, { name: 'Milch' }, { name: 'Ei' }, { name: 'Petersilie' }], steps: [4, 5] },
+  ],
+  'jaegerschnitzel': [{ slot: 'saettigung', is: 'spaetzle', parts: [{ name: 'Spätzle frisch' }, { name: 'Butter' }], steps: [4] }],
+  'paprikaschnitzel': [{ slot: 'saettigung', is: 'pommes', label: 'Pommes', parts: [{ name: 'Pommes frites TK' }], steps: [2] }],
+  'rahmschnitzel': [{ slot: 'saettigung', is: 'spaetzle', label: 'Butterspätzle', parts: [{ name: 'Spätzle frisch' }, { name: 'Butter' }], steps: [4] }],
+  'cordon-bleu': [
+    // Butterschmalz: 60 g zum Ausbacken der Schnitzel, 20 g für die Kartoffeln
+    {
+      slot: 'saettigung', is: 'bratkartoffeln',
+      parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Zwiebel' }, { name: 'Speckwürfel' }, { name: 'Butterschmalz', amount: 20 }],
+      steps: [0, 3],
+    },
+  ],
+  'koenigsberger-klopse': [{ slot: 'saettigung', is: 'salzkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }], steps: [1] }],
+  'frikadellen': [
+    {
+      slot: 'saettigung', is: 'kartoffelpueree',
+      parts: [{ name: 'Kartoffeln mehligkochend' }, { name: 'Milch' }, { name: 'Butter', amount: 30 }, { name: 'Muskatnuss' }],
+      steps: [2, 5],
+    },
+    { slot: 'gemuese', is: 'erbsen-moehren', parts: [{ name: 'Erbsen und Möhren TK' }, { name: 'Butter', amount: 10 }], steps: [4] },
+  ],
+  'rindergulasch': [{ slot: 'saettigung', is: 'bandnudeln', parts: [{ name: 'Bandnudeln' }], steps: [5] }],
+  'szegediner-gulasch': [{ slot: 'saettigung', is: 'salzkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }], steps: [3] }],
+  'kassler-sauerkraut': [
+    // Das Fleisch gart auf dem Sauerkraut, das bleibt deshalb Teil des Gerichts
+    { slot: 'saettigung', is: 'kartoffelpueree', parts: [{ name: 'Kartoffeln mehligkochend' }, { name: 'Milch' }, { name: 'Butter' }, { name: 'Muskatnuss' }], steps: [2, 3] },
+  ],
+  'leberkaese': [
+    {
+      slot: 'saettigung', is: 'bratkartoffeln',
+      parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Zwiebel' }, { name: 'Butterschmalz', amount: 2 }, { name: 'Kümmel' }],
+      steps: [0, 1],
+    },
+  ],
+  'bratwurst-sauerkraut': [
+    { slot: 'saettigung', is: 'kartoffelpueree', parts: [{ name: 'Kartoffeln mehligkochend' }, { name: 'Milch' }, { name: 'Butter' }, { name: 'Muskatnuss' }], steps: [1, 2] },
+    {
+      slot: 'gemuese', is: 'sauerkraut',
+      parts: [{ name: 'Sauerkraut' }, { name: 'Zwiebel' }, { name: 'Speckwürfel' }, { name: 'Kümmel' }, { name: 'Lorbeerblatt' }],
+      steps: [0],
+    },
+  ],
+  'currywurst': [{ slot: 'saettigung', is: 'pommes', label: 'Pommes', parts: [{ name: 'Pommes frites TK' }], steps: [2] }],
+  'senfeier': [
+    // Die 30 g Butter braucht die Senfsauce
+    { slot: 'saettigung', is: 'kartoffelpueree', parts: [{ name: 'Kartoffeln mehligkochend' }, { name: 'Milch' }, { name: 'Muskatnuss' }], steps: [0, 3] },
+  ],
+  'spinat-spiegelei': [{ slot: 'saettigung', is: 'salzkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }], steps: [0] }],
+  'huehnerfrikassee': [{ slot: 'saettigung', is: 'reis', parts: [{ name: 'Langkornreis' }], steps: [1] }],
+  'haehnchen-rahm-bandnudeln': [{ slot: 'saettigung', is: 'bandnudeln', parts: [{ name: 'Bandnudeln' }], steps: [0] }],
+  'schweinemedaillons-pfefferrahm': [{ slot: 'saettigung', is: 'spaetzle', parts: [{ name: 'Spätzle frisch' }, { name: 'Butter' }], steps: [4] }],
+  'kohlrouladen': [{ slot: 'saettigung', is: 'salzkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }], steps: [6] }],
+  'hackbraten': [
+    { slot: 'saettigung', is: 'kartoffelpueree', parts: [{ name: 'Kartoffeln mehligkochend' }, { name: 'Milch' }, { name: 'Butter' }, { name: 'Muskatnuss' }], steps: [4] },
+  ],
+  'matjes-hausfrauenart': [{ slot: 'saettigung', is: 'salzkartoffeln', label: 'Pellkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }], steps: [0] }],
+  'gruene-sosse': [{ slot: 'saettigung', is: 'salzkartoffeln', label: 'Pellkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }], steps: [0] }],
+  'tafelspitz': [{ slot: 'saettigung', is: 'salzkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }], steps: [3] }],
+  'schweinshaxe': [{ slot: 'saettigung', is: 'kloesse-fertig', label: 'Kartoffelknödel', parts: [{ name: 'Kartoffelknödel halb und halb' }], steps: [4] }],
+  'leber-berliner-art': [
+    // Die andere Hälfte der Butter ist für die Apfelringe
+    {
+      slot: 'saettigung', is: 'kartoffelpueree',
+      parts: [{ name: 'Kartoffeln mehligkochend' }, { name: 'Milch' }, { name: 'Butter', amount: 20 }, { name: 'Muskatnuss' }],
+      steps: [0],
+    },
+  ],
+  'spargel-hollandaise': [{ slot: 'saettigung', is: 'salzkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }], steps: [0] }],
+  'linsen-spaetzle': [{ slot: 'saettigung', is: 'spaetzle', parts: [{ name: 'Spätzle frisch' }, { name: 'Butter' }], steps: [3] }],
+  'zwiebelrostbraten': [{ slot: 'saettigung', is: 'spaetzle', label: 'Butterspätzle', parts: [{ name: 'Spätzle frisch' }, { name: 'Butter' }], steps: [4] }],
+  'pannfisch': [
+    {
+      slot: 'saettigung', is: 'bratkartoffeln',
+      parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Zwiebel' }, { name: 'Butterschmalz', amount: 1 }],
+      steps: [0, 1],
+    },
+  ],
+  'gruenkohl': [
+    // Vom Zucker kommt eine Prise an den Kohl, er bleibt deshalb ganz beim Gericht
+    { slot: 'saettigung', is: 'salzkartoffeln', label: 'Karamellkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Butter' }], steps: [3] },
+  ],
+  'schaschlik-pfanne': [{ slot: 'saettigung', is: 'reis', parts: [{ name: 'Langkornreis' }], steps: [3] }],
+  'kotelett-rahmkohlrabi': [{ slot: 'saettigung', is: 'salzkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }], steps: [0] }],
+  'gaensekeulen-rotkohl': [
+    { slot: 'saettigung', is: 'kloesse-fertig', label: 'Kartoffelklöße', parts: [{ name: 'Kartoffelknödel halb und halb' }], steps: [5] },
+    {
+      slot: 'gemuese', is: 'rotkohl-selbst', label: 'Rotkohl',
+      parts: [{ name: 'Rotkohl' }, { name: 'Apfel säuerlich' }, { name: 'Rotweinessig' }, { name: 'Zucker' }, { name: 'Lorbeerblatt' }, { name: 'Nelke' }],
+      steps: [4],
+    },
+  ],
+  'entenbrust-orangensauce': [
+    {
+      slot: 'saettigung', is: 'kartoffelgratin',
+      parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Sahne' }, { name: 'Knoblauch' }, { name: 'Gruyère' }, { name: 'Muskatnuss' }],
+      steps: [0],
+    },
+    {
+      slot: 'gemuese', is: 'rotkohl-selbst', label: 'Rotkohl',
+      parts: [{ name: 'Rotkohl' }, { name: 'Apfel säuerlich' }, { name: 'Rotweinessig' }, { name: 'Zucker' }],
+      steps: [1],
+    },
+  ],
+  'kalbsbraten-rahmsauce': [
+    // Die andere Hälfte der Butter ist für die Champignons
+    { slot: 'saettigung', is: 'spaetzle', parts: [{ name: 'Spätzle frisch' }, { name: 'Butter', amount: 0.5 }], steps: [3] },
+  ],
+  'rinderfilet-rotweinjus': [{ slot: 'gemuese', is: 'speckbohnen', parts: [{ name: 'Grüne Bohnen' }, { name: 'Bacon' }], steps: [3, 5] }],
+  'roastbeef-remoulade': [
+    {
+      slot: 'saettigung', is: 'bratkartoffeln',
+      parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Speckwürfel' }, { name: 'Zwiebel' }, { name: 'Butterschmalz', amount: 1 }],
+      steps: [2, 4],
+    },
+  ],
+  'schaeufele-kloesse': [
+    { slot: 'saettigung', is: 'kloesse-selbst', label: 'Kartoffelklöße', parts: [{ name: 'Kartoffeln mehligkochend' }, { name: 'Brötchen vom Vortag' }, { name: 'Butter' }], steps: [3, 4, 5] },
+  ],
+  'krustenbraten-dunkelbier': [
+    // 1 Zwiebel gehört in den Bratensud
+    {
+      slot: 'saettigung', is: 'semmelknoedel', label: 'Brezenknödel',
+      parts: [
+        { name: 'Laugenbrezel' }, { name: 'Milch' }, { name: 'Ei' }, { name: 'Petersilie' }, { name: 'Muskatnuss' },
+        { name: 'Zwiebel', amount: 1 }, { name: 'Butter', amount: 10 },
+      ],
+      steps: [3, 4],
+    },
+    {
+      slot: 'gemuese', is: 'rosenkohl', label: 'Rosenkohl mit Maronen',
+      parts: [{ name: 'Rosenkohl' }, { name: 'Maronen vorgegart' }, { name: 'Zucker' }, { name: 'Butter', amount: 20 }],
+      steps: [5],
+    },
+  ],
+  'schweinefilet-speckmantel': [
+    {
+      slot: 'gemuese', is: 'rahmwirsing',
+      parts: [{ name: 'Wirsing' }, { name: 'Zwiebel' }, { name: 'Kalbsfond' }, { name: 'Sahne' }, { name: 'Muskatnuss' }, { name: 'Butter', amount: 10 }],
+      steps: [2],
+    },
+  ],
+  'lammkeule-rosmarinjus': [
+    // Butter: 20 g für den Jus, 10 g für die Bohnen
+    {
+      slot: 'saettigung', is: 'kartoffelgratin',
+      parts: [
+        { name: 'Kartoffeln festkochend' }, { name: 'Sahne' }, { name: 'Milch' }, { name: 'Gruyère' }, { name: 'Muskatnuss' },
+        { name: 'Butter', amount: 10 }, { name: 'Knoblauch', amount: 1 },
+      ],
+      steps: [2],
+    },
+  ],
+  'puten-champignon-geschnetzeltes': [{ slot: 'saettigung', is: 'reis', parts: [{ name: 'Langkornreis' }], steps: [0] }],
+  'seelachs-gemuesebett': [{ slot: 'saettigung', is: 'salzkartoffeln', label: 'Dillkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Dill' }], steps: [0, 4] }],
+  'zander-gurkengemuese': [
+    // Die andere Hälfte vom Dill kommt ins Gurkengemüse
+    { slot: 'saettigung', is: 'salzkartoffeln', label: 'Dillkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Dill', amount: 0.25 }], steps: [0, 4] },
+  ],
+  'schweinefilet-bohnen': [
+    // Bohnen nicht markiert: Die Medaillons braten im Fett vom Bacon, der an die Bohnen kommt
+    { slot: 'saettigung', is: 'salzkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }], steps: [0] },
+  ],
+  'rosenkohl-speck-bratwurst': [
+    { slot: 'saettigung', is: 'kartoffelpueree', parts: [{ name: 'Kartoffeln mehligkochend' }, { name: 'Milch' }, { name: 'Butter' }, { name: 'Muskatnuss' }], steps: [2, 3] },
+    {
+      slot: 'gemuese', is: 'rosenkohl', label: 'Rosenkohl mit Speck',
+      parts: [{ name: 'Rosenkohl' }, { name: 'Speckwürfel' }, { name: 'Zwiebel' }, { name: 'Olivenöl' }],
+      steps: [0, 1],
+    },
+  ],
+  'rahm-rosenkohl-frikadellen': [
+    { slot: 'saettigung', is: 'petersilienkartoffeln', label: 'Salzkartoffeln mit Petersilie', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Petersilie' }], steps: [1] },
+    {
+      slot: 'gemuese', is: 'rosenkohl', label: 'Rahm-Rosenkohl',
+      parts: [{ name: 'Rosenkohl' }, { name: 'Butter' }, { name: 'Sahne' }, { name: 'Gemüsebrühe' }, { name: 'Muskatnuss' }],
+      steps: [2],
+    },
+  ],
+  'rosenkohl-speck-kasseler': [
+    { slot: 'saettigung', is: 'petersilienkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Petersilie' }], steps: [0] },
+    {
+      slot: 'gemuese', is: 'rosenkohl', label: 'Rosenkohl mit Speck',
+      parts: [{ name: 'Rosenkohl' }, { name: 'Speckwürfel' }, { name: 'Zwiebel' }, { name: 'Butter' }, { name: 'Muskatnuss' }],
+      steps: [1, 2, 3],
+    },
+  ],
+  'cheeseburger-classic': [
+    { slot: 'saettigung', is: 'pommes', label: 'Pommes', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Sonnenblumenöl', amount: 1 }], steps: [0, 2] },
+  ],
+  'smashed-burger': [{ slot: 'saettigung', is: 'pommes', label: 'Pommes', parts: [{ name: 'Pommes frites TK' }], steps: [1] }],
+  'berliner-eisbein': [
+    // 1 Zwiebel kommt in den Sud
+    { slot: 'gemuese', is: 'sauerkraut', parts: [{ name: 'Sauerkraut' }, { name: 'Zwiebel', amount: 1 }, { name: 'Schweineschmalz' }], steps: [3] },
+  ],
+  'thueringer-rostbraetel': [
+    {
+      slot: 'saettigung', is: 'bratkartoffeln',
+      parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Speckwürfel' }, { name: 'Butterschmalz' }, { name: 'Petersilie' }],
+      steps: [1, 2],
+    },
+  ],
+  'kalbsrahmgulasch': [{ slot: 'saettigung', is: 'bandnudeln', parts: [{ name: 'Bandnudeln' }], steps: [4] }],
+  'rinderbraten-biersosse': [
+    { slot: 'saettigung', is: 'kloesse-fertig', label: 'Kartoffelknödel', parts: [{ name: 'Kartoffelknödel halb und halb' }], steps: [4] },
+    { slot: 'gemuese', is: 'apfelrotkohl-glas', parts: [{ name: 'Apfelrotkohl' }], steps: [5] },
+  ],
+  'kasseler-im-brotteig': [
+    { slot: 'gemuese', is: 'sauerkraut', parts: [{ name: 'Sauerkraut' }, { name: 'Zwiebel' }, { name: 'Butterschmalz' }], steps: [4] },
+  ],
+  'schwarzwurzeln-kalbsschnitzel': [
+    // 20 g Butter braucht die Rahmsauce
+    {
+      slot: 'saettigung', is: 'petersilienkartoffeln',
+      parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Petersilie' }, { name: 'Butter', amount: 20 }],
+      steps: [1, 5],
+    },
+  ],
+  'brathering-bratkartoffeln': [
+    {
+      slot: 'saettigung', is: 'bratkartoffeln',
+      parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Zwiebel' }, { name: 'Speckwürfel' }, { name: 'Butterschmalz', amount: 1 }],
+      steps: [0, 2],
+    },
+  ],
+  'hirschgulasch-semmelknoedel': [
+    { slot: 'saettigung', is: 'semmelknoedel', parts: [{ name: 'Brötchen vom Vortag' }, { name: 'Milch' }, { name: 'Ei' }, { name: 'Petersilie' }], steps: [3, 4] },
   ],
 }

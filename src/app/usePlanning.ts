@@ -13,6 +13,8 @@ import { addDaysIso, daysUntil, insight, lastSeenMap, planWeek, PANTRY_ONLY_MAX_
 import { activeFilterCount } from '../components/FilterBar'
 import { haTripItems, tripsOf } from '../tripState'
 import { yeastPreference } from '../yeast'
+import { preferredChoice } from '../sideLearning'
+import { composeEntry } from '../sides'
 import type { Calendar } from './useCalendar'
 import type { Ui } from './useUi'
 
@@ -116,7 +118,8 @@ export function usePlanning(state: AppState, { today, days, weekKey }: Calendar,
       new Map(
         RECIPES.map((r) => {
           // „Was koche ich damit?“: nur der echte Vorrat (ohne geplante Einkäufe) zählt für „x von y da“ und die Reihenfolge
-          const ins = insight(r, state.defaultServings, pantryMode ? week.pantryLeft : week.leftovers, today, state.prices, lastSeen, jitter.get(r.id) ?? 0, weekRecipes, {
+          // Beilagen wie beim Einplanen vorausgewählt (Preis, Vorrat)
+          const ins = insight(composeEntry(r, preferredChoice(r, state.sideLog, swipeDay)), state.defaultServings, pantryMode ? week.pantryLeft : week.leftovers, today, state.prices, lastSeen, jitter.get(r.id) ?? 0, weekRecipes, {
             freshDays: freshDays,
             month: swipeMonth,
             day: swipeDay,
@@ -129,7 +132,7 @@ export function usePlanning(state: AppState, { today, days, weekKey }: Calendar,
           return [r.id, { ...ins, score: ins.score + pref.score, modeScore: ins.modeScore + pref.score * 0.3, taste: pref.reason }]
         }),
       ),
-    [week.leftovers, week.pantryLeft, pantryMode, today, state.prices, lastSeen, jitter, state.defaultServings, weekRecipes, freshDays, taste, others, rotation, swipeDay, swipeMonth, state.customRecipes, state.customIngredients, state.learnedPieceGrams, avoidKey],
+    [week.leftovers, week.pantryLeft, pantryMode, today, state.prices, lastSeen, jitter, state.defaultServings, weekRecipes, freshDays, taste, others, rotation, swipeDay, swipeMonth, state.customRecipes, state.customIngredients, state.learnedPieceGrams, state.sideLog, avoidKey],
   )
   const perPortion = useMemo(() => new Map([...insights].map(([id, i]) => [id, i.perPortion])), [insights])
 

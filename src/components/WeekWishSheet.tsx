@@ -18,6 +18,8 @@ interface Props {
   pantry: PantryLot[]
   /** Portionen je Abend */
   servings: number
+  /** gewählte Beilagen: Vorschlag rechnet und plant mit der Vorauswahl */
+  sideLog?: SuggestInput['sideLog']
   /** bestehendes Ranking (Vorrat, Preis, Saison, gelernte Vorliebe) */
   score: SuggestInput['score']
   /** vorbelegte Chips (gelernte Vorlieben + Küchen-Rotation) */
@@ -32,14 +34,14 @@ interface Props {
 const toggle = <T,>(list: T[], x: T): T[] => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x])
 
 /** „✨ Woche vorschlagen“: Chips „Worauf habt ihr Lust?“, dann Vorschau Sa–Fr zum Tauschen und Übernehmen */
-export function WeekWishSheet({ days, plan, bakePlan, today, pantry, servings, score, initial, onClose, onApply, onSwap }: Props) {
+export function WeekWishSheet({ days, plan, bakePlan, today, pantry, servings, sideLog, score, initial, onClose, onApply, onSwap }: Props) {
   // Vorbelegung beim Öffnen festhalten (🔄 ändert das Gelernte und damit die berechnete Vorbelegung)
   const [init] = useState<WeekWish>(initial)
   const [wish, setWish] = useState<WeekWish>(initial)
   const [sug, setSug] = useState<Suggestion | null>(null)
   const tried = useRef(new Map<string, Set<string>>())
 
-  const input = (): SuggestInput => ({ days, plan, bakePlan, today, wish, score, pantry, servings })
+  const input = (): SuggestInput => ({ days, plan, bakePlan, today, wish, score, pantry, servings, sideLog })
   const propose = () => {
     tried.current = new Map()
     setSug(suggestWeek(input()))

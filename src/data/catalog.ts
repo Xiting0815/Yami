@@ -85,13 +85,13 @@ const groups: Record<ShopCat, string[]> = {
   tk: [
     'Beerenmischung TK', 'Heidelbeeren TK', 'Himbeeren TK', 'Mango TK',
     'Blattspinat TK', 'Erbsen TK', 'Erbsen und Möhren TK', 'Garnelen roh TK',
-    'Pommes frites TK', 'Rahmspinat TK',
+    'Pommes frites TK', 'Kroketten TK', 'Rahmspinat TK',
     // selbst gekocht (Grundrezepte), portionsweise eingefroren
     'Rinderfond selbstgemacht', 'Kalbsfond selbstgemacht', 'Lammfond selbstgemacht',
   ],
   vorrat: [
     'Apfelessig', 'Frittieröl',
-    'Honig', 'Kürbiskernöl', 'Leinöl', 'Olivenöl', 'Rotweinessig', 'Sesamöl',
+    'Balsamico-Essig', 'Honig', 'Kürbiskernöl', 'Leinöl', 'Olivenöl', 'Rotweinessig', 'Sesamöl',
     'Sonnenblumenöl', 'Weißweinessig',
   ],
 }
@@ -122,7 +122,7 @@ export const SPICES = new Set([
  */
 export const QTY_STAPLES = new Set([
   'BBQ-Sauce', 'Backpulver', 'Apfelessig', 'Frittieröl', 'Gemüsebrühe', 'Honig', 'Hühnerbrühe', 'Kürbiskernöl', 'Leinöl',
-  'Olivenöl', 'Puderzucker', 'Rinderbrühe', 'Rotweinessig', 'Senf grobkörnig', 'Senf mittelscharf', 'Senf süß', 'Sesamöl',
+  'Balsamico-Essig', 'Olivenöl', 'Puderzucker', 'Rinderbrühe', 'Rotweinessig', 'Senf grobkörnig', 'Senf mittelscharf', 'Senf süß', 'Sesamöl',
   'Sojasauce', 'Sonnenblumenöl', 'Speisestärke', 'Tomatenketchup', 'Vanillezucker', 'Weißweinessig', 'Weizenmehl',
   'Worcestersauce', 'Zucker',
   'Gemüsebrühe Pulver', 'Gemüsebrühe Würfel', 'Gemüsebrühe flüssig', 'Hühnerbrühe Pulver', 'Hühnerbrühe Würfel',

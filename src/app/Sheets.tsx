@@ -226,6 +226,7 @@ export function Sheets({ m }: { m: AppModel }) {
           taste: plan.taste,
           others: plan.others,
           rotation: cuisineRotation(state.plan, today),
+          sideLog: state.sideLog,
         })
         // Vorbelegung ohne bloßes Einplanen (sonst bestätigte sich die Vorbelegung über übernommene Vorschläge selbst)
         const aff = wishAffinity(buildModel({ ...plan.tasteInput, noTakes: true }), state.wishLog)
@@ -237,6 +238,7 @@ export function Sheets({ m }: { m: AppModel }) {
             today={today}
             pantry={state.pantry}
             servings={state.defaultServings}
+            sideLog={state.sideLog}
             score={score}
             initial={defaultWish({ plan: state.plan, today, cuisineAffinity: aff.cuisine, kindAffinity: aff.kind })}
             onClose={() => ui.setWeekWishOpen(false)}

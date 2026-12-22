@@ -6,6 +6,7 @@ import type { PortionFeedback, Rating, RejectEvent } from './learning'
 import type { WeekWish } from './weekSuggest'
 import type { BfWishKey } from './breakfastSuggest'
 import { sanitizeAvoid } from './avoid'
+import { SIDE_SLOTS, type SideSlot } from './types'
 
 /** Metadaten eines geteilten Eintrags: Zeitpunkt der letzten Änderung, wer, (Plan) wer das Gericht ausgesucht hat */
 export interface ItemMeta {
@@ -116,6 +117,44 @@ export function sanitizeSwaps(x: unknown): SwapEntry[] {
     out.push({ day: e.day, id: e.id })
   }
   return out.sort((a, b) => a.day.localeCompare(b.day)).slice(-SWAPS_MAX)
+}
+
+/** Platz der Beilage, Salat dazu oder Dressing zum Salat */
+export type SideKind = SideSlot | 'salad' | 'dressing'
+
+/** Angetippte Beilage, Salat oder Dressing (Haushalt, `side:<Tag>|<Platz>|<Rezept-Id>`; Lernen in src/sideLearning.ts) */
+export interface SideLogEntry {
+  /** Tag des Abendessens */
+  day: string
+  /** Gericht, beim Dressing der Salat */
+  recipeId: string
+  kind: SideKind
+  /** Beilagen-, Salat- oder Dressing-Id, `ohne` oder `original` */
+  pick: string
+  /** wann angetippt (ms); fehlt = Mittag des Tages */
+  t?: number
+}
+export const SIDE_LOG_MAX = 300
+
+export const sideLogKey = (e: SideLogEntry) => `${e.day}|${e.kind}|${e.recipeId}`
+export const sideLogTime = (e: SideLogEntry) => e.t ?? Date.parse(`${e.day}T12:00:00Z`)
+
+/**
+ * Beilagen-Protokoll prüfen: kaputte Einträge fallen weg, je Abendessen und Platz nur der neueste, höchstens 300. Unbekannte
+ * Gerichte und Beilagen bleiben stehen (beim Lernen übersprungen): das andere Gerät kann sie schon kennen.
+ */
+export function sanitizeSideLog(x: unknown): SideLogEntry[] {
+  if (!Array.isArray(x)) return []
+  const text = (v: unknown): v is string => typeof v === 'string' && v !== '' && v.length <= 80
+  const byKey = new Map<string, SideLogEntry>()
+  for (const e of x) {
+    if (!obj(e) || typeof e.day !== 'string' || !ISO.test(e.day) || !text(e.recipeId) || !text(e.pick)) continue
+    if (e.kind !== 'salad' && e.kind !== 'dressing' && !SIDE_SLOTS.includes(e.kind as SideSlot)) continue
+    const c: SideLogEntry = { day: e.day, recipeId: e.recipeId, kind: e.kind as SideKind, pick: e.pick, ...(num(e.t) && e.t > 0 ? { t: e.t } : {}) }
+    const old = byKey.get(sideLogKey(c))
+    if (!old || sideLogTime(c) >= sideLogTime(old)) byKey.set(sideLogKey(c), c)
+  }
+  return [...byKey.values()].sort((a, b) => sideLogTime(a) - sideLogTime(b) || sideLogKey(a).localeCompare(sideLogKey(b))).slice(-SIDE_LOG_MAX)
 }
 
 /** Hinweis „Lisa hat Montag geändert: Gulasch → Lasagne · Rückgängig“ */

@@ -15,19 +15,21 @@ export const recipesAs = [
   r('gruenes-curry', 'Grünes Thai-Curry mit Hähnchen', 'as', 'haupt', 30,
     '350 g Hähnchenbrustfilet | 400 ml Kokosmilch | 2 EL Currypaste grün | 1 Stk Aubergine | 100 g Zuckerschoten | 2 EL Fischsauce | 1 EL Palmzucker | 4 Blatt Kaffirlimettenblätter | 1 Bund Thai-Basilikum | 150 g Jasminreis',
     [
+      'Den Jasminreis nach Packungsangabe kochen.',
       'Den dicken Teil der Kokosmilch mit der Currypaste im Wok einkochen, bis sich das Öl trennt.',
       'Hähnchen in Streifen zugeben und rundum anbraten.',
       'Restliche Kokosmilch, Aubergine in Würfeln und Limettenblätter zugeben und 10 Minuten köcheln lassen. Zuckerschoten 2 Minuten mitgaren.',
-      'Mit Fischsauce und Palmzucker abschmecken, Basilikum unterziehen und mit Reis servieren.',
+      'Mit Fischsauce und Palmzucker abschmecken, Basilikum unterziehen und servieren.',
     ], 'Green curry chicken'),
 
   r('rotes-curry', 'Rotes Thai-Curry mit Garnelen und Ananas', 'as', 'haupt', 25,
     '300 g Garnelen roh TK | 400 ml Kokosmilch | 2 EL Currypaste rot | 150 g Ananas | 1 Stk Paprika rot | 100 g Bambussprossen | 2 EL Fischsauce | 1 EL Palmzucker | 4 Blatt Kaffirlimettenblätter | 1 Bund Thai-Basilikum | 150 g Jasminreis',
     [
+      'Den Jasminreis nach Packungsangabe kochen.',
       'Currypaste mit etwas Kokosmilch anrösten, bis sie duftet.',
       'Restliche Kokosmilch, Limettenblätter, Paprika, Bambus und Ananas zugeben und 8 Minuten köcheln lassen.',
       'Garnelen zugeben und 3 Minuten gar ziehen lassen.',
-      'Mit Fischsauce und Zucker abschmecken, Basilikum zugeben und mit Reis servieren.',
+      'Mit Fischsauce und Zucker abschmecken, Basilikum zugeben und servieren.',
     ], 'Red curry prawns'),
 
   r('tom-kha-gai', 'Tom Kha Gai (Kokos-Hühnersuppe)', 'as', 'suppe', 30,
@@ -42,10 +44,11 @@ export const recipesAs = [
   r('pad-kra-pao', 'Pad Kra Pao mit Spiegelei', 'as', 'haupt', 30,
     '300 g Hähnchenschenkelfilet | 4 Zehe Knoblauch | 4 Stk Chili rot | 1 Bund Basilikum | 2 EL Austernsauce | 1 EL Sojasauce | 1 EL Fischsauce | 1 TL Zucker | 2 Stk Ei | 3 EL Sonnenblumenöl | 150 g Jasminreis',
     [
-      'Hähnchen grob hacken. Knoblauch und Chili im Mörser zerstoßen. Reis kochen.',
+      'Den Jasminreis nach Packungsangabe kochen.',
+      'Hähnchen grob hacken. Knoblauch und Chili im Mörser zerstoßen.',
       'Spiegeleier in reichlich heißem Öl mit knusprigem Rand braten.',
       'Knoblauch und Chili kurz anbraten, Hähnchen zugeben und scharf braten.',
-      'Saucen und Zucker zugeben, Basilikum unterheben und mit Reis und Spiegelei servieren.',
+      'Saucen und Zucker zugeben, Basilikum unterheben und mit Spiegelei servieren.',
     ], 'Pad kra pao'),
 
   r('massaman', 'Massaman-Curry mit Rind und Kartoffeln', 'as', 'haupt', 120,
@@ -54,17 +57,20 @@ export const recipesAs = [
       'Currypaste mit dem dicken Teil der Kokosmilch anrösten. Fleisch zugeben und anbraten.',
       'Restliche Kokosmilch, 200 ml Wasser und Zimt zugeben und zugedeckt 75 Minuten schmoren.',
       'Kartoffeln und Zwiebel in Stücken und die Erdnüsse zugeben und 25 Minuten garen.',
-      'Mit Fischsauce, Zucker und Tamarinde süß-sauer-salzig abschmecken und mit Reis servieren.',
+      'Sobald die Kartoffeln im Topf sind, den Jasminreis nach Packungsangabe kochen.',
+      'Mit Fischsauce, Zucker und Tamarinde süß-sauer-salzig abschmecken und servieren.',
     ], 'Massaman curry'),
 
   // ───────────── Japan / Korea / Vietnam / Indonesien ─────────────
   r('teriyaki-huhn', 'Chicken Teriyaki mit Reis und Brokkoli', 'as', 'haupt', 25,
     '400 g Hähnchenschenkelfilet | 4 EL Sojasauce | 3 EL Mirin | 2 EL Sake | 1 EL Zucker | 300 g Brokkoli | 1 TL Sesam | 1 EL Sonnenblumenöl | 150 g Sushireis',
     [
-      'Reis kochen. Sojasauce, Mirin, Sake und Zucker verrühren.',
+      'Sojasauce, Mirin, Sake und Zucker verrühren.',
+      'Den Sushireis nach Packungsangabe kochen.',
+      'Den Brokkoli in Röschen teilen und 8 Minuten bissfest dämpfen.',
       'Hähnchen mit der Hautseite nach unten im Öl knusprig braten, wenden und fertig garen.',
       'Überschüssiges Fett abgießen, Sauce zugeben und einkochen, bis das Fleisch glänzend glasiert ist.',
-      'In Scheiben schneiden, mit Sesam bestreuen und mit Reis und gedämpftem Brokkoli servieren.',
+      'In Scheiben schneiden, mit Sesam bestreuen und servieren.',
     ], 'Chicken teriyaki'),
 
   r('yakisoba', 'Yakisoba mit Schweinefleisch und Kohl', 'as', 'haupt', 20,
@@ -91,8 +97,9 @@ export const recipesAs = [
     [
       'Rind hauchdünn schneiden (leicht angefroren geht es am besten).',
       'Birne, Knoblauch und Ingwer reiben und mit Sojasauce, Zucker und Sesamöl mischen. Fleisch und Zwiebelstreifen darin mindestens 30 Minuten marinieren.',
+      'Den Sushireis nach Packungsangabe kochen.',
       'In einer sehr heißen Pfanne portionsweise scharf braten. Frühlingszwiebeln zugeben.',
-      'Mit Sesam bestreuen und mit Reis und Salatblättern zum Einwickeln servieren.',
+      'Mit Sesam bestreuen und mit Salatblättern zum Einwickeln servieren.',
     ], 'Bulgogi'),
 
   r('pho-bo', 'Phở Bò (Vietnamesische Rindfleisch-Nudelsuppe)', 'as', 'suppe', 180,
@@ -125,10 +132,12 @@ export const recipesAs = [
   r('katsu-curry', 'Japanisches Katsu-Curry', 'as', 'haupt', 45,
     '2 Stk Schweineschnitzel | 1 Stk Ei | 4 EL Weizenmehl | 80 g Panko | 30 g Butter | 2 EL Currypulver | 500 ml Hühnerbrühe | 1 EL Sojasauce | 1 TL Honig | 1 Stk Zwiebel | 1 Stk Möhre | 150 g Kartoffeln festkochend | 300 ml Frittieröl | 150 g Sushireis',
     [
-      'Reis kochen. Zwiebel, Möhre und Kartoffel würfeln, im Topf anbraten, mit der Hühnerbrühe aufgießen und 15 Minuten köcheln lassen.',
+      'Den Sushireis nach Packungsangabe kochen.',
+      'Zwiebel, Möhre und Kartoffel würfeln, im Topf anbraten, mit der Hühnerbrühe aufgießen und 15 Minuten köcheln lassen.',
       'Für die Curry-Roux die Butter in einer kleinen Pfanne schmelzen, 2 EL Mehl einrühren und bei kleiner Hitze 5 Minuten hellbraun rösten. Das Currypulver 30 Sekunden mitrösten.',
       'Die Roux nach und nach in die Brühe rühren, Sojasauce und Honig zugeben und unter Rühren 5 Minuten köcheln lassen, bis die Sauce dick ist.',
-      'Schnitzel salzen, im restlichen Mehl wenden und durch Ei und Panko ziehen. In 2 cm Öl je Seite 3 Minuten goldbraun ausbacken.',
-      'Schnitzel in Streifen schneiden und mit Curry und Reis anrichten.',
+      'Schnitzel salzen, im restlichen Mehl wenden und durch Ei und Panko ziehen.',
+      'In 2 cm Öl je Seite 3 Minuten goldbraun ausbacken.',
+      'Schnitzel in Streifen schneiden und mit dem Curry anrichten.',
     ], 'Katsu curry'),
 ]

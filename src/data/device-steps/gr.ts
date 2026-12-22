@@ -54,7 +54,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [bora('7', 1, 'Pfanne vorheizen'), bora('5', 12, 'je Seite 5–6 Min.')],
     },
     {
-      text: 'Mit den Ofenkartoffeln, Tomatenspalten und Tzatziki servieren.',
+      text: 'Mit Tomatenspalten und Tzatziki servieren.',
     },
   ],
 
@@ -73,7 +73,10 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [bora('6', 1, 'anrösten'), bora('5', 7, 'einköcheln'), combair('Grill-Umluft', 200, undefined, 'vorheizen')],
     },
     {
-      text: 'Den fertig gedämpften Reis in eine Auflaufform geben, das Gyros mit der Soße darüber verteilen und mit Gouda bestreuen.',
+      text: 'Den fertig gedämpften Reis als unterste Schicht in die Auflaufform geben.',
+    },
+    {
+      text: 'Das Gyros mit der Soße in der Auflaufform verteilen und mit Gouda bestreuen.',
     },
     {
       text: 'Die Form auf Ebene 2 in den vorgeheizten Combair schieben und überbacken, bis der Käse goldbraun ist und blubbert.',
@@ -239,7 +242,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [bora('4', 10, 'köcheln'), bora('Simmern', 10, 'ziehen lassen')],
     },
     {
-      text: 'Die Keftedes mit dem Reis und der Soße servieren.',
+      text: 'Die Keftedes mit der Soße servieren.',
     },
   ],
 
@@ -257,7 +260,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [bora('5', 2, 'anrösten'), bora('4', 10, 'köcheln')],
     },
     {
-      text: 'Die Röllchen in die Soße legen und zugedeckt garen. Mit dem Reis servieren.',
+      text: 'Die Röllchen in die Soße legen und zugedeckt garen. Mit der Soße servieren.',
       settings: [bora('3', 15, 'Deckel drauf')],
     },
   ],

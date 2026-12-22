@@ -369,6 +369,7 @@ export const PRODUCTS: Record<string, Product> = {
   'Erbsen und Möhren TK': p(750, 'g', 1.29, 180, 180, 'Pck'),
   'Garnelen roh TK': p(250, 'g', 3.99, 180, 180, 'Pck'),
   'Pommes frites TK': p(750, 'g', 1.79, 180, 180, 'Beutel'),
+  'Kroketten TK': p(600, 'g', 1.99, 180, 180, 'Beutel'),
   'Rahmspinat TK': p(450, 'g', 1.49, 180, 180, 'Pck'),
 
   // ───── Grundzutaten (Mengen werden im Vorrat geführt, Preise Discounter 2026) ─────
@@ -387,6 +388,7 @@ export const PRODUCTS: Record<string, Product> = {
   Honig: p(500, 'g', 3.99, 730, 365, 'Glas'),
   Apfelessig: p(1000, 'ml', 1.29, 730, 365, 'Flasche'),
   Rotweinessig: p(500, 'ml', 1.19, 730, 365, 'Flasche'),
+  'Balsamico-Essig': p(500, 'ml', 1.99, 730, 365, 'Flasche'),
   Weißweinessig: p(500, 'ml', 1.19, 730, 365, 'Flasche'),
   Weizenmehl: p(1000, 'g', 0.99, 365, 180, 'Pck'),
   Zucker: p(1000, 'g', 1.29, 730, 730, 'Pck'),

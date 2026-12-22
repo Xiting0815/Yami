@@ -139,8 +139,12 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   ],
   'chicken-fried-steak': [
     {
-      text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln schälen, vierteln und im gelochten Garbehälter bei 100 °C 25 Minuten dämpfen; die Grünen Bohnen putzen und für die letzten 12 Minuten dazulegen.',
-      settings: [vzug('steamer', 'Dämpfen', 100, { minutes: 25, note: 'gelochter Garbehälter, Bohnen nach 13 Min. dazu' })],
+      text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln schälen, vierteln und im gelochten Garbehälter bei 100 °C 25 Minuten dämpfen.',
+      settings: [vzug('steamer', 'Dämpfen', 100, { minutes: 25, note: 'gelochter Garbehälter' })],
+    },
+    {
+      text: 'Die Grünen Bohnen putzen und im gelochten Garbehälter im CombiSteamer bei 100 °C 12 Minuten dämpfen (Wasserbehälter gefüllt). Läuft der CombiSteamer schon, die Bohnen für die letzten 12 Minuten dazulegen.',
+      settings: [vzug('steamer', 'Dämpfen', 100, { minutes: 12, note: 'gelochter Garbehälter' })],
     },
     {
       text: 'Das Rindfleisch zwischen Frischhaltefolie dünn klopfen, salzen und pfeffern. 45 g Weizenmehl mit Paprikapulver, Knoblauchpulver und Cayennepfeffer mischen, Ei und Buttermilch verquirlen. Das Fleisch erst im Mehl, dann im Ei, dann nochmal im Mehl wenden und gut andrücken.',
@@ -154,7 +158,10 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [bora('4', { minutes: 5 })],
     },
     {
-      text: 'Die Kartoffeln mit Butter und der übrigen Milch zu Püree stampfen. Die Steaks mit der Gravy übergießen, mit Püree und Bohnen servieren. Der Name: das Rindfleisch wird paniert wie Fried Chicken – ein Texas-Klassiker, den deutsche Einwanderer vom Schnitzel abgeleitet haben.',
+      text: 'Die Kartoffeln mit Butter und der übrigen Milch zu Püree stampfen.',
+    },
+    {
+      text: 'Die Steaks mit der Gravy übergießen und servieren. Der Name: das Rindfleisch wird paniert wie Fried Chicken – ein Texas-Klassiker, den deutsche Einwanderer vom Schnitzel abgeleitet haben.',
     },
   ],
   'sloppy-joes': [
@@ -184,15 +191,22 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [vzug('combair', 'Heißluft', 180, { minutes: 25, note: 'Ebene 2' })],
     },
     {
-      text: 'Gleichzeitig den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln schälen, vierteln und im gelochten Garbehälter bei 100 °C 25 Minuten dämpfen; die Grünen Bohnen putzen und für die letzten 12 Minuten dazulegen.',
-      settings: [vzug('steamer', 'Dämpfen', 100, { minutes: 25, note: 'gelochter Garbehälter, Bohnen nach 13 Min. dazu' })],
+      text: 'Gleichzeitig den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln schälen, vierteln und im gelochten Garbehälter bei 100 °C 25 Minuten dämpfen.',
+      settings: [vzug('steamer', 'Dämpfen', 100, { minutes: 25, note: 'gelochter Garbehälter' })],
+    },
+    {
+      text: 'Die Grünen Bohnen putzen und im gelochten Garbehälter im CombiSteamer bei 100 °C 12 Minuten dämpfen (Wasserbehälter gefüllt). Läuft der CombiSteamer schon, die Bohnen für die letzten 12 Minuten dazulegen.',
+      settings: [vzug('steamer', 'Dämpfen', 100, { minutes: 12, note: 'gelochter Garbehälter' })],
     },
     {
       text: 'Tomatenketchup, braunen Zucker und Apfelessig verrühren, den Meatloaf damit bestreichen, den Fühler in die dickste Stelle stecken und im Combair weitere 15 Minuten garen, bis die Kerntemperatur 72 °C erreicht und die Glasur glänzt.',
       settings: [vzug('combair', 'Heißluft', 180, { minutes: 15, core: 72, note: 'Ebene 2' })],
     },
     {
-      text: 'Die Kartoffeln mit Butter und der restlichen Milch stampfen. Den Meatloaf 5 Minuten ruhen lassen, in Scheiben schneiden und mit Püree und Bohnen servieren.',
+      text: 'Die Kartoffeln mit Butter und der restlichen Milch stampfen.',
+    },
+    {
+      text: 'Den Meatloaf 5 Minuten ruhen lassen, in Scheiben schneiden und servieren.',
     },
   ],
   'chicken-pot-pie': [

@@ -78,11 +78,12 @@ export const recipesEs = [
   r('merluza-en-salsa-verde', 'Merluza en salsa verde (Seehecht in grüner Knoblauch-Petersilien-Sauce mit Venusmuscheln)', 'es', 'haupt', 45,
     '350 g Kabeljaufilet | 250 g Venusmuscheln | 4 Zehe Knoblauch | 1 Bund Petersilie | 1 EL Weizenmehl | 100 ml Weißwein | 200 ml Fischfond | 3 EL Olivenöl | 50 g Erbsen TK | 1 Stk Ei | 400 g Kartoffeln festkochend | Salz',
     [
-      'Die Venusmuscheln 30 Minuten in kaltem Salzwasser liegen lassen, damit sie Sand ausspucken, dann abspülen. Seehecht (Merluza – an der Fischtheke oder tiefgekühlt) ist das Original; Kabeljau ist der übliche Ersatz. Den Fisch in 2 dicke Stücke schneiden und salzen. Den Knoblauch fein hacken, die Petersilie sehr fein hacken. Die Kartoffeln schälen und vierteln.',
-      'Kartoffeln in Salzwasser 20 bis 25 Minuten garen, das Ei 10 Minuten hart kochen, abschrecken und schälen.',
+      'Die Venusmuscheln 30 Minuten in kaltem Salzwasser liegen lassen, damit sie Sand ausspucken, dann abspülen. Seehecht (Merluza – an der Fischtheke oder tiefgekühlt) ist das Original; Kabeljau ist der übliche Ersatz. Den Fisch in 2 dicke Stücke schneiden und salzen. Den Knoblauch fein hacken, die Petersilie sehr fein hacken.',
+      'Die Kartoffeln schälen, vierteln und in Salzwasser 20 bis 25 Minuten garen.',
+      'Das Ei 10 Minuten hart kochen, abschrecken und schälen.',
       'Das Olivenöl in einer breiten Pfanne oder Cazuela bei kleiner Hitze erwärmen und den Knoblauch 2 Minuten darin ziehen lassen, ohne dass er Farbe nimmt. Das Mehl einstreuen und 1 Minute anschwitzen, mit Weißwein und Fischfond ablöschen und unter Rühren aufkochen.',
       'Den Fisch mit der Hautseite nach oben in die Sauce legen, Muscheln und Erbsen dazugeben und 7 Minuten sanft köcheln lassen; den Fisch nach 4 Minuten wenden. Dabei die Pfanne immer wieder hin und her schwenken („meneo“) – die Gelatine aus dem Fisch bindet so die Sauce. Garprobe: Der Fisch ist innen gerade weiß und blättert, die Muscheln sind offen (geschlossene wegwerfen).',
-      'Die Petersilie unterschwenken, das Ei vierteln und dazulegen und mit den Kartoffeln servieren.',
+      'Die Petersilie unterschwenken, das Ei vierteln, dazulegen und servieren.',
     ], 'merluza salsa verde'),
 
   r('zarzuela-de-mariscos', 'Zarzuela de mariscos (katalanischer Fisch- und Meeresfrüchtetopf mit Mandel-Picada)', 'es', 'haupt', 60,
@@ -111,9 +112,10 @@ export const recipesEs = [
     [
       'Den Backofen auf 200 °C Ober-/Unterhitze vorheizen. Die 2 Doraden (je ca. 400 g) beim Fischhändler ausnehmen, aber nicht schuppen lassen – die Schuppen schützen das Fleisch vor dem Salz. Abspülen, trocken tupfen und in jeden Bauch 2 Zitronenscheiben, 1 Lorbeerblatt und ein paar Petersilienstiele legen.',
       'Das grobe Meersalz mit etwa 150 ml Wasser mischen, bis es sich wie nasser Sand formen lässt. Ein Blech mit Backpapier belegen, ein 1 cm dickes Salzbett aufstreichen, die Fische darauflegen und mit dem restlichen Salz vollständig bedecken und andrücken.',
-      'Im Backofen 25 Minuten garen. Gleichzeitig die Kartoffeln schälen, vierteln und in Salzwasser 20 bis 25 Minuten kochen. Garprobe Fisch: Ein Holzspieß gleitet durch die Kruste an der dicksten Stelle ohne Widerstand.',
+      'Im Backofen 25 Minuten garen. Garprobe Fisch: Ein Holzspieß gleitet durch die Kruste an der dicksten Stelle ohne Widerstand.',
+      'Gleichzeitig die Kartoffeln schälen, vierteln und in Salzwasser 20 bis 25 Minuten kochen.',
       'Die restliche Petersilie und den Knoblauch fein hacken und mit Olivenöl und dem Saft der übrigen Zitrone verrühren („ajo y perejil“).',
-      'Die Kruste am Tisch mit dem Messerrücken aufklopfen und abheben, die Haut abziehen und die Filets von der Gräte heben. Mit Kartoffeln und dem Knoblauch-Petersilien-Öl servieren – der Fisch ist durch die Kruste saftig und genau richtig gesalzen.',
+      'Die Kruste am Tisch mit dem Messerrücken aufklopfen und abheben, die Haut abziehen und die Filets von der Gräte heben. Mit dem Knoblauch-Petersilien-Öl servieren – der Fisch ist durch die Kruste saftig und genau richtig gesalzen.',
     ], 'dorada a la sal'),
 
   r('marmitako', 'Marmitako (baskischer Thunfisch-Kartoffel-Eintopf)', 'es', 'eintopf', 50,

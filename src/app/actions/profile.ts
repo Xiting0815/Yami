@@ -10,7 +10,7 @@ export function profileActions({ state, setState, cal, ui, flash, snapshot }: Ac
 
   function resetLearning() {
     const snap = snapshot()
-    setState((s) => ({ ...s, tasteSince: today, rejects: [], ratings: {}, ratingDismissed: [], portionFeedback: {} }))
+    setState((s) => ({ ...s, tasteSince: today, rejects: [], ratings: {}, ratingDismissed: [], portionFeedback: {}, sideLog: [] }))
     flash('Gelerntes zurückgesetzt', snap)
   }
 

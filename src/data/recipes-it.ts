@@ -313,10 +313,11 @@ export const recipesIt = [
   r('ossobuco', 'Ossobuco alla Milanese mit Gremolata', 'it', 'haupt', 150,
     '2 Stk Kalbshaxe in Scheiben | 2 EL Weizenmehl | 1 Stk Zwiebel | 1 Stk Möhre | 1 Stk Staudensellerie | 150 ml Weißwein | 300 ml Kalbsfond | 1 EL Tomatenmark | 30 g Butter | 1 Stk Zitrone unbehandelt | 1 Zehe Knoblauch | 0.5 Bund Petersilie | 150 g Risottoreis | Salz | Pfeffer',
     [
-      'Haxenscheiben am Rand einschneiden, damit sie sich nicht wölben, salzen, pfeffern und mehlieren. In Butter rundum anbraten.',
+      'Haxenscheiben am Rand einschneiden, damit sie sich nicht wölben, salzen, pfeffern und mehlieren. In 20 g Butter rundum anbraten.',
       'Gemüse fein würfeln und mitdünsten. Tomatenmark kurz mitrösten und mit Wein ablöschen.',
       'Fond angießen und zugedeckt 1,5 bis 2 Stunden sanft schmoren.',
-      'Für die Gremolata Zitronenschale, Knoblauch und Petersilie fein hacken und darüber streuen. Dazu passt ein Risotto alla Milanese.',
+      'Etwa 25 Minuten vor Ende der Schmorzeit den Reis zubereiten: 500 ml Salzwasser aufkochen und heiß halten. Den Risottoreis in einem zweiten Topf in der restlichen Butter glasig rösten, dann kellenweise heißes Salzwasser angießen und unter Rühren garen, bis die Körner innen noch leicht bissfest sind. Klassisch gibt es dazu ein Risotto alla Milanese.',
+      'Für die Gremolata Zitronenschale, Knoblauch und Petersilie fein hacken und über die Haxen streuen.',
     ], 'Ossobuco'),
 
   r('pollo-cacciatora', 'Pollo alla Cacciatora', 'it', 'haupt', 70,
@@ -401,10 +402,12 @@ export const recipesIt = [
   r('piccata', 'Piccata Milanese mit Tomatenspaghetti', 'it', 'haupt', 35,
     '300 g Schweineschnitzel klein | 2 Stk Ei | 50 g Parmigiano Reggiano | 2 EL Weizenmehl | 2 EL Olivenöl | 200 g Spaghetti | 1 Dose Geschälte Tomaten | 1 Zehe Knoblauch | 0.5 Bund Basilikum | Salz | Pfeffer',
     [
-      'Tomatensauce aus Knoblauch, Olivenöl und Tomaten 15 Minuten köcheln lassen und mit Basilikum abschmecken.',
-      'Eier mit geriebenem Parmesan verquirlen.',
-      'Schnitzel dünn klopfen, würzen, mehlieren, durch die Eier-Käse-Masse ziehen und in Olivenöl goldgelb braten.',
-      'Spaghetti kochen, mit der Sauce mischen und mit der Piccata servieren.',
+      'Tomatensauce aus Knoblauch, 1 EL Olivenöl und Tomaten 15 Minuten köcheln lassen und mit Basilikum abschmecken.',
+      'Eier mit geriebenem Parmesan verquirlen. Schnitzel dünn klopfen, würzen und mehlieren.',
+      'Spaghetti in Salzwasser bissfest kochen.',
+      'Schnitzel durch die Eier-Käse-Masse ziehen und im restlichen Olivenöl goldgelb braten.',
+      'Spaghetti abgießen und mit der Sauce mischen.',
+      'Die Piccata anrichten und servieren.',
     ], 'Piccata milanese'),
 
   r('pollo-romana', 'Pollo alla Romana con Peperoni', 'it', 'haupt', 60,
@@ -467,7 +470,8 @@ export const recipesIt = [
       'Fleisch mit Schinken, geriebenem Pecorino, Pinienkernen, Petersilie und Knoblauch belegen, aufrollen und feststecken.',
       'Im Olivenöl rundum anbraten und mit Rotwein ablöschen.',
       'Tomaten zugeben und zugedeckt 60 Minuten schmoren.',
-      'Die Sauce mit Rigatoni als Primo und die Involtini als Secondo servieren.',
+      'Gegen Ende der Schmorzeit die Rigatoni bissfest kochen und mit einem Teil der Sauce als Primo servieren.',
+      'Die Involtini mit der Sauce als Secondo servieren.',
     ], 'Involtini'),
 
   r('calzone', 'Calzone mit Schinken, Ricotta und Mozzarella', 'it', 'haupt', 150,
@@ -721,10 +725,12 @@ export const recipesIt = [
   r('bollito-misto', 'Bollito Misto mit Salsa Verde (Piemont)', 'it', 'haupt', 180,
     '400 g Tafelspitz | 2 Stk Hähnchenschenkel | 1 Stk Zwiebel | 2 Stk Möhre | 1 Stk Staudensellerie | 2 Blatt Lorbeerblatt | 300 g Kartoffeln festkochend | 1 Bund Petersilie | 1 EL Kapern | 2 Stk Sardellenfilet | 1 Zehe Knoblauch | 1 Scheibe Weißbrot | 2 EL Weißweinessig | 6 EL Olivenöl | Pfefferkörner | Salz',
     [
-      'Zwiebel halbieren und in einer trockenen Pfanne auf der Schnittfläche dunkel rösten. Mit einer Möhre, dem Sellerie, Lorbeer, einigen Pfefferkörnern und 1,5 Teelöffeln Salz in 2 Liter kaltes Wasser geben und das Fleisch (Tafelspitz) einlegen. Langsam aufkochen und abschäumen.',
-      'Den Tafelspitz bei kleinster Hitze, das Wasser darf nur zittern, 1,5 Stunden ziehen lassen. Die Hähnchenschenkel zugeben und weitere 45 Minuten garen. Garprobe: das Fleisch muss sich mit einer Gabel leicht einstechen lassen.',
+      'Zwiebel halbieren und in einer trockenen Pfanne auf der Schnittfläche dunkel rösten.',
+      'Zwiebel, eine Möhre, den Sellerie, Lorbeer, einige Pfefferkörner und 1,5 Teelöffel Salz in 2 Liter kaltes Wasser geben und den Tafelspitz einlegen. Langsam aufkochen, abschäumen und bei kleinster Hitze 1,5 Stunden ziehen lassen, das Wasser darf nur zittern.',
+      'Die Hähnchenschenkel zugeben und weitere 45 Minuten garen. Garprobe: das Fleisch muss sich mit einer Gabel leicht einstechen lassen.',
       'Für die Salsa verde das Weißbrot im Essig einweichen. Petersilie, Kapern, Sardellenfilets und Knoblauch fein hacken, mit dem ausgedrückten Brot und dem Olivenöl mischen, mit Salz abschmecken.',
-      'Die Kartoffeln und die zweite Möhre in der Brühe oder in Salzwasser etwa 20 Minuten garen. Das Fleisch in Scheiben schneiden, mit Gemüse, etwas Brühe und der Salsa verde anrichten.',
+      'Die Kartoffeln und die zweite Möhre in der Brühe oder in Salzwasser etwa 20 Minuten garen.',
+      'Das Fleisch in Scheiben schneiden, mit Gemüse, etwas Brühe und der Salsa verde anrichten.',
     ], 'bollito misto salsa verde'),
 
   r('polpettone-ripieno', 'Polpettone Ripieno mit Schinken und Provolone', 'it', 'haupt', 80,
@@ -778,7 +784,8 @@ export const recipesIt = [
       'Den Schweinenacken salzen und pfeffern. In einem Schmortopf in Butter und Olivenöl rundum goldbraun anbraten.',
       'Knoblauch andrücken und mit Salbei und einigen Streifen Zitronenschale zugeben. Die Milch angießen und aufkochen.',
       'Zugedeckt bei kleiner Hitze 1,5 bis 2 Stunden schmoren, dabei gelegentlich wenden. Die Milch flockt aus und wird zu einer braunen, nussigen Sauce. Kerntemperatur etwa 80 °C.',
-      'Die Kartoffeln schälen, vierteln und in Salzwasser 20 Minuten garen. Das Fleisch aufschneiden und mit der Sauce und den Kartoffeln servieren.',
+      'Die Kartoffeln schälen, vierteln und in Salzwasser 20 Minuten garen.',
+      'Das Fleisch aufschneiden und mit der Sauce servieren.',
     ], 'maiale al latte pork braised in milk'),
 
   r('vitello-tonnato', 'Vitello Tonnato (Piemont)', 'it', 'haupt', 100,

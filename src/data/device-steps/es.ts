@@ -188,11 +188,15 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   ],
   'merluza-en-salsa-verde': [
     {
-      text: 'Die Venusmuscheln 30 Minuten in kaltem Salzwasser liegen lassen, damit sie Sand ausspucken, dann abspülen. Seehecht (Merluza – an der Fischtheke oder tiefgekühlt) ist das Original; Kabeljau ist der übliche Ersatz. Den Fisch in 2 dicke Stücke schneiden und salzen. Den Knoblauch fein hacken, die Petersilie sehr fein hacken. Die Kartoffeln schälen und vierteln.',
+      text: 'Die Venusmuscheln 30 Minuten in kaltem Salzwasser liegen lassen, damit sie Sand ausspucken, dann abspülen. Seehecht (Merluza – an der Fischtheke oder tiefgekühlt) ist das Original; Kabeljau ist der übliche Ersatz. Den Fisch in 2 dicke Stücke schneiden und salzen. Den Knoblauch fein hacken, die Petersilie sehr fein hacken.',
     },
     {
-      text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln im gelochten Garbehälter bei 100 °C 25 Minuten dämpfen; das Ei nach 13 Minuten dazulegen (dann 12 Minuten, hart), danach abschrecken und schälen.',
+      text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln schälen, vierteln und im gelochten Garbehälter bei 100 °C 25 Minuten dämpfen.',
       settings: [vzug('steamer', 'Dämpfen', 100, { minutes: 25, note: 'gelochter Garbehälter, Ebene 2' })],
+    },
+    {
+      text: 'Das Ei im gelochten Garbehälter im CombiSteamer bei 100 °C 12 Minuten hart dämpfen (Wasserbehälter gefüllt), danach abschrecken und schälen. Läuft der CombiSteamer schon, das Ei für die letzten 12 Minuten dazulegen.',
+      settings: [vzug('steamer', 'Dämpfen', 100, { minutes: 12, note: 'gelochter Garbehälter, Ebene 2' })],
     },
     {
       text: 'Inzwischen das Olivenöl in einer breiten Pfanne oder Cazuela bei kleiner Hitze erwärmen und den Knoblauch 2 Minuten darin ziehen lassen, ohne dass er Farbe nimmt. Das Mehl einstreuen und 1 Minute anschwitzen, mit Weißwein und Fischfond ablöschen und unter Rühren aufkochen.',
@@ -203,7 +207,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [bora('3', { minutes: 7 })],
     },
     {
-      text: 'Die Petersilie unterschwenken, das Ei vierteln und dazulegen und mit den Kartoffeln servieren.',
+      text: 'Die Petersilie unterschwenken, das Ei vierteln, dazulegen und servieren.',
     },
   ],
   'zarzuela-de-mariscos': [
@@ -259,17 +263,18 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       text: 'Das grobe Meersalz mit etwa 150 ml Wasser mischen, bis es sich wie nasser Sand formen lässt. Ein Blech mit Backpapier belegen, ein 1 cm dickes Salzbett aufstreichen, die Fische darauflegen und mit dem restlichen Salz vollständig bedecken und andrücken.',
     },
     {
-      text: 'Den Kerntemperaturfühler durch die Kruste in die dickste Stelle eines Fisches stecken und das Blech im Combair bei 200 °C Ober-/Unterhitze auf Ebene 2 garen, bis der Fühler 55 °C zeigt (etwa 25 Minuten). Gleichzeitig den Wasserbehälter des CombiSteamers füllen und die geschälten, geviertelten Kartoffeln im gelochten Garbehälter bei 100 °C 25 Minuten dämpfen.',
-      settings: [
-        vzug('combair', 'Ober-/Unterhitze', 200, { minutes: 25, core: 55, note: 'Ebene 2' }),
-        vzug('steamer', 'Dämpfen', 100, { minutes: 25, note: 'gelochter Garbehälter, Ebene 2' }),
-      ],
+      text: 'Den Kerntemperaturfühler durch die Kruste in die dickste Stelle eines Fisches stecken und das Blech im Combair bei 200 °C Ober-/Unterhitze auf Ebene 2 garen, bis der Fühler 55 °C zeigt (etwa 25 Minuten).',
+      settings: [vzug('combair', 'Ober-/Unterhitze', 200, { minutes: 25, core: 55, note: 'Ebene 2' })],
+    },
+    {
+      text: 'Gleichzeitig den Wasserbehälter des CombiSteamers füllen und die geschälten, geviertelten Kartoffeln im gelochten Garbehälter bei 100 °C 25 Minuten dämpfen.',
+      settings: [vzug('steamer', 'Dämpfen', 100, { minutes: 25, note: 'gelochter Garbehälter, Ebene 2' })],
     },
     {
       text: 'Die restliche Petersilie und den Knoblauch fein hacken und mit Olivenöl und dem Saft der übrigen Zitrone verrühren („ajo y perejil“).',
     },
     {
-      text: 'Die Kruste am Tisch mit dem Messerrücken aufklopfen und abheben, die Haut abziehen und die Filets von der Gräte heben. Mit Kartoffeln und dem Knoblauch-Petersilien-Öl servieren – der Fisch ist durch die Kruste saftig und genau richtig gesalzen.',
+      text: 'Die Kruste am Tisch mit dem Messerrücken aufklopfen und abheben, die Haut abziehen und die Filets von der Gräte heben. Mit dem Knoblauch-Petersilien-Öl servieren – der Fisch ist durch die Kruste saftig und genau richtig gesalzen.',
     },
   ],
   marmitako: [

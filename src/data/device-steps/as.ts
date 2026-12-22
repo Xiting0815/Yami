@@ -66,7 +66,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [bora('4', 10, 'köcheln')],
     },
     {
-      text: 'Mit Fischsauce und Palmzucker abschmecken, das Thai-Basilikum unterziehen und mit dem Reis servieren.',
+      text: 'Mit Fischsauce und Palmzucker abschmecken, das Thai-Basilikum unterziehen und servieren.',
       settings: [bora('Warmhalten', undefined, 'Basilikum unterziehen')],
     },
   ],
@@ -86,7 +86,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [bora('Simmern', 3, 'gar ziehen')],
     },
     {
-      text: 'Mit Fischsauce und Palmzucker abschmecken, das Thai-Basilikum zugeben und mit dem Reis servieren.',
+      text: 'Mit Fischsauce und Palmzucker abschmecken, das Thai-Basilikum zugeben und servieren.',
     },
   ],
 
@@ -121,7 +121,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [bora('9', 4, 'Abzug Power')],
     },
     {
-      text: 'Austernsauce, Sojasauce, Fischsauce und Zucker zugeben, das Basilikum unterheben und mit dem Reis und dem Spiegelei servieren.',
+      text: 'Austernsauce, Sojasauce, Fischsauce und Zucker zugeben, das Basilikum unterheben und mit dem Spiegelei servieren.',
       settings: [bora('7', 1)],
     },
   ],
@@ -141,7 +141,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     },
     rice('Jasminreis', 225, 'Sobald die Kartoffeln im Topf sind,'),
     {
-      text: 'Mit Fischsauce, Palmzucker und Tamarindenpaste süß-sauer-salzig abschmecken und mit dem Reis servieren.',
+      text: 'Mit Fischsauce, Palmzucker und Tamarindenpaste süß-sauer-salzig abschmecken und servieren.',
     },
   ],
 
@@ -151,7 +151,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     },
     rice('Sushireis', 180),
     {
-      text: 'Den Brokkoli in Röschen teilen. In den letzten 8 Minuten der Reisgarzeit auf einem zweiten gelochten Garbehälter auf Ebene 3 zum Reis in den CombiSteamer schieben und bissfest dämpfen.',
+      text: 'Den Brokkoli in Röschen teilen und im gelochten Garbehälter auf Ebene 3 im CombiSteamer 8 Minuten bissfest dämpfen (Wasserbehälter gefüllt). Läuft der CombiSteamer schon, den Brokkoli für die letzten 8 Minuten dazuschieben.',
       settings: [steamer('Dämpfen', 100, 8, 'Ebene 3, gelocht')],
     },
     {
@@ -163,7 +163,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [bora('6', 3, 'einkochen')],
     },
     {
-      text: 'Das Fleisch in Scheiben schneiden, mit Sesam bestreuen und mit dem Reis und dem gedämpften Brokkoli servieren.',
+      text: 'Das Fleisch in Scheiben schneiden, mit Sesam bestreuen und servieren.',
     },
   ],
 
@@ -225,7 +225,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [bora('9', 2, 'Pfanne vorheizen'), bora('9', 6, 'Abzug Power')],
     },
     {
-      text: 'Mit Sesam bestreuen und mit dem Reis und den gewaschenen, trocken geschüttelten Kopfsalatblättern zum Einwickeln servieren.',
+      text: 'Mit Sesam bestreuen und mit den gewaschenen, trocken geschüttelten Kopfsalatblättern zum Einwickeln servieren.',
     },
   ],
 
@@ -315,7 +315,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [airfryer(180, 12, 'vorheizen, 1× wenden')],
     },
     {
-      text: 'Die Schnitzel in Streifen schneiden und mit Curry und Reis anrichten.',
+      text: 'Die Schnitzel in Streifen schneiden und mit dem Curry anrichten.',
     },
   ],
 }

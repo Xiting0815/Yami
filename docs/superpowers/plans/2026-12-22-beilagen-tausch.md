@@ -100,14 +100,19 @@ Anleitung jeweils im Kopf der Datendateien. Schritte ohne Gerätenamen (gelten a
 
 **Produces:**
 ```ts
-export interface SideLogEntry { day: string; recipeId: string; kind: SideSlot | 'salad' | 'dressing'; pick: string }  // dressing: recipeId = Salat-Id; 'original' erlaubt
-export function preferredChoice(r: Recipe, log: SideLogEntry[]): SideChoice
-export function rankedSides(r: Recipe, slot: SideSlot, log: SideLogEntry[], day: string): SideRecipe[]
+export type SideKind = SideSlot | 'salad' | 'dressing'
+export interface SideLogEntry { day: string; recipeId: string; kind: SideKind; pick: string; t?: number }  // day = Tag des Abendessens, t = angetippt (ms); dressing: recipeId = Salat-Id; pick auch 'ohne'/'original'
+export interface PickedSides { choice: SideChoice; tapped?: SideKind[] }                  // Wahl aus dem Rezeptblatt beim Einplanen
+export function preferredChoice(r: Recipe, log: SideLogEntry[], day: string): SideChoice  // day: Saison
+export function rankedSides(r: Recipe, slot: SideSlot, log: SideLogEntry[], day: string): SideRecipe[]   // ohne die Original-Beilage
 export function rankedSalads(r: Recipe, log: SideLogEntry[], day: string): Recipe[]
-export function preferredDressing(saladId: string, log: SideLogEntry[]): string
-// Aktionen: setSides(day: string, choice: SideChoice): void  – schreibt Plan + sideLog, mit Rückgängig
+export function preferredDressing(saladId: string, log: SideLogEntry[]): string           // Dressing-Id oder 'ohne'
+// Aktionen (useAppModel().act)
+setSides(day: string, choice: SideChoice, tapped?: SideKind[]): void   // ganze neue Wahl; schreibt Plan + sideLog, mit Rückgängig; gekocht: Vorrat umgebucht
+take(recipe, day, servings?, picked?: PickedSides); planOn(recipe, day, picked?: PickedSides); finishCooking(recipe, servings, ctxDay?, replace?, picked?: PickedSides)
+// weekSuggest: SuggestedDay.choice?: SideChoice; SuggestInput.sideLog; WeekWishSheet bekommt `sideLog`
 ```
-- [ ] Tests: letzte Wahl gewinnt, eine genügt; „Original“ hebt auf; ähnliche Gerichte (gleiche Hauptzutat, sonst gleiche Art und Küche) erst ab 2; Vorauswahl schreibt nichts ins Log; Log höchstens 300; Gerichtswechsel übernimmt keine alte Wahl; Verschieben/Tauschen von Tagen nimmt sie mit; Abgleich, Sicherung, sanitize.
+- [ ] Tests: letzte Wahl gewinnt, eine genügt; „Original“ hebt auf; ähnliche Gerichte (gleiche Küche und Hauptzutat, sonst gleiche Küche und Art) erst ab 2, „ohne“ erst ab 3 bei zwei Gerichten, Salate gar nicht (nur Reihenfolge); Vorauswahl schreibt nichts ins Log; Log höchstens 300; Gerichtswechsel übernimmt keine alte Wahl; Verschieben/Tauschen von Tagen nimmt sie mit; Abgleich, Sicherung, sanitize.
 
 ### Aufgabe 5: Oberfläche (nach 2–4)
 

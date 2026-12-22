@@ -7,10 +7,12 @@ import { RECIPE_BY_ID } from '../../data/recipes'
 import { type PortionFeedback, type Rating, MOVES_MAX, addReject, dropDish, moveDish, portionFactor, rekeyDish, setDishValue } from '../../learning'
 import { cookTarget, futureDuplicate } from '../../cookDone'
 import { addDays, isoDate, parseIso, weekKeyOf, weekStartOf, weekdayName } from '../../store'
-import { cookBasic, cookDue, cookNow, entryMods, uncook } from '../../kitchen'
+import { cookBasic, cookDue, cookNow, entryMods, recook, uncook } from '../../kitchen'
 import { householdFeedback } from '../../sync'
 import { yieldText } from '../../bake'
 import { markBaked, matchBake, tapasFactor } from '../../bakePlan'
+import { type PickedSides, type SideKind, changedKinds, logSides, preferredChoice, withChoice } from '../../sideLearning'
+import { type SideChoice, choiceKey, cleanChoice, sideText } from '../../sides'
 import type { AppState } from '../../store'
 import type { ActionContext } from './context'
 
@@ -29,6 +31,33 @@ export function withDinner<S extends Pick<AppState, 'plan' | 'pantry' | 'ratings
   const ratings = dropDish(s.ratings, day, old.recipeId)
   const portionFeedback = dropDish(s.portionFeedback, day, old.recipeId)
   return { ...s, plan, pantry, ratings, portionFeedback, ratingDismissed: s.ratingDismissed.filter((d) => d !== day) }
+}
+
+/**
+ * Gericht neu einplanen: mit der Wahl aus dem Rezeptblatt (`picked`), sonst mit der gelernten Vorauswahl. Ins Protokoll kommt nur
+ * Angetipptes. Vom vorherigen Eintrag des Tages bleibt nichts (Beilagen, Salat, Ersatz).
+ */
+export function plannedDinner<S extends Pick<AppState, 'plan' | 'pantry' | 'ratings' | 'portionFeedback' | 'ratingDismissed' | 'sideLog'>>(s: S, r: Recipe, day: string, servings: number, picked: PickedSides | undefined, now: number): S {
+  const pre = preferredChoice(r, s.sideLog, day)
+  const next = withDinner(s, day, withChoice({ recipeId: r.id, servings }, picked?.choice ?? pre))
+  if (!picked) return next
+  return { ...next, sideLog: logSides(s.sideLog, r, day, picked.choice, picked.tapped ?? changedKinds(r, pre, picked.choice, s.sideLog), now) }
+}
+
+/**
+ * Beilagen, Salat und Dressing eines geplanten Abendessens setzen (`choice` ist die ganze neue Wahl) und Angetipptes merken.
+ * Ist der Tag schon gekocht, wird der Unterschied im Vorrat umgebucht (`recook`): „nicht gekocht“ gibt danach genau das zurück,
+ * was entnommen ist.
+ */
+export function withSides<S extends Pick<AppState, 'plan' | 'pantry' | 'sideLog'>>(s: S, day: string, choice: SideChoice, tapped: SideKind[] | undefined, now: number, factor = 1): S {
+  const old = s.plan[day]
+  const r = old && RECIPE_BY_ID[old.recipeId]
+  if (!old || !r) return s
+  const sideLog = logSides(s.sideLog, r, day, choice, tapped ?? changedKinds(r, old, choice, s.sideLog), now)
+  const entry = withChoice(old, choice)
+  if (old.status !== 'cooked' || choiceKey(r, old) === choiceKey(r, choice)) return { ...s, sideLog, plan: { ...s.plan, [day]: entry } }
+  const c = recook(old, entry, s.pantry, day, factor)
+  return { ...s, sideLog, plan: { ...s.plan, [day]: c.entry }, pantry: c.pantry }
 }
 
 /**
@@ -62,15 +91,16 @@ export function movedDinner<S extends Pick<AppState, 'plan' | 'ratings' | 'porti
 
 /**
  * Wochenvorschlag übernehmen: schreibt nur Tage, die jetzt noch frei sind (kein Abendessen, kein Tapas-/Grillabend,
- * nicht vergangen) – was zwischen Vorschau und „Übernehmen“ belegt wurde, bleibt unberührt.
+ * nicht vergangen) – was zwischen Vorschau und „Übernehmen“ belegt wurde, bleibt unberührt. Beilagen wie in der Vorschau.
  */
-export function applySuggestion(state: Pick<AppState, 'plan'>, s: Suggestion, servings: number, bakePlan: BakePlan, today: string): { plan: WeekPlan; written: string[] } {
+export function applySuggestion(state: Pick<AppState, 'plan'> & Partial<Pick<AppState, 'sideLog'>>, s: Suggestion, servings: number, bakePlan: BakePlan, today: string): { plan: WeekPlan; written: string[] } {
   const free = new Set(freeDays(state.plan, bakePlan, s.days.map((d) => d.day), today))
   const plan: WeekPlan = { ...state.plan }
   const written: string[] = []
   for (const d of s.days) {
-    if (!free.has(d.day) || !RECIPE_BY_ID[d.recipeId]) continue
-    plan[d.day] = { recipeId: d.recipeId, servings }
+    const r = RECIPE_BY_ID[d.recipeId]
+    if (!free.has(d.day) || !r) continue
+    plan[d.day] = withChoice({ recipeId: d.recipeId, servings }, d.choice ?? preferredChoice(r, state.sideLog ?? [], d.day))
     written.push(d.day)
   }
   return { plan, written }
@@ -129,10 +159,12 @@ export function planActions({ state, setState, cal, ui, flash, dropUndo, snapsho
     ui.setTab('wischen')
   }
 
-  function take(recipe: Recipe, day: string, servings = state.defaultServings) {
+  /** `picked`: im Rezeptblatt gewählte Beilagen; ohne gilt die gelernte Vorauswahl */
+  function take(recipe: Recipe, day: string, servings = state.defaultServings, picked?: PickedSides) {
     if (recipe.basic) return // Grundrezepte sind kein Abendessen
     const snap = snapshot()
-    setEntry(day, { recipeId: recipe.id, servings })
+    const now = Date.now()
+    setState((s) => plannedDinner(s, recipe, day, servings, picked, now))
     if (ui.pantryMode) {
       flash(`${weekdayName(day)}: ${recipe.title} ✓`, snap)
       ui.setPantryMode(false)
@@ -151,14 +183,33 @@ export function planActions({ state, setState, cal, ui, flash, dropUndo, snapsho
     }
   }
 
-  /** Rezept aus dem Rezepte-Tab direkt auf einen Tag legen */
-  function planOn(recipe: Recipe, day: string) {
+  /** Rezept aus dem Rezepte-Tab direkt auf einen Tag legen (`picked` wie bei `take`) */
+  function planOn(recipe: Recipe, day: string, picked?: PickedSides) {
     if (recipe.basic) return
     const snap = snapshot()
     const old = state.plan[day]
     const replaced = old && old.recipeId !== recipe.id ? RECIPE_BY_ID[old.recipeId]?.title : undefined
-    setEntry(day, { recipeId: recipe.id, servings: state.defaultServings })
+    const now = Date.now()
+    setState((s) => plannedDinner(s, recipe, day, s.defaultServings, picked, now))
     flash(`${recipe.title} → ${weekdayName(day)} ✓${replaced ? ` (ersetzt: ${replaced})` : ''}`, snap)
+  }
+
+  /**
+   * Beilagen, Salat und Dressing eines geplanten Abendessens ändern; `choice` ist die ganze neue Wahl ({} = Original).
+   * `tapped`: was gerade angetippt wurde. Fehlt es, zählt nur, was sich gegenüber dem Plan ändert. Mitgeben, damit auch das
+   * Bestätigen der Vorauswahl oder des Originals als Wahl zählt.
+   */
+  function setSides(day: string, choice: SideChoice, tapped?: SideKind[]) {
+    const e = state.plan[day]
+    const r = e && RECIPE_BY_ID[e.recipeId]
+    if (!r) return
+    const same = choiceKey(r, e) === choiceKey(r, choice)
+    if (same && !tapped?.length) return
+    const snap = snapshot()
+    const now = Date.now()
+    setState((s) => withSides(s, day, choice, tapped, now, portionFactor(householdFeedback(s), today)))
+    const text = sideText(r, choice) || 'wie im Rezept'
+    flash(`${r.title}: ${text} ✓${e.status === 'cooked' && !same ? ' · Vorrat angepasst' : ''}`, snap)
   }
 
   /** Karte nach links: ans Ende des Stapels */
@@ -244,19 +295,23 @@ export function planActions({ state, setState, cal, ui, flash, dropUndo, snapsho
   /**
    * „Fertig gekocht“: Eintrag sofort als gekocht eintragen (Vorrat wird jetzt abgezogen, cookDue morgen nicht noch einmal),
    * danach fragt das „Wie war’s?“-Sheet nach Bewertung und Portion. Bei `replace` wird ein anderes Gericht von heute ersetzt.
+   * `picked`: im Rezeptblatt gewählte Beilagen eines nicht geplanten Gerichts. Ohne gilt das Original (keine Vorauswahl: abgezogen
+   * wird, was das Blatt gezeigt hat); bei geplanten Gerichten zählt der Plan, dort vorher `setSides`.
    */
-  function finishCooking(recipe: Recipe, servings: number, ctxDay?: string, replace = false) {
+  function finishCooking(recipe: Recipe, servings: number, ctxDay?: string, replace = false, picked?: PickedSides) {
     const t = cookTarget(state.plan, recipe.id, today, ctxDay)
     if (t.kind === 'conflict' && !replace) return
     const snap = snapshot()
+    const now = Date.now()
     if (!(t.kind === 'entry' && t.done)) {
       setState((s) => {
         // für später geplant, heute gekocht → verschieben statt doppelt (Ersatz, Beilagen und Salat kommen mit)
         const moved = futureDuplicate(s.plan, recipe.id, today, ctxDay)
-        const mods = t.kind !== 'entry' && moved ? entryMods(s.plan[moved]) : {}
+        const mods = t.kind === 'entry' ? {} : { ...entryMods(moved ? s.plan[moved] : undefined), ...(picked ? { sides: undefined, salad: undefined, dressing: undefined, ...cleanChoice(recipe, picked.choice) } : {}) }
+        const sideLog = t.kind !== 'entry' && picked ? logSides(s.sideLog, recipe, t.day, picked.choice, picked.tapped ?? changedKinds(recipe, preferredChoice(recipe, s.sideLog, t.day), picked.choice, s.sideLog), now) : s.sideLog
         const r = cookNow(s.plan, s.pantry, t.day, { recipeId: recipe.id, servings, ...mods }, portionFactor(householdFeedback(s), today))
         if (moved && moved !== t.day) delete r.plan[moved]
-        return { ...s, plan: r.plan, pantry: r.pantry }
+        return { ...s, plan: r.plan, pantry: r.pantry, sideLog }
       })
     }
     flash(`${recipe.title} als gekocht eingetragen`, snap)
@@ -365,5 +420,5 @@ export function planActions({ state, setState, cal, ui, flash, dropUndo, snapsho
     setState((s) => (s.swaps.some((x) => x.day === day && x.id === id) ? s : { ...s, swaps: [...s.swaps, { day, id }].slice(-SWAPS_MAX) }))
   }
 
-  return { applyWeekSuggestion, logSwap, undoSyncNotice, dismissSyncNotice, setEntry, moveDinner, startSwipe, startPantrySwipe, take, planOn, reject, removeEntry, changeWeek, uncookDay, recookDay, rate, setRating, setPortionFeedback, finishCooking, finishBasic, setBakeRating, dismissRating }
+  return { applyWeekSuggestion, logSwap, undoSyncNotice, dismissSyncNotice, setEntry, moveDinner, startSwipe, startPantrySwipe, take, planOn, setSides, reject, removeEntry, changeWeek, uncookDay, recookDay, rate, setRating, setPortionFeedback, finishCooking, finishBasic, setBakeRating, dismissRating }
 }

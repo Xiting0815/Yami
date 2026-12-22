@@ -14,7 +14,7 @@
  *                  – bewusst EIN Dokument: Kochen/Einkaufen ändern Plan + Vorrat zusammen, so wird beides
  *                    immer gemeinsam gelesen und geschrieben (kein halber Stand → kein doppeltes Abziehen).
  *   recipes        eigene Rezepte, eigene Zutaten und gelernte Gewichte je Einheit
- *   prefs          Preise, geführte Grundzutaten (Form), Gewürze (da/alle), Vorrats-Wünsche
+ *   prefs          Preise, geführte Grundzutaten (Form), Gewürze (da/alle), Vorrats-Wünsche, gewählte Beilagen
  *   person:<Name>  Lernsignale EINER Person: Bewertungen, Weggewischtes, Portions-Rückmeldung, Back-Bewertungen,
  *                  Gebackenes. Nur diese Person schreibt es (von all ihren Geräten); die anderen lesen es.
  *   main           Haupt-Gerät: welches Gerät Einkaufsliste (Google Tasks) und Kalender in HA pflegt (+ dessen
@@ -23,6 +23,7 @@
  * GETEILT (AppState-Felder): plan, bakePlan, pantry, bought, checked, custom, wasted, customRecipes, customIngredients,
  *   learnedPieceGrams (gelernte Gewichte, pw:<Einheit>|<Zutat>),
  *   prices, staples, spices, pantryRequests, storePrefs (gelernte Lagerung Fleisch/Fisch, stor:<Produkt bzw. @Gruppe>), trips (Einkäufe: Freigabe + „Habe ich“-Antworten), shopDay (Einkaufstag), shopOrder (Abschnitts-Reihenfolge),
+ *   sideLog (angetippte Beilagen, Salate, Dressings, side:<Tag>|<Platz>|<Rezept-Id>: gekocht wird gemeinsam),
  *   removals (gelöschte Vorratsposten mit Grund → „oft vergessen“ haushaltsweit, rm:<Posten-Id>), shifts (automatische
  *   Verschiebungen, weil etwas fehlt, shift:<Id> – so verschiebt kein anderes Gerät dasselbe Gericht noch einmal).
  * PRO PERSON veröffentlicht (person:<Name>): ratings, rejects, portionFeedback, bakeRatings, baked, bfRatings, bfSatiety,
@@ -95,7 +96,7 @@ import { unionAvoid } from './avoid'
 import { type PortionFeedback, portionFactor } from './learning'
 import { type LearnedGrams, sanitizeLearnedGrams } from './data/learned-weights'
 import { type AppState, type HaSettings, type TripState, sanitize, sanitizeStorePrefs, sharingActive, shortDate, weekdayName } from './store'
-import { type BaseEntry, type ItemMeta, type PersonSignals, type SyncLocal, type SyncNotice, emptySync, sanitizePerson } from './syncLocal'
+import { type BaseEntry, type ItemMeta, type PersonSignals, type SyncLocal, type SyncNotice, emptySync, sanitizePerson, sanitizeSideLog, sideLogKey } from './syncLocal'
 
 export const PREFIX = 'yami:v1:'
 /** größte Beschreibung je Eintrag (Zeichen) */
@@ -152,7 +153,7 @@ const DOC_OF: Record<string, string> = {
   plan: 'kitchen', bplan: 'kitchen', lot: 'kitchen', bought: 'kitchen', check: 'kitchen', cust: 'kitchen', waste: 'kitchen',
   trip: 'kitchen', ans: 'kitchen', hamt: 'kitchen', rm: 'kitchen', shift: 'kitchen',
   recipe: 'recipes', ing: 'recipes', pw: 'recipes',
-  price: 'prefs', staple: 'prefs', spice: 'prefs', req: 'prefs', shop: 'prefs', stor: 'prefs',
+  price: 'prefs', staple: 'prefs', spice: 'prefs', req: 'prefs', shop: 'prefs', stor: 'prefs', side: 'prefs',
 }
 export function docOf(key: string, me: string): string | undefined {
   const k = kindOf(key)
@@ -184,6 +185,7 @@ export function extract(s: AppState): Record<string, unknown> {
     for (const [k, v] of Object.entries(t.answers ?? {})) o[`ans:${d}|${k}`] = v
     for (const [k, v] of Object.entries(t.have ?? {})) o[`hamt:${d}|${k}`] = v
   }
+  for (const e of s.sideLog ?? []) o[`side:${sideLogKey(e)}`] = { pick: e.pick, ...(e.t != null ? { t: e.t } : {}) }
   for (const r of s.removals ?? []) o[`rm:${r.id}`] = r
   for (const r of s.shifts ?? []) o[`shift:${r.id}`] = r
   if (s.shopDay != null) o['shop:day'] = s.shopDay
@@ -279,6 +281,12 @@ export function rebuild(s: AppState, live: Record<string, unknown>, kinds: Set<s
   if (kinds.has('spice')) next.spices = obj('spice') as AppState['spices']
   if (kinds.has('req')) next.pantryRequests = obj('req') as AppState['pantryRequests']
   if (kinds.has('stor')) next.storePrefs = sanitizeStorePrefs(obj('stor'))
+  if (kinds.has('side'))
+    next.sideLog = sanitizeSideLog(of('side').map(([r, v]) => {
+      const [day, rest] = split2(r)
+      const [kind, recipeId] = split2(rest)
+      return { ...(v as object), day, kind, recipeId }
+    }))
   if (kinds.has('trip') || kinds.has('ans') || kinds.has('hamt')) {
     // Freigabe und Antworten zusammen neu bauen (beide Arten stehen vollständig in `live`)
     const t: Record<string, TripState> = {}
@@ -778,7 +786,7 @@ export function applyRound(cur: AppState, res: RoundResult): { state: AppState; 
       ...cur,
       plan: n.plan, bakePlan: n.bakePlan, pantry: n.pantry, bought: n.bought, checked: n.checked, custom: n.custom, wasted: n.wasted,
       customRecipes: n.customRecipes, customIngredients: n.customIngredients, learnedPieceGrams: n.learnedPieceGrams, prices: n.prices, staples: n.staples, spices: n.spices,
-      pantryRequests: n.pantryRequests, storePrefs: n.storePrefs, ratings: n.ratings, rejects: n.rejects, portionFeedback: n.portionFeedback, bakeRatings: n.bakeRatings, baked: n.baked,
+      pantryRequests: n.pantryRequests, storePrefs: n.storePrefs, sideLog: n.sideLog, ratings: n.ratings, rejects: n.rejects, portionFeedback: n.portionFeedback, bakeRatings: n.bakeRatings, baked: n.baked,
       bfRatings: n.bfRatings, bfSatiety: n.bfSatiety, wishLog: n.wishLog, swaps: n.swaps, bfWishLog: n.bfWishLog, bfSwaps: n.bfSwaps, avoid: n.avoid, avoidAsked: n.avoidAsked,
       trips: n.trips, shopDay: n.shopDay, shopOrder: n.shopOrder, removals: n.removals, shifts: n.shifts,
       onboarding: cur.onboarding ?? n.onboarding,

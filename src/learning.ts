@@ -42,7 +42,8 @@
  *   davon gekocht/gut bewertet → einmal fragen, ob die Zutat auf die Liste soll (`avoidQuestion`; Nein wird gemerkt).
  *
  * Kein Geschmack, aber auch gelernt: „Vergessen zu kaufen“ beim Löschen im Vorrat → „⚠️ oft vergessen“ (src/forgot.ts),
- * „Aufgebraucht“ bei Grundzutaten → Verbrauch (removalUseEvents in src/staples.ts).
+ * „Aufgebraucht“ bei Grundzutaten → Verbrauch (removalUseEvents in src/staples.ts), gewählte Beilagen, Salate und Dressings
+ * → Vorauswahl beim Einplanen (src/sideLearning.ts; ändert die Bewertung des Gerichts nicht).
  */
 import { RECIPE_BY_ID } from './data/recipes'
 import { interchangeable } from './data/substitutes'
