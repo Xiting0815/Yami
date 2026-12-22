@@ -237,7 +237,7 @@ const strip = (x: PlanEntry | undefined) => x && ({ sides: x.sides, salad: x.sal
   // schon eingetragen, dann noch einmal „Fertig gekocht“ mit anderer Beilage
   const g = app({ plan: { [today]: { recipeId: GANS.id, servings: 2 } }, pantry: [lot('Brötchen vom Vortag', 10, 'Stk'), lot('Kartoffelklöße fertig', 8, 'Pck')] })
   g.act().finishCooking(GANS, 2)
-  const nach1 = near(g.box.state.pantry.find((l) => l.name === 'Kartoffelklöße fertig')!.amount, 8 - 4 / 6)
+  const nach1 = near(g.box.state.pantry.find((l) => l.name === 'Kartoffelklöße fertig')!.amount, 7)
   g.act().finishCooking(GANS, 2, undefined, false, { choice: KN, tapped: ['saettigung'] })
   const menge = (n: string) => g.box.state.pantry.find((l) => l.name === n)?.amount
   eq([nach1, menge('Kartoffelklöße fertig'), menge('Brötchen vom Vortag'), g.box.state.plan[today]?.sides, g.box.state.plan[today]?.status, g.box.state.sideLog.length], [true, 8, 7, KN.sides, 'cooked', 1], 'schon gekocht, noch einmal mit anderer Beilage: Vorrat umgebucht und gemerkt')
@@ -394,7 +394,7 @@ const full = sanitize({ onboarding: 'done', sideLog: [e('2026-12-01', GANS, 'sae
     lisa = { ...lisa, plan: { ...lisa.plan, [today]: { ...lisa.plan[today]!, ...change } } }
     if (zuerst === 'Marc') { marc = round(marc, 'Marc'); lisa = round(lisa, 'Lisa'); marc = round(marc, 'Marc') }
     else { lisa = round(lisa, 'Lisa'); marc = round(marc, 'Marc'); lisa = round(lisa, 'Lisa') }
-    eq([view(marc), view(lisa)], [['cooked', 1, 7.33], ['cooked', 1, 7.33]], `Marc kocht, Lisa ändert ${'sides' in change ? 'die Beilage' : 'die Portionen'}, ${zuerst} gleicht zuerst ab: bleibt gekocht`)
+    eq([view(marc), view(lisa)], [['cooked', 1, 7], ['cooked', 1, 7]], `Marc kocht, Lisa ändert ${'sides' in change ? 'die Beilage' : 'die Portionen'}, ${zuerst} gleicht zuerst ab: bleibt gekocht`)
     const later = cookDue(lisa.plan, lisa.pantry, '2026-12-15')
     ok(!later.changed, '… und wird am nächsten Tag nicht noch einmal abgezogen')
     // stabil, kein Hin und Her

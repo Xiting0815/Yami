@@ -55,15 +55,15 @@ const KN = { sides: { saettigung: 'serviettenknoedel' } }
 {
   const before = JSON.stringify(gans)
   const r = composeEntry(gans, KN)
-  ok(!has(r, 'Kartoffelklöße fertig') && near(amt(r, 'Brötchen vom Vortag'), 4.5) && near(amt(r, 'Ei'), 1.5) && near(amt(r, 'Milch'), 187.5), 'Gans + Serviettenknödel: Klöße raus, Brötchen/Ei/Milch für 3 Portionen')
-  ok(has(r, 'Apfelrotkohl') && amt(r, 'Butter') === 50 && r.ingredients.filter((i) => i.name === 'Butter').length === 1, 'Rotkohl bleibt, gleiche Zutaten stehen in einer Zeile')
+  ok(!has(r, 'Kartoffelklöße fertig') && near(amt(r, 'Brötchen vom Vortag'), 6) && near(amt(r, 'Ei'), 2) && near(amt(r, 'Milch'), 250), 'Gans + Serviettenknödel: Klöße raus, Brötchen/Ei/Milch für 4 Portionen')
+  ok(has(r, 'Apfelrotkohl') && amt(r, 'Butter') === 60 && r.ingredients.filter((i) => i.name === 'Butter').length === 1, 'Rotkohl bleibt, gleiche Zutaten stehen in einer Zeile')
   ok(r.ingredients.filter((i) => i.name === 'Salz').length === 1, '„Salz“ nicht doppelt')
   ok(sameLength(r), 'Schritte, Geräte-Schritte und klassische Schritte gleich lang')
   ok(!r.steps.some((s) => /Kartoffelklöße/.test(s)) && !r.classicSteps!.some((s) => /Kartoffelklöße/.test(s)) && r.steps.some((s) => /Apfelrotkohl/.test(s)), 'Klöße-Schritt weg, Rotkohl-Schritt da')
   const b = r.blocks?.[0]
   ok(r.blocks?.length === 1 && b!.title === 'Beilage: Serviettenknödel' && b!.lead === SIDE_BY_ID.serviettenknoedel.lead && b!.to - b!.from === SIDE_BY_ID.serviettenknoedel.steps.length, 'eigener Abschnitt mit Vorlauf')
-  ok(r.steps.slice(b!.from, b!.to).join() === SIDE_BY_ID.serviettenknoedel.steps.map((s) => s.text).join() && /10 Minuten ruhen/.test(r.steps[b!.to]), 'Abschnitt steht an der Stelle der alten Beilage, vor dem Anrichten')
-  ok(r.id === GANS && r.title === gans.title && r.servings === 3 && r.image === gans.image && r.time === gans.time && !r.sideMarks, 'Titel, Id, Portionen, Zeit bleiben')
+  ok(r.steps.slice(b!.from, b!.to).join() === SIDE_BY_ID.serviettenknoedel.steps.map((s) => s.text).join() && /Brust in Scheiben/.test(r.steps[b!.to]), 'Abschnitt steht an der Stelle der alten Beilage, vor dem Anrichten')
+  ok(r.id === GANS && r.title === gans.title && r.servings === 4 && r.image === gans.image && r.time === gans.time && !r.sideMarks, 'Titel, Id, Portionen, Zeit bleiben')
   ok(composeEntry(gans, KN) === r, 'gleiche Wahl: dasselbe Objekt (Cache)')
   ok(JSON.stringify(gans) === before, 'Originalrezept unverändert')
   ok(r.nutrition.kcal !== gans.nutrition.kcal, 'Nährwerte intern neu gerechnet')
@@ -100,7 +100,7 @@ const KN = { sides: { saettigung: 'serviettenknoedel' } }
   ok(RECIPE_BY_ID['gurkensalat-zwiebeln'].dressingChoice?.default === 'schmand' && !RECIPE_BY_ID['gurkensalat'].dressingChoice, 'neuer Gurkensalat mit Schmand-Vorgabe, der alte bleibt')
   ok(!salatSection().some((x) => x.dressingChoice) && salatSection().some((x) => x.id === 'gurkensalat'), 'Reiter „Salate“ ohne die Salate mit Dressing-Wahl')
   const g3 = composeEntry(gans, { sides: { saettigung: NO_SIDE }, salad: 'kopfsalat-zwiebeln' })
-  ok(near(amt(g3, 'Kopfsalat'), 1.5) && near(amt(g3, 'Schmand'), 150) && !has(g3, 'Kartoffelklöße fertig') && sameLength(g3), 'Salat statt Beilage, Rezept für 3 Portionen')
+  ok(near(amt(g3, 'Kopfsalat'), 2) && near(amt(g3, 'Schmand'), 200) && !has(g3, 'Kartoffelklöße fertig') && sameLength(g3), 'Salat statt Beilage, Rezept für 4 Portionen')
 
   // Gericht mit verschieden langen klassischen Schritten
   const un = Object.values(RECIPE_BY_ID).find((x) => x.meal === 'dinner' && !x.basic && x.classicSteps && x.classicSteps.length !== x.steps.length)!
@@ -140,6 +140,19 @@ const KN = { sides: { saettigung: 'serviettenknoedel' } }
 const today = '2026-12-14' // Montag
 const day = '2026-12-16'
 const days = Array.from({ length: 7 }, (_, i) => addDaysIso(today, i))
+// ───── Weihnachtsgans: eine Gans für 4, Beifußzweige, Fühler in der Keule, Essen um 18 Uhr ─────
+{
+  const r = composeEntry(gans, KN)
+  const miss = simulateShortages([{ day: '2026-12-25', kind: 'dinner', recipeId: GANS, servings: 4, ...KN }], [{ id: 'g', name: 'Gans ganz', amount: 1, unit: 'Stk', expires: '2026-12-25' }], [])[0].missing
+  ok(!miss.some((m) => m.name === 'Gans ganz') && miss.some((m) => m.name === 'Beifuß' && m.amount === 4 && m.unit === 'Zweig'), '4 Portionen: eine Gans genügt, 4 Zweige Beifuß stehen auf der Liste')
+  const brust = r.deviceSteps!.flatMap((s) => s.settings ?? []).find((x) => x.core)!
+  ok(brust.core === 85 && /Keule/.test(brust.note ?? ''), 'Fühler in der Keule, 85 °C')
+  for (const steps of [r.steps, r.classicSteps!]) {
+    const uhr = steps.flatMap((s) => [...s.matchAll(/[Gg]egen (\d+)(?::(\d+))? Uhr/g)].map((m) => Number(m[1]) * 60 + Number(m[2] ?? 0)))
+    ok(uhr.length >= 7 && uhr.every((x, i) => !i || x >= uhr[i - 1]) && uhr.at(-1) === 17 * 60 + 45, `Uhrzeiten aufsteigend, fertig vor 18 Uhr: ${uhr.map((x) => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`).join(' ')}`)
+  }
+}
+
 const entry: PlanEntry = { recipeId: GANS, servings: 3, ...KN, salad: 'kopfsalat-zwiebeln' }
 const plan: WeekPlan = { [day]: entry }
 const lot = (name: string, amount: number, unit: string, o: Partial<PantryLot> = {}): PantryLot => ({ id: name, name, amount, unit, expires: '2027-06-01', ...o })
@@ -187,7 +200,7 @@ const pantry = [lot('Brötchen vom Vortag', 10, 'Stk'), lot('Kartoffelklöße fe
 // ───── 6) mit swap und „Esse ich nicht“ ─────
 {
   const r = entryRecipe({ ...entry, swap: { Schmand: 'Joghurt natur' } })
-  ok(!has(r, 'Schmand') && amt(r, 'Joghurt natur') === 150 && has(r, 'Brötchen vom Vortag') && r.blocks?.length === 2, 'Ersatz wirkt auf das zusammengesetzte Rezept')
+  ok(!has(r, 'Schmand') && amt(r, 'Joghurt natur') === 200 && has(r, 'Brötchen vom Vortag') && r.blocks?.length === 2, 'Ersatz wirkt auf das zusammengesetzte Rezept')
 
   // Zutat nur in der Beilage und im Titel
   setActiveAvoid(['Rotkohl'])
@@ -335,7 +348,7 @@ const pantry = [lot('Brötchen vom Vortag', 10, 'Stk'), lot('Kartoffelklöße fe
   ok(/CombiSteamer wird auch .*Dämpfen 100 °C, 7 Minuten/.test(step('rinderfilet-rotweinjus', { saettigung: 'kartoffelgratin' }, 'gratin').hint?.device ?? ''), 'alles belegt: Hinweis nennt das Gerät mit der kürzesten Überschneidung')
   // klassisch: ein Ofen
   const kl = (id: string, s: string, t: string) => step(id, { saettigung: s }, t).hint?.classic ?? ''
-  ok(kl(GANS, 'kroketten', 'Kroketten') === 'Der Ofen ist belegt: Das Gericht braucht 95 und 220 °C, die Beilage 200 °C. Das Fleisch so lange offen ruhen lassen, abgedeckt wird die Kruste weich.', `klassisch: ${kl(GANS, 'kroketten', 'Kroketten')}`)
+  ok(kl(GANS, 'kroketten', 'Kroketten') === 'Der Ofen ist belegt: Das Gericht braucht 100 und 220 °C, die Beilage 200 °C. Das Fleisch so lange offen ruhen lassen, abgedeckt wird die Kruste weich.', `klassisch: ${kl(GANS, 'kroketten', 'Kroketten')}`)
   ok(/auf dem Herd/.test(kl(SCHMOR, 'kartoffelgratin', 'gratin')) && /abgedeckt ruhen/.test(kl('hackbraten', 'kroketten', 'Kroketten')) && /nacheinander/.test(kl('hackbraten', 'ofenkartoffeln', 'Ofen')) && /nacheinander/.test(kl('dorada-a-la-sal', 'pommes', 'Pommes')), 'klassisch: Vorschlag nur, wo das Gericht warten kann')
   ok(!kl('backfisch', 'pommes', 'Pommes') && !kl('schweinebraten', 'salzkartoffeln', 'Salz') && !kl('hackbraten', 'kartoffelgratin', 'gratin'), 'klassisch: kein Hinweis bei Frittieröl, Kochfeld oder fast gleicher Temperatur')
   ok(!/Airfryer|CombiSteamer/.test(step(GANS, { saettigung: 'kroketten' }, 'Kroketten').classic), 'klassischer Text bleibt ohne Gerätenamen')
@@ -360,13 +373,13 @@ const pantry = [lot('Brötchen vom Vortag', 10, 'Stk'), lot('Kartoffelklöße fe
   const state = sanitize({ customSides: [side], plan: { [day]: { recipeId: GANS, servings: 3, sides: { saettigung: 'eigen-1' } } } })
   ok(state.customSides.length === 1 && SIDE_BY_ID['eigen-1'] === state.customSides[0] && SIDES.length === builtin + 1, 'beim Laden eingetragen')
   const e = state.plan[day]!
-  ok(e.sides?.saettigung === 'eigen-1' && near(amt(entryRecipe(e), 'Kartoffeln mehligkochend'), 750), 'Wahl im Plan bleibt, Menge auf 3 Portionen gerechnet')
+  ok(e.sides?.saettigung === 'eigen-1' && near(amt(entryRecipe(e), 'Kartoffeln mehligkochend'), 1000), 'Wahl im Plan bleibt, Menge auf 4 Portionen gerechnet')
   ok(sideText(gans, sideChoiceOf(e)) === 'mit Omas Kartoffelknödeln' && sameLength(entryRecipe(e)), 'Text und Schritte')
   ok(rankedSides(gans, 'saettigung', [], day)[0].id === 'eigen-1' && !rankedSides(gans, 'gemuese', [], day).some((x) => x.id === 'eigen-1'), 'Auswahl: am richtigen Platz, vor den eingebauten')
   ok(!rankedSides({ ...gans, sideMarks: gans.sideMarks!.map((m) => ({ ...m, is: 'eigen-1' })) }, 'saettigung', [], day).some((x) => x.id === 'eigen-1'), 'im eigenen Rezept nicht doppelt')
   // geändert: kein alter Zwischenspeicher
   registerCustom([], [], {}, [{ ...side, ingredients: [{ name: 'Kartoffeln mehligkochend', amount: 2000, unit: 'g' }] }])
-  ok(near(amt(entryRecipe(e), 'Kartoffeln mehligkochend'), 1500), 'geänderte Beilage gilt sofort')
+  ok(near(amt(entryRecipe(e), 'Kartoffeln mehligkochend'), 2000), 'geänderte Beilage gilt sofort')
   // gelöscht
   const gone = { ...state, ...withSides(state, { save: [], drop: ['eigen-1'] }) }
   ok(!gone.customSides.length && !gone.plan[day]!.sides, 'gelöscht: offenes Gericht wieder mit Original-Beilage')

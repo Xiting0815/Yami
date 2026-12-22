@@ -7,7 +7,7 @@ import type { ExtraIngredients } from './types'
  */
 export const zutatenDe: ExtraIngredients = {
   catalog: {
-    gemuese: ['Schwarzwurzeln'],
+    gemuese: ['Schwarzwurzeln', 'Beifuß'],
     konserven: ['Apfelrotkohl', 'Portwein', 'Preiselbeeren', 'Backpflaumen'],
     gewuerze: ['Beifuß getrocknet'],
     molkerei: ['Kartoffelklöße fertig'],
@@ -22,6 +22,8 @@ export const zutatenDe: ExtraIngredients = {
     Apfelrotkohl: prod(1, 'Glas', 2.19, 365, 5, 'Glas'),
     Portwein: prod(500, 'ml', 5.99, 730, 180, 'Flasche'),
     Preiselbeeren: prod(400, 'g', 2.49, 365, 60, 'Glas'),
+    // Zweige als Bund, frisch oder getrocknet (im Winter meist getrocknet)
+    Beifuß: prod(6, 'Zweig', 1.99, 14, 14, 'Bund'),
     'Beifuß getrocknet': prod(15, 'g', 1.99, 730, 730, 'Dose'),
     // Regionalgerichte: vom Metzger bzw. Fischhändler (kurz haltbar)
     'Eisbein gepökelt': prod(1, 'Stk', 6.99, 7, 2, 'Stück'),
@@ -38,6 +40,7 @@ export const zutatenDe: ExtraIngredients = {
     Apfelrotkohl: [60, 1, 1, 12, 2],
     Portwein: [150, 0, 0, 12, 0],
     Preiselbeeren: [150, 0.3, 0.2, 36, 2],
+    Beifuß: [60, 3, 1, 6, 4],
     'Beifuß getrocknet': [250, 10, 5, 40, 20],
     'Eisbein gepökelt': [150, 12, 11, 0, 0],
     Kalbsgulasch: [110, 21, 3, 0, 0],
@@ -52,6 +55,7 @@ export const zutatenDe: ExtraIngredients = {
     'Kartoffelklöße fertig': { Pck: 500 },
     Apfelrotkohl: { Glas: 720 },
     Preiselbeeren: { EL: 20 },
+    Beifuß: { Zweig: 3 },
     'Beifuß getrocknet': { TL: 1 },
     'Eisbein gepökelt': { Stk: 900 },
     Weißwurst: { Stk: 100 },
