@@ -5,21 +5,19 @@
  * der vorherigen Tage, plus was kommende Einkäufe bis zum Kochtag mitbringen. Gemeldet wird nur, was dann wirklich fehlt
  * (mehr als 5 % des Bedarfs). Gewürze und Mengen-Grundzutaten zählen nicht (die haben „da“/„alle“ bzw. „wird knapp“).
  */
-import type { PlanEntry } from '../types'
 import { type Need, type PantryLot, needsOf } from './base'
 import { consume, lotsFor } from './pantry'
 import { subFactor } from '../data/substitutes'
-import { entryRecipe } from './swap'
+import { type EntryMods, entryRecipe } from './swap'
 
 export type UseKind = 'breakfast' | 'dinner' | 'bake'
 
 /** ein offenes Gericht an einem Tag (Frühstück: am Vorbereitungstag) */
-export interface ShortUse {
+export interface ShortUse extends EntryMods {
   day: string
   kind: UseKind
   recipeId: string
   servings: number
-  swap?: PlanEntry['swap']
 }
 
 /** Posten, den ein kommender Einkauf mitbringt (erst ab `from` da) */

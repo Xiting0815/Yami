@@ -46,7 +46,10 @@ export interface SideMark { slot: SideSlot; is: string; label?: string; parts: {
 export interface SideRecipe { id: string; title: string; dativ: string; slot: SideSlot; icon: string; servings: number; lead: number; ingredients: Ingredient[]; steps: DeviceStep[]; season?: number[] }
 export interface Dressing { id: string; title: string; servings: number; ingredients: Ingredient[]; steps: DeviceStep[] }
 // PlanEntry: sides?: Partial<Record<SideSlot, string>>; salad?: string; dressing?: string   ('ohne' erlaubt bei sides/dressing)
-// Recipe: sideMarks?: SideMark[]; dressingChoice?: { default: string }; blocks?: { title: string; lead?: number; from: number; to: number }[]
+// Recipe: sideMarks?: SideMark[]; dressingChoice?: { default: string }; blocks?: StepBlock[]
+export interface StepBlock { title: string; lead?: number; from: number; to: number }   // steps.slice(from, to); nur eingesetzte Beilagen und Salat
+export const SIDE_SLOTS: SideSlot[]
+// Recipe (nur zusammengesetzt): composed?: { gone: string[]; added: string[] }  – für „Esse ich nicht“; sideMarks fehlt dort (Original nehmen)
 // data
 export const SIDES: SideRecipe[]; export const SIDE_BY_ID: Record<string, SideRecipe>
 export const DRESSINGS: Dressing[]; export const DRESSING_BY_ID: Record<string, Dressing>
@@ -57,17 +60,27 @@ export type SideChoice = Pick<PlanEntry, 'sides' | 'salad' | 'dressing'>
 export function composeEntry(r: Recipe, c: SideChoice): Recipe
 export function sideChoiceOf(e: Partial<PlanEntry> | undefined): SideChoice          // zum Weiterreichen
 export function sideText(r: Recipe, c: SideChoice): string                            // „mit Serviettenknödeln, ohne Rotkohl, dazu Kopfsalat“
-export function cleanChoice(r: Recipe | undefined, c: unknown): SideChoice            // sanitize
+export function cleanChoice(r: Recipe | undefined, c: unknown): SideChoice            // sanitize; Wahl = `is` der Markierung fällt weg (Original)
+export function choiceKey(r: Recipe | undefined, c: SideChoice): string               // '' = Original; Kalender-Signatur, Kochfortschritt (Aufgabe 5)
+export function markTitle(m: SideMark): string                                        // Name der ursprünglichen Beilage
+export function sideAvoidTerms(x: { ingredients: Ingredient[] }, list?: string[]): string[]   // „Esse ich nicht“-Treffer in Beilage/Salat/Dressing
+// kitchen/swap.ts
+export type EntryMods = Pick<PlanEntry, 'swap' | 'sides' | 'salad' | 'dressing'>
+export const entryMods = (e: EntryMods | undefined): EntryMods                        // zum Weiterreichen von Plan-Einträgen
+// data/define.ts
+export function blattsalat(id, title, { cuisine?, time, dressing }, ingredients, steps): RawRecipe   // Salat mit Dressing-Wahl, 2 Portionen, ohne yields
 ```
 `entryRecipe(e: Pick<PlanEntry,'recipeId'|'swap'|'sides'|'salad'|'dressing'>)`. Reihenfolge: compose → `avoidApplied` → `swap`. Cache-Schlüssel enthält die Wahl.
 
-- [ ] Tests zuerst (mit mindestens Gans, Rinderschmorbraten, Entenkeulen markiert und 4 Beilagen, 2 Salat-Grundlagen, 2 Dressings): Gans + `serviettenknoedel` → keine „Kartoffelklöße fertig“, dafür Brötchen/Ei/Milch; Mengen auf `servings` des Gerichts; Rotkohl bleibt; `steps.length === deviceSteps.length`; `ohne` entfernt; Rinderschmorbraten ohne Serviettenknödel behält 1 Zwiebel und 30 g Butter; Salat 6 Portionen → 2; Dressing kommt dazu, bei `ohne` nicht; leere Wahl = `r` selbst; unbekannte Id = Original; Einkauf, Einkäufe (trips), Auftauen, `cookDue`, `cookNow`, `uncook` und Kalender-Signatur rechnen mit der Wahl; `validEntry` behält Gültiges.
+- [ ] Tests zuerst (mit mindestens Gans, Rinderschmorbraten, Entenkeulen markiert und 4 Beilagen, 2 Salat-Grundlagen, 2 Dressings): Gans + `serviettenknoedel` → keine „Kartoffelklöße fertig“, dafür Brötchen/Ei/Milch; Mengen auf `servings` des Gerichts; Rotkohl bleibt; `steps.length === deviceSteps.length`; `ohne` entfernt; Rinderschmorbraten ohne Serviettenknödel behält 1 Zwiebel und 20 g Butter (die der Sauce; je 10 g gehören zu Knödelmasse und Knödelscheiben); Salat 6 Portionen → 2; Dressing kommt dazu, bei `ohne` nicht; leere Wahl = `r` selbst; unbekannte Id = Original; Einkauf, Einkäufe (trips), Auftauen, `cookDue`, `cookNow`, `uncook` und Kalender-Signatur rechnen mit der Wahl; `validEntry` behält Gültiges.
 - [ ] Umsetzen; mischt ein Schritt Haupt- und Beilage, ihn in den Daten teilen (Text UND Geräte-Schritt).
 - [ ] check-data: Marken-Indizes gültig und überschneidungsfrei, Zutaten im Rezept, Teilmenge ≤ Zeile, `is` existiert mit gleichem Slot, Bibliotheks-Zutaten mit Katalog/Produkt/Umrechnung.
 
 ### Aufgabe 2: Bibliothek füllen (nach 1, parallel zu 3)
 
-**Files:** `src/data/beilagen.ts`, `src/data/dressings.ts`, `src/data/extra/salate/blattsalate.ts` (neu, in index eingehängt), Zutaten-Dateien
+Anleitung jeweils im Kopf der Datendateien. Schritte ohne Gerätenamen (gelten auch für die klassische Fassung), Gerät in `settings`.
+
+**Files:** `src/data/beilagen.ts`, `src/data/dressings.ts`, `src/data/extra/salate/blattsalate.ts` (seit Aufgabe 1 vorhanden und eingehängt), Zutaten-Dateien
 
 - [ ] Sättigung: kloesse-fertig, kloesse-selbst, serviettenknoedel, semmelknoedel, salzkartoffeln, petersilienkartoffeln, kartoffelpueree, bratkartoffeln, kroketten, spaetzle, bandnudeln, reis, kartoffelgratin, pommes. Gemüse: apfelrotkohl-glas, rotkohl-selbst, rosenkohl, rahmwirsing, speckbohnen, moehrengemuese, erbsen-moehren, sauerkraut, brokkoli, blumenkohl, spargel (Saison).
 - [ ] Dressings: essig-oel, senf-honig, joghurt-kraeuter, balsamico, caesar, zitrone-olivenoel, american, italienisch, schmand (Schmand, Milch, Essig, Zucker, Salz, Pfeffer).
@@ -77,6 +90,7 @@ export function cleanChoice(r: Recipe | undefined, c: unknown): SideChoice      
 
 **Files:** `src/data/side-marks.ts`, `src/data/recipes-*.ts`, `src/data/device-steps/*.ts` (nur Schritte teilen)
 
+- Markierte Rezepte brauchen gleich viele klassische und Geräte-Schritte mit gleicher Bedeutung (check-data prüft es; 2026-12-22 wichen 55 von 169 „haupt“-Gerichten ab), der letzte Schritt (Anrichten) nennt die Beilage nicht.
 - [ ] Alle Abendessen durchgehen; markieren, wo die Beilage klar getrennt ist. Nicht: Eintopf, Auflauf, Pasta, Suppe, Eingekochtes. `is` nur Ids aus Aufgabe 2. Bericht: markierte und bewusst ausgelassene Gerichte.
 - [ ] Test: je markiertem Gericht `ohne` für jeden Slot → kein markierter Zutatenname mehr, Schritte ohne Verweis auf die Beilage.
 

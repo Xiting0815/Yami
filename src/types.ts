@@ -153,6 +153,64 @@ export type SalatGroup = 'nudel' | 'kartoffel' | 'reis' | 'bohnen' | 'gemuese'
 export const SALAT_GROUP_LABEL: Record<SalatGroup, string> = { nudel: 'Nudelsalate', kartoffel: 'Kartoffelsalate', reis: 'Reis & Getreide', bohnen: 'Bohnen & Linsen', gemuese: 'Gemüse & Blatt' }
 export const SALAT_GROUP_ICON: Record<SalatGroup, string> = { nudel: '🍝', kartoffel: '🥔', reis: '🍚', bohnen: '🫘', gemuese: '🥗' }
 
+// ───────────── Beilagen und Dressings (Zusammenbau: src/sides.ts) ─────────────
+
+/** Platz für eine Beilage am Hauptgericht */
+export type SideSlot = 'saettigung' | 'gemuese'
+export const SIDE_SLOTS: SideSlot[] = ['saettigung', 'gemuese']
+export const SIDE_SLOT_LABEL: Record<SideSlot, string> = { saettigung: 'Sättigungsbeilage', gemuese: 'Gemüsebeilage' }
+
+/** Markierung im Hauptrezept: welche Zutaten und Schritte zur Beilage gehören (src/data/side-marks.ts) */
+export interface SideMark {
+  slot: SideSlot
+  /** Beilage der Bibliothek, die dem Original entspricht (ihre Wahl = Original) */
+  is: string
+  /** Name im Original, falls er vom Titel der Bibliotheks-Beilage abweicht („Kartoffelklöße“) */
+  label?: string
+  /** Zutaten der Beilage; `amount` fehlt = ganze Zeile, sonst Teilmenge in der Einheit der Rezeptzeile */
+  parts: { name: string; amount?: number }[]
+  /** 0-basierte Schritte; gelten für `steps`, `deviceSteps` und `classicSteps` (bei markierten Rezepten gleich lang) */
+  steps: number[]
+}
+
+/** Beilage der Bibliothek (src/data/beilagen.ts) */
+export interface SideRecipe {
+  id: string
+  title: string
+  /** für „mit …“: Serviettenknödeln, Kartoffelpüree */
+  dativ: string
+  slot: SideSlot
+  icon: string
+  /** Portionen der Mengenangaben (Bibliothek: 2) */
+  servings: number
+  /** so viele Minuten vor dem Essen beginnen */
+  lead: number
+  ingredients: Ingredient[]
+  steps: DeviceStep[]
+  /** Monate (1–12), in denen es sie gibt; fehlt = immer */
+  season?: number[]
+}
+
+/** selbstgemachtes Dressing (src/data/dressings.ts) */
+export interface Dressing {
+  id: string
+  title: string
+  servings: number
+  ingredients: Ingredient[]
+  steps: DeviceStep[]
+}
+
+/** Abschnitt in den Schritten eines zusammengesetzten Rezepts: `steps.slice(from, to)` */
+export interface StepBlock {
+  /** „Beilage: Serviettenknödel“, „Dazu: Kopfsalat mit Zwiebeln“ */
+  title: string
+  /** so viele Minuten vor dem Essen beginnen */
+  lead?: number
+  from: number
+  /** ausschließlich (wie bei slice) */
+  to: number
+}
+
 /** Was ein Ansatz/Blech ergibt – kommt beim „Fertig gekocht/gebacken“ als Posten in den Vorrat */
 export interface BasicYield {
   /** Zutat im Vorrat, z. B. „Rinderfond selbstgemacht“, „Bienenstich (selbstgebacken)“ (Katalog/Produkt/Nährwerte werden bei Backen automatisch ergänzt) */
@@ -242,6 +300,17 @@ export interface Recipe {
   salat?: SalatGroup
   /** Wochenend-Frühstück: süß oder herzhaft */
   wefr?: WefrStyle
+  /** tauschbare Beilagen (nur am Originalrezept; das zusammengesetzte Rezept hat keine) */
+  sideMarks?: SideMark[]
+  /** Salat, zu dem ein Dressing gewählt wird, mit Vorgabe (siehe `blattsalat()` in src/data/define.ts) */
+  dressingChoice?: { default: string }
+  /** nur zusammengesetzt (`composeEntry`): Abschnitte für getauschte Beilagen und den Salat */
+  blocks?: StepBlock[]
+  /**
+   * nur zusammengesetzt: Namen, die mit der alten Beilage weggefallen sind (Zutaten, Beilage), und Zutaten, die nur durch
+   * Beilage/Salat dazukamen – „Esse ich nicht“ wertet damit den unveränderten Titel und die Hauptzutat richtig aus.
+   */
+  composed?: { gone: string[]; added: string[] }
 }
 
 /** Küchengeräte im Haushalt */
@@ -346,6 +415,12 @@ export interface PlanEntry {
    * src/kitchen/swap.ts). Bedarf, Einkauf, Abziehen und Kalender rechnen dann mit dem Ersatz.
    */
   swap?: Record<string, string>
+  /** nur Abendessen: gewählte Beilage je Platz (Id aus src/data/beilagen.ts, 'ohne' = weggelassen); fehlt = Original */
+  sides?: Partial<Record<SideSlot, string>>
+  /** nur Abendessen: Salat dazu (Rezept-Id), auf die Portionen des Abendessens gerechnet */
+  salad?: string
+  /** Dressing zum Salat (Id aus src/data/dressings.ts oder 'ohne'); fehlt = Vorgabe des Salats */
+  dressing?: string
 }
 
 /**

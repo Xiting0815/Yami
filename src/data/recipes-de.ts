@@ -841,7 +841,8 @@ export const recipesDe = [
       'Am Vormittag den Fond kochen. Hals, Magen, Herz und Flügelspitzen in 1 EL Öl im Topf kräftig braun anrösten (ca. 10 Minuten). 1 Zwiebel, die Möhre und den Sellerie grob geschnitten 5 Minuten mitrösten, das Tomatenmark 2 Minuten mitrösten. Mit dem Rotwein in zwei Portionen ablöschen und jede Portion fast einkochen lassen. 1 l Wasser, Lorbeer und Wacholderbeeren zugeben und 1½ bis 2 Stunden leise köcheln lassen. Durch ein Sieb gießen, das ergibt ca. 500 ml Fond.',
       'Gegen 17:30 Uhr die Gans herausnehmen. Den Bratensaft aus der Fettpfanne in einen Messbecher gießen und das Fett oben abschöpfen. Das Gänseschmalz in ein Glas füllen, es hält im Kühlschrank mehrere Wochen. Den Bratensatz in der Fettpfanne mit etwas Fond loskochen und zum Fond geben. Den Combair auf 220 °C Heißluft hochheizen, die Gans 30 bis 40 Minuten knusprig bräunen und die Haut dabei beobachten. Bei Bedarf mit leicht gesalzenem Wasser bepinseln.',
       'Für die dicke Soße erst reduzieren, dann binden: Fond und entfetteten Bratensaft auf ca. 400 ml einkochen, das dauert 10 bis 15 Minuten. Portwein und Preiselbeeren einrühren. 2 EL Speisestärke mit 4 EL kaltem Wasser glatt rühren, unter Rühren in die Soße geben und 1 bis 2 Minuten köcheln, bis sie sämig ist. Für eine noch dickere Soße ½ EL Stärke in Wasser nachgeben. Zum Schluss den Topf vom Herd nehmen und die kalte Butter in Flöckchen einrühren, das gibt Glanz. Danach nicht mehr kochen. Mit Salz und Pfeffer abschmecken.',
-      'Während die Gans bräunt, den Apfelrotkohl im Topf erhitzen. Die fertigen Kartoffelklöße in siedendes, nicht sprudelndes Salzwasser legen, nach Packung ziehen lassen, bis sie oben schwimmen.',
+      'Während die Gans bräunt, den Apfelrotkohl im Topf erhitzen.',
+      'Die fertigen Kartoffelklöße in siedendes, nicht sprudelndes Salzwasser legen, nach Packung ziehen lassen, bis sie oben schwimmen.',
       'Die Gans 10 Minuten ruhen lassen. Die Füllung herausnehmen (nicht mitessen), die Keulen abtrennen und die Brust in Scheiben schneiden. Reste vom Fleisch in Portionen vakuumieren und einfrieren.',
     ], 'roast goose red cabbage dumplings gravy'), 'weihnachten'), servings: 3 },
 
@@ -861,7 +862,8 @@ export const recipesDe = [
       'Entenkeulen salzen, pfeffern und mit Majoran einreiben. Haut mehrfach einstechen.',
       'Keulen mit Zwiebelspalten und Apfelstücken in einen Bräter legen, Rotwein und Fond angießen und zugedeckt bei 170 °C 75 Minuten schmoren.',
       'Deckel abnehmen, die Hitze auf 210 °C erhöhen und weitere 25 Minuten braten, bis die Haut knusprig ist.',
-      'Rotkohl fein hobeln und mit Apfel, Essig, Zucker, Lorbeer und 100 ml Wasser ca. 45 Minuten schmoren. Klöße nach Packungsanweisung garen.',
+      'Rotkohl fein hobeln und mit Apfel, Essig, Zucker, Lorbeer und 100 ml Wasser ca. 45 Minuten schmoren.',
+      'Klöße nach Packungsanweisung garen.',
       'Bratensud passieren, entfetten, mit angerührter Stärke binden und abschmecken. Alles zusammen anrichten.',
     ], 'roast duck legs red cabbage'), 'weihnachten'),
 
@@ -879,11 +881,14 @@ export const recipesDe = [
     '800 g Rinderbraten aus der Keule | 2 EL Butterschmalz | 2 Stk Zwiebel | 2 Stk Möhre | 150 g Knollensellerie | 1 EL Tomatenmark | 400 ml Rotwein | 400 ml Rinderfond | 1 Blatt Lorbeerblatt | 4 Stk Wacholderbeere | 2 Zweig Thymian | 4 Stk Brötchen vom Vortag | 200 ml Milch | 2 Stk Ei | 0.5 Bund Petersilie | 40 g Butter | 500 g Rotkohl | 1 Stk Apfel | 2 EL Rotweinessig | 1 EL Zucker | 2 Stk Nelke | Muskatnuss | Salz | Pfeffer',
     [
       'Den Rinderbraten salzen, pfeffern und im Butterschmalz im Bräter rundum kräftig anbraten, dann herausnehmen. 1 Zwiebel, Möhren und Sellerie grob würfeln und im Bratfett anrösten, das Tomatenmark kurz mitrösten.',
-      'Mit dem Rotwein in drei Portionen ablöschen und jeweils fast ganz einkochen lassen. Rinderfond, Lorbeer, Wacholderbeeren und Thymian zugeben, den Braten einlegen und zugedeckt bei 150 °C ca. 2,5 Stunden schmoren, bis eine Gabel leicht hineingleitet.',
+      'Mit dem Rotwein in drei Portionen ablöschen und jeweils fast ganz einkochen lassen. Rinderfond, Lorbeer, Wacholderbeeren und Thymian zugeben und den Braten einlegen.',
+      'Den Braten zugedeckt bei 150 °C ca. 2,5 Stunden schmoren, bis eine Gabel leicht hineingleitet.',
       'Für die Serviettenknödel die Brötchen würfeln, mit warmer Milch übergießen und 15 Minuten ziehen lassen. Die zweite Zwiebel fein würfeln und in 10 g Butter glasig dünsten. Mit Eiern, gehackter Petersilie, Salz und Muskat unter die Brötchen kneten.',
       'Die Masse zu einer Rolle (ca. 7 cm dick) formen, fest in gebutterte Frischhaltefolie oder ein Tuch wickeln, die Enden abbinden und 35 Minuten über Dampf garen.',
       'Den Rotkohl fein hobeln und mit gewürfeltem Apfel, Essig, Zucker, Nelken, Salz und 100 ml Wasser zugedeckt 45 Minuten weich schmoren.',
-      'Den Braten herausnehmen, die Sauce durch ein Sieb passieren, auf ca. 300 ml einkochen und 20 g kalte Butter einschwenken. Knödelscheiben in der restlichen Butter goldbraun braten, den Braten aufschneiden und alles mit Sauce und Rotkohl anrichten.',
+      'Den Braten herausnehmen, die Sauce durch ein Sieb passieren, auf ca. 300 ml einkochen und 20 g kalte Butter einschwenken.',
+      'Die Serviettenknödel in Scheiben schneiden und in der restlichen Butter goldbraun braten.',
+      'Den Braten aufschneiden und mit der Sauce anrichten.',
     ], 'braised beef red wine sauce bread dumpling'),
 
   r('rinderfilet-rotweinjus', 'Rinderfilet rosa mit Rotweinjus, Herzoginkartoffeln und Speckbohnen', 'de', 'haupt', 150,

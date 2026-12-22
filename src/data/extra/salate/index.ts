@@ -7,6 +7,7 @@
  * |-----------------|--------------------------------------------------------------------------------|-------------------------------------------------|
  * | nudelsalate.ts  | Nudelsalate: deutsch, italienisch, spanisch, griechisch …                     | `salat(id, titel, { group: 'nudel', … })`       |
  * | salate.ts       | Kartoffel-, Reis-, Bohnen-, Gemüsesalate, Ensaladilla rusa, Pipirrana …       | `salat(…, { group: 'kartoffel' \| 'reis' \| 'bohnen' \| 'gemuese', … })` |
+ * | blattsalate.ts  | Salate mit Dressing-Wahl, nur als „+ Salat dazu“ zum Abendessen               | `blattsalat(id, titel, { time, dressing }, …)`  |
  *
  * Ein Salat (`salat()` aus src/data/define.ts): Zutaten für `portions` Beilagen-Portionen, `name` = Ergebnis im Vorrat
  * („Nudelsalat (selbstgemacht)“, eindeutig), `shelf` = Tage im Kühlschrank, `cuisine` =
@@ -21,9 +22,11 @@
 import type { ExtraGroup } from '../types'
 import { nudelsalate } from './nudelsalate'
 import { salate } from './salate'
+import { blattsalate } from './blattsalate'
 
 /** Schlüssel = Datei (für Meldungen von check-data) */
 export const SALAT_GROUPS: Record<string, ExtraGroup> = {
   'salate/nudelsalate': nudelsalate,
   'salate/salate': salate,
+  'salate/blattsalate': blattsalate,
 }

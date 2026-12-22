@@ -1,0 +1,221 @@
+// Beilagen tauschen, Salat dazu, Dressing – Zusammenbau und alle Rechenwege:  npx vite-node scripts/test-beilagen.ts
+import { SIDE_BY_ID, SIDES } from '../src/data/beilagen'
+import { DRESSINGS, DRESSING_BY_ID } from '../src/data/dressings'
+import { SIDE_MARKS } from '../src/data/side-marks'
+import { RECIPE_BY_ID, registerCustom } from '../src/data/recipes'
+import { avoidHits, isAvoided, setActiveAvoid } from '../src/avoid'
+import { plannedDinners } from '../src/haSync'
+import { buildModel, type TasteInput } from '../src/learning'
+import {
+  addDaysIso, avoidChanges, cookDue, cookNow, entryMods, entryRecipe, planWeek, recipeCost, shoppingTrips, simulateShortages, thawNeeds, uncook, type PantryLot,
+} from '../src/kitchen'
+import { salatSection } from '../src/salate'
+import { shortUses, standInsOf } from '../src/shortage'
+import { formatAmount } from '../src/shopping'
+import { sanitize } from '../src/store'
+import { extract, rebuild } from '../src/sync'
+import { NO_SIDE, choiceKey, cleanChoice, composeEntry, sideAvoidTerms, sideChoiceOf, sideText } from '../src/sides'
+import { withDinner, movedDinner } from '../src/app/actions/plan'
+import type { CustomRecipe, PlanEntry, Recipe, WeekPlan } from '../src/types'
+
+let fails = 0
+const ok = (c: boolean, m: string) => { console.log(`${c ? '✓' : '✗'} ${m}`); if (!c) fails++ }
+const near = (a: number | null | undefined, b: number) => a != null && Math.abs(a - b) < 1e-6
+const amt = (r: Recipe, n: string) => r.ingredients.filter((i) => i.name === n).reduce((s, i) => s + (i.amount ?? 0), 0)
+const has = (r: Recipe, n: string) => r.ingredients.some((i) => i.name === n)
+const sameLength = (r: Recipe) => r.steps.length === r.deviceSteps?.length && r.steps.length === r.classicSteps?.length && r.steps.every((s, i) => s === r.deviceSteps![i].text)
+const GANS = 'weihnachtsgans'
+const SCHMOR = 'rinderschmorbraten-rotwein'
+const ENTE = 'entenkeulen-rotkohl'
+const gans = RECIPE_BY_ID[GANS]
+const schmor = RECIPE_BY_ID[SCHMOR]
+const ente = RECIPE_BY_ID[ENTE]
+const KN = { sides: { saettigung: 'serviettenknoedel' } }
+
+// ───── 1) Original bleibt Original ─────
+{
+  ok(composeEntry(gans, {}) === gans && entryRecipe({ recipeId: GANS }) === gans, 'leere Wahl: dasselbe Rezept-Objekt')
+  ok(composeEntry(gans, { sides: { saettigung: 'gibtsnicht' }, salad: 'gibtsnicht', dressing: 'x' }) === gans, 'unbekannte Ids: Original')
+  ok(composeEntry(gans, { sides: { saettigung: 'apfelrotkohl-glas' } }) === gans, 'Beilage vom falschen Platz: Original')
+  ok(composeEntry(gans, { sides: { saettigung: 'kloesse-fertig' } }) === gans, 'Bibliotheks-Beilage, die dem Original entspricht: Original')
+  ok(composeEntry(gans, { salad: SCHMOR }) === gans && composeEntry(gans, { dressing: 'schmand' }) === gans, 'kein Salat bzw. Dressing ohne Salat: Original')
+  const ohneMarke = RECIPE_BY_ID['schweinebraten']
+  ok(!ohneMarke.sideMarks || !!SIDE_MARKS['schweinebraten'], 'Markierungen kommen nur aus side-marks.ts')
+  const gulasch = Object.values(RECIPE_BY_ID).find((r) => r.type === 'eintopf' && !r.sideMarks)!
+  ok(composeEntry(gulasch, KN) === gulasch, 'Gericht ohne Markierung: kein Tausch')
+  for (const r of [gans, schmor, ente]) ok(sameLength(r) && r.sideMarks?.length === 2, `${r.id}: zwei Beilagen markiert, Schritte in allen Fassungen gleich lang`)
+}
+
+// ───── 2) Tausch ─────
+{
+  const before = JSON.stringify(gans)
+  const r = composeEntry(gans, KN)
+  ok(!has(r, 'Kartoffelklöße fertig') && near(amt(r, 'Brötchen vom Vortag'), 4.5) && near(amt(r, 'Ei'), 1.5) && near(amt(r, 'Milch'), 187.5), 'Gans + Serviettenknödel: Klöße raus, Brötchen/Ei/Milch für 3 Portionen')
+  ok(has(r, 'Apfelrotkohl') && amt(r, 'Butter') === 50 && r.ingredients.filter((i) => i.name === 'Butter').length === 1, 'Rotkohl bleibt, gleiche Zutaten stehen in einer Zeile')
+  ok(r.ingredients.filter((i) => i.name === 'Salz').length === 1, '„Salz“ nicht doppelt')
+  ok(sameLength(r), 'Schritte, Geräte-Schritte und klassische Schritte gleich lang')
+  ok(!r.steps.some((s) => /Kartoffelklöße/.test(s)) && !r.classicSteps!.some((s) => /Kartoffelklöße/.test(s)) && r.steps.some((s) => /Apfelrotkohl/.test(s)), 'Klöße-Schritt weg, Rotkohl-Schritt da')
+  const b = r.blocks?.[0]
+  ok(r.blocks?.length === 1 && b!.title === 'Beilage: Serviettenknödel' && b!.lead === SIDE_BY_ID.serviettenknoedel.lead && b!.to - b!.from === SIDE_BY_ID.serviettenknoedel.steps.length, 'eigener Abschnitt mit Vorlauf')
+  ok(r.steps.slice(b!.from, b!.to).join() === SIDE_BY_ID.serviettenknoedel.steps.map((s) => s.text).join() && /10 Minuten ruhen/.test(r.steps[b!.to]), 'Abschnitt steht an der Stelle der alten Beilage, vor dem Anrichten')
+  ok(r.id === GANS && r.title === gans.title && r.servings === 3 && r.image === gans.image && r.time === gans.time && !r.sideMarks, 'Titel, Id, Portionen, Zeit bleiben')
+  ok(composeEntry(gans, KN) === r, 'gleiche Wahl: dasselbe Objekt (Cache)')
+  ok(JSON.stringify(gans) === before, 'Originalrezept unverändert')
+  ok(r.nutrition.kcal !== gans.nutrition.kcal, 'Nährwerte intern neu gerechnet')
+
+  const o = composeEntry(gans, { sides: { saettigung: NO_SIDE, gemuese: NO_SIDE } })
+  ok(!has(o, 'Kartoffelklöße fertig') && !has(o, 'Apfelrotkohl') && o.steps.length === gans.steps.length - 2 && sameLength(o) && !o.blocks, '„Ohne“ für beide Plätze: Zutaten und Schritte weg')
+  ok(!o.steps.some((s) => /Rotkohl|Klöße/.test(s)), 'kein Schritt nennt mehr eine Beilage')
+}
+{
+  const o = composeEntry(schmor, { sides: { saettigung: NO_SIDE } })
+  ok(amt(o, 'Zwiebel') === 1 && amt(o, 'Butter') === 20 && !has(o, 'Brötchen vom Vortag') && !has(o, 'Ei') && !has(o, 'Muskatnuss') && has(o, 'Rotkohl'), 'Schmorbraten ohne Knödel: 1 Zwiebel und die 20 g Butter der Sauce bleiben')
+  ok(!o.steps.some((s) => /nödel/.test(s)) && !o.classicSteps!.some((s) => /nödel/.test(s)) && sameLength(o), 'alle drei Knödel-Schritte weg, auch das Anbraten der Scheiben')
+  const k = composeEntry(schmor, { sides: { saettigung: 'kloesse-fertig' } })
+  ok(amt(k, 'Kartoffelklöße fertig') === 4 && k.blocks!.length === 1 && sameLength(k), 'Schmorbraten mit Klößen')
+  const e = composeEntry(ente, { sides: { gemuese: 'apfelrotkohl-glas' } })
+  ok(!has(e, 'Rotkohl') && amt(e, 'Apfelrotkohl') === 0.5 && amt(e, 'Apfel') === 1 && !has(e, 'Apfel säuerlich') && has(e, 'Kartoffelknödel halb und halb'), 'Entenkeulen mit Rotkohl aus dem Glas: Bratapfel bleibt')
+}
+
+// ───── 3) Salat und Dressing ─────
+{
+  const n = RECIPE_BY_ID['nudelsalat-klassisch']
+  const r = composeEntry(schmor, { salad: n.id })
+  ok(n.portions === 6 && near(amt(r, 'Fusilli'), 250 / 3), 'Salat für 6 Portionen: auf 2 gerechnet')
+  ok(r.blocks?.length === 1 && r.blocks[0].title.startsWith('Dazu: Nudelsalat') && r.blocks[0].to === r.steps.length - 1 && sameLength(r), 'Salat als Abschnitt vor dem letzten Schritt')
+  const k = composeEntry(schmor, { salad: 'kopfsalat-zwiebeln' })
+  ok(amt(k, 'Kopfsalat') === 1 && amt(k, 'Zwiebel') === 2.5 && amt(k, 'Schmand') === 100, 'Kopfsalat ohne Dressing-Wahl: Vorgabe Schmand')
+  ok(k.blocks![0].title === `Dazu: Kopfsalat mit Zwiebeln · ${DRESSING_BY_ID.schmand.title}`, `Abschnitt: ${k.blocks![0].title}`)
+  const e = composeEntry(schmor, { salad: 'kopfsalat-zwiebeln', dressing: 'essig-oel' })
+  ok(!has(e, 'Schmand') && amt(e, 'Sonnenblumenöl') === 3, 'Essig-Öl statt Schmand')
+  const o = composeEntry(schmor, { salad: 'kopfsalat-zwiebeln', dressing: NO_SIDE })
+  ok(!has(o, 'Schmand') && !has(o, 'Sonnenblumenöl') && o.steps.length === schmor.steps.length + 3 && sameLength(o), 'Dressing „ohne“: nur der Salat')
+  ok(!has(composeEntry(schmor, { salad: n.id, dressing: 'schmand' }), 'Schmand'), 'Dressing nur bei Salaten mit Dressing-Wahl')
+  ok(RECIPE_BY_ID['kopfsalat-zwiebeln'].ingredients.map((i) => i.name).sort().join() === 'Kopfsalat,Zwiebel', 'Kopfsalat: nur Kopfsalat und Zwiebel')
+  ok(RECIPE_BY_ID['gurkensalat-zwiebeln'].dressingChoice?.default === 'schmand' && !RECIPE_BY_ID['gurkensalat'].dressingChoice, 'neuer Gurkensalat mit Schmand-Vorgabe, der alte bleibt')
+  ok(!salatSection().some((x) => x.dressingChoice) && salatSection().some((x) => x.id === 'gurkensalat'), 'Reiter „Salate“ ohne die Salate mit Dressing-Wahl')
+  const g3 = composeEntry(gans, { sides: { saettigung: NO_SIDE }, salad: 'kopfsalat-zwiebeln' })
+  ok(near(amt(g3, 'Kopfsalat'), 1.5) && near(amt(g3, 'Schmand'), 150) && !has(g3, 'Kartoffelklöße fertig') && sameLength(g3), 'Salat statt Beilage, Rezept für 3 Portionen')
+
+  // Gericht mit verschieden langen klassischen Schritten
+  const un = Object.values(RECIPE_BY_ID).find((x) => x.meal === 'dinner' && !x.basic && x.classicSteps && x.classicSteps.length !== x.steps.length)!
+  const u = composeEntry(un, { salad: 'kopfsalat-zwiebeln' })
+  ok(u.classicSteps!.length - u.steps.length === un.classicSteps!.length - un.steps.length && u.classicSteps!.at(-1) === un.classicSteps!.at(-1) && u.steps.at(-1) === un.steps.at(-1), 'klassische Schritte anderer Länge: Abschnitt auch dort vor dem letzten Schritt')
+
+  // vegetarisch und Zeit
+  const veg = Object.values(RECIPE_BY_ID).find((x) => x.meal === 'dinner' && !x.basic && x.vegetarian && x.time < 30)!
+  ok(composeEntry(veg, { salad: 'kopfsalat-zwiebeln' }).vegetarian && !composeEntry(veg, { salad: 'bohnensalat' }).vegetarian, 'Speck im Salat: Mahlzeit ist nicht vegetarisch')
+  ok(composeEntry(veg, { salad: 'bohnensalat' }).time === 35, 'Zeit = Längstes aus Gericht und Vorlauf')
+
+  // Eigenes Rezept ohne Geräte-Schritte
+  const my: CustomRecipe = { id: 'my-x', title: 'Schnitzel', meal: 'dinner', cuisine: 'de', type: 'haupt', time: 30, servings: 4, created: '2026-12-01', ingredients: [{ name: 'Schweineschnitzel', amount: 4, unit: 'Stk' }], steps: ['Braten.', 'Servieren.'] }
+  registerCustom([], [my])
+  const m = composeEntry(RECIPE_BY_ID['my-x'], { salad: 'kopfsalat-zwiebeln' })
+  ok(amt(m, 'Kopfsalat') === 2 && m.steps[0] === 'Braten.' && !m.classicSteps, 'eigenes Rezept: Salat dazu, für 4 Portionen')
+  registerCustom([], [{ ...my, ingredients: [{ name: 'Schweineschnitzel', amount: 5, unit: 'Stk' }] }])
+  ok(amt(composeEntry(RECIPE_BY_ID['my-x'], { salad: 'kopfsalat-zwiebeln' }), 'Schweineschnitzel') === 5, 'geändertes eigenes Rezept: kein alter Cache-Treffer')
+  registerCustom([], [])
+}
+
+// ───── 4) Texte, Prüfen, Schlüssel ─────
+{
+  ok(sideText(gans, {}) === '' && sideText(gans, KN) === 'mit Serviettenknödeln', 'Text: Original leer, „mit Serviettenknödeln“')
+  const all = { sides: { saettigung: 'serviettenknoedel', gemuese: NO_SIDE }, salad: 'kopfsalat-zwiebeln', dressing: 'schmand' }
+  ok(sideText(gans, all) === 'mit Serviettenknödeln, ohne Apfelrotkohl, dazu Kopfsalat mit Zwiebeln', `Text: ${sideText(gans, all)}`)
+  ok(sideText(schmor, { sides: { saettigung: NO_SIDE, gemuese: NO_SIDE } }) === 'ohne Serviettenknödel und Apfelrotkohl', 'Text: zweimal ohne')
+  ok(JSON.stringify(cleanChoice(gans, all)) === JSON.stringify(all), 'cleanChoice behält Gültiges')
+  ok(JSON.stringify(cleanChoice(gans, { sides: { saettigung: 'weg', gemuese: 'ohne', quatsch: 'reis' }, salad: 5, dressing: 'schmand' })) === '{"sides":{"gemuese":"ohne"}}', 'cleanChoice verwirft Unbekanntes einzeln')
+  ok(['', null, 7, [], { sides: [] }, { sides: null }].every((x) => JSON.stringify(cleanChoice(gans, x)) === '{}') && JSON.stringify(cleanChoice(undefined, all)) === '{}', 'cleanChoice: kaputte Werte')
+  ok(['constructor', 'toString', '__proto__'].every((id) => JSON.stringify(cleanChoice(gans, { sides: { saettigung: id }, salad: id })) === '{}'), 'cleanChoice: Namen von Objekt-Eigenschaften sind keine Ids')
+  ok(choiceKey(gans, {}) === '' && choiceKey(gans, { salad: 'kopfsalat-zwiebeln' }) === choiceKey(gans, { salad: 'kopfsalat-zwiebeln', dressing: 'schmand' }) && choiceKey(gans, all) !== choiceKey(gans, { ...all, dressing: 'ohne' }), 'choiceKey: Original leer, Vorgabe-Dressing gleich, sonst verschieden')
+  ok(JSON.stringify(sideChoiceOf({ recipeId: GANS, servings: 2, sides: {}, status: 'cooked' })) === '{}' && JSON.stringify(sideChoiceOf(undefined)) === '{}' && JSON.stringify(sideChoiceOf({ recipeId: GANS, servings: 2, ...all })) === JSON.stringify(all), 'sideChoiceOf: nur die Wahl')
+}
+
+// ───── 5) alle Rechenwege ─────
+const today = '2026-12-14' // Montag
+const day = '2026-12-16'
+const days = Array.from({ length: 7 }, (_, i) => addDaysIso(today, i))
+const entry: PlanEntry = { recipeId: GANS, servings: 3, ...KN, salad: 'kopfsalat-zwiebeln' }
+const plan: WeekPlan = { [day]: entry }
+const lot = (name: string, amount: number, unit: string, o: Partial<PantryLot> = {}): PantryLot => ({ id: name, name, amount, unit, expires: '2027-06-01', ...o })
+const pantry = [lot('Brötchen vom Vortag', 10, 'Stk'), lot('Kartoffelklöße fertig', 2, 'Pck'), lot('Schmand', 400, 'g'), lot('Ei', 6, 'Stk'), lot('Milch', 1000, 'ml')]
+{
+  const w = planWeek(plan, days, [], {}, today, {}, formatAmount)
+  const names = w.buy.map((b) => b.name)
+  ok(names.includes('Brötchen vom Vortag') && names.includes('Schmand') && names.includes('Kopfsalat') && names.includes('Apfelrotkohl') && !names.includes('Kartoffelklöße fertig'), 'Einkauf der Woche rechnet mit Beilage, Salat und Dressing')
+  const t = shoppingTrips({ today, plan, pantry: [], bought: {}, prices: {}, formatStaple: formatAmount }).flatMap((x) => x.buy.map((b) => b.name))
+  ok(t.includes('Brötchen vom Vortag') && t.includes('Schmand') && !t.includes('Kartoffelklöße fertig'), 'Einkäufe (trips) ebenso')
+  const frozen = [lot('Bacon', 200, 'g', { store: 'frozen' }), lot('Speckwürfel', 200, 'g', { store: 'frozen' })]
+  ok(thawNeeds({ [day]: { ...entry, salad: 'bohnensalat' } }, frozen, today)[0]?.names.join() === 'Speckwürfel' && !thawNeeds(plan, frozen, today).length, 'Auftauen: Speck für den Salat')
+
+  const cooked = cookDue(plan, pantry, addDaysIso(day, 1))
+  const left = (p: PantryLot[], n: string) => p.find((l) => l.name === n)?.amount ?? 0
+  ok(near(left(cooked.pantry, 'Brötchen vom Vortag'), 5.5) && left(cooked.pantry, 'Kartoffelklöße fertig') === 2 && near(left(cooked.pantry, 'Schmand'), 250), 'cookDue zieht die gewählte Beilage ab')
+  const back = uncook(cooked.plan[day]!, cooked.pantry)
+  ok(pantry.every((l) => near(left(back, l.name), l.amount)) && back.length === pantry.length, '„Nicht gekocht“: genau diese Zutaten kommen zurück')
+  const now = cookNow(plan, pantry, day, { recipeId: GANS, servings: 3 })
+  ok(near(left(now.pantry, 'Brötchen vom Vortag'), 5.5) && now.plan[day]?.sides?.saettigung === 'serviettenknoedel' && now.plan[day]?.salad === 'kopfsalat-zwiebeln', 'cookNow behält die Wahl des Eintrags')
+  const moved = cookNow({}, pantry, today, { recipeId: GANS, servings: 3, ...entryMods(entry) })
+  ok(near(left(moved.pantry, 'Schmand'), 250) && moved.plan[today]?.salad === 'kopfsalat-zwiebeln', 'cookNow nimmt eine mitgegebene Wahl (für später geplant, heute gekocht)')
+  const other = cookNow(plan, pantry, day, { recipeId: SCHMOR, servings: 2 })
+  ok(!other.plan[day]?.sides && !other.plan[day]?.salad, 'anderes Gericht gekocht: alte Wahl bleibt nicht hängen')
+  const again = cookNow(now.plan, now.pantry, day, { recipeId: GANS, servings: 3 })
+  ok(near(left(again.pantry, 'Brötchen vom Vortag'), 5.5), 'zweimal „Fertig gekocht“: nicht doppelt abgezogen')
+
+  const sim = simulateShortages([{ day, kind: 'dinner', recipeId: GANS, servings: 3, ...entryMods(entry) }], pantry, [])[0]
+  ok(sim.missing.some((m) => m.name === 'Kopfsalat') && !sim.missing.some((m) => /Brötchen|klöße|Schmand/.test(m.name)), 'Fehlmengen: Salat fehlt, Klöße nicht')
+  const st = sanitize({ plan, pantry, onboarding: 'done' })
+  ok(shortUses(st, today).find((u) => u.kind === 'dinner')?.salad === 'kopfsalat-zwiebeln', 'shortUses reicht die Wahl weiter')
+  const st2 = sanitize({ plan: { [today]: entry }, pantry: [...pantry.filter((l) => l.name !== 'Schmand'), lot('Joghurt natur', 500, 'g')], onboarding: 'done' })
+  ok(standInsOf(st2, today, today, []).some((x) => x.from === 'Schmand' && x.to === 'Joghurt natur'), 'Notlösung auch für Zutaten aus dem Dressing')
+  ok(recipeCost(entryRecipe(entry), 3) !== recipeCost(gans, 3), 'Warenwert ändert sich')
+}
+{
+  const d = plannedDinners(plan, today)[0]
+  const d0 = plannedDinners({ [day]: { recipeId: GANS, servings: 3 } }, today)[0]
+  ok(d.summary === d0.summary && d.sig !== d0.sig && /mit Serviettenknödeln, dazu Kopfsalat/.test(d.description) && /Brötchen/.test(d.description) && !/klöße/.test(d.description), 'Kalender: Zutaten und Text der Wahl, eigene Signatur')
+  ok(d0.sig === `${GANS}×3`, 'Kalender: Signatur ohne Wahl wie bisher (keine neuen Termine nach dem Update)')
+  const s2 = plannedDinners({ [day]: { ...entry, dressing: 'ohne' } }, today)[0]
+  ok(s2.sig !== d.sig, 'Kalender: anderes Dressing, andere Signatur')
+}
+
+// ───── 6) mit swap und „Esse ich nicht“ ─────
+{
+  const r = entryRecipe({ ...entry, swap: { Schmand: 'Joghurt natur' } })
+  ok(!has(r, 'Schmand') && amt(r, 'Joghurt natur') === 150 && has(r, 'Brötchen vom Vortag') && r.blocks?.length === 2, 'Ersatz wirkt auf das zusammengesetzte Rezept')
+
+  // Zutat nur in der Beilage und im Titel
+  setActiveAvoid(['Rotkohl'])
+  ok(avoidHits(gans).length > 0 && !avoidHits(composeEntry(gans, { sides: { gemuese: NO_SIDE } })).length, 'gemiedener Rotkohl weggetauscht: kein Hinweis mehr, obwohl der Titel ihn nennt')
+  ok(sideAvoidTerms(SIDE_BY_ID['rotkohl-selbst']).join() === 'Rotkohl' && !sideAvoidTerms(SIDE_BY_ID.serviettenknoedel).length, 'Auswahl: Beilage mit gemiedener Zutat erkennbar')
+  setActiveAvoid(['Speck'])
+  const veg = Object.values(RECIPE_BY_ID).find((x) => x.meal === 'dinner' && !x.basic && x.vegetarian)!
+  const c = composeEntry(veg, { salad: 'bohnensalat' })
+  ok(!isAvoided(c) && avoidChanges(c).length === 1 && !entryRecipe({ recipeId: veg.id, servings: 2, salad: 'bohnensalat' } as PlanEntry).ingredients.some((i) => i.name === 'Speckwürfel'), 'gemiedener Speck im Salat: Nebenzutat, wird ersetzt oder weggelassen')
+  setActiveAvoid([])
+}
+
+// ───── 7) Zustand ─────
+{
+  const s = sanitize({ plan: { [day]: { ...entry, dressing: 'essig-oel' }, '2026-12-17': { recipeId: SCHMOR, servings: 2, sides: { saettigung: 'geloescht' }, salad: 'weg' } }, breakfast: { [day]: { recipeId: 'linsen-ei-salat', servings: 1, salad: 'kopfsalat-zwiebeln' } }, onboarding: 'done' })
+  ok(s.plan[day]?.sides?.saettigung === 'serviettenknoedel' && s.plan[day]?.salad === 'kopfsalat-zwiebeln' && s.plan[day]?.dressing === 'essig-oel', 'Laden behält Gültiges')
+  ok(JSON.stringify(s.plan['2026-12-17']) === JSON.stringify({ recipeId: SCHMOR, servings: 2 }) && !s.breakfast[day]?.salad, 'Laden: gelöschte Beilage → Original, Frühstück ohne Salat')
+  const round = rebuild({ ...s, plan: {} }, extract(s), new Set(['plan']))
+  ok(JSON.stringify(round.plan) === JSON.stringify(s.plan), 'Abgleich überträgt die Wahl')
+
+  const w = withDinner(s, day, { recipeId: SCHMOR, servings: 2 })
+  ok(!w.plan[day]?.sides && !w.plan[day]?.salad, 'anderes Gericht am Tag: alte Wahl weg')
+  const m = movedDinner(s, day, '2026-12-17', today)!
+  ok(m.plan['2026-12-17']?.salad === 'kopfsalat-zwiebeln' && !m.plan[day]?.salad, 'Verschieben/Tauschen nimmt die Wahl mit')
+
+  // Lernen über das Gericht bleibt beim Originalrezept
+  const inp = (p: WeekPlan) => buildModel({ plan: p, breakfast: {}, breakfastPicks: {}, rejects: [], ratings: {}, wasted: [], today: '2026-12-20', since: undefined, customRecipes: [] } as unknown as TasteInput)
+  const veg = Object.values(RECIPE_BY_ID).find((x) => x.meal === 'dinner' && !x.basic && x.vegetarian)!
+  const a = inp({ [day]: { recipeId: veg.id, servings: 2, status: 'cooked' } })
+  const b = inp({ [day]: { recipeId: veg.id, servings: 2, status: 'cooked', salad: 'bohnensalat' } })
+  ok(JSON.stringify([...a.feature]) === JSON.stringify([...b.feature]) && a.feature.size > 0, 'Lernen: Muster des Gerichts unabhängig von Beilage und Salat')
+}
+ok(SIDES.length >= 4 && DRESSINGS.length >= 2, `${SIDES.length} Beilagen, ${DRESSINGS.length} Dressings`)
+
+if (fails) { console.error(`${fails} fehlgeschlagen`); process.exit(1) }
+console.log('Alle Tests bestanden')

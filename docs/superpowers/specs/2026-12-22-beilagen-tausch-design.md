@@ -87,7 +87,7 @@ Rezepten (z. B. Serviettenknödel im Rinderschmorbraten) werden als Vorlage genu
 
 Je Klassiker eine Angabe, welche Zutaten und Schritte zu welcher Beilage gehören, z. B.
 `sides: [{ slot: 'saettigung', is: 'kloesse-fertig', ingredients: ['Kartoffelklöße fertig'], steps: [6] }, …]`.
-- Teilmengen: Gehört eine Zutat nur zum Teil zur Beilage (Rinderschmorbraten: 1 von 2 Zwiebeln, 10 g von 40 g Butter),
+- Teilmengen: Gehört eine Zutat nur zum Teil zur Beilage (Rinderschmorbraten: 1 von 2 Zwiebeln, 20 g von 40 g Butter),
   steht die Teilmenge in der Markierung; der Rest bleibt beim Hauptteil.
 - `is` verweist auf die Bibliotheks-Beilage, die dem Original entspricht → „Original“ ist immer wählbar.
 - Ein Schritt, der Haupt- und Beilagenarbeit mischt (z. B. „Während die Gans bräunt, Rotkohl erhitzen. Klöße …“), wird

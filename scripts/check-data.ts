@@ -15,6 +15,11 @@ import { DEVICE_STEPS } from '../src/data/device-steps'
 import { validateSetting } from '../src/deviceText'
 import { deviceTextFindings } from './device-text-rules'
 import { unmatched } from '../src/cookSteps'
+import { SIDES, SIDE_BY_ID } from '../src/data/beilagen'
+import { DRESSINGS, DRESSING_BY_ID } from '../src/data/dressings'
+import { SIDE_MARKS } from '../src/data/side-marks'
+import { NO_SIDE, composeEntry, markTitle } from '../src/sides'
+import { SIDE_SLOTS, type DeviceStep, type Ingredient, type Recipe } from '../src/types'
 
 let errors = 0
 const ids = new Set<string>()
@@ -26,7 +31,10 @@ for (const r of [...RAW_RECIPES, ...RAW_BREAKFASTS, ...RAW_BASICS]) {
   for (const [n, f] of Object.entries(r.eaten ?? {})) {
     if (!r.ingredients.some((i) => i.name === n) || !(f >= 0 && f <= 1)) { console.error(`${r.id}: eaten „${n}“ = ${f} – Zutat fehlt oder Anteil nicht 0–1`); errors++ }
   }
-  for (const i of r.ingredients) {
+  for (const i of r.ingredients) checkIngredient(r.id, i)
+}
+/** Zutat bekannt, mit Nährwerten, Gewicht und Produkt in umrechenbarer Einheit (Rezepte, Beilagen, Dressings) */
+function checkIngredient(id: string, i: Ingredient): void {
     used.add(i.name)
     if (!CATALOG[i.name]) { console.error(`Unbekannte Zutat in ${r.id}: "${i.name}"`); errors++ }
     if (/^\d/.test(i.name)) { console.error(`Einheit nicht erkannt in ${r.id}: "${i.name}"`); errors++ }
@@ -43,6 +51,60 @@ for (const r of [...RAW_RECIPES, ...RAW_BREAKFASTS, ...RAW_BASICS]) {
       else if (!isSpice(name) && i.amount != null && toBase(name, i.amount, i.unit, prod) == null) {
         console.error(`Einheit ${i.unit} von "${name}" (${r.id}) nicht in ${prod.unit} umrechenbar`); errors++
       }
+    }
+}
+// Beilagen und Dressings: eindeutig, Zutaten vollständig, Schritte nennen jede Zutat, Einstellungen gültig, Vorlauf lang genug
+const partIds = new Set<string>([NO_SIDE])
+for (const x of [...SIDES, ...DRESSINGS]) {
+  const err = (m: string) => { console.error(`Beilage/Dressing ${x.id}: ${m}`); errors++ }
+  if (partIds.has(x.id)) err('Id doppelt oder reserviert')
+  partIds.add(x.id)
+  if (x.servings !== 2) err('Mengen immer für 2 Portionen')
+  if (!x.title.trim() || !x.steps.length) err('Titel oder Schritte fehlen')
+  for (const i of x.ingredients) checkIngredient(x.id, i)
+  for (const st of x.steps) for (const se of st.settings ?? []) for (const e of validateSetting(se)) err(e)
+  for (const f of deviceTextFindings({ [x.id]: x.steps as DeviceStep[] })) err(`Schritt ${f.step}: ${f.msg}`)
+  const loose = unmatched({ ingredients: x.ingredients, steps: x.steps.map((s) => s.text) } as Recipe).filter((i) => i.amount != null)
+  if (loose.length) err(`Zutat ohne Schritt: ${loose.map((i) => i.name).join(', ')}`)
+  if ('lead' in x) {
+    if (!SIDE_SLOTS.includes(x.slot)) err(`Platz „${x.slot}“ unbekannt`)
+    if (!x.dativ.trim() || !x.icon) err('dativ oder icon fehlt')
+    const longest = Math.max(0, ...x.steps.map((s) => (s.settings ?? []).filter((y) => !y.alt).reduce((n, y) => n + (y.minutes ?? 0), 0)))
+    if (!(x.lead >= 5) || x.lead < longest) err(`Vorlauf ${x.lead} Min. ist kürzer als ein Schritt (${longest} Min.)`)
+    if (x.season && (!x.season.length || x.season.some((m) => !Number.isInteger(m) || m < 1 || m > 12))) err('season: Monate 1–12')
+  }
+}
+// Markierungen: Beilage vorhanden, Zutaten und Schritte stimmen, nichts doppelt, beide Schritt-Fassungen gleich lang
+for (const [id, marks] of Object.entries(SIDE_MARKS)) {
+  const err = (m: string) => { console.error(`Markierung ${id}: ${m}`); errors++ }
+  const r = RECIPES.find((x) => x.id === id)
+  if (!r) { err('kein Abendessen mit dieser Id'); continue }
+  if (r.classicSteps && r.classicSteps.length !== r.steps.length) { err(`${r.classicSteps.length} klassische, aber ${r.steps.length} Geräte-Schritte – angleichen`); continue }
+  if (new Set(marks.map((m) => m.slot)).size !== marks.length) err('ein Platz ist doppelt markiert')
+  const steps = marks.flatMap((m) => m.steps)
+  if (new Set(steps).size !== steps.length) err('ein Schritt gehört zu zwei Beilagen')
+  if (steps.some((n) => !Number.isInteger(n) || n < 0 || n >= r.steps.length)) err('Schritt gibt es nicht')
+  if (steps.includes(r.steps.length - 1)) err('der letzte Schritt (Anrichten) darf nicht zur Beilage gehören')
+  const taken = new Map<string, number>()
+  for (const m of marks) {
+    if (SIDE_BY_ID[m.is]?.slot !== m.slot) err(`„${m.is}“ gibt es nicht für den Platz ${m.slot}`)
+    if (!m.parts.length || !m.steps.length) err(`${m.slot}: Zutaten oder Schritte fehlen`)
+    for (const p of m.parts) {
+      const lines = r.ingredients.filter((i) => i.name === p.name)
+      if (lines.length !== 1) { err(`Zutat „${p.name}“ steht ${lines.length}-mal im Rezept`); continue }
+      const line = lines[0].amount
+      if (p.amount != null && (line == null || !(p.amount > 0) || p.amount >= line)) err(`„${p.name}“: Teilmenge ${p.amount} passt nicht zu ${line ?? 'ohne Menge'} (ganze Zeile: amount weglassen)`)
+      // Rest verteilt sich: nie mehr herausnehmen, als da ist
+      const sum = (taken.get(p.name) ?? 0) + (p.amount ?? line ?? 1)
+      taken.set(p.name, sum)
+      if (sum > (line ?? 1) + 1e-9) err(`„${p.name}“ ist mehrfach vergeben`)
+    }
+    // ohne die Beilage darf kein anderer Schritt sie mehr nennen
+    const without = composeEntry(r, { sides: { [m.slot]: NO_SIDE } })
+    const words = [markTitle(m), ...m.parts.filter((p) => p.amount == null).map((p) => p.name)].map((w) => w.split(/[\s(,]/)[0].toLowerCase()).filter((w) => w.length >= 5)
+    for (const s of [...without.steps, ...(without.classicSteps ?? [])]) {
+      const w = words.find((x) => s.toLowerCase().includes(x) && !without.ingredients.some((i) => i.name.toLowerCase().includes(x)))
+      if (w) err(`ohne ${m.slot} nennt ein Schritt noch „${w}“: ${s.slice(0, 80)}`)
     }
   }
 }
@@ -119,6 +181,15 @@ for (const r of RAW_BASICS) {
     const loose = built ? unmatched(built).filter((i) => i.amount != null) : []
     if (loose.length) { console.error(`${r.id}: Zutat ohne Schritt: ${loose.map((i) => i.name).join(', ')}`); errors++ }
     if (r.cuisine === 'es' && !/\(.+\)/.test(r.title)) console.warn(`${r.id}: spanischer Titel ohne deutsche Erklärung in Klammern`)
+    continue
+  } else if (r.kind === 'salat' && r.dressing) {
+    // Salat mit Dressing-Wahl: nur zum Abendessen, kein Ergebnis im Vorrat; die Schritte nennen kein Dressing (auch „ohne“ ist wählbar)
+    if (!r.basic || y || r.portions !== 2) { console.error(`${r.id}: Salat mit Dressing-Wahl mit blattsalat() aus define.ts anlegen (2 Portionen, kein Ergebnis)`); errors++ }
+    if (!Object.hasOwn(DRESSING_BY_ID, r.dressing)) { console.error(`${r.id}: Dressing „${r.dressing}“ gibt es nicht`); errors++ }
+    if (r.steps.some((s) => /dressing/i.test(s))) { console.error(`${r.id}: Schritte nennen das Dressing (das bringt eigene mit)`); errors++ }
+    const built = BASICS.find((b) => b.id === r.id)
+    const loose = built ? unmatched(built).filter((i) => i.amount != null) : []
+    if (loose.length) { console.error(`${r.id}: Zutat ohne Schritt: ${loose.map((i) => i.name).join(', ')}`); errors++ }
     continue
   } else if (!r.basic || !y) { console.error(`Grundrezept ${r.id} ohne basic/yields`); errors++; continue }
   if (r.kind === 'salat') {
@@ -254,5 +325,6 @@ const withDev = [...ids].filter((id) => DEVICE_STEPS[id]?.length).length
 const cov = Math.round((withDev / ids.size) * 100)
 console.log(`Geräte-Schritte: ${withDev} von ${ids.size} Rezepten (${cov} %)`)
 if (cov < 100) console.warn(`Warnung: Geräte-Abdeckung ${cov} % – noch ${ids.size - withDev} Rezepte ohne Geräte-Schritte`)
+console.log(`Beilagen: ${SIDES.length} · Dressings: ${DRESSINGS.length} · Gerichte mit tauschbarer Beilage: ${Object.keys(SIDE_MARKS).length}`)
 if (errors) { console.error(`${errors} Fehler`); process.exit(1) }
 console.log('OK')

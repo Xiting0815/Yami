@@ -7,7 +7,7 @@ import { RECIPE_BY_ID } from '../../data/recipes'
 import { type PortionFeedback, type Rating, MOVES_MAX, addReject, dropDish, moveDish, portionFactor, rekeyDish, setDishValue } from '../../learning'
 import { cookTarget, futureDuplicate } from '../../cookDone'
 import { addDays, isoDate, parseIso, weekKeyOf, weekStartOf, weekdayName } from '../../store'
-import { cookBasic, cookDue, cookNow, uncook } from '../../kitchen'
+import { cookBasic, cookDue, cookNow, entryMods, uncook } from '../../kitchen'
 import { householdFeedback } from '../../sync'
 import { yieldText } from '../../bake'
 import { markBaked, matchBake, tapasFactor } from '../../bakePlan'
@@ -251,9 +251,10 @@ export function planActions({ state, setState, cal, ui, flash, dropUndo, snapsho
     const snap = snapshot()
     if (!(t.kind === 'entry' && t.done)) {
       setState((s) => {
-        const r = cookNow(s.plan, s.pantry, t.day, { recipeId: recipe.id, servings }, portionFactor(householdFeedback(s), today))
-        // für später geplant, heute gekocht → verschieben statt doppelt
+        // für später geplant, heute gekocht → verschieben statt doppelt (Ersatz, Beilagen und Salat kommen mit)
         const moved = futureDuplicate(s.plan, recipe.id, today, ctxDay)
+        const mods = t.kind !== 'entry' && moved ? entryMods(s.plan[moved]) : {}
+        const r = cookNow(s.plan, s.pantry, t.day, { recipeId: recipe.id, servings, ...mods }, portionFactor(householdFeedback(s), today))
         if (moved && moved !== t.day) delete r.plan[moved]
         return { ...s, plan: r.plan, pantry: r.pantry }
       })

@@ -45,6 +45,8 @@ export interface RawRecipe {
   salat?: SalatGroup
   /** Wochenend-Frühstück: süß oder herzhaft (siehe `fruehstueck()`) */
   wefr?: WefrStyle
+  /** Blattsalat: Dressing wird gewählt, das hier ist die Vorgabe (siehe `blattsalat()`) */
+  dressing?: string
 }
 
 /**
@@ -82,7 +84,8 @@ export function r(
   }
 }
 
-const splitIngredients = (s: string) => s.split('|').map((x) => x.trim()).filter(Boolean).map(parseIngredient)
+/** Zutatenliste mit „|“ getrennt parsen (auch für Beilagen und Dressings) */
+export const splitIngredients = (s: string): Ingredient[] => s.split('|').map((x) => x.trim()).filter(Boolean).map(parseIngredient)
 
 /**
  * Frühstück für Meal-Prep – Mengen für 1 Portion.
@@ -376,6 +379,41 @@ export function salat(id: string, title: string, o: SalatOptions, ingredients: s
     kind: 'salat',
     salat: o.group,
     yields: { name: o.name, amount: o.portions, unit: 'Portion', shelf: o.shelf, store: o.store ?? 'im Kühlschrank (Dose mit Deckel)', cat: 'molkerei' },
+  }
+}
+
+/** Optionen für `blattsalat()` */
+export interface BlattsalatOptions {
+  /** Küche (Info/Bildsuche), Standard 'de' */
+  cuisine?: Cuisine
+  /** Minuten inkl. Ziehen */
+  time: number
+  /** vorausgewähltes Dressing (Id aus src/data/dressings.ts) */
+  dressing: string
+}
+
+/**
+ * Salat mit Dressing-Wahl (Kopfsalat, Feldsalat, Gurkensalat …): Zutaten für 2 Portionen OHNE Dressing. Gibt es nur als
+ * „+ Salat dazu“ zum Abendessen (PlanEntry.salad), nicht im Reiter „Salate“: Er wird auf die Portionen des Abendessens
+ * gerechnet und legt nichts in den Vorrat. Die Schritte nennen kein Dressing („ohne“ ist wählbar), das Dressing bringt eigene mit.
+ *
+ *   blattsalat('kopfsalat-zwiebeln', 'Kopfsalat mit Zwiebeln', { time: 15, dressing: 'schmand' }, '1 Stk Kopfsalat | …', ['…', '…', '…'])
+ */
+export function blattsalat(id: string, title: string, o: BlattsalatOptions, ingredients: string, steps: string[]): RawRecipe {
+  return {
+    id,
+    title,
+    cuisine: o.cuisine ?? 'de',
+    type: 'haupt',
+    time: o.time,
+    ingredients: splitIngredients(ingredients),
+    steps,
+    servings: 1,
+    portions: 2,
+    basic: true,
+    kind: 'salat',
+    salat: 'gemuese',
+    dressing: o.dressing,
   }
 }
 

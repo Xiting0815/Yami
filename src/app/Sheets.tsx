@@ -5,7 +5,7 @@ import { findPrep, preppedKeep, preppedText } from '../breakfastPrep'
 import { bfWishAffinity, buildModel, cuisineRotation, dishValue, pantryWishes, wishAffinity, portionNote, satietyNote, summarize } from '../learning'
 import { moveTargets } from './actions/plan'
 import { defaultWish } from '../weekSuggest'
-import { lastSeenMap } from '../kitchen'
+import { entryMods, lastSeenMap } from '../kitchen'
 import { makeWeekScore } from './weekScore'
 import { cookTarget } from '../cookDone'
 import { bakesOn } from '../bakePlan'
@@ -153,7 +153,9 @@ export function Sheets({ m }: { m: AppModel }) {
                 ? {
                     label: 'Portionen übernehmen',
                     onClick: (servings) => {
-                      act.setEntry(sheet.day!, { recipeId: sheet.recipe.id, servings })
+                      // steht dasselbe Gericht schon dort, bleiben Ersatz, Beilagen und Salat
+                      const cur = state.plan[sheet.day!]
+                      act.setEntry(sheet.day!, { recipeId: sheet.recipe.id, servings, ...(cur?.recipeId === sheet.recipe.id ? entryMods(cur) : {}) })
                       ui.setSheet(null)
                     },
                   }

@@ -24,7 +24,7 @@ import type { BakePlan, WeekPlan } from '../types'
 import { bakeEntriesOf } from '../bakePlan'
 import { type PantryLot, addDaysIso, allNeedsOf, daysUntil, minIso } from './base'
 import { consume } from './pantry'
-import { entryRecipe } from './swap'
+import { type EntryMods, entryMods, entryRecipe } from './swap'
 
 export type LotStore = 'fridge' | 'vacuum' | 'frozen'
 export const STORES: LotStore[] = ['fridge', 'vacuum', 'frozen']
@@ -189,9 +189,9 @@ export function thawNeeds(plan: WeekPlan, pantry: PantryLot[], today: string, da
   const bakes = bakeEntriesOf(bakePlan, today)
   for (let i = 0; i <= days; i++) {
     const d = addDaysIso(today, i)
-    const uses: { recipeId: string; servings: number; swap?: Record<string, string> }[] = []
+    const uses: ({ recipeId: string; servings: number } & EntryMods)[] = []
     const e = plan[d]
-    if (e && !e.status && RECIPE_BY_ID[e.recipeId]) uses.push({ recipeId: e.recipeId, servings: e.servings * factor, ...(e.swap ? { swap: e.swap } : {}) })
+    if (e && !e.status && RECIPE_BY_ID[e.recipeId]) uses.push({ recipeId: e.recipeId, servings: e.servings * factor, ...entryMods(e) })
     for (const [bd, b] of bakes) if (bd === d) uses.push({ recipeId: b.recipeId, servings: b.servings })
     const names = new Set<string>()
     const titles = new Set<string>()

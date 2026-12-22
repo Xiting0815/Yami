@@ -15,6 +15,7 @@ import { type BakeHint, sanitizeBakeHints, sanitizeBakePlan } from './bakePlan'
 import { type Appearance, isAppearance } from './theme'
 import { type BfPrep, sanitizePreps } from './breakfastPrep'
 import { AVOID_DEFAULT, sanitizeAvoid } from './avoid'
+import { cleanChoice } from './sides'
 
 export interface Filters {
   cuisines: Cuisine[]
@@ -547,6 +548,8 @@ function validEntry(e: PlanEntry, defaultServings: number): PlanEntry {
   return {
     recipeId: e.recipeId, servings, ...(status ? { status } : {}), ...(consumed ? { consumed } : {}), ...(prep ? { prep } : {}),
     ...(swap && Object.keys(swap).length ? { swap } : {}),
+    // Beilagen, Salat, Dressing: nur was es gibt und zum Gericht passt (Unbekanntes = Original)
+    ...cleanChoice(RECIPE_BY_ID[e.recipeId], e),
   }
 }
 

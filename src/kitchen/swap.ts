@@ -4,6 +4,9 @@
  * Ein Plan-Eintrag kann `swap` tragen (Zutat → Ersatz). Alles, was den Bedarf eines geplanten Gerichts rechnet
  * (Wochenplanung, Einkäufe, Abziehen beim Kochen, Kalender), nimmt dann `entryRecipe(e)` statt des Originalrezepts:
  * dieselben Zeilen, nur die getauschte Zutat heißt anders und ist in die Einheit des Ersatz-Produkts umgerechnet.
+ *
+ * Gewählte Beilagen und Salat (`sides`, `salad`, `dressing`) baut `composeEntry` (src/sides.ts) vorher ein.
+ * Reihenfolge: Beilagen → „Esse ich nicht“ → `swap`. Wer nur einen Teil eines Eintrags weiterreicht, nimmt `entryMods(e)` mit.
  */
 import { PRODUCTS } from '../data/products'
 import { RECIPE_BY_ID } from '../data/recipes'
@@ -11,6 +14,7 @@ import { learnedVersion } from '../data/learned-weights'
 import { gramsOf } from '../data/nutrition-calc'
 import { STAND_INS, substitutesFor } from '../data/substitutes'
 import { activeAvoid, activeAvoidKey, avoidHits, avoidMatches } from '../avoid'
+import { composeEntry, sideChoiceOf } from '../sides'
 import type { Ingredient, PlanEntry, Recipe } from '../types'
 import { canonical, toBase } from './base'
 
@@ -31,17 +35,32 @@ export function convertAmount(from: string, amount: number, to: string): number 
   return per && per > 0 ? grams / per : null
 }
 
-const cache = new Map<string, Recipe>()
+/** Alles an einem Plan-Eintrag, was das Rezept verändert */
+export type EntryMods = Pick<PlanEntry, 'swap' | 'sides' | 'salad' | 'dressing'>
 
-/** Rezept eines Plan-Eintrags mit angenommenem Ersatz (ohne `swap`: das Originalrezept) – „Esse ich nicht“-Ersatz inklusive */
-export function entryRecipe(e: Pick<PlanEntry, 'recipeId' | 'swap'>): Recipe {
+/** Ersatz, Beilagen, Salat und Dressing eines Eintrags zum Weiterreichen (leer = Originalrezept) */
+export const entryMods = (e: EntryMods | undefined): EntryMods => ({
+  ...(e?.swap && Object.keys(e.swap).length ? { swap: e.swap } : {}),
+  ...sideChoiceOf(e),
+})
+
+/** je Rezept-Objekt (nach Beilagen und „Esse ich nicht“), damit geänderte eigene Rezepte und Beilagen nie alte Treffer liefern */
+const cache = new WeakMap<Recipe, Map<string, Recipe>>()
+
+/**
+ * Rezept eines Plan-Eintrags, wie es gekocht wird: gewählte Beilagen und Salat, „Esse ich nicht“-Ersatz, angenommener Ersatz.
+ * Ohne all das das Originalrezept selbst.
+ */
+export function entryRecipe(e: Pick<PlanEntry, 'recipeId'> & EntryMods): Recipe {
   const r0 = RECIPE_BY_ID[e.recipeId]
-  const r = r0 ? avoidApplied(r0) : r0
+  const r = r0 ? avoidApplied(composeEntry(r0, e)) : r0
   const swap = e.swap
   if (!r || !swap || !Object.keys(swap).length) return r
-  const key = `${r.id}|${learnedVersion()}|${activeAvoidKey()}|${Object.entries(swap).sort().map(([a, b]) => `${a}>${b}`).join(',')}`
-  const hit = cache.get(key)
-  if (hit && hit.ingredients.length === r.ingredients.length) return hit
+  const key = `${learnedVersion()}|${Object.entries(swap).sort().map(([a, b]) => `${a}>${b}`).join(',')}`
+  const byKey = cache.get(r) ?? new Map<string, Recipe>()
+  cache.set(r, byKey)
+  const hit = byKey.get(key)
+  if (hit) return hit
   const ingredients = r.ingredients.map((ing) => {
     const name = canonical(ing.name)
     const sub = swap[name]
@@ -54,7 +73,7 @@ export function entryRecipe(e: Pick<PlanEntry, 'recipeId' | 'swap'>): Recipe {
     return v == null ? ing : { name: sub, amount: v, unit: subProd.unit }
   })
   const out: Recipe = { ...r, ingredients }
-  cache.set(key, out)
+  byKey.set(key, out)
   return out
 }
 

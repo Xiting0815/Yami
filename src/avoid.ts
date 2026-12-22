@@ -149,8 +149,11 @@ export function avoidHits(r: Recipe | undefined, list: string[] = ACTIVE): Avoid
   const total = r.ingredients.reduce((s, i) => s + (i.amount != null ? gramsOf(i.name, i.amount, i.unit) ?? 0 : 0), 0)
   const main = mainIngredientOf(r)
   for (const term of list) {
-    const inTitle = avoidMatches(r.title, term)
     const ings = r.ingredients.filter((i) => avoidMatches(i.name, term))
+    // zusammengesetzt: Zutaten nur aus Beilage oder Salat machen das Gericht nicht aus, und ein Titel, der die weggetauschte
+    // Beilage nennt („… mit Rotkohl“), zählt nicht mehr
+    const added = (name: string) => !!r.composed?.added.includes(name)
+    const inTitle = avoidMatches(r.title, term) && !(ings.every((i) => added(i.name)) && r.composed?.gone.some((n) => avoidMatches(n, term)))
     if (!ings.length) {
       if (inTitle) hits.push({ term, main: true })
       continue
@@ -158,7 +161,7 @@ export function avoidHits(r: Recipe | undefined, list: string[] = ACTIVE): Avoid
     for (const i of ings) {
       const g = i.amount != null ? gramsOf(i.name, i.amount, i.unit) ?? 0 : 0
       const big = total > 0 && g / total >= MAIN_SHARE
-      hits.push({ term, name: i.name, main: inTitle || i.name === main || big })
+      hits.push({ term, name: i.name, main: !added(i.name) && (inTitle || i.name === main || big) })
     }
   }
   hitCache.set(r, { key, hits })

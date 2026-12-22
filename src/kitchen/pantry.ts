@@ -4,7 +4,7 @@ import { RECIPE_BY_ID } from '../data/recipes'
 import { ownTiers, subFactor, substituteTiers, substitutesFor } from '../data/substitutes'
 import { yieldStock } from '../data/define'
 import type { PlanEntry, Recipe, WeekPlan } from '../types'
-import { avoidApplied, entryRecipe } from './swap'
+import { type EntryMods, avoidApplied, entryMods, entryRecipe } from './swap'
 import { type PantryLot, type WastedItem, WASTED_MAX, WASTE_AFTER_DAYS, type PriceOverrides, addDaysIso, daysUntil, minIso, productFor, allNeedsOf, uid } from './base'
 
 export function pantryAmount(lots: PantryLot[], name: string): number {
@@ -133,12 +133,14 @@ export function cookDue(plan: WeekPlan, pantry: PantryLot[], today: string, fact
  * genau wie cookDue am nächsten Tag (dort ist der Eintrag dann schon „gekocht“ und wird nicht noch einmal abgezogen).
  * Ein vorhandener Eintrag mit Status wird zuerst zurückgenommen (Zutaten zurück), damit nie doppelt abgezogen wird.
  */
-export function cookNow(plan: WeekPlan, pantry: PantryLot[], day: string, entry: { recipeId: string; servings: number }, factor = 1): { plan: WeekPlan; pantry: PantryLot[] } {
+export function cookNow(plan: WeekPlan, pantry: PantryLot[], day: string, entry: { recipeId: string; servings: number } & EntryMods, factor = 1): { plan: WeekPlan; pantry: PantryLot[] } {
   const old = plan[day]
   const base = old?.status ? uncook(old, pantry) : pantry
-  // angenommener Ersatz („Schmand statt Sahne“) gilt weiter, solange dasselbe Gericht dort steht
-  const swap = old?.recipeId === entry.recipeId ? old.swap : undefined
-  const r = cookDue({ [day]: { recipeId: entry.recipeId, servings: entry.servings, ...(swap ? { swap } : {}) } }, base, addDaysIso(day, 1), factor)
+  // Ersatz („Schmand statt Sahne“), Beilagen und Salat: was `entry` mitbringt (z. B. vom Tag, für den es geplant war),
+  // sonst gilt der alte Eintrag weiter, solange dasselbe Gericht dort steht
+  const own = entryMods(entry)
+  const mods = Object.keys(own).length || old?.recipeId !== entry.recipeId ? own : entryMods(old)
+  const r = cookDue({ [day]: { recipeId: entry.recipeId, servings: entry.servings, ...mods } }, base, addDaysIso(day, 1), factor)
   return { plan: { ...plan, [day]: r.plan[day]! }, pantry: r.pantry }
 }
 

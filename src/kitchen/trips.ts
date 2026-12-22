@@ -17,7 +17,7 @@ import type { BakePlan, WeekPlan } from '../types'
 import { bakeEntriesOf } from '../bakePlan'
 import { type BoughtMap, type PantryLot, type PriceOverrides, addDaysIso, daysUntil, needsOf } from './base'
 import { type BuyItem, type StapleContext, type StapleItem, planWeek } from './planWeek'
-import { entryRecipe } from './swap'
+import { type EntryMods, entryMods, entryRecipe } from './swap'
 import { canStore, freezerDays } from './storage'
 
 export const TRIP_PREFIX = 'trip:'
@@ -93,11 +93,10 @@ export interface TripInput {
   shopDay?: number
 }
 
-interface Use {
+interface Use extends EntryMods {
   day: string
   recipeId: string
   servings: number
-  swap?: Record<string, string>
 }
 
 export function shoppingTrips(inp: TripInput): Trip[] {
@@ -113,7 +112,7 @@ export function shoppingTrips(inp: TripInput): Trip[] {
   let end = today
   for (const [d, e] of Object.entries(inp.plan)) {
     if (!e || e.status || d < today || d > limit || !RECIPE_BY_ID[e.recipeId]) continue
-    uses.push({ day: d, recipeId: e.recipeId, servings: e.servings * pf, ...(e.swap ? { swap: e.swap } : {}) })
+    uses.push({ day: d, recipeId: e.recipeId, servings: e.servings * pf, ...entryMods(e) })
     if (d > end) end = d
   }
   for (const [d, e] of Object.entries(breakfast)) {

@@ -1,5 +1,5 @@
 import type { CustomIngredient, CustomRecipe, Recipe } from '../types'
-import { CATALOG, NON_VEG, isMeatOrFishCat } from './catalog'
+import { isVegetarian } from './catalog'
 import { pieceSize, yieldStock, type RawRecipe } from './define'
 import { EXTRA_RECIPES } from './extra'
 import { recipesDe } from './recipes-de'
@@ -16,6 +16,7 @@ import { nutritionOf } from './nutrition-calc'
 import { registerCustomIngredients } from './custom-registry'
 import { NO_LEARNED, registerLearnedGrams, type LearnedGrams } from './learned-weights'
 import { DEVICE_STEPS } from './device-steps'
+import { SIDE_MARKS } from './side-marks'
 import { substitutesFor } from './substitutes'
 import imageMap from './images.json'
 
@@ -48,7 +49,7 @@ function build(r: RawRecipe, meal: Recipe['meal']): Recipe {
     steps: device ? device.map((d) => d.text) : r.steps,
     deviceSteps: device,
     classicSteps: device ? r.steps : undefined,
-    vegetarian: !r.ingredients.some((i) => isMeatOrFishCat(CATALOG[i.name]) || NON_VEG.has(i.name)),
+    vegetarian: isVegetarian(r.ingredients),
     image: images[r.id]?.file,
     festive: r.festive,
     // BBQ: Zutaten für die ganze Ladung → Nährwerte je Portion der Ladung (Tapas: je Person, Salate: je Portion)
@@ -61,6 +62,8 @@ function build(r: RawRecipe, meal: Recipe['meal']): Recipe {
     ...(r.ahead ? { ahead: r.ahead } : {}),
     ...(r.salat ? { salat: r.salat } : {}),
     ...(r.wefr ? { wefr: r.wefr } : {}),
+    ...(r.dressing ? { dressingChoice: { default: r.dressing } } : {}),
+    ...(SIDE_MARKS[r.id] ? { sideMarks: SIDE_MARKS[r.id] } : {}),
   }
 }
 

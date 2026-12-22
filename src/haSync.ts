@@ -6,6 +6,7 @@ import { RECIPE_BY_ID } from './data/recipes'
 import { assignBreakfasts, prepPlan, resolvePrepDay } from './breakfast'
 import { HaError } from './homeassistant'
 import { addDaysIso, entryRecipe, swapText } from './kitchen'
+import { choiceKey, sideText } from './sides'
 import type { PantryLot } from './kitchen'
 import { forDaysText, formatAmount, isBought, missingPacks, packText, scale } from './shopping'
 import { type HaSettings, isoDate, parseIso, weekDays, weekKeyOf } from './store'
@@ -443,10 +444,10 @@ export function plannedDinners(plan: WeekPlan, today: string, bakePlan: BakePlan
         const amt = formatAmount(scale(ing, base, servings), ing.unit)
         return `• ${ing.name}${amt ? ` – ${amt}` : ''}`
       })
-    const sideText = sides.length ? `Dazu: ${sides.map((b) => RECIPE_BY_ID[b.recipeId].title).join(', ')}` : ''
+    const bakeText = sides.length ? `Dazu: ${sides.map((b) => RECIPE_BY_ID[b.recipeId].title).join(', ')}` : ''
     const sideSig = sides.length ? `|+${sides.map((b) => `${b.recipeId}×${b.amount}`).join(',')}` : ''
     const event = (summary: string, desc: string[], sig: string) =>
-      out.push({ key: `dinner:${D}`, summary, description: [...desc, ...(sideText ? [sideText] : [])].join('\n\n'), start: stamp(at(D, 18, 30)), end: stamp(at(D, 19, 30)), sig: sig + sideSig })
+      out.push({ key: `dinner:${D}`, summary, description: [...desc, ...(bakeText ? [bakeText] : [])].join('\n\n'), start: stamp(at(D, 18, 30)), end: stamp(at(D, 19, 30)), sig: sig + sideSig })
     if (tapas.length) {
       const f = tapasFactorFor(tapasEntries(bakePlan, D).length)
       const recs = tapas.map((b) => RECIPE_BY_ID[b.recipeId])
@@ -464,10 +465,13 @@ export function plannedDinners(plan: WeekPlan, today: string, bakePlan: BakePlan
       continue
     }
     const { e: de, r: dr } = dinner!
+    const original = RECIPE_BY_ID[de.recipeId]
+    const sideKey = choiceKey(original, de)
+    const withSides = sideText(original, de)
     event(
       `🍽️ ${dr.title}`,
-      [`${de.servings} ${de.servings === 1 ? 'Portion' : 'Portionen'}\n${linesOf(dr, dr.servings, de.servings).join('\n')}`],
-      `${de.recipeId}×${de.servings}${de.swap ? `|${swapText(de.swap)}` : ''}`,
+      [`${de.servings} ${de.servings === 1 ? 'Portion' : 'Portionen'}${withSides ? `, ${withSides}` : ''}\n${linesOf(dr, dr.servings, de.servings).join('\n')}`],
+      `${de.recipeId}×${de.servings}${de.swap ? `|${swapText(de.swap)}` : ''}${sideKey ? `|${sideKey}` : ''}`,
     )
   }
   return out

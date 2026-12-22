@@ -202,8 +202,10 @@ export const NON_VEG = new Set([
   'Rinderbrühe Pulver', 'Rinderbrühe Würfel', 'Rinderbrühe flüssig',
   ...EXTRA_NON_VEG,
 ])
+/** kein Fleisch, kein Fisch, keine Fleischbrühe unter den Zutaten */
+export const isVegetarian = (ingredients: { name: string }[]): boolean => !ingredients.some((i) => isMeatOrFishCat(CATALOG[i.name]) || NON_VEG.has(i.name))
 // Ergebnisse aus Rezepten mit Fleisch (z. B. „Pulled Pork (vakuumiert)“, Rub mit Speck) sind nicht vegetarisch – zwei Durchgänge,
 // falls ein Ergebnis aus einem anderen Ergebnis entsteht
 for (let pass = 0; pass < 2; pass++)
   for (const { name, recipe } of EXTRA_YIELDS)
-    if (recipe.ingredients.some((i) => isMeatOrFishCat(CATALOG[i.name]) || NON_VEG.has(i.name))) NON_VEG.add(name)
+    if (!isVegetarian(recipe.ingredients)) NON_VEG.add(name)

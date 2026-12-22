@@ -19,7 +19,7 @@ import { standInsFor } from './data/substitutes'
 import { resolvePrepDay } from './breakfast'
 import { bakeEntriesOf } from './bakePlan'
 import {
-  type IncomingLot, type ShortUse, type Trip, type TripItem, type UseShortage, addDaysIso, freezerDays, canonical, daysUntil, keepsUntil, lotsFor, simulateShortages, uid, wdShort,
+  type IncomingLot, type ShortUse, type Trip, type TripItem, type UseShortage, addDaysIso, entryMods, entryRecipe, freezerDays, canonical, daysUntil, keepsUntil, lotsFor, simulateShortages, uid, wdShort,
 } from './kitchen'
 import { portionFactor } from './learning'
 import { isBought } from './shopping'
@@ -46,7 +46,7 @@ export function shortUses(s: AppState, today: string, end = addDaysIso(today, SH
   const out: ShortUse[] = []
   for (const [d, e] of Object.entries(s.plan)) {
     if (!e || e.status || d < today || d > end || !RECIPE_BY_ID[e.recipeId]) continue
-    out.push({ day: d, kind: 'dinner', recipeId: e.recipeId, servings: e.servings * pf, ...(e.swap ? { swap: e.swap } : {}) })
+    out.push({ day: d, kind: 'dinner', recipeId: e.recipeId, servings: e.servings * pf, ...entryMods(e) })
   }
   for (const [d, e] of Object.entries(s.breakfast)) {
     if (!e || e.status || e.prep || d < today || d > end || !RECIPE_BY_ID[e.recipeId]) continue
@@ -118,7 +118,8 @@ export function findShift(s: AppState, today: string, day: string, trips?: Trip[
   const cur = dinnerOn(all, day)
   if (!cur?.missing.length) return null
   const base = totalMissing(all) - cur.missing.length
-  const r = RECIPE_BY_ID[e.recipeId]
+  // Zeit samt gewählter Beilage (Vorlauf)
+  const r = entryRecipe(e)
   const last = addDaysIso(today, SHORT_HORIZON)
   for (let i = 1; i <= SHIFT_MAX_DAYS; i++) {
     const to = addDaysIso(day, i)
@@ -127,7 +128,7 @@ export function findShift(s: AppState, today: string, day: string, trips?: Trip[
     if (!keepsUntil(s.pantry, cur.fromPantry, to)) break
     const o = s.plan[to]
     if (o?.status) continue
-    const or = o ? RECIPE_BY_ID[o.recipeId] : undefined
+    const or = o ? entryRecipe(o) : undefined
     if (!weekendOk(r, day, to) || !weekendOk(or, to, day)) continue
     const plan: WeekPlan = { ...s.plan, [to]: e }
     if (o) plan[day] = o
@@ -214,7 +215,8 @@ export interface StandIn {
 /** Ersatz aus dem Vorrat für Fehlendes eines Abendessens, der es wirklich kochbar macht (ohne woanders etwas wegzunehmen) */
 export function standInsOf(s: AppState, today: string, day: string, trips?: Trip[]): StandIn[] {
   const e = s.plan[day]
-  const r = e ? RECIPE_BY_ID[e.recipeId] : undefined
+  // samt gewählter Beilage und Salat, aber vor dem Ersatz (der ersetzt die Zutaten dieses Rezepts)
+  const r = e ? entryRecipe({ ...e, swap: undefined }) : undefined
   if (!e || !r || e.status) return []
   const all = shortagesOf(s, today, trips)
   const cur = dinnerOn(all, day)
