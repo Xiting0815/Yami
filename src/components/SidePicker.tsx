@@ -162,7 +162,7 @@ export function SidePicker({ recipe, choice, log, day, steps, onSteps, onTap }: 
   } else if (step.kind === 'salad') {
     const mark = marks.find((m) => m.slot === step.instead)
     title = mark ? `Salat statt ${markTitle(mark)}` : 'Salat dazu'
-    body = rankedSalads(recipe, log, day).map((s) => {
+    body = rankedSalads(recipe, log).map((s) => {
       const out = seasonOf(s, month).out
       return (
         <Option

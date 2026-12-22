@@ -105,7 +105,7 @@ export interface SideLogEntry { day: string; recipeId: string; kind: SideKind; p
 export interface PickedSides { choice: SideChoice; tapped?: SideKind[] }                  // Wahl aus dem Rezeptblatt beim Einplanen
 export function preferredChoice(r: Recipe, log: SideLogEntry[], day: string): SideChoice  // day: Saison
 export function rankedSides(r: Recipe, slot: SideSlot, log: SideLogEntry[], day: string): SideRecipe[]   // ohne die Original-Beilage
-export function rankedSalads(r: Recipe, log: SideLogEntry[], day: string): Recipe[]
+export function rankedSalads(r: Recipe, log: SideLogEntry[]): Recipe[]
 export function preferredDressing(saladId: string, log: SideLogEntry[]): string           // Dressing-Id oder 'ohne'
 // Aktionen (useAppModel().act)
 setSides(day: string, choice: SideChoice, tapped?: SideKind[]): void   // ganze neue Wahl; schreibt Plan + sideLog, mit Rückgängig; gekocht: Vorrat umgebucht

@@ -115,8 +115,9 @@ const salat = (id: string) => RECIPE_BY_ID[id]
   const off = (x: { season?: number[] }) => !!x.season && !x.season.includes(6)
   ok(g.findIndex(off) > g.map(off).lastIndexOf(false), 'außer Saison am Ende')
   eq(rankedSides(Object.values(RECIPE_BY_ID).find((r) => r.type === 'eintopf' && !r.sideMarks)!, 'saettigung', log, DEZ), [], 'ohne Markierung keine Beilagen')
-  eq(rankedSalads(ENTE, [e('2026-12-01', GANS, 'salad', 'feldsalat')], DEZ)[0].id, 'feldsalat', 'Salate: bei Ähnlichen gewählter zuerst')
-  ok(rankedSalads(ENTE, [], JUNI)[0].dressingChoice != null, 'ohne Gelerntes: einfache Blattsalate zuerst')
+  eq(rankedSalads(ENTE, [e('2026-12-01', GANS, 'salad', 'feldsalat')])[0].id, 'feldsalat', 'Salate: bei Ähnlichen gewählter zuerst')
+  ok(rankedSalads(ENTE, [])[0].dressingChoice != null, 'ohne Gelerntes: einfache Blattsalate zuerst')
+  ok(rankedSalads(ENTE, []).slice(0, 5).some((s) => s.id === 'kopfsalat-zwiebeln'), 'Kopfsalat steht auch im Winter vorn')
 }
 
 // ───── 6) Protokoll schreiben ─────

@@ -12,6 +12,7 @@
  *   Nie vorausgewählt: Gemiedenes („Esse ich nicht“) und Saisongemüse außerhalb der Saison. Dann gilt beim gleichen Gericht die
  *   letzte Wahl davor, die passt. Salate werden nicht auf ähnliche Gerichte übertragen, sie stehen dort nur weiter oben.
  * REIHENFOLGE (`rankedSides`, `rankedSalads`)  Gelerntes zuerst, dann die Bibliothek, außer Saison und Gemiedenes ans Ende.
+ * Salate mit Dressing-Wahl stehen immer vorn, auch außer Saison: Kopfsalat und Gurke gibt es das ganze Jahr (Hinweis bleibt).
  */
 import { SIDES, SIDE_BY_ID } from './data/beilagen'
 import { DRESSING_BY_ID } from './data/dressings'
@@ -181,10 +182,10 @@ export function rankedSides(r: Recipe, slot: SideSlot, log: SideLogEntry[], day:
 }
 
 /** Salate für „+ Salat dazu“; ohne Gelerntes die einfachen Blattsalate zuerst */
-export function rankedSalads(r: Recipe, log: SideLogEntry[], day: string): Recipe[] {
+export function rankedSalads(r: Recipe, log: SideLogEntry[]): Recipe[] {
   const all = Object.values(RECIPE_BY_ID).filter(isSalat)
   const list = [...all.filter((s) => s.dressingChoice), ...all.filter((s) => !s.dressingChoice)]
-  return ranked(list, pickScores(r, 'salad', log), (s) => lateness(sideAvoidTerms(s).length > 0, seasonOf(s, monthOf(day)).out.length > 0))
+  return ranked(list, pickScores(r, 'salad', log), (s) => lateness(sideAvoidTerms(s).length > 0, false))
 }
 
 // ───────────── Protokoll schreiben ─────────────
