@@ -228,6 +228,7 @@ export function CookMode({ recipe, progressKey, sides, servings, finish, onClose
               <h3>{block.title}</h3>
               {leadText(block) && <p>⏱ {leadText(block)}</p>}
               {note && <p>{note}</p>}
+              {block.hint?.device && <p className="step-hint">⚠️ {block.hint.device}</p>}
               {list}
             </section>
           )

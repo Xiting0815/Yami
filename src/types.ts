@@ -187,6 +187,8 @@ export interface SideRecipe {
   lead: number
   ingredients: Ingredient[]
   steps: DeviceStep[]
+  /** andere Fassungen, falls das Gerät schon belegt ist (src/sideOven.ts): Schrittnummer → Ersatz, `lead` nur bei Abweichung */
+  alt?: { lead?: number; steps: Record<number, DeviceStep> }[]
   /** Monate (1–12), in denen es sie gibt; fehlt = immer */
   season?: number[]
 }
@@ -208,6 +210,8 @@ export interface StepBlock {
   lead?: number
   /** Portionen, für die Mengen in den Schritt-Texten gelten (die Zutatenliste ist umgerechnet) */
   portions?: number
+  /** Gerät belegt und keine andere Fassung frei: Hinweis je Fassung der Schritte (src/sideOven.ts) */
+  hint?: { device?: string; classic?: string }
   /** Zutaten nur dieses Abschnitts, auf `servings` des Gerichts gerechnet (in `ingredients` mit denen des Gerichts zusammengefasst) */
   ingredients?: Ingredient[]
   from: number

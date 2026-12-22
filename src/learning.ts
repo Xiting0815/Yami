@@ -50,7 +50,7 @@ import { interchangeable } from './data/substitutes'
 import { avoidHits, avoidMatches, avoidTermOf, mainIngredientOf } from './avoid'
 import type { WishKind } from './weekSuggest'
 import { BF_WISH_KEYS, bfWishKeysOf, type BfWishKey } from './breakfastSuggest'
-import { type WastedItem, canonical, daysUntil, needsOf } from './kitchen'
+import { type WastedItem, canonical, daysUntil, entryRecipe, needsOf } from './kitchen'
 import { isWorkday, isoDate, parseIso, weekStartOf } from './store'
 import type { AppState } from './store'
 import { BBQ_GROUP_LABEL, BREAKFAST_LABEL, CUISINE_LABEL, KIND_LABEL, SALAT_GROUP_LABEL, TAPAS_GROUP_LABEL, TYPE_LABEL, type BakePlan, type BasicKind, type BbqGroup, type Cuisine, type Recipe, type SalatGroup, type TapasGroup, type WeekPlan } from './types'
@@ -435,7 +435,8 @@ export function buildModel(inp: TasteInput): TasteModel {
         const e = p[day]
         const r = e && e.status !== 'skipped' ? RECIPE_BY_ID[e.recipeId] : undefined
         if (!e || !r || hit.has(kind + day)) continue
-        if (needsOf(r, e.servings).some((n) => interchangeable(n.name, name))) {
+        // wie gekocht: mit gewählter Beilage und Ersatz, nicht das Original
+        if (needsOf(entryRecipe(e), e.servings).some((n) => interchangeable(n.name, name))) {
           hit.add(kind + day)
           add(e.recipeId, w.date, W.waste, kind === 'd' ? day : undefined)
         }

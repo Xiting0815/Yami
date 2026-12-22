@@ -20,7 +20,7 @@ weil Gusto kein Stückgewicht für Ingwer kennt (`unitWorks` in `src/customIngre
    keine 4–8 Portionen für 2 Personen, keine Reste). Eine Beilage darf auch entfallen („Ohne“, „Salat stattdessen“).
 3. **Wählen** an zwei Stellen: im geöffneten Rezept (RecipeSheet) und beim geplanten Abendessen in der Woche.
 4. **Lernen:** gewählte Beilage je Gericht wird beim nächsten Mal vorausgewählt; gleiche Wahl bei ähnlichen Gerichten
-   (gleiche Hauptzutat/Art) überträgt sich als Vorschlag. Gusto lernt auch, welche Salate zu welchen Gerichten
+   (gleiche Küche, Hauptzutat und Original-Beilage) überträgt sich als Vorschlag. Gusto lernt auch, welche Salate zu welchen Gerichten
    genommen werden, und schlägt sie unter „+ Salat dazu“ zuerst vor.
 5. **Dressing wählen** bei Blattsalaten, nur selbstgemachte Dressings (Nutzer-Entscheidung) oder „Ohne“.
 6. **Import:** Die KI erkennt Beilagen im importierten Rezept; sie sind danach tauschbar und auf Wunsch auch für andere
@@ -96,6 +96,15 @@ Je Klassiker eine Angabe, welche Zutaten und Schritte zu welcher Beilage gehöre
 - Umfang: alle Klassiker mit klar getrennter Beilage (Agents gehen die Abendessen durch; Liste der markierten
   Gerichte wird im Bericht festgehalten). Rezepte ohne Markierung zeigen keinen Tausch.
 
+### Geräte und Ofen
+
+- Braucht ein verbleibender Teil des Gerichts CombiSteamer, Combair oder Airfryer zur selben Zeit, bekommt die neue Beilage eine
+  andere, in der Bibliothek gepflegte Fassung (`alt`): Dämpfen → Topf auf dem Kochfeld, Combair → Airfryer oder CombiSteamer.
+- Nacheinander laufende Schritte desselben Teils sind kein Konflikt. Gemeinsam nutzbar ist ein Gerät nur beim Dämpfen.
+- Ist alles belegt oder kollidiert die klassische Fassung (ein Ofen), steht ein Hinweis im Beilagen-Abschnitt (`StepBlock.hint`).
+  Einen Vorschlag wie „abgedeckt ruhen lassen“ gibt es nur für Gerichte, denen das nicht schadet (`src/data/side-rest.ts`).
+- Umsetzung: `src/sideOven.ts`.
+
 ### Geplante Wahl
 
 `PlanEntry.sides?: Partial<Record<Slot, string>>` (Beilagen-Id je Platz; `'ohne'` = entfällt; fehlt = Original) und
@@ -164,8 +173,11 @@ weiter. Das betrifft nur die kurze Zeit bis zum Update und wird hingenommen (Ent
   nicht, sonst verstärkt sich eine einzige Wahl von allein (gleiche Regel wie `noTakes` in `src/learning.ts`).
   Dafür ein eigenes, begrenztes Protokoll im Zustand (`sideLog`: Datum, Gericht, Platz, Wahl; Salate ebenso) mit
   Abgleich, Sicherung und sanitize.
-- Vorauswahl: die letzte Wahl bei genau diesem Gericht, eine genügt. Ohne Wahl zum Gericht die meistgewählte Beilage
-  ähnlicher Gerichte (gleiche Hauptzutat oder Art) ab 2 gleichen Wahlen; sonst Original.
+- Vorauswahl: die letzte Wahl bei genau diesem Gericht, eine genügt. Ohne Wahl zum Gericht die Beilage
+  ähnlicher Gerichte: gleiche Küche, gleiche Hauptzutat und gleiche Original-Beilage am selben Platz. Jedes Gericht hat eine
+  Stimme (seine letzte Wahl). Nötig sind mindestens 2 verschiedene Gerichte; jedes ähnliche Gericht mit
+  „Original“ hebt eine Stimme auf. „Ohne“ braucht zusätzlich 3 Wahlen. Sonst Original. Weiter gefasste Ähnlichkeit (gleiche Hauptzutat oder Art)
+  wirkt nur auf die Reihenfolge in der Auswahl: Zwei Wahlen „Pommes zum Schnitzel“ stellten sonst 64 von 96 Gerichten um.
 - Wochenvorschlag übernimmt die Vorauswahl in den Plan (sichtbar, änderbar).
 - Salat: Zähler (Gericht/Hauptzutat/Art → Salat), sortiert „+ Salat dazu“. Gegessene Salate fließen wie bisher ins
   Geschmacks-Lernen.

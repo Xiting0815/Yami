@@ -148,8 +148,8 @@ export const SIDE_MARKS: Record<string, SideMark[]> = {
     },
   ],
   'gruenkohl': [
-    // Vom Zucker kommt eine Prise an den Kohl, er bleibt deshalb ganz beim Gericht
-    { slot: 'saettigung', label: 'Karamellkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Butter' }], steps: [3] },
+    // 1 EL Zucker: ein Rest (die Prise) bleibt für den Kohl
+    { slot: 'saettigung', label: 'Karamellkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Butter' }, { name: 'Zucker', amount: 0.75 }], steps: [3] },
   ],
   'schaschlik-pfanne': [{ slot: 'saettigung', is: 'reis', parts: [{ name: 'Langkornreis' }], steps: [3] }],
   'kotelett-rahmkohlrabi': [

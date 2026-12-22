@@ -64,6 +64,7 @@
  *   und Vorratsposten landen im selben Dokument. Wer zuerst abgleicht, zieht ab; das andere Gerät liest
  *   „gekocht“ und zieht nicht noch einmal ab. Gleichen beide im selben Moment ab, rechnen beide vom selben Stand
  *   aus dasselbe Ergebnis (Mengen werden gesetzt, nicht addiert) → auch dann nur einmal abgezogen.
+ *   Hat ein Gerät gekocht und das andere vorher ohne Abgleich Beilage oder Portionen geändert, bleibt „gekocht“ (keepCooked).
  *   Frühstück ist persönlich und wird weiter lokal abgezogen; Abgelaufenes (moveExpired) ist auf allen Geräten gleich.
  *
  * GRENZEN
@@ -425,6 +426,23 @@ export function mergeItems(a: Items, b: Items, now: number): Items {
   return out
 }
 
+/**
+ * Ein Gerät hat gekocht, das andere davon unabhängig dasselbe Gericht geändert (Beilage, Portionen): Der gekochte Eintrag bleibt
+ * ganz stehen, denn `consumed` und Vorrat gehören zu genau dieser Fassung. „Gleichzeitig“ = beide Seiten weichen vom letzten
+ * gemeinsamen Stand `base` ab. Wer „gekocht“ schon kannte und zurücknimmt, gewinnt wie bisher, ebenso ausdrücklich „nicht gekocht“.
+ */
+function keepCooked(merged: Items, mine: Items, theirs: Items, base: Record<string, BaseEntry>): void {
+  for (const [k, m] of Object.entries(mine)) {
+    const t = theirs[k]
+    if (kindOf(k) !== 'plan' || !t || m.d || t.d || m.t === 0) continue
+    const [a, b] = [m.v, t.v] as { recipeId?: string; status?: string }[]
+    if (a.recipeId !== b.recipeId || (a.status === 'cooked') === (b.status === 'cooked') || a.status === 'skipped' || b.status === 'skipped') continue
+    if (hashOf(m.v) === base[k]?.h || hashOf(t.v) === base[k]?.h) continue
+    // neuer als beide, damit das andere Gerät ihn übernimmt
+    merged[k] = { ...(a.status === 'cooked' ? m : t), t: Math.max(m.t, t.t) + 1 }
+  }
+}
+
 // ───────────── Dokumente in der To-do-Liste ─────────────
 
 interface RawDoc {
@@ -636,6 +654,7 @@ export function syncRound(inp: RoundInput): RoundResult {
     // nur Schlüssel, die in dieses Dokument gehören (fremde/kaputte Einträge ignorieren)
     const theirs = Object.fromEntries(Object.entries(r).filter(([k]) => docOf(k, me) === name))
     Object.assign(merged, mergeItems(mine, theirs, now))
+    if (!first) keepCooked(merged, mine, theirs, sync.base)
     // Grabsteine, die beim Zusammenführen vergessen wurden, auch lokal vergessen
     for (const k of Object.keys(mine)) if (!(k in merged) || (merged[k].d && merged[k].t < now - TOMB_MS)) delete merged[k]
   }

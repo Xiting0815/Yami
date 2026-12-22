@@ -3,9 +3,9 @@ import { SIDES, SIDE_BY_ID } from '../src/data/beilagen'
 import { RECIPE_BY_ID } from '../src/data/recipes'
 import { setActiveAvoid } from '../src/avoid'
 import { backupBody, parseBackup } from '../src/backup'
-import { type PantryLot, cookDue, entryRecipe, insight, recook, uncook } from '../src/kitchen'
-import { buildModel, type TasteInput } from '../src/learning'
-import { type PickedSides, type SideLogEntry, changedKinds, logSides, preferredChoice, preferredDressing, rankedSalads, rankedSides } from '../src/sideLearning'
+import { type PantryLot, cookDue, cookNow, entryRecipe, insight, recook, uncook } from '../src/kitchen'
+import { buildModel, preference, type TasteInput } from '../src/learning'
+import { type PickedSides, type SideLogEntry, changedKinds, logSides, preferredChoice, preferredDressing, rankedSalads, rankedSides, similarForSide } from '../src/sideLearning'
 import { NO_SIDE, type SideChoice, composeEntry } from '../src/sides'
 import { addTap, canPickSides, currentDressing, dropSalad, pickDressing, pickSalad, pickSide } from '../src/sidePick'
 import { type AppState, sanitize } from '../src/store'
@@ -53,23 +53,49 @@ const salat = (id: string) => RECIPE_BY_ID[id]
 
 // ───── 2) ähnliche Gerichte ─────
 {
-  const one = [e('2026-12-01', GANS, 'saettigung', 'serviettenknoedel')]
+  const KEULE = RECIPE_BY_ID['gaensekeulen-rotkohl']
+  const kn = (r: Recipe, d: string) => e(d, r, 'saettigung', 'serviettenknoedel')
+  const one = [kn(GANS, '2026-12-01')]
   eq(preferredChoice(ENTE, one, DEZ), {}, 'ähnliches Gericht: eine Wahl reicht nicht')
-  const two = [...one, e('2026-12-08', GANS, 'saettigung', 'serviettenknoedel')]
-  eq(preferredChoice(ENTE, two, DEZ), KN, 'ähnliches Gericht: ab zwei gleichen')
+  eq(preferredChoice(ENTE, [...one, kn(GANS, '2026-12-08'), kn(GANS, '2026-12-09')], DEZ), {}, 'mehrmals bei nur einem Gericht reicht auch nicht')
+  const two = [...one, kn(KEULE, '2026-12-08')]
+  eq(preferredChoice(ENTE, two, DEZ), KN, 'gleiche Küche, Hauptzutat und Original-Beilage: ab zwei Gerichten')
   eq(preferredChoice(ENTE, [...two, e('2026-12-09', ENTE, 'saettigung', 'original')], DEZ), {}, 'Original bei diesem Gericht schlägt Ähnliche')
   eq(preferredChoice(ENTE, [...two, e('2026-12-09', GANS, 'saettigung', 'original')], DEZ), {}, 'dort wieder aufs Original gestellt: nichts übertragen')
-  eq(preferredChoice(ENTE, [1, 2, 3].map((d) => e(`2026-12-0${d}`, GANS, 'saettigung', 'original')), DEZ), {}, '„Original“ überträgt nichts')
-  eq(preferredChoice(SCHMOR, [e('2026-12-01', GANS, 'saettigung', 'kroketten'), e('2026-12-02', ENTE, 'saettigung', 'kroketten')], DEZ).sides, { saettigung: 'kroketten' }, 'gleiche Küche und Art')
-  const rind = Object.values(RECIPE_BY_ID).find((r) => r.sideMarks?.some((m) => m.slot === 'saettigung') && r.cuisine !== 'de' && r.type === 'haupt')
-  if (rind) eq(preferredChoice(rind, [...two, e('2026-12-09', SCHMOR, 'saettigung', 'serviettenknoedel')], DEZ), {}, `andere Küche (${rind.title}): nichts übertragen`)
-  const no = (r: Recipe, d: string) => e(d, r, 'gemuese', NO_SIDE)
-  eq(preferredChoice(SCHMOR, [no(GANS, '2026-12-01'), no(ENTE, '2026-12-02')], DEZ), {}, '„ohne“ überträgt sich nach zweien noch nicht')
-  eq(preferredChoice(SCHMOR, [no(GANS, '2026-12-01'), no(GANS, '2026-12-02'), no(GANS, '2026-12-03')], DEZ), {}, '„ohne“ immer beim selben Gericht: nicht übertragen')
-  const drei = [no(GANS, '2026-12-01'), no(ENTE, '2026-12-02'), no(GANS, '2026-12-03')]
-  eq(preferredChoice(SCHMOR, drei, DEZ).sides, { gemuese: NO_SIDE }, '„ohne“ ab drei bei zwei Gerichten')
-  eq(preferredChoice(SCHMOR, [...drei, e('2026-12-03', GANS, 'salad', 'feldsalat')], DEZ), {}, 'Salat statt Beilage zählt nicht als „ohne“')
-  eq(preferredChoice(ENTE, [e('2026-12-01', GANS, 'salad', 'feldsalat'), e('2026-12-02', GANS, 'salad', 'feldsalat')], DEZ), {}, 'Salat überträgt sich nicht auf ähnliche Gerichte')
+  eq(preferredChoice(ENTE, [e('2026-11-30', GANS, 'saettigung', 'original', 1), ...two], DEZ), KN, 'erst Original, dann umgestellt: die letzte Wahl zählt')
+  eq(preferredChoice(ENTE, [...two, e('2026-12-09', KEULE, 'saettigung', 'kroketten')], DEZ), {}, 'umentschieden: je Gericht zählt nur die letzte Wahl')
+  eq(preferredChoice(ENTE, [GANS, KEULE].map((r, i) => e(`2026-12-0${i + 1}`, r, 'saettigung', 'original')), DEZ), {}, '„Original“ überträgt nichts')
+  eq(preferredChoice(SCHMOR, two, DEZ), {}, 'gleiche Küche und Art, andere Hauptzutat: nicht vorausgewählt')
+  eq(rankedSides(SCHMOR, 'gemuese', [e('2026-12-01', GANS, 'gemuese', 'erbspueree')], DEZ)[0].id, 'erbspueree', '… steht in der Auswahl aber weiter oben')
+  // größte Gruppe ähnlicher Gerichte
+  const marked = Object.values(RECIPE_BY_ID).filter((r) => r.sideMarks?.some((m) => m.slot === 'saettigung'))
+  const group = marked.map((r) => [r, ...marked.filter((o) => similarForSide(r, o, 'saettigung'))]).sort((a, b) => b.length - a.length)[0]
+  ok(group.length >= 4, `größte Gruppe ähnlicher Gerichte: ${group.length} (${group.map((r) => r.id).join(', ')})`)
+  const [ziel, a, b, c] = group
+  const po = (r: Recipe, n: number) => e(`2026-12-0${n}`, r, 'saettigung', 'pommes')
+  const og = (r: Recipe, n: number) => e(`2026-12-0${n}`, r, 'saettigung', 'original')
+  eq([preferredChoice(ziel, [po(a, 1), po(b, 2), og(c, 3)], DEZ).sides, preferredChoice(ziel, [po(a, 1), po(b, 2)], DEZ).sides, preferredChoice(ziel, [po(a, 1), po(b, 2), og(c, 3), po(c, 4)], DEZ).sides], [undefined, { saettigung: 'pommes' }, { saettigung: 'pommes' }], '„Original“ bei einem ähnlichen Gericht ist eine Gegenstimme, bis es dort anders gewählt wird')
+
+  // Obergrenze: wie viele andere Gerichte stellt ein Paar gleicher Wahlen höchstens um?
+  const andere = (x: Recipe, y: Recipe) => {
+    const log = [po(x, 1), po(y, 2)]
+    return marked.filter((r) => r !== x && r !== y && preferredChoice(r, log, DEZ).sides?.saettigung === 'pommes')
+  }
+  const wiener = andere(RECIPE_BY_ID['wiener-schnitzel'], RECIPE_BY_ID['cordon-bleu'])
+  eq(wiener.map((r) => r.id), [], 'Pommes zu Wiener Schnitzel und Cordon bleu: kein anderes Gericht umgestellt')
+  let max = 0
+  for (const x of marked) for (const y of marked) if (x.id < y.id) max = Math.max(max, andere(x, y).length)
+  ok(max === group.length - 2 && max <= 3, `zwei gleiche Wahlen stellen höchstens ${max} von ${marked.length} Gerichten um`)
+
+  const no = (r: Recipe, day: string) => e(day, r, 'gemuese', NO_SIDE)
+  eq(preferredChoice(ENTE, [no(GANS, '2026-12-01'), no(KEULE, '2026-12-02'), no(GANS, '2026-12-03')], DEZ), {}, '„ohne“ bei anderer Original-Beilage (Rotkohl aus dem Glas): nicht übertragen')
+  const noS = (r: Recipe, n: number) => e(`2026-12-0${n}`, r, 'saettigung', NO_SIDE)
+  eq(preferredChoice(ENTE, [noS(GANS, 1), noS(KEULE, 2)], DEZ), {}, '„ohne“ überträgt sich nach zweien noch nicht')
+  eq(preferredChoice(ENTE, [noS(GANS, 1), noS(GANS, 2), noS(GANS, 3)], DEZ), {}, '„ohne“ immer beim selben Gericht: nicht übertragen')
+  const drei = [noS(GANS, 1), noS(KEULE, 2), noS(GANS, 3)]
+  eq(preferredChoice(ENTE, drei, DEZ).sides, { saettigung: NO_SIDE }, '„ohne“ ab drei bei zwei Gerichten')
+  eq(preferredChoice(ENTE, [...drei, e('2026-12-03', GANS, 'salad', 'feldsalat')], DEZ), {}, 'Salat statt Beilage zählt nicht als „ohne“')
+  eq(preferredChoice(ENTE, [e('2026-12-01', GANS, 'salad', 'feldsalat'), e('2026-12-02', KEULE, 'salad', 'feldsalat')], DEZ), {}, 'Salat überträgt sich nicht auf ähnliche Gerichte')
 }
 
 // ───── 3) Saison und „Esse ich nicht“ ─────
@@ -77,8 +103,10 @@ const salat = (id: string) => RECIPE_BY_ID[id]
   const saison = SIDES.find((s) => s.slot === 'gemuese' && s.season?.includes(12) && !s.season.includes(6))!
   const log = [e('2026-12-01', GANS, 'gemuese', saison.id)]
   eq([preferredChoice(GANS, log, DEZ).sides?.gemuese, preferredChoice(GANS, log, JUNI).sides?.gemuese], [saison.id, undefined], `${saison.title}: nur in der Saison`)
-  eq(preferredChoice(ENTE, [...log, e('2026-12-02', GANS, 'gemuese', saison.id)], JUNI), {}, 'auch übertragen nur in der Saison')
-  const knAlt = [e('2026-12-01', GANS, 'saettigung', 'serviettenknoedel'), e('2026-12-02', GANS, 'saettigung', 'serviettenknoedel')]
+  const KEULE = RECIPE_BY_ID['gaensekeulen-rotkohl']
+  const keulen = [e('2026-12-01', KEULE, 'gemuese', saison.id), e('2026-12-02', RECIPE_BY_ID['entenbrust-orangensauce'], 'gemuese', saison.id)]
+  eq([preferredChoice(ENTE, keulen, DEZ).sides?.gemuese, preferredChoice(ENTE, keulen, JUNI).sides?.gemuese], [saison.id, undefined], 'auch übertragen nur in der Saison')
+  const knAlt = [e('2026-12-01', GANS, 'saettigung', 'serviettenknoedel'), e('2026-12-02', RECIPE_BY_ID['gaensekeulen-rotkohl'], 'saettigung', 'serviettenknoedel')]
   setActiveAvoid(['Ei'])
   eq([preferredChoice(GANS, knAlt, DEZ), preferredChoice(ENTE, knAlt, DEZ)], [{}, {}], 'Gemiedenes nie vorausgewählt')
   ok(rankedSides(GANS, 'saettigung', knAlt, DEZ).findIndex((s) => s.id === 'serviettenknoedel') > 0 && rankedSides(GANS, 'saettigung', knAlt, DEZ).some((s) => s.id === 'serviettenknoedel'), 'in der Auswahl bleibt es, weiter unten')
@@ -206,6 +234,16 @@ const strip = (x: PlanEntry | undefined) => x && ({ sides: x.sides, salad: x.sal
   const d = app({ plan: { [today]: { recipeId: GANS.id, servings: 2 } }, pantry: [lot('Brötchen vom Vortag', 10, 'Stk')] })
   d.act().finishCooking(GANS, 2, undefined, false, { choice: KN, tapped: ['saettigung'] })
   eq([strip(d.box.state.plan[today]), d.box.state.plan[today]?.status, d.box.state.sideLog.length, d.box.state.pantry[0].amount], [strip({ recipeId: '', servings: 2, ...KN }), 'cooked', 1, 7], 'heute geplant, aus dem Rezepte-Tab mit anderer Beilage gekocht: abgezogen und gemerkt wird das Gezeigte')
+  // schon eingetragen, dann noch einmal „Fertig gekocht“ mit anderer Beilage
+  const g = app({ plan: { [today]: { recipeId: GANS.id, servings: 2 } }, pantry: [lot('Brötchen vom Vortag', 10, 'Stk'), lot('Kartoffelklöße fertig', 8, 'Pck')] })
+  g.act().finishCooking(GANS, 2)
+  const nach1 = near(g.box.state.pantry.find((l) => l.name === 'Kartoffelklöße fertig')!.amount, 8 - 4 / 6)
+  g.act().finishCooking(GANS, 2, undefined, false, { choice: KN, tapped: ['saettigung'] })
+  const menge = (n: string) => g.box.state.pantry.find((l) => l.name === n)?.amount
+  eq([nach1, menge('Kartoffelklöße fertig'), menge('Brötchen vom Vortag'), g.box.state.plan[today]?.sides, g.box.state.plan[today]?.status, g.box.state.sideLog.length], [true, 8, 7, KN.sides, 'cooked', 1], 'schon gekocht, noch einmal mit anderer Beilage: Vorrat umgebucht und gemerkt')
+  const vorher = g.box.state.pantry
+  g.act().finishCooking(GANS, 2)
+  ok(g.box.state.pantry === vorher && g.box.state.plan[today]?.sides?.saettigung === 'serviettenknoedel', '… ohne Wahl noch einmal: nichts ändert sich')
 }
 
 // ───── 8) schon gekocht ─────
@@ -239,6 +277,15 @@ const strip = (x: PlanEntry | undefined) => x && ({ sides: x.sides, salad: x.sal
   const milch = cookDue({ [day]: { recipeId: SCHMOR.id, servings: 2 } }, [lot('Butter', 250, 'g', { expires: '2028-01-01' })], today)
   const m = recook(milch.plan[day]!, { ...milch.plan[day]!, sides: { saettigung: NO_SIDE } }, milch.pantry, day)
   eq([m.pantry[0].amount, m.pantry[0].expires], [230, milch.pantry[0].expires], 'Teil zurück: Packung bleibt angebrochen')
+  // Portionsfaktor vom Kochtag: damals 1,1 gelernt, heute 1
+  const f11 = cookDue(plan, pantry, today, 1.1)
+  const r11 = recook(f11.plan[day]!, { ...f11.plan[day]!, ...KN }, f11.pantry, day, 1)
+  const w11 = cookDue({ [day]: { recipeId: GANS.id, servings: 2, ...KN } }, pantry, today, 1.1)
+  same(amounts(r11.pantry), amounts(w11.pantry), 'umgebucht mit dem Portionsfaktor vom Kochtag, nicht mit dem heutigen')
+  // knapp: aus einer einzigen, nicht gedeckten Zutat lässt sich kein Faktor ablesen → heutiger Faktor
+  const knapp = cookDue({ [day]: { recipeId: SCHMOR.id, servings: 2 } }, [lot('Butter', 38, 'g'), lot('Kroketten TK', 1000, 'g')], today)
+  const rk = recook(knapp.plan[day]!, { ...knapp.plan[day]!, sides: { saettigung: 'kroketten' } }, knapp.pantry, day, 1.1)
+  ok(near(rk.pantry.find((l) => l.name === 'Kroketten TK')!.amount, 1000 - 440), 'Faktor nicht ermittelbar: der heutige gilt')
   const a = app({ plan: cooked.plan, pantry: later })
   a.act().setSides(day, KN)
   ok(/Vorrat angepasst/.test(a.box.msgs.at(-1)!), `Meldung: ${a.box.msgs.at(-1)}`)
@@ -320,6 +367,53 @@ const full = sanitize({ onboarding: 'done', sideLog: [e('2026-12-01', GANS, 'sae
   eq([lisa.sideLog, marc.sideLog], [[], []], 'Löschung wandert mit und kommt nicht zurück')
 }
 
+// ───── 12) Gekocht und gleichzeitig geändert ─────
+{
+  let todos: (RemoteTodo & { description: string })[] = []
+  let uid = 1
+  let now = Date.UTC(2026, 11, 14, 10)
+  const round = (s: AppState, me: string): AppState => {
+    const res = syncRound({ state: s, todos, now: (now += 60_000), today, me })
+    for (const o of res.ops) {
+      if (o.op === 'add') todos.push({ uid: `u${uid++}`, summary: o.summary, description: o.description, status: 'needs_action' } as never)
+      else if (o.op === 'update') todos = todos.map((t) => (t.uid === o.uid ? { ...t, description: o.description } : t))
+      else todos = todos.filter((t) => t.uid !== o.uid)
+    }
+    return applyRound(s, res).state
+  }
+  const start = () => {
+    todos = []
+    const marc = round(sanitize({ onboarding: 'done', plan: { [today]: { recipeId: GANS.id, servings: 2 } }, pantry: [lot('Kartoffelklöße fertig', 8, 'Pck'), lot('Brötchen vom Vortag', 10, 'Stk')] }), 'Marc')
+    return { marc, lisa: round(sanitize({ onboarding: 'done' }), 'Lisa') }
+  }
+  const cook = (s: AppState) => ({ ...s, ...cookNow(s.plan, s.pantry, today, { recipeId: GANS.id, servings: 2 }) })
+  const view = (s: AppState) => [s.plan[today]?.status, s.plan[today]?.consumed?.length, Math.round(s.pantry.find((l) => l.name === 'Kartoffelklöße fertig')!.amount * 100) / 100]
+  for (const zuerst of ['Marc', 'Lisa'] as const) for (const change of [KN, { servings: 3 }]) {
+    let { marc, lisa } = start()
+    marc = cook(marc)
+    lisa = { ...lisa, plan: { ...lisa.plan, [today]: { ...lisa.plan[today]!, ...change } } }
+    if (zuerst === 'Marc') { marc = round(marc, 'Marc'); lisa = round(lisa, 'Lisa'); marc = round(marc, 'Marc') }
+    else { lisa = round(lisa, 'Lisa'); marc = round(marc, 'Marc'); lisa = round(lisa, 'Lisa') }
+    eq([view(marc), view(lisa)], [['cooked', 1, 7.33], ['cooked', 1, 7.33]], `Marc kocht, Lisa ändert ${'sides' in change ? 'die Beilage' : 'die Portionen'}, ${zuerst} gleicht zuerst ab: bleibt gekocht`)
+    const later = cookDue(lisa.plan, lisa.pantry, '2026-12-15')
+    ok(!later.changed, '… und wird am nächsten Tag nicht noch einmal abgezogen')
+    // stabil, kein Hin und Her
+    const text = JSON.stringify([marc.plan, lisa.plan])
+    marc = round(marc, 'Marc'); lisa = round(lisa, 'Lisa')
+    ok(JSON.stringify([marc.plan, lisa.plan]) === text, '… und bleibt so')
+  }
+  // zurückgenommen, nachdem „gekocht“ überall bekannt war
+  for (const status of ['skipped', undefined] as const) {
+    let { marc, lisa } = start()
+    marc = round(cook(marc), 'Marc')
+    lisa = round(lisa, 'Lisa')
+    lisa = { ...lisa, pantry: uncook(lisa.plan[today]!, lisa.pantry), plan: { ...lisa.plan, [today]: { ...lisa.plan[today]!, status, consumed: undefined } } }
+    lisa = round(lisa, 'Lisa')
+    marc = round(marc, 'Marc')
+    eq(view(marc), [status, undefined, 8], `${status ? '„nicht gekocht“' : 'Rückgängig'} gewinnt`)
+  }
+}
+
 // ───── 13) Antippen in der Auswahl ─────
 {
   const none: SideChoice = {}
@@ -349,6 +443,9 @@ const full = sanitize({ onboarding: 'done', sideLog: [e('2026-12-01', GANS, 'sae
   const st = sanitize({ onboarding: 'done', plan: { [DEZ]: { recipeId: GANS.id, servings: 2, ...KN, salad: 'feldsalat' }, '2026-12-27': { recipeId: SCHMOR.id, servings: 2 } } })
   eq(strip(withDinner(st, DEZ, { recipeId: ENTE.id, servings: 2 }).plan[DEZ]), {}, 'withDinner: nichts vom alten Gericht')
   eq(strip(movedDinner(st, '2026-12-27', DEZ, today)!.plan['2026-12-27']), { ...KN, salad: 'feldsalat' }, 'getauscht: Wahl steht beim Gericht')
+  // weggeworfene Brötchen: das Gericht zählt mit der gekochten Beilage, nicht mit dem Original
+  const waste = (choice: SideChoice) => buildModel({ plan: { '2026-12-10': { recipeId: GANS.id, servings: 2, status: 'cooked', ...choice } }, breakfast: {}, breakfastPicks: {}, rejects: [], ratings: {}, wasted: [{ name: 'Brötchen vom Vortag', amount: 2, unit: 'Stk', date: '2026-12-11', value: 1 }], today } as unknown as TasteInput)
+  ok(preference(waste(KN), GANS).score < preference(waste({}), GANS).score, 'Weggeworfenes: Zutaten der gewählten Beilage zählen')
   ok(!!SIDE_BY_ID.serviettenknoedel && !!SIDE_BY_ID.kroketten, 'benutzte Beilagen vorhanden')
 }
 

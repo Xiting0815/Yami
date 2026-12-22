@@ -314,6 +314,9 @@ export function planActions({ state, setState, cal, ui, flash, dropUndo, snapsho
         if (moved && moved !== t.day) delete r.plan[moved]
         return { ...s, plan: r.plan, pantry: r.pantry, sideLog }
       })
+    } else if (picked) {
+      // schon eingetragen, jetzt mit anderer Beilage: nur den Unterschied im Vorrat umbuchen
+      setState((s) => withSides(s, t.day, picked.choice, picked.tapped, now, portionFactor(householdFeedback(s), today)))
     }
     flash(`${recipe.title} als gekocht eingetragen`, snap)
     ui.setCooking(false)

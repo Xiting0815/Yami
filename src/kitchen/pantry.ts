@@ -182,12 +182,34 @@ export function uncook(entry: PlanEntry, pantry: PantryLot[]): PantryLot[] {
 }
 
 /**
+ * Portionsfaktor, mit dem ein gekochter Eintrag abgezogen wurde (der gelernte kann sich seitdem geändert haben). Aus einer Zutat
+ * allein ist er nicht ablesbar, weil sie knapp gewesen sein kann: Es zählt der höchste Anteil, wenn ihn mindestens zwei Zutaten
+ * zeigen, von denen keine andere denselben Ersatz nutzt. undefined = nicht ermittelbar.
+ */
+function cookedFactor(e: PlanEntry): number | undefined {
+  const needs = allNeedsOf(entryRecipe(e), e.servings).filter((n) => n.amount > 1e-9)
+  const usable = (name: string) => new Set([name, ...ownTiers(name).flat(), ...substitutesFor(name)])
+  const names = needs.map((n) => ({ ...n, from: usable(n.name) }))
+  const shares = names.flatMap((n) => {
+    const mine = (e.consumed ?? []).filter((c) => n.from.has(c.name))
+    if (!mine.length || names.some((o) => o !== n && mine.some((c) => o.from.has(c.name)))) return []
+    return [mine.reduce((s, c) => s + c.amount * subFactor(n.name, c.name), 0) / n.amount]
+  })
+  const top = Math.max(0, ...shares)
+  // gelernte Faktoren (portionFactor in learning.ts) gehen in 5-%-Schritten von 0,85 bis 1,2
+  const plausible = top > 0.849 && top < 1.201 && Math.abs(top * 20 - Math.round(top * 20)) < 1e-6
+  return plausible && shares.filter((x) => Math.abs(x - top) < 1e-6).length >= 2 ? top : undefined
+}
+
+/**
  * Schon gekochtes Gericht mit anderer Beilage: nur den Unterschied umbuchen. Was die neue Fassung weniger braucht, geht aus dem
  * Entnommenen zurück in den Vorrat, was sie mehr braucht, wird entnommen. Alles andere bleibt, wie es am Kochtag gebucht wurde
- * (ein neues Abziehen des ganzen Gerichts nähme sonst Zutaten, die erst danach gekauft wurden).
+ * (ein neues Abziehen des ganzen Gerichts nähme sonst Zutaten, die erst danach gekauft wurden). Gerechnet wird mit dem
+ * Portionsfaktor vom Kochtag, `factor` (der heutige) gilt nur, wenn er sich nicht ermitteln lässt.
  */
 export function recook(old: PlanEntry, next: PlanEntry, pantry: PantryLot[], day: string, factor = 1): { entry: PlanEntry; pantry: PantryLot[] } {
-  const needs = (e: PlanEntry) => new Map(allNeedsOf(entryRecipe(e), e.servings * factor).map((n) => [n.name, n.amount]))
+  const f0 = cookedFactor(old) ?? factor
+  const needs = (e: PlanEntry) => new Map(allNeedsOf(entryRecipe(e), e.servings * f0).map((n) => [n.name, n.amount]))
   const before = needs(old)
   const after = needs(next)
   const consumed: PantryLot[] = (old.consumed ?? []).map((c) => ({ ...c }))

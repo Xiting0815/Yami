@@ -8,20 +8,29 @@
  * - `season`: Monate (1–12), nur bei Saisongemüse.
  * - Schritte stehen für sich: Zutaten beim Namen nennen, Garzeit im Text, keine Gerätenamen (der Text gilt auch für die
  *   klassische Fassung). Das Gerät gehört in `settings` (`bora()`, `vzug()` aus device-helpers.ts).
+ * - Braucht die Beilage CombiSteamer oder Combair, hinter die Schritte Ausweich-Fassungen setzen, die beste zuerst:
+ *   `{ steps: { 1: { text, settings } } }` ersetzt Schritt 1 (ab 0 gezählt), wenn das Hauptgericht das Gerät mit anderer
+ *   Einstellung braucht (src/sideOven.ts). Die Texte dort gelten nur für die Geräte-Fassung und nennen das Gerät.
  * - Nicht aufs Hauptgericht verweisen („zur Gans“), die Beilage passt zu vielen.
  * - Gibt es das Original eines Gerichts hier nicht, kann es angelegt und in side-marks.ts bei `is` eingetragen werden. Lohnt sich
  *   das nicht, dort nur `label` angeben.
  * Prüfung: `npm run check-data`.
  */
-import type { DeviceStep, SideRecipe, SideSlot } from '../types'
+import type { DeviceSetting, DeviceStep, SideRecipe, SideSlot } from '../types'
 import { splitIngredients } from './define'
 import { bora, vzug } from './device-helpers'
 
 interface BeilageOptions { slot: SideSlot; dativ: string; icon: string; lead: number; season?: number[] }
 
-const beilage = (id: string, title: string, o: BeilageOptions, ingredients: string, steps: DeviceStep[]): SideRecipe => ({
-  id, title, ...o, servings: 2, ingredients: splitIngredients(ingredients), steps,
+type Alt = NonNullable<SideRecipe['alt']>[number]
+
+const beilage = (id: string, title: string, o: BeilageOptions, ingredients: string, steps: DeviceStep[], ...alt: Alt[]): SideRecipe => ({
+  id, title, ...o, servings: 2, ingredients: splitIngredients(ingredients), steps, ...(alt.length ? { alt } : {}),
 })
+
+/** auf dem Kochfeld statt im Dampf: Wasser aufkochen, dann garen */
+const imTopf = (minutes: number, level = '6') => [bora('Power', { note: 'aufkochen' }), bora(level, { minutes })]
+const airfryer = (temp: number, minutes: number, note: string): DeviceSetting => ({ device: 'airfryer', mode: 'Heissluft', temp, minutes, note })
 
 export const SIDES: SideRecipe[] = [
   // ───────────── Sättigungsbeilagen ─────────────
@@ -38,7 +47,9 @@ export const SIDES: SideRecipe[] = [
       { text: 'Die Kartoffeln heiß pellen, durch die Presse drücken und 20 Minuten ausdampfen lassen.' },
       { text: 'Speisestärke, Ei, 1 TL Salz und Muskatnuss unter die Kartoffelmasse kneten. Mit nassen Händen 6 Klöße formen.' },
       { text: 'Reichlich Salzwasser aufkochen, die Hitze reduzieren und die Klöße 20 Minuten im siedenden, nicht sprudelnden Wasser ziehen lassen. Mit der Schaumkelle herausheben.', settings: [bora('Power', { note: 'Wasser aufkochen' }), bora('Simmern', { minutes: 20, note: 'nicht sprudelnd' })] },
-    ]),
+    ],
+    { steps: { 0: { text: 'Die Kartoffeln ungeschält knapp mit Salzwasser bedecken, aufkochen und in ca. 30 Minuten weich kochen. Abgießen.', settings: imTopf(30) } } },
+    ),
   beilage('serviettenknoedel', 'Serviettenknödel', { slot: 'saettigung', dativ: 'Serviettenknödeln', icon: '🍞', lead: 70 },
     '3 Stk Brötchen vom Vortag | 125 ml Milch | 0.5 Stk Zwiebel | 20 g Butter | 1 Stk Ei | 0.5 Bund Petersilie | Muskatnuss | Salz',
     [
@@ -46,7 +57,9 @@ export const SIDES: SideRecipe[] = [
       { text: 'Die Zwiebel fein würfeln und in der Hälfte der Butter 4 Minuten glasig dünsten. Mit Ei, gehackter Petersilie, Salz und Muskatnuss unter die Brötchen kneten.', settings: [bora('4', { minutes: 4, note: 'Zwiebel' })] },
       { text: 'Die Masse zu einer Rolle (ca. 6 cm dick) formen, fest in gebutterte hitzebeständige Frischhaltefolie oder ein Tuch wickeln und die Enden abbinden. 35 Minuten über Dampf garen.', settings: [vzug('steamer', 'Dämpfen', 100, { minutes: 35, note: 'Wasserbehälter füllen, gelocht, Ebene 2' })] },
       { text: 'Die Rolle auswickeln, in Scheiben schneiden und in der restlichen Butter 4 Minuten goldbraun braten.', settings: [bora('6', { minutes: 4, note: 'Pfanne' })] },
-    ]),
+    ],
+    { steps: { 2: { text: 'Die Masse zu einer Rolle (ca. 6 cm dick) formen, fest in gebutterte hitzebeständige Frischhaltefolie oder ein Tuch wickeln und die Enden abbinden. In einem breiten Topf Salzwasser aufkochen, die Hitze reduzieren und die Rolle 35 Minuten im siedenden, nicht sprudelnden Wasser ziehen lassen.', settings: imTopf(35, 'Simmern') } } },
+    ),
   beilage('semmelknoedel', 'Semmelknödel', { slot: 'saettigung', dativ: 'Semmelknödeln', icon: '🍞', lead: 55 },
     '3 Stk Brötchen vom Vortag | 125 ml Milch | 0.5 Stk Zwiebel | 10 g Butter | 1 Stk Ei | 0.5 Bund Petersilie | Muskatnuss | Salz',
     [
@@ -59,21 +72,27 @@ export const SIDES: SideRecipe[] = [
     [
       { text: 'Die Kartoffeln schälen und in gleich große Stücke (ca. 4 cm) schneiden.' },
       { text: 'Die Kartoffeln salzen und 25 Minuten über Dampf garen, bis ein Messer leicht hineingleitet.', settings: [vzug('steamer', 'Dämpfen', 100, { minutes: 25, note: 'Wasserbehälter füllen, gelocht, Ebene 2' })] },
-    ]),
+    ],
+    { steps: { 1: { text: 'Die Kartoffeln knapp mit Salzwasser bedecken, aufkochen und 20 Minuten garen, bis ein Messer leicht hineingleitet. Abgießen und kurz ausdampfen lassen.', settings: imTopf(20) } } },
+    ),
   beilage('petersilienkartoffeln', 'Petersilienkartoffeln', { slot: 'saettigung', dativ: 'Petersilienkartoffeln', icon: '🥔', lead: 45 },
     '500 g Kartoffeln festkochend | 0.5 Bund Petersilie | 20 g Butter | Salz',
     [
       { text: 'Die Kartoffeln schälen und in gleich große Stücke schneiden. Die Petersilie fein hacken.' },
       { text: 'Die Kartoffeln salzen und 25 Minuten über Dampf garen, bis ein Messer leicht hineingleitet.', settings: [vzug('steamer', 'Dämpfen', 100, { minutes: 25, note: 'Wasserbehälter füllen, gelocht, Ebene 2' })] },
       { text: 'Die Butter in einem Topf schmelzen und die Kartoffeln mit der Petersilie darin schwenken.', settings: [bora('3', { note: 'Butter schmelzen' })] },
-    ]),
+    ],
+    { steps: { 1: { text: 'Die Kartoffeln knapp mit Salzwasser bedecken, aufkochen und 20 Minuten garen, bis ein Messer leicht hineingleitet. Abgießen und kurz ausdampfen lassen.', settings: imTopf(20) } } },
+    ),
   beilage('kartoffelpueree', 'Kartoffelpüree', { slot: 'saettigung', dativ: 'Kartoffelpüree', icon: '🥔', lead: 45 },
     '500 g Kartoffeln mehligkochend | 125 ml Milch | 30 g Butter | Muskatnuss | Salz',
     [
       { text: 'Die Kartoffeln schälen und in gleich große Stücke schneiden.' },
       { text: 'Die Kartoffeln salzen und 25 Minuten über Dampf weich garen.', settings: [vzug('steamer', 'Dämpfen', 100, { minutes: 25, note: 'Wasserbehälter füllen, gelocht, Ebene 2' })] },
       { text: 'Milch und Butter erwärmen, die Kartoffeln zugeben und zu Püree stampfen. Mit Muskatnuss und Salz abschmecken.', settings: [bora('3', { note: 'nicht kochen' })] },
-    ]),
+    ],
+    { steps: { 1: { text: 'Die Kartoffeln knapp mit Salzwasser bedecken, aufkochen und 20 Minuten weich garen. Abgießen und kurz ausdampfen lassen.', settings: imTopf(20) } } },
+    ),
   beilage('bratkartoffeln', 'Bratkartoffeln', { slot: 'saettigung', dativ: 'Bratkartoffeln', icon: '🍳', lead: 80 },
     '600 g Kartoffeln festkochend | 1 Stk Zwiebel | 2 EL Butterschmalz | Salz | Pfeffer',
     [
@@ -81,13 +100,20 @@ export const SIDES: SideRecipe[] = [
       { text: 'Die Kartoffeln pellen, 20 Minuten abkühlen lassen und in Scheiben schneiden. Die Zwiebel fein würfeln.' },
       { text: 'Das Butterschmalz in einer großen Pfanne erhitzen und die Kartoffelscheiben darin in 15 Minuten goldbraun braten, dabei selten wenden.', settings: [bora('6', { minutes: 15, note: 'Pfanne' })] },
       { text: 'Die Zwiebel zugeben, 4 Minuten mitbraten und mit Salz und Pfeffer würzen.', settings: [bora('5', { minutes: 4 })] },
-    ]),
+    ],
+    { steps: { 0: { text: 'Die Kartoffeln ungeschält knapp mit Salzwasser bedecken, aufkochen und 25 Minuten garen. Abgießen.', settings: imTopf(25) } } },
+    ),
   beilage('kroketten', 'Kroketten', { slot: 'saettigung', dativ: 'Kroketten', icon: '🥔', lead: 35 },
     '400 g Kroketten TK | Salz',
     [
       { text: 'Die gefrorenen Kroketten nebeneinander auf ein mit Backpapier belegtes Blech legen.' },
       { text: 'Bei 200 °C Heißluft auf Ebene 2 in ca. 20 Minuten goldbraun backen und nach der Hälfte wenden. Leicht salzen.', settings: [vzug('combair', 'Heißluft', 200, { minutes: 20, note: 'vorheizen, Ebene 2, einmal wenden' })] },
-    ]),
+    ],
+    { steps: {
+      0: { text: 'Die gefrorenen Kroketten nebeneinander in den Korb des Airfryers legen. Mehr als 2 Portionen in zwei Durchgängen backen.' },
+      1: { text: 'Im Airfryer bei 190 °C in ca. 15 Minuten goldbraun backen und nach der Hälfte wenden. Leicht salzen.', settings: [airfryer(190, 15, 'einmal wenden')] },
+    } },
+    ),
   beilage('spaetzle', 'Spätzle', { slot: 'saettigung', dativ: 'Spätzle', icon: '🍝', lead: 15 },
     '400 g Spätzle frisch | 20 g Butter | Salz',
     [
@@ -106,20 +132,32 @@ export const SIDES: SideRecipe[] = [
     [
       { text: 'Den Langkornreis in einem Sieb waschen und mit 230 ml Wasser und etwas Salz in eine flache Schale geben.' },
       { text: 'Die Schale auf den gelochten Garbehälter stellen und den Reis 22 Minuten über Dampf garen. Danach mit einer Gabel auflockern.', settings: [vzug('steamer', 'Dämpfen', 100, { minutes: 22, note: 'Wasserbehälter füllen, gelocht, Ebene 2' })] },
-    ]),
+    ],
+    { steps: {
+      0: { text: 'Den Langkornreis in einem Sieb waschen und mit 300 ml Wasser und etwas Salz in einen kleinen Topf geben.' },
+      1: { text: 'Aufkochen und zugedeckt bei kleiner Hitze 15 Minuten quellen lassen. Vom Kochfeld nehmen, 5 Minuten stehen lassen und mit einer Gabel auflockern.', settings: [bora('Power', { note: 'aufkochen' }), bora('2', { minutes: 15, note: 'Deckel drauf' })] },
+    } },
+    ),
   beilage('kartoffelgratin', 'Kartoffelgratin', { slot: 'saettigung', dativ: 'Kartoffelgratin', icon: '🧀', lead: 75 },
     '500 g Kartoffeln festkochend | 150 ml Sahne | 100 ml Milch | 1 Zehe Knoblauch | 60 g Gruyère | 10 g Butter | Muskatnuss | Salz | Pfeffer',
     [
       { text: 'Die Kartoffeln schälen und in 3 mm dünne Scheiben hobeln, nicht waschen. Den Gruyère reiben.' },
       { text: 'Sahne und Milch mit dem zerdrückten Knoblauch, Salz, Pfeffer und Muskatnuss aufkochen.', settings: [bora('Power', { note: 'aufkochen' })] },
       { text: 'Eine Form mit der Butter ausstreichen, die Kartoffeln einschichten, mit der Sahnemilch übergießen und mit Gruyère bestreuen. Bei 170 °C ca. 50 Minuten goldbraun backen, bis ein Messer leicht durch die Kartoffeln gleitet.', settings: [vzug('combair', 'Heißluft', 170, { minutes: 50, note: 'vorheizen, Ebene 2' })] },
-    ]),
+    ],
+    { steps: { 2: { text: 'Eine Form mit der Butter ausstreichen, die Kartoffeln einschichten, mit der Sahnemilch übergießen und mit Gruyère bestreuen. Im vorgeheizten CombiSteamer bei 170 °C ca. 45 Minuten goldbraun backen, bis ein Messer leicht durch die Kartoffeln gleitet.', settings: [vzug('steamer', 'Heißluft mit Beschwaden', 170, { minutes: 45, note: 'vorheizen, Ebene 2' })] } } },
+    ),
   beilage('pommes', 'Pommes frites', { slot: 'saettigung', dativ: 'Pommes frites', icon: '🍟', lead: 35 },
     '400 g Pommes frites TK | Salz',
     [
       { text: 'Die gefrorenen Pommes frites in einer Schicht auf ein mit Backpapier belegtes Blech verteilen.' },
       { text: 'Bei 220 °C Heißluft auf Ebene 2 in ca. 22 Minuten knusprig backen, nach der Hälfte wenden und salzen.', settings: [vzug('combair', 'Heißluft', 220, { minutes: 22, note: 'vorheizen, Ebene 2, einmal wenden' })] },
-    ]),
+    ],
+    { steps: {
+      0: { text: 'Die gefrorenen Pommes frites in den Korb des Airfryers geben, höchstens halb voll. Mehr als 2 Portionen in zwei Durchgängen backen.' },
+      1: { text: 'Im Airfryer bei 190 °C in ca. 18 Minuten knusprig backen, dabei zweimal schütteln. Salzen.', settings: [airfryer(190, 18, '2× schütteln')] },
+    } },
+    ),
   beilage('kartoffelsalat', 'Kartoffelsalat', { slot: 'saettigung', dativ: 'Kartoffelsalat', icon: '🥔', lead: 90 },
     '500 g Kartoffeln festkochend | 0.5 Stk Zwiebel | 150 ml Gemüsebrühe | 2 EL Weißweinessig | 1 TL Senf mittelscharf | 2 EL Sonnenblumenöl | 0.5 Bund Schnittlauch | Zucker | Salz | Pfeffer',
     [
@@ -127,13 +165,21 @@ export const SIDES: SideRecipe[] = [
       { text: 'Die Kartoffeln noch heiß pellen und in dünne Scheiben schneiden. Die Zwiebel fein würfeln.' },
       { text: 'Gemüsebrühe und Zwiebel aufkochen, Essig, Senf, Salz, Pfeffer und eine Prise Zucker einrühren und heiß über die Kartoffeln gießen. Vorsichtig mischen und 30 Minuten ziehen lassen, bis die Brühe fast aufgesogen ist.', settings: [bora('Power', { note: 'aufkochen' })] },
       { text: 'Das Sonnenblumenöl und den Schnittlauch in Röllchen unterheben. Den Kartoffelsalat lauwarm servieren.' },
-    ]),
+    ],
+    { steps: { 0: { text: 'Die Kartoffeln ungeschält knapp mit Salzwasser bedecken, aufkochen und in ca. 30 Minuten gar kochen. Abgießen.', settings: imTopf(30) } } },
+    ),
   beilage('ofenkartoffeln', 'Ofenkartoffeln mit Rosmarin', { slot: 'saettigung', dativ: 'Ofenkartoffeln', icon: '🥔', lead: 55 },
     '600 g Kartoffeln festkochend | 2 EL Olivenöl | 2 Zweig Rosmarin | Salz | Pfeffer',
     [
       { text: 'Die Kartoffeln waschen und mit Schale in 2 cm dicke Spalten schneiden. Die Rosmarinnadeln abzupfen. Alles mit Olivenöl, Salz und Pfeffer mischen und nebeneinander auf einem mit Backpapier belegten Blech verteilen.' },
       { text: 'Bei 200 °C Heißluft auf Ebene 2 in ca. 35 Minuten goldbraun rösten und nach der Hälfte wenden.', settings: [vzug('combair', 'Heißluft', 200, { minutes: 35, note: 'vorheizen, Ebene 2, einmal wenden' })] },
-    ]),
+    ],
+    { steps: { 1: { text: 'Im vorgeheizten CombiSteamer bei 200 °C Heißluft auf Ebene 2 in ca. 35 Minuten goldbraun rösten und nach der Hälfte wenden.', settings: [vzug('steamer', 'Heißluft', 200, { minutes: 35, note: 'vorheizen, Ebene 2, einmal wenden' })] } } },
+    { lead: 65, steps: {
+      0: { text: 'Die Kartoffeln waschen und mit Schale in 2 cm dicke Spalten schneiden. Die Rosmarinnadeln abzupfen. Alles mit Olivenöl, Salz und Pfeffer mischen.' },
+      1: { text: 'Die Spalten in zwei Durchgängen im Airfryer bei 200 °C je 20 Minuten goldbraun rösten, dabei zweimal schütteln. Der Korb ist jeweils höchstens halb voll.', settings: [airfryer(200, 20, 'erster Durchgang'), airfryer(200, 20, 'zweiter Durchgang')] },
+    } },
+    ),
   beilage('polenta', 'Polenta', { slot: 'saettigung', dativ: 'Polenta', icon: '🌽', lead: 25 },
     '125 g Polenta | 250 ml Milch | 30 g Parmigiano Reggiano | 20 g Butter | Salz',
     [
@@ -215,20 +261,26 @@ export const SIDES: SideRecipe[] = [
       { text: 'Den Brokkoli in Röschen teilen, den Stiel schälen und in Stücke schneiden.' },
       { text: 'Den Brokkoli 8 Minuten über Dampf bissfest garen.', settings: [vzug('steamer', 'Dämpfen', 100, { minutes: 8, note: 'Wasserbehälter füllen, gelocht, Ebene 2' })] },
       { text: 'Mit der Butter mischen und mit Salz und Muskatnuss würzen.' },
-    ]),
+    ],
+    { steps: { 1: { text: 'Salzwasser aufkochen, den Brokkoli darin 5 Minuten bissfest garen und abgießen.', settings: imTopf(5) } } },
+    ),
   beilage('blumenkohl', 'Blumenkohl mit Butterbröseln', { slot: 'gemuese', dativ: 'Blumenkohl mit Butterbröseln', icon: '🥦', lead: 25, season: [6, 7, 8, 9, 10, 11] },
     '0.5 Stk Blumenkohl | 30 g Butter | 2 EL Paniermehl | Muskatnuss | Salz',
     [
       { text: 'Den Blumenkohl in Röschen teilen und salzen.' },
       { text: 'Den Blumenkohl 12 Minuten über Dampf bissfest garen.', settings: [vzug('steamer', 'Dämpfen', 100, { minutes: 12, note: 'Wasserbehälter füllen, gelocht, Ebene 2' })] },
       { text: 'Die Butter in einer Pfanne aufschäumen, das Paniermehl darin 3 Minuten goldbraun rösten, mit Muskatnuss würzen und über den Blumenkohl geben.', settings: [bora('4', { minutes: 3, note: 'Brösel' })] },
-    ]),
+    ],
+    { steps: { 1: { text: 'Salzwasser aufkochen, den Blumenkohl darin 8 Minuten bissfest garen und abgießen.', settings: imTopf(8) } } },
+    ),
   beilage('spargel', 'Spargel', { slot: 'gemuese', dativ: 'weißem Spargel', icon: '🌱', lead: 40, season: [4, 5, 6] },
     '500 g Spargel weiß | 20 g Butter | 1 TL Zucker | Salz',
     [
       { text: 'Den Spargel vom Kopf zum Ende hin schälen und die holzigen Enden abschneiden.' },
       { text: 'Den Spargel mit Salz, Zucker und Butter in eine flache Schale geben und 25 Minuten über Dampf garen.', settings: [vzug('steamer', 'Dämpfen', 100, { minutes: 25, note: 'Wasserbehälter füllen, gelocht, Ebene 2' })] },
-    ]),
+    ],
+    { steps: { 1: { text: 'In einem breiten Topf Wasser mit Salz, Zucker und Butter aufkochen. Den Spargel hineinlegen, die Hitze reduzieren, 15 Minuten gar ziehen lassen und herausheben.', settings: imTopf(15, 'Simmern') } } },
+    ),
   beilage('krautsalat', 'Krautsalat', { slot: 'gemuese', dativ: 'Krautsalat', icon: '🥬', lead: 45 },
     '300 g Weißkohl | 2 EL Weißweinessig | 2 EL Sonnenblumenöl | 1 TL Zucker | 0.5 TL Kümmel | Salz | Pfeffer',
     [

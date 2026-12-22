@@ -3,7 +3,7 @@
  *
  * Die Wahl steht am Plan-Eintrag (`sides`, `salad`, `dressing`); ohne Wahl kommt dasselbe Rezept-Objekt zurück. Für den Bedarf
  * (Einkauf, Vorrat, Kalender) nicht `composeEntry` aufrufen, sondern `entryRecipe(e)` aus src/kitchen/swap.ts: Das wendet danach
- * noch „Esse ich nicht“ und den angenommenen Ersatz an. Lernen rechnet weiter mit dem Originalrezept (RECIPE_BY_ID).
+ * noch „Esse ich nicht“ und den angenommenen Ersatz an. Geschmack lernen rechnet weiter mit dem Originalrezept (RECIPE_BY_ID).
  *
  * Daten: src/data/beilagen.ts, dressings.ts, side-marks.ts, extra/salate/blattsalate.ts (Anleitungen dort im Kopf).
  * Dieses Modul importiert nichts aus src/kitchen (sonst Zirkel).
@@ -15,6 +15,7 @@ import { learnedVersion } from './data/learned-weights'
 import { nutritionOf } from './data/nutrition-calc'
 import { RECIPE_BY_ID } from './data/recipes'
 import { activeAvoid, avoidMatches } from './avoid'
+import { fitSides, ovenUses, textUses } from './sideOven'
 import { SIDE_SLOTS, isSalat, type DeviceStep, type Ingredient, type Nutrition, type PlanEntry, type Recipe, type SideMark, type SideRecipe, type StepBlock } from './types'
 
 /** Wahl „ohne“ (Beilage oder Dressing weggelassen) */
@@ -169,7 +170,7 @@ function addTo(ings: Ingredient[], more: Ingredient[]): Ingredient[] {
   return out
 }
 
-interface Insert { title: string; lead: number; portions: number; ingredients: Ingredient[]; steps: DeviceStep[]; classic: string[] }
+interface Insert { title: string; lead: number; hint?: StepBlock['hint']; portions: number; ingredients: Ingredient[]; steps: DeviceStep[]; classic: string[] }
 
 /** Position des letzten Schritts, der bleibt (Anrichten); davor kommt der Salat */
 const lastKept = (length: number, gone: Set<number>) => {
@@ -219,8 +220,18 @@ function build(r: Recipe, swaps: Swap[], salad: Recipe | undefined, dressing: (t
 
   // Schritte
   const gone = new Set(swaps.flatMap((s) => s.mark.steps))
-  const inserts: (Insert & { first?: number })[] = swaps.flatMap(({ mark, side }, k) =>
-    side ? [{ title: `Beilage: ${side.title}`, lead: side.lead, portions: side.servings, ingredients: sideIngs[k], steps: side.steps, classic: side.steps.map((s) => s.text), first: mark.steps.length ? Math.min(...mark.steps) : undefined }] : [])
+  // Geräte: Gericht und verbliebene Original-Beilagen belegen sie, die neuen Beilagen weichen aus
+  const keptMarks = (r.sideMarks ?? []).filter((m) => !swaps.some((s) => s.mark === m))
+  const marked = new Set((r.sideMarks ?? []).flatMap((m) => m.steps))
+  const busy = r.deviceSteps
+    ? [ovenUses(r.deviceSteps.filter((_, i) => !marked.has(i)), true), ...keptMarks.map((m) => ovenUses(m.steps.flatMap((i) => r.deviceSteps![i] ?? []), true))].flat()
+    : textUses(r.steps.filter((_, i) => !gone.has(i)))
+  const fitted = fitSides(r.id, swaps.flatMap((s) => s.side ?? []), busy, (r.classicSteps ?? r.steps).filter((_, i) => !gone.has(i)))
+  const inserts: (Insert & { first?: number })[] = swaps.flatMap(({ mark, side }, k) => {
+    if (!side) return []
+    const v = fitted.shift()!
+    return [{ title: `Beilage: ${side.title}`, lead: v.lead, hint: v.hint, portions: side.servings, ingredients: sideIngs[k], steps: v.steps, classic: side.steps.map((s) => s.text), first: mark.steps.length ? Math.min(...mark.steps) : undefined }]
+  })
   if (salad) {
     const steps = salad.deviceSteps ?? salad.steps.map((text) => ({ text }))
     // klassische Fassung des Salats nur, wenn sie Schritt für Schritt passt
@@ -237,7 +248,7 @@ function build(r: Recipe, swaps: Swap[], salad: Recipe | undefined, dressing: (t
   const place = <T,>(list: T[], items: (i: Insert) => T[], onInsert?: (k: number, from: number, to: number) => void) =>
     splice(list, gone, inserts.map((i) => ({ at: i.first ?? lastKept(list.length, gone), items: items(i) })), onInsert)
   const blocks: StepBlock[] = []
-  const all = place<DeviceStep>(r.deviceSteps ?? r.steps.map((text) => ({ text })), (i) => i.steps, (k, from, to) => blocks.push({ title: inserts[k].title, lead: inserts[k].lead, portions: inserts[k].portions, ingredients: inserts[k].ingredients, from, to }))
+  const all = place<DeviceStep>(r.deviceSteps ?? r.steps.map((text) => ({ text })), (i) => i.steps, (k, from, to) => blocks.push({ title: inserts[k].title, lead: inserts[k].lead, ...(inserts[k].hint ? { hint: inserts[k].hint } : {}), portions: inserts[k].portions, ingredients: inserts[k].ingredients, from, to }))
   const withDevices = !!r.deviceSteps || all.some((s) => s.settings?.length)
 
   const names = (ings: Ingredient[]) => new Set(ings.map((i) => i.name))

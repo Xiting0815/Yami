@@ -330,11 +330,13 @@ export function RecipeSheet({ recipe: original, servings: initial, onClose, choi
             )
             if (!block) return <Fragment key={from}>{list}</Fragment>
             const note = portionHint(block, texts, servings)
+            const hint = classic ? block.hint?.classic : block.hint?.device
             return (
               <section key={from} className="step-block">
                 <h4>{block.title}</h4>
                 {leadText(block) && <p>⏱ {leadText(block)}</p>}
                 {note && <p>{note}</p>}
+                {hint && <p className="step-hint">⚠️ {hint}</p>}
                 {list}
               </section>
             )

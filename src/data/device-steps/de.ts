@@ -650,7 +650,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: '5', minutes: 4, note: 'Pfanne vorheizen' }],
     },
     {
-      text: 'Alles zusammen anrichten. Ein Klassiker wie bei Oma.',
+      text: 'Die Spiegeleier auf dem Rahmspinat anrichten.',
     },
   ],
 

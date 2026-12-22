@@ -62,10 +62,15 @@ for (const x of [...SIDES, ...DRESSINGS]) {
   if (x.servings !== 2) err('Mengen immer für 2 Portionen')
   if (!x.title.trim() || !x.steps.length) err('Titel oder Schritte fehlen')
   for (const i of x.ingredients) checkIngredient(x.id, i)
-  for (const st of x.steps) for (const se of st.settings ?? []) for (const e of validateSetting(se)) err(e)
-  for (const f of deviceTextFindings({ [x.id]: x.steps as DeviceStep[] })) err(`Schritt ${f.step}: ${f.msg}`)
-  const loose = unmatched({ ingredients: x.ingredients, steps: x.steps.map((s) => s.text) } as Recipe).filter((i) => i.amount != null)
-  if (loose.length) err(`Zutat ohne Schritt: ${loose.map((i) => i.name).join(', ')}`)
+  // auch die Ausweich-Fassungen (`alt`): Einstellungen, Text und Zutaten müssen genauso stimmen
+  const alts = ('alt' in x && x.alt) || []
+  for (const a of alts) for (const k of Object.keys(a.steps)) if (!x.steps[Number(k)]) err(`Ausweich-Fassung ersetzt Schritt ${k}, den es nicht gibt`)
+  for (const steps of [x.steps, ...alts.map((a) => x.steps.map((s, i) => a.steps[i] ?? s))] as DeviceStep[][]) {
+    for (const st of steps) for (const se of st.settings ?? []) for (const e of validateSetting(se)) err(e)
+    for (const f of deviceTextFindings({ [x.id]: steps })) err(`Schritt ${f.step}: ${f.msg}`)
+    const loose = unmatched({ ingredients: x.ingredients, steps: steps.map((s) => s.text) } as Recipe).filter((i) => i.amount != null)
+    if (loose.length) err(`Zutat ohne Schritt: ${loose.map((i) => i.name).join(', ')}`)
+  }
   if ('lead' in x) {
     if (!SIDE_SLOTS.includes(x.slot)) err(`Platz „${x.slot}“ unbekannt`)
     if (!x.dativ.trim() || !x.icon) err('dativ oder icon fehlt')

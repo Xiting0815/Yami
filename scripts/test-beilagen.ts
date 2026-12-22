@@ -17,7 +17,7 @@ import { extract, rebuild } from '../src/sync'
 import { rankedSides } from '../src/sideLearning'
 import { NO_SIDE, choiceKey, cleanChoice, composeEntry, sideAvoidTerms, sideChoiceOf, sideText } from '../src/sides'
 import { withDinner, movedDinner } from '../src/app/actions/plan'
-import type { CustomRecipe, PlanEntry, Recipe, WeekPlan } from '../src/types'
+import type { CustomRecipe, DeviceSetting, DeviceStep, PlanEntry, Recipe, WeekPlan } from '../src/types'
 
 let fails = 0
 const ok = (c: boolean, m: string) => { console.log(`${c ? '✓' : '✗'} ${m}`); if (!c) fails++ }
@@ -277,6 +277,75 @@ const pantry = [lot('Brötchen vom Vortag', 10, 'Stk'), lot('Kartoffelklöße fe
   const season: Record<string, string> = { rosenkohl: '10,11,12,1,2', rahmwirsing: '9,10,11,12,1,2,3', speckbohnen: '6,7,8,9,10', brokkoli: '6,7,8,9,10', blumenkohl: '6,7,8,9,10,11', spargel: '4,5,6', 'gruene-bohnen': '6,7,8,9,10', rahmkohlrabi: '5,6,7,8,9,10,11', gurkengemuese: '6,7,8,9', zucchinigemuese: '6,7,8,9' }
   ok(Object.entries(season).every(([id, m]) => SIDE_BY_ID[id]?.season?.join() === m), 'Saisongemüse mit Saison')
   ok(SIDES.every((x) => !!season[x.id] === !!x.season), 'nur Saisongemüse hat eine Saison')
+}
+
+// ───── Geräte: Beilage und Gericht zugleich ─────
+{
+  const OVENS = ['steamer', 'combair', 'airfryer']
+  const uses = (steps: DeviceStep[]) => steps.flatMap((s) => s.settings ?? []).filter((x) => !x.alt && OVENS.includes(x.device))
+  const steaming = (x: DeviceSetting) => x.mode === 'Dämpfen'
+  // dasselbe Gerät, aber nacheinander: Kohl bzw. Eier dämpfen, danach 45 bis 50 Minuten im Combair; Kartoffeln dämpfen, danach
+  // Klöße ziehen lassen bzw. Kartoffeln braten, die Entenbrust kommt erst in den letzten 6 Minuten in den CombiSteamer
+  const NACHEINANDER = new Set([
+    'kohlrouladen + Kartoffelgratin', 'kohlrouladen + Ofenkartoffeln mit Rosmarin', 'hackbraten + Kartoffelgratin', 'hackbraten + Ofenkartoffeln mit Rosmarin',
+    'entenbrust-orangensauce + Kartoffelklöße selbstgemacht', 'entenbrust-orangensauce + Bratkartoffeln',
+  ])
+  let n = 0
+  let hinweise = 0
+  let alt = 0
+  let schief = 0
+  const bad = new Set<string>()
+  for (const r of Object.values(RECIPE_BY_ID).filter((x) => x.sideMarks)) {
+    const opts = r.sideMarks!.map((m) => [undefined, NO_SIDE, ...SIDES.filter((s) => s.slot === m.slot && s.id !== m.is).map((s) => s.id)].map((id) => [m.slot, id] as const))
+    for (const c of opts.reduce<(readonly [string, string | undefined])[][]>((a, o) => a.flatMap((x) => o.map((y) => [...x, y])), [[]])) {
+      const x = composeEntry(r, { sides: Object.fromEntries(c.filter(([, id]) => id)) })
+      if (x === r) continue
+      n++
+      if (!sameLength(x)) schief++
+      for (const b of x.blocks ?? []) {
+        if (b.hint?.device) hinweise++
+        const mine = x.deviceSteps!.slice(b.from, b.to)
+        if (mine.some((s) => !SIDES.find((y) => `Beilage: ${y.title}` === b.title)!.steps.includes(s))) alt++
+        const rest = uses([...x.deviceSteps!.slice(0, b.from), ...x.deviceSteps!.slice(b.to)])
+        const clash = uses(mine).some((u) => rest.some((o) => o.device === u.device && !(steaming(u) && steaming(o) && u.temp === o.temp)))
+        if (clash && !b.hint?.device && !NACHEINANDER.has(`${r.id} + ${b.title.slice(9)}`)) bad.add(`${r.id} + ${b.title}`)
+      }
+    }
+  }
+  ok(!bad.size, `${n} Kombinationen: kein Gerät doppelt belegt ohne Hinweis${bad.size ? `\n    ${[...bad].join('\n    ')}` : ''}`)
+  ok(!schief, 'beide Schritt-Fassungen bleiben gleich lang')
+  ok(alt > 0 && hinweise <= 5, `${alt}× Ausweich-Fassung, ${hinweise}× Hinweis`)
+
+  const step = (id: string, sides: Record<string, string>, title: string) => {
+    const x = composeEntry(RECIPE_BY_ID[id], { sides })
+    const b = x.blocks!.find((y) => y.title.includes(title))!
+    return { on: uses(x.deviceSteps!.slice(b.from, b.to)).map((u) => u.device).join() || 'bora', hint: b.hint, classic: x.classicSteps!.slice(b.from, b.to).join(' ') }
+  }
+  ok(step(GANS, { saettigung: 'kroketten' }, 'Kroketten').on === 'airfryer', 'Gans + Kroketten: Airfryer')
+  ok(step('jaegerschnitzel', { saettigung: 'pommes' }, 'Pommes').on === 'airfryer', 'Schnitzel im Combair warm: Pommes in den Airfryer')
+  ok(step('rinderrouladen', { saettigung: 'kartoffelgratin', gemuese: 'brokkoli' }, 'gratin').on === 'steamer' && step('rinderrouladen', { saettigung: 'kartoffelgratin', gemuese: 'brokkoli' }, 'Brokkoli').on === 'bora', 'Gratin im CombiSteamer: Brokkoli in den Topf')
+  ok(step('schweinebraten', { saettigung: 'salzkartoffeln' }, 'Salzkartoffeln').on === 'bora', 'Braten im CombiSteamer: Salzkartoffeln in den Topf')
+  ok(step('huehnerfrikassee', { saettigung: 'salzkartoffeln' }, 'Salzkartoffeln').on === 'steamer', 'beides dämpfen: zusammen im CombiSteamer')
+  ok(step('wiener-schnitzel', { saettigung: 'pommes' }, 'Pommes').on === 'combair', 'nichts belegt: übliche Fassung')
+  ok(step('kohlrouladen', { saettigung: 'kartoffelgratin' }, 'gratin').on === 'steamer' && !step('kohlrouladen', { saettigung: 'kartoffelgratin' }, 'gratin').hint, 'Kohl vorher gedämpft: CombiSteamer ist danach frei')
+  ok(/CombiSteamer wird auch .*Dämpfen 100 °C, 7 Minuten/.test(step('rinderfilet-rotweinjus', { saettigung: 'kartoffelgratin' }, 'gratin').hint?.device ?? ''), 'alles belegt: Hinweis nennt das Gerät mit der kürzesten Überschneidung')
+  // klassisch: ein Ofen
+  const kl = (id: string, s: string, t: string) => step(id, { saettigung: s }, t).hint?.classic ?? ''
+  ok(kl(GANS, 'kroketten', 'Kroketten') === 'Der Ofen ist belegt: Das Gericht braucht 95 und 220 °C, die Beilage 200 °C. Das Fleisch so lange offen ruhen lassen, abgedeckt wird die Kruste weich.', `klassisch: ${kl(GANS, 'kroketten', 'Kroketten')}`)
+  ok(/auf dem Herd/.test(kl(SCHMOR, 'kartoffelgratin', 'gratin')) && /abgedeckt ruhen/.test(kl('hackbraten', 'kroketten', 'Kroketten')) && /nacheinander/.test(kl('hackbraten', 'ofenkartoffeln', 'Ofen')) && /nacheinander/.test(kl('dorada-a-la-sal', 'pommes', 'Pommes')), 'klassisch: Vorschlag nur, wo das Gericht warten kann')
+  ok(!kl('backfisch', 'pommes', 'Pommes') && !kl('schweinebraten', 'salzkartoffeln', 'Salz') && !kl('hackbraten', 'kartoffelgratin', 'gratin'), 'klassisch: kein Hinweis bei Frittieröl, Kochfeld oder fast gleicher Temperatur')
+  ok(!/Airfryer|CombiSteamer/.test(step(GANS, { saettigung: 'kroketten' }, 'Kroketten').classic), 'klassischer Text bleibt ohne Gerätenamen')
+  // eigenes Gericht ohne Geräte-Schritte: der Ofen im Text zählt
+  const eigen = { ...gans, id: 'my-ofen', deviceSteps: undefined, classicSteps: undefined, steps: gans.classicSteps! } as Recipe
+  const e = composeEntry(eigen, { sides: { saettigung: 'kroketten' } })
+  ok(uses(e.deviceSteps!).some((u) => u.device === 'airfryer') && !!e.blocks![0].hint?.classic, 'eigenes Rezept mit Ofen im Text: Airfryer und klassischer Hinweis')
+}
+// ───── „ohne“: Schritte bleiben stimmig ─────
+{
+  const alone = ['spinat-spiegelei', 'kotelett-rahmkohlrabi', ENTE].map((id) => composeEntry(RECIPE_BY_ID[id], { sides: { saettigung: NO_SIDE, gemuese: NO_SIDE } }))
+  ok(alone.every((r) => ![...r.steps, ...r.classicSteps!].some((s) => /Alles zusammen/.test(s))), 'ohne Beilagen kein „Alles zusammen anrichten“')
+  const k = composeEntry(RECIPE_BY_ID.gruenkohl, { sides: { saettigung: NO_SIDE } })
+  ok(near(amt(k, 'Zucker'), 0.25) && [...k.steps, ...k.classicSteps!].some((s) => /Prise Zucker/.test(s)), 'Grünkohl ohne Karamellkartoffeln: nur der Rest vom Zucker bleibt')
 }
 
 ok(SIDES.length >= 4 && DRESSINGS.length >= 2, `${SIDES.length} Beilagen, ${DRESSINGS.length} Dressings`)

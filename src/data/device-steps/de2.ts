@@ -21,7 +21,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln schälen, halbieren, mit Salz bestreuen, auf den gelochten Garbehälter legen und dämpfen.', settings: [cs('Dämpfen', 100, 25, 'Wasserbehälter füllen')] },
     { text: 'Den Kohlrabi schälen, in Stifte schneiden und in Butter andünsten. Mehl darüber stäuben, mit Brühe und Sahne aufgießen und 10 Minuten garen. Mit Muskat und Petersilie abschmecken.', settings: [b('4', 3, 'andünsten'), b('3', 10, 'garen')] },
     { text: 'Die Schweinekoteletts pfeffern, im heißen Butterschmalz 4 Minuten je Seite braten, bis sie innen nur noch zart rosa sind, und erst danach salzen.', settings: [b('6', 8, 'Pfanne vorheizen')] },
-    { text: 'Alles zusammen anrichten.' },
+    { text: 'Die Koteletts mit dem Bratensaft anrichten.' },
   ],
   'scholle-finkenwerder': [
     { text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln ungeschält auf den gelochten Garbehälter legen und garen. Pellen, in Scheiben schneiden und mit heißer Brühe, fein gewürfelter Zwiebel, Essig, Salz und Pfeffer zu lauwarmem Kartoffelsalat anmachen.', settings: [cs('Dämpfen', 100, 30, 'Wasserbehälter füllen')] },
@@ -291,7 +291,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Den Deckel abnehmen und die Keulen trocken braten, bis die Haut knusprig ist.', settings: [ca('Heißluft', 200, 25, 'ohne Deckel')] },
     { text: 'Während die Keulen schmoren, den Rotkohl fein hobeln und mit dem säuerlichen Apfel, Essig, Zucker, Lorbeer und 100 ml Wasser ca. 45 Minuten zugedeckt schmoren.', settings: [b('Power', undefined, 'aufkochen'), b('3', 45, 'Deckel drauf')] },
     { text: 'Etwa 30 Minuten vor dem Servieren die Kartoffelknödel halb und halb nach Packungsanweisung mit kaltem Wasser anrühren, kurz quellen lassen, mit nassen Händen Klöße formen und auf dem leicht gefetteten gelochten Garbehälter im CombiSteamer dämpfen.', settings: [cs('Dämpfen', 100, 25, 'Wasserbehälter füllen')] },
-    { text: 'Den Bratensud passieren, entfetten, mit angerührter Stärke binden und abschmecken. Alles zusammen anrichten.', settings: [b('4', 4, 'Soße binden')] },
+    { text: 'Den Bratensud passieren, entfetten, mit angerührter Stärke binden und abschmecken. Die Keulen mit der Sauce anrichten.', settings: [b('4', 4, 'Soße binden')] },
   ],
   'kalbsbraten-rahmsauce': [
     { text: 'Den Kalbsbraten salzen und pfeffern und in Butterschmalz im Bräter rundum anbraten. Zwiebel und Möhre würfeln, kurz mitrösten und mit Weißwein ablöschen.', settings: [b('8', 8, 'Brücke'), b('5', 4, 'Gemüse')] },

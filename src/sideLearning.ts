@@ -6,12 +6,13 @@
  *           Ein Eintrag je Abendessen und Platz: wer sich umentscheidet, ersetzt seinen Eintrag. Gilt für den ganzen Haushalt.
  * VORAUSWAHL (`preferredChoice`)
  *   1. Gleiches Gericht: die letzte Wahl, eine genügt. „Original“ hebt frühere Wahlen auf.
- *   2. Sonst, nur für Beilagen: was bei ähnlichen Gerichten am häufigsten gewählt wurde, ab 2 gleichen Wahlen. Ähnlich =
- *      gleiche Küche und gleiche Hauptzutat, ergibt das nichts, gleiche Küche und gleiche Art. „Original“ überträgt nichts,
- *      „ohne“ erst ab 3 Wahlen bei mindestens 2 Gerichten und nie, wenn stattdessen ein Salat dazukam.
+ *   2. Sonst, nur für Beilagen: was bei ähnlichen Gerichten gewählt wurde. Ähnlich ist hier eng gefasst: gleiche Küche, gleiche
+ *      Hauptzutat und gleiche Original-Beilage am selben Platz. Jedes Gericht hat eine Stimme, seine letzte Wahl. Es braucht
+ *      mindestens 2 Gerichte, jedes ähnliche mit „Original“ hebt eine Stimme auf. „Ohne“ braucht dazu mindestens 3 Wahlen
+ *      und zählt nie, wenn stattdessen ein Salat dazukam. Gerichte ohne Hauptzutat übernehmen nichts.
  *   Nie vorausgewählt: Gemiedenes („Esse ich nicht“) und Saisongemüse außerhalb der Saison. Dann gilt beim gleichen Gericht die
  *   letzte Wahl davor, die passt. Salate werden nicht auf ähnliche Gerichte übertragen, sie stehen dort nur weiter oben.
- * REIHENFOLGE (`rankedSides`, `rankedSalads`)  Gelerntes zuerst, dann die Bibliothek, außer Saison und Gemiedenes ans Ende.
+ * REIHENFOLGE (`rankedSides`, `rankedSalads`)  Gelerntes zuerst, auch von weiter entfernten Gerichten (gleiche Hauptzutat, gleiche Art), dann die Bibliothek, außer Saison und Gemiedenes ans Ende.
  * Salate mit Dressing-Wahl stehen immer vorn, auch außer Saison: Kopfsalat und Gurke gibt es das ganze Jahr (Hinweis bleibt).
  */
 import { SIDES, SIDE_BY_ID } from './data/beilagen'
@@ -28,7 +29,7 @@ export type { SideKind, SideLogEntry } from './syncLocal'
 /** `pick` für „wie im Rezept“; beim Salat: keiner dazu; beim Dressing: die Vorgabe des Salats */
 export const ORIGINAL = 'original'
 const SIDE_KINDS: SideKind[] = [...SIDE_SLOTS, 'salad', 'dressing']
-/** gleiche Wahlen bei ähnlichen Gerichten, ab denen eine Beilage bzw. „ohne“ übertragen wird */
+/** Gerichte mit derselben Wahl (abzüglich „Original“), ab denen sie auf ähnliche übertragen wird; für „ohne“ außerdem so viele Wahlen */
 const TRANSFER_MIN = 2
 const TRANSFER_MIN_NONE = 3
 
@@ -80,31 +81,41 @@ const saladFits = (e: SideLogEntry, day: string) => {
   return !seasonOf(s, monthOf(day)).out.length || seasonOf(s, monthOf(e.day)).out.length > 0
 }
 
-/** Beilage, die bei ähnlichen Gerichten oft genug gewählt wurde */
+const originalSide = (r: Recipe, slot: SideSlot) => {
+  const m = r.sideMarks?.find((x) => x.slot === slot)
+  return m && (m.is ?? m.label)
+}
+/** eng: gleiche Küche, gleiche Hauptzutat, gleiche Original-Beilage am selben Platz */
+export const similarForSide = (a: Recipe, b: Recipe, slot: SideSlot) =>
+  a.id !== b.id && a.cuisine === b.cuisine && sameProtein(a, b) && !!originalSide(a, slot) && originalSide(a, slot) === originalSide(b, slot)
+
+/** Beilage, die sich bei ähnlichen Gerichten durchgesetzt hat: eine Stimme je Gericht (die letzte passende Wahl) */
 function transferred(r: Recipe, slot: SideSlot, list: SideLogEntry[], day: string): string | undefined {
-  for (const similar of [sameProtein, sameStyle]) {
-    const count = new Map<string, { n: number; last: number; dishes: Set<string> }>()
-    /** Gerichte, die später wieder aufs Original gestellt wurden: frühere Wahlen zählen nicht mehr */
-    const reset = new Set<string>()
-    for (let i = list.length - 1; i >= 0; i--) {
-      const e = list[i]
-      if (e.kind !== slot || e.recipeId === r.id || reset.has(e.recipeId)) continue
-      if (e.pick === ORIGINAL) {
-        reset.add(e.recipeId)
-        continue
-      }
-      const o = own(RECIPE_BY_ID, e.recipeId)
-      if (!o || o.cuisine !== r.cuisine || !similar(r, o)) continue
-      if (e.pick === NO_SIDE ? saladWith(e, list) : !sideFits(own(SIDE_BY_ID, e.pick), slot, day)) continue
-      const c = count.get(e.pick) ?? { n: 0, last: i, dishes: new Set<string>() }
-      count.set(e.pick, { n: c.n + 1, last: c.last, dishes: c.dishes.add(e.recipeId) })
+  const votes = new Map<string, string>()
+  const count = new Map<string, { n: number; last: number; dishes: number }>()
+  /** Gerichte, die (wieder) aufs Original gestellt wurden: frühere Wahlen zählen nicht mehr */
+  const kept = new Set<string>()
+  for (let i = list.length - 1; i >= 0; i--) {
+    const e = list[i]
+    if (e.kind !== slot || kept.has(e.recipeId)) continue
+    const o = own(RECIPE_BY_ID, e.recipeId)
+    if (!o || !similarForSide(r, o, slot)) continue
+    if (e.pick === ORIGINAL) {
+      kept.add(e.recipeId)
+      continue
     }
-    const best = [...count]
-      .filter(([pick, c]) => (pick === NO_SIDE ? c.n >= TRANSFER_MIN_NONE && c.dishes.size >= 2 : c.n >= TRANSFER_MIN))
-      .sort(([, a], [, b]) => b.n - a.n || b.last - a.last)[0]
-    if (best) return best[0]
+    if (e.pick === NO_SIDE ? saladWith(e, list) : !sideFits(own(SIDE_BY_ID, e.pick), slot, day)) continue
+    const first = !votes.has(e.recipeId)
+    if (first) votes.set(e.recipeId, e.pick)
+    else if (votes.get(e.recipeId) !== e.pick) continue
+    const c = count.get(e.pick) ?? { n: 0, last: i, dishes: 0 }
+    count.set(e.pick, { n: c.n + 1, last: c.last, dishes: c.dishes + (first ? 1 : 0) })
   }
-  return undefined
+  // „Original“ ist eine Gegenstimme, außer das Gericht hat danach schon anders gestimmt
+  const against = [...kept].filter((id) => !votes.has(id)).length
+  return [...count]
+    .filter(([pick, c]) => c.dishes - against >= TRANSFER_MIN && (pick !== NO_SIDE || c.n >= TRANSFER_MIN_NONE))
+    .sort(([, a], [, b]) => b.dishes - a.dishes || b.last - a.last)[0]?.[0]
 }
 
 /** Vorauswahl beim Einplanen von `r` am Tag `day` (leer = Original). Ergebnis nie ins Protokoll schreiben. */

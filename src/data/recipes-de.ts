@@ -247,7 +247,7 @@ export const recipesDe = [
       'Kartoffeln schälen und in Salzwasser ca. 20 Minuten gar kochen.',
       'Rahmspinat nach Packungsanweisung erhitzen und mit Muskat und Pfeffer abschmecken.',
       'Spiegeleier in Butter braten.',
-      'Alles zusammen anrichten. Ein Klassiker wie bei Oma.',
+      'Die Spiegeleier auf dem Rahmspinat anrichten.',
     ], 'Spinat Spiegelei Kartoffeln'),
 
   r('huehnerfrikassee', 'Hühnerfrikassee mit Reis', 'de', 'haupt', 50,
@@ -484,8 +484,8 @@ export const recipesDe = [
     [
       'Grünkohl von den Strünken zupfen, waschen, kurz blanchieren und grob hacken.',
       'Zwiebeln im Schmalz andünsten, Grünkohl und Brühe zugeben und 1 Stunde zugedeckt schmoren.',
-      'Kasseler und Mettenden auf den Kohl legen und weitere 45 Minuten mitgaren. Mit Haferflocken binden und mit Senf, Salz, Pfeffer und Zucker abschmecken.',
-      'Kartoffeln kochen und in Butter und Zucker karamellisieren.',
+      'Kasseler und Mettenden auf den Kohl legen und weitere 45 Minuten mitgaren. Mit Haferflocken binden und mit Senf, Salz, Pfeffer und einer Prise Zucker abschmecken.',
+      'Kartoffeln kochen und in Butter und dem restlichen Zucker karamellisieren.',
       'Den Grünkohl mit Kasseler und Mettenden servieren.',
     ], 'Grünkohl Mettenden'),
 
@@ -514,7 +514,7 @@ export const recipesDe = [
       'Kartoffeln schälen und in Salzwasser kochen.',
       'Kohlrabi schälen, in Stifte schneiden und in Butter andünsten. Mehl darüber stäuben, mit Brühe und Sahne aufgießen und 10 Minuten garen. Mit Muskat und Petersilie abschmecken.',
       'Koteletts pfeffern, im Butterschmalz 4 Minuten je Seite braten und salzen.',
-      'Alles zusammen anrichten.',
+      'Die Koteletts mit dem Bratensaft anrichten.',
     ], 'Schweinekotelett'),
 
   r('scholle-finkenwerder', 'Scholle Finkenwerder Art mit Kartoffelsalat', 'de', 'haupt', 45,
@@ -918,7 +918,7 @@ export const recipesDe = [
       'Deckel abnehmen, die Hitze auf 210 °C erhöhen und weitere 25 Minuten braten, bis die Haut knusprig ist.',
       'Rotkohl fein hobeln und mit Apfel, Essig, Zucker, Lorbeer und 100 ml Wasser ca. 45 Minuten schmoren.',
       'Klöße nach Packungsanweisung garen.',
-      'Bratensud passieren, entfetten, mit angerührter Stärke binden und abschmecken. Alles zusammen anrichten.',
+      'Bratensud passieren, entfetten, mit angerührter Stärke binden und abschmecken. Die Keulen mit der Sauce anrichten.',
     ], 'roast duck legs red cabbage'), 'weihnachten'),
 
   r('kalbsbraten-rahmsauce', 'Kalbsbraten mit Rahmsauce und Spätzle', 'de', 'haupt', 120,
