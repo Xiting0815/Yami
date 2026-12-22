@@ -11,10 +11,10 @@
  *      „ohne“ erst ab 3 Wahlen bei mindestens 2 Gerichten und nie, wenn stattdessen ein Salat dazukam.
  *   Nie vorausgewählt: Gemiedenes („Esse ich nicht“) und Saisongemüse außerhalb der Saison. Dann gilt beim gleichen Gericht die
  *   letzte Wahl davor, die passt. Salate werden nicht auf ähnliche Gerichte übertragen, sie stehen dort nur weiter oben.
- * REIHENFOLGE (`rankedSides`, `rankedSalads`)  Gelerntes zuerst, dann die Bibliothek, außer Saison und Gemiedenes ans Ende.
+ * REIHENFOLGE (`rankedSides`, `rankedSalads`)  Gelerntes zuerst, dann eigene Beilagen, dann die Bibliothek, außer Saison und Gemiedenes ans Ende.
  * Salate mit Dressing-Wahl stehen immer vorn, auch außer Saison: Kopfsalat und Gurke gibt es das ganze Jahr (Hinweis bleibt).
  */
-import { SIDES, SIDE_BY_ID } from './data/beilagen'
+import { SIDES, SIDE_BY_ID, isOwnSide } from './data/beilagen'
 import { DRESSING_BY_ID } from './data/dressings'
 import { RECIPE_BY_ID } from './data/recipes'
 import { seasonOf } from './data/season'
@@ -177,7 +177,10 @@ const lateness = (avoided: boolean, offSeason: boolean) => (avoided ? 2 : 0) + (
 export function rankedSides(r: Recipe, slot: SideSlot, log: SideLogEntry[], day: string): SideRecipe[] {
   const mark = r.sideMarks?.find((m) => m.slot === slot)
   if (!mark) return []
-  return ranked(SIDES.filter((s) => s.slot === slot && s.id !== mark.is), pickScores(r, slot, log), (s) =>
+  const scores = pickScores(r, slot, log)
+  // eigene Beilagen vor den eingebauten, die noch nie gewählt wurden
+  for (const s of SIDES) if (isOwnSide(s.id) && !scores.has(s.id)) scores.set(s.id, 0.1)
+  return ranked(SIDES.filter((s) => s.slot === slot && s.id !== mark.is), scores, (s) =>
     lateness(sideAvoidTerms(s).length > 0, !!s.season && !s.season.includes(monthOf(day))))
 }
 
@@ -222,5 +225,5 @@ export function logSides(log: SideLogEntry[], r: Recipe, day: string, choice: Si
 /** Eintrag mit genau dieser Wahl (die alte fällt weg) */
 export function withChoice(e: PlanEntry, choice: SideChoice): PlanEntry {
   const { sides: _sides, salad: _salad, dressing: _dressing, ...rest } = e
-  return { ...rest, ...cleanChoice(RECIPE_BY_ID[e.recipeId], choice) }
+  return { ...rest, ...cleanChoice(RECIPE_BY_ID[e.recipeId], choice, true) }
 }

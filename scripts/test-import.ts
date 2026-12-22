@@ -326,6 +326,35 @@ const reverted = revertChange({ ...s1, customRecipes: [] }, s1, { ...s1, learned
 ok(reverted.customRecipes.length === 0 && reverted.learnedPieceGrams.Drachenfrucht.Stk === 350 && reverted.learnedPieceGrams.Zucchini.Pck === 750, 'Rückgängig lässt gelernte Gewichte stehen')
 registerCustom([], [])
 
+// ───── Beilagen aus dem Import (Feld `sides`) ─────
+{
+  const base = {
+    title: 'Frikadellen mit Püree', servings: 2, minutes: 45, cuisine: 'de', kind: 'haupt', source_url: null, source_kind: 'text', image: null,
+    ingredients: ['400 g Hackfleisch', '20 g Butter', '500 g Kartoffeln', '30 g Butter', 'Salz und Pfeffer'],
+    steps: ['Frikadellen braten.', 'Kartoffeln kochen.', 'Kartoffeln stampfen.', 'Anrichten.'],
+  }
+  const pue = { title: 'Kartoffelpüree', slot: 'saettigung', ingredients: [2, 3], steps: [1, 2] }
+  const sidesOf = (x: object) => JSON.stringify(validServiceRecipe({ ...base, ...x })?.sides)
+  ok(sidesOf({ sides: [pue] }) === JSON.stringify([pue]), 'Beilage gültig: bleibt')
+  ok(sidesOf({}) === undefined && !('sides' in validServiceRecipe(base)!), 'ohne sides: Rezept wie bisher')
+  const shifted = validServiceRecipe({ ...base, ingredients: ['', '400 g Hackfleisch', 7, '20 g Butter', '500 g Kartoffeln', '30 g Butter'], steps: ['Braten.', ' ', 'Kochen.', 'Stampfen.'], sides: [{ ...pue, ingredients: [4, 5], steps: [2, 3] }] })!
+  ok(shifted.sides?.[0].ingredients.join() === '2,3' && shifted.sides[0].steps.join() === '1,2', 'leere und kaputte Zeilen entfallen: Verweise wandern mit')
+  ok(JSON.stringify(validServiceRecipe(shifted)) === JSON.stringify(shifted), 'zweites Prüfen ändert nichts')
+  const bad: [string, unknown][] = [
+    ['kein Feld-Array', 'x'], ['Platz unbekannt', [{ ...pue, slot: 'dessert' }]], ['ohne Namen', [{ ...pue, title: ' ' }]], ['ohne Zutaten', [{ ...pue, ingredients: [] }]],
+    ['Verweis zu groß', [{ ...pue, ingredients: [2, 9] }]], ['Verweis negativ', [{ ...pue, steps: [-1] }]], ['Verweis keine ganze Zahl', [{ ...pue, ingredients: ['2'] }]],
+    ['alle Zutaten', [{ ...pue, ingredients: [0, 1, 2, 3, 4] }]], ['alle Schritte', [{ ...pue, steps: [0, 1, 2, 3] }]],
+    ['zwei Beilagen teilen sich eine Zeile', [pue, { title: 'Erbsen', slot: 'gemuese', ingredients: [3], steps: [] }]], ['null', [null]],
+  ]
+  for (const [m, sides] of bad) ok(!!validServiceRecipe({ ...base, sides }) && sidesOf({ sides }) === undefined, `${m}: Beilage fällt weg, Rezept bleibt`)
+  ok(validServiceRecipe({ ...base, sides: [pue, { ...pue, title: 'Reis', ingredients: [0], steps: [] }] })!.sides!.length === 1, 'zweite Beilage am selben Platz fällt weg')
+  // „Salz und Pfeffer“ wird im Editor zu mehreren Zeilen, ein Schritt mit Zeilenumbruch ebenso
+  const p = prefillFromImport(validServiceRecipe({ ...base, ingredients: ['Salz, Pfeffer', '400 g Hackfleisch', '500 g Kartoffeln'], steps: ['Braten.\nWenden.', 'Kochen.', 'Anrichten.'], notes: 'Heiß essen.', sides: [{ ...pue, ingredients: [2], steps: [1] }] })!)
+  ok(p.lines.length === 4 && p.lines[p.sides![0].ingredients[0]].raw.includes('Kartoffeln') && p.sides![0].ingredients.length === 1, 'geteilte Zutatenzeile: Verweis zeigt weiter auf die Kartoffeln')
+  ok(p.steps[p.sides![0].steps[0]] === 'Kochen.' && p.sides![0].steps.length === 1 && p.steps.at(-1) === 'Hinweis: Heiß essen.', 'geteilter Schritt: Verweis stimmt, Hinweis gehört zum Hauptgericht')
+  ok(!('sides' in prefillFromImport(validServiceRecipe(base)!)), 'Vorausfüllen ohne Beilage: Feld fehlt')
+}
+
 if (fails) {
   console.log(`\n${fails} Test(s) fehlgeschlagen`)
   process.exit(1)

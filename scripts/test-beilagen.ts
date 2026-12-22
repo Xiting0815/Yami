@@ -13,6 +13,10 @@ import { salatSection } from '../src/salate'
 import { shortUses, standInsOf } from '../src/shortage'
 import { formatAmount } from '../src/shopping'
 import { sanitize } from '../src/store'
+import { backupBody, parseBackup } from '../src/backup'
+import { toSideRecipe } from '../src/sideEdit'
+import { revertChange } from '../src/undo'
+import { withSides } from '../src/app/actions/recipes'
 import { extract, rebuild } from '../src/sync'
 import { rankedSides } from '../src/sideLearning'
 import { NO_SIDE, choiceKey, cleanChoice, composeEntry, sideAvoidTerms, sideChoiceOf, sideText } from '../src/sides'
@@ -277,6 +281,38 @@ const pantry = [lot('Brötchen vom Vortag', 10, 'Stk'), lot('Kartoffelklöße fe
   const season: Record<string, string> = { rosenkohl: '10,11,12,1,2', rahmwirsing: '9,10,11,12,1,2,3', speckbohnen: '6,7,8,9,10', brokkoli: '6,7,8,9,10', blumenkohl: '6,7,8,9,10,11', spargel: '4,5,6', 'gruene-bohnen': '6,7,8,9,10', rahmkohlrabi: '5,6,7,8,9,10,11', gurkengemuese: '6,7,8,9', zucchinigemuese: '6,7,8,9' }
   ok(Object.entries(season).every(([id, m]) => SIDE_BY_ID[id]?.season?.join() === m), 'Saisongemüse mit Saison')
   ok(SIDES.every((x) => !!season[x.id] === !!x.season), 'nur Saisongemüse hat eine Saison')
+}
+
+// ───── Eigene Beilagen („auch für andere Gerichte anbieten“) ─────
+{
+  const builtin = SIDES.length
+  const side = toSideRecipe('eigen-1', { slot: 'saettigung', title: 'Omas Kartoffelknödel' }, { servings: 4, time: 60 }, [{ name: 'Kartoffeln mehligkochend', amount: 1000, unit: 'g' }], ['Kochen.', 'Formen.'])
+  const day = '2026-12-24'
+  const state = sanitize({ customSides: [side], plan: { [day]: { recipeId: GANS, servings: 3, sides: { saettigung: 'eigen-1' } } } })
+  ok(state.customSides.length === 1 && SIDE_BY_ID['eigen-1'] === state.customSides[0] && SIDES.length === builtin + 1, 'beim Laden eingetragen')
+  const e = state.plan[day]!
+  ok(e.sides?.saettigung === 'eigen-1' && near(amt(entryRecipe(e), 'Kartoffeln mehligkochend'), 750), 'Wahl im Plan bleibt, Menge auf 3 Portionen gerechnet')
+  ok(sideText(gans, sideChoiceOf(e)) === 'mit Omas Kartoffelknödeln' && sameLength(entryRecipe(e)), 'Text und Schritte')
+  ok(rankedSides(gans, 'saettigung', [], day)[0].id === 'eigen-1' && !rankedSides(gans, 'gemuese', [], day).some((x) => x.id === 'eigen-1'), 'Auswahl: am richtigen Platz, vor den eingebauten')
+  ok(!rankedSides({ ...gans, sideMarks: gans.sideMarks!.map((m) => ({ ...m, is: 'eigen-1' })) }, 'saettigung', [], day).some((x) => x.id === 'eigen-1'), 'im eigenen Rezept nicht doppelt')
+  // geändert: kein alter Zwischenspeicher
+  registerCustom([], [], {}, [{ ...side, ingredients: [{ name: 'Kartoffeln mehligkochend', amount: 2000, unit: 'g' }] }])
+  ok(near(amt(entryRecipe(e), 'Kartoffeln mehligkochend'), 1500), 'geänderte Beilage gilt sofort')
+  // gelöscht
+  const gone = { ...state, ...withSides(state, { save: [], drop: ['eigen-1'] }) }
+  ok(!gone.customSides.length && !gone.plan[day]!.sides, 'gelöscht: offenes Gericht wieder mit Original-Beilage')
+  const cooked = { ...state, plan: { [day]: { ...e, status: 'cooked' as const } } }
+  ok(withSides(cooked, { save: [], drop: ['eigen-1'] }).plan[day]!.sides?.saettigung === 'eigen-1', 'gekochtes Gericht bleibt unberührt')
+  const back = revertChange(state, gone, gone)
+  ok(back.customSides.length === 1 && back.plan[day]!.sides?.saettigung === 'eigen-1', 'Rückgängig: Beilage und Wahl wieder da')
+  registerCustom([], [], {}, [])
+  ok(SIDES.length === builtin && !SIDE_BY_ID['eigen-1'] && entryRecipe(e) === gans && choiceKey(gans, sideChoiceOf(e)) === '' && sideText(gans, sideChoiceOf(e)) === '', 'abgemeldet: geplantes Gericht zeigt das Original')
+  ok(cleanChoice(gans, e, true).sides?.saettigung === 'eigen-1' && !cleanChoice(gans, e).sides && !cleanChoice(gans, { sides: { saettigung: 'quatsch' } }, true).sides, 'gespeichert bleibt nur eine unbekannte EIGENE Beilage')
+  // Prüfen
+  const junk = sanitize({ customSides: [side, side, null, { ...side, id: 'kloesse-fertig' }, { ...side, id: 'eigen-2', slot: 'x' }, { ...side, id: 'eigen-3', ingredients: [] }, { ...side, id: 'eigen-4', title: '' }] as never })
+  ok(junk.customSides.map((x) => x.id).join() === 'eigen-1' && sanitize({}).customSides.length === 0 && sanitize({ customSides: 'x' as never }).customSides.length === 0, 'sanitize: nur gültige, alte Stände leer')
+  ok(parseBackup(JSON.stringify(backupBody(state))).plan[day]!.sides?.saettigung === 'eigen-1', 'Sicherung: Beilage und Wahl kommen zurück')
+  registerCustom([], [], {}, [])
 }
 
 ok(SIDES.length >= 4 && DRESSINGS.length >= 2, `${SIDES.length} Beilagen, ${DRESSINGS.length} Dressings`)

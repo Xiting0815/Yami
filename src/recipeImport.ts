@@ -9,7 +9,8 @@
  */
 import { type ParsedLine, parseIngredientText } from './customIngredients'
 import { RECIPE_BY_ID } from './data/recipes'
-import { CUISINE_LABEL, type Cuisine, type CustomRecipe, type DishType, type Recipe, type RecipeSource, SOURCE_LABEL, type SourceKind, isImported } from './types'
+import { SIDE_TITLE_MAX, expandSteps } from './sideEdit'
+import { CUISINE_LABEL, type Cuisine, type CustomRecipe, type DishType, type Recipe, type RecipeSource, SIDE_SLOTS, type SideSlot, SOURCE_LABEL, type SourceKind, isImported } from './types'
 
 // ───────────── Teilen: Link aus Text herauslösen ─────────────
 
@@ -84,6 +85,14 @@ export function cleanStartUrl(href: string): string | null {
 
 // ───────────── Antwort des Dienstes ─────────────
 
+/** erkannte Beilage: Stellen in `ingredients` und `steps` des Rezepts, ab 0 */
+export interface ImportSide {
+  title: string
+  slot: SideSlot
+  ingredients: number[]
+  steps: number[]
+}
+
 /** Rezept, wie der Dienst es liefert (feste Form, siehe README) */
 export interface ServiceRecipe {
   title: string
@@ -97,6 +106,8 @@ export interface ServiceRecipe {
   source_kind: string
   image: string | null
   notes?: string
+  /** fehlt, wenn der Dienst keine erkannt hat (oder noch keine erkennt) */
+  sides?: ImportSide[]
 }
 
 export type JobStatus = 'wartet' | 'läuft' | 'fertig' | 'fehler'
@@ -132,11 +143,46 @@ export function scriptResponse(res: unknown): Record<string, unknown> {
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
 
+/**
+ * Beilagen der Antwort prüfen. `ing`/`steps`: neue Stelle je Zeile der ROHEN Liste (undefined = Zeile entfällt). Eine kaputte Beilage
+ * fällt weg; teilen sich zwei eine Zeile oder bliebe dem Hauptgericht nichts, alle.
+ */
+function validImportSides(x: unknown, ing: (number | undefined)[], steps: (number | undefined)[]): ImportSide[] {
+  const out: ImportSide[] = []
+  const refs = (v: unknown, map: (number | undefined)[]): number[] | null => {
+    if (!Array.isArray(v) || !v.every((i) => Number.isInteger(i) && i >= 0 && i < map.length)) return null
+    return [...new Set((v as number[]).flatMap((i) => map[i] ?? []))].sort((a, b) => a - b)
+  }
+  for (const s of Array.isArray(x) ? x : []) {
+    if (!s || typeof s !== 'object') continue
+    const title = str(s.title).trim().slice(0, SIDE_TITLE_MAX)
+    const i = refs(s.ingredients, ing)
+    const st = refs(s.steps ?? [], steps)
+    if (!title || !SIDE_SLOTS.includes(s.slot) || !i?.length || !st || out.some((o) => o.slot === s.slot)) continue
+    out.push({ title, slot: s.slot, ingredients: i, steps: st })
+  }
+  const fits = (key: 'ingredients' | 'steps', map: (number | undefined)[]) => {
+    const all = out.flatMap((s) => s[key])
+    return new Set(all).size === all.length && all.length < map.filter((i) => i != null).length
+  }
+  return fits('ingredients', ing) && fits('steps', steps) ? out : []
+}
+
+/** Textzeilen ohne leere und kaputte, dazu je alter Stelle die neue */
+function cleanLines(list: unknown[]): { lines: string[]; at: (number | undefined)[] } {
+  const lines: string[] = []
+  const at = list.map((x) => (typeof x === 'string' && x.trim() ? lines.push(x.trim()) - 1 : undefined))
+  return { lines, at }
+}
+
 /** Antwort des Dienstes prüfen (fehlerhafte Felder ergeben null) */
 export function validServiceRecipe(x: unknown): ServiceRecipe | null {
   const r = x as Partial<ServiceRecipe> | null
   if (!r || typeof r !== 'object' || typeof r.title !== 'string' || !r.title.trim()) return null
   if (!Array.isArray(r.ingredients) || !Array.isArray(r.steps)) return null
+  const ing = cleanLines(r.ingredients)
+  const steps = cleanLines(r.steps)
+  const sides = validImportSides(r.sides, ing.at, steps.at)
   const n = (v: unknown, max: number) => (typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= max ? Math.round(v) : null)
   return {
     title: r.title.trim().slice(0, 120),
@@ -144,12 +190,13 @@ export function validServiceRecipe(x: unknown): ServiceRecipe | null {
     minutes: n(r.minutes, 24 * 60),
     cuisine: str(r.cuisine),
     kind: str(r.kind),
-    ingredients: r.ingredients.filter((i): i is string => typeof i === 'string' && i.trim() !== '').map((i) => i.trim()),
-    steps: r.steps.filter((s): s is string => typeof s === 'string' && s.trim() !== '').map((s) => s.trim()),
+    ingredients: ing.lines,
+    steps: steps.lines,
     source_url: typeof r.source_url === 'string' && /^https?:\/\//i.test(r.source_url) ? r.source_url : null,
     source_kind: str(r.source_kind),
     image: typeof r.image === 'string' && r.image.startsWith('data:image/') ? r.image : null,
     ...(typeof r.notes === 'string' && r.notes.trim() ? { notes: r.notes.trim() } : {}),
+    ...(sides.length ? { sides } : {}),
   }
 }
 
@@ -396,6 +443,8 @@ export interface ImportPrefill {
   /** Zutaten, schon durch die Zuordnung gelaufen (unbekannte ohne `match`) */
   lines: ParsedLine[]
   steps: string[]
+  /** erkannte Beilagen: Stellen in `lines` und `steps` */
+  sides?: ImportSide[]
   image?: string
   source: RecipeSource
   /** Art im Original, die Gusto nicht als eigenes Rezept führt (Beilage, Salat …) → Hinweis im Editor */
@@ -433,6 +482,14 @@ const SOURCE_KINDS = Object.keys(SOURCE_LABEL) as SourceKind[]
 export function prefillFromImport(r: ServiceRecipe, household = 2): ImportPrefill {
   const meal = r.kind === 'fruehstueck' ? 'breakfast' : 'dinner'
   const kind: SourceKind = SOURCE_KINDS.includes(r.source_kind as SourceKind) ? (r.source_kind as SourceKind) : r.source_url ? 'web' : 'text'
+  // jede Zeile einzeln: der Dienst liefert schon eine Zutat je Zeile. Wird eine doch geteilt („Salz und Pfeffer“), gehören
+  // alle Teile dahin, wo die Zeile hingehörte – `from` merkt sich, woher sie kommen
+  const lines = r.ingredients.flatMap((l, from) => parseIngredientText(l).map((line) => ({ line, from })))
+  const steps = expandSteps(r.steps)
+  const where = (rows: { from: number }[], refs: number[]) => rows.flatMap((x, i) => (refs.includes(x.from) ? [i] : []))
+  const sides = (r.sides ?? [])
+    .map((s) => ({ ...s, ingredients: where(lines, s.ingredients), steps: where(steps, s.steps) }))
+    .filter((s) => s.ingredients.length)
   return {
     title: r.title,
     meal,
@@ -441,10 +498,10 @@ export function prefillFromImport(r: ServiceRecipe, household = 2): ImportPrefil
     time: r.minutes ?? 30,
     // keine Angabe im Original → Haushaltsgröße
     servings: r.servings ?? Math.max(1, household),
-    // jede Zeile einzeln: der Dienst liefert schon eine Zutat je Zeile
-    lines: r.ingredients.flatMap((l) => parseIngredientText(l)),
+    lines: lines.map((x) => x.line),
     // Hinweis aus dem Original (z. B. Haltbarkeit) als letzter Schritt – der Editor hat kein eigenes Feld dafür
-    steps: r.notes ? [...r.steps, `Hinweis: ${r.notes}`] : r.steps,
+    steps: [...steps.map((x) => x.text), ...(r.notes ? [`Hinweis: ${r.notes}`] : [])],
+    ...(sides.length ? { sides } : {}),
     ...(r.image ? { image: r.image } : {}),
     source: r.source_url ? { kind, url: r.source_url } : { kind },
     ...(KIND_NOTE[r.kind] ? { kindNote: `Im Original ${KIND_NOTE[r.kind]} – wird als Abendessen geplant. Bitte prüfen.` } : {}),

@@ -1,23 +1,39 @@
 import type { CustomIngredient, CustomRecipe } from '../../types'
 import { setLearnedGrams } from '../../data/learned-weights'
 import { RECIPE_BY_ID } from '../../data/recipes'
-import type { Filters } from '../../store'
+import type { AppState, Filters } from '../../store'
 import { uid, uncook } from '../../kitchen'
+import type { SideChanges } from '../../components/RecipeEditor'
 import type { ActionContext } from './context'
+
+/** Eigene Beilagen ändern und weglassen. Offene Abendessen mit einer weggelassenen Beilage fallen aufs Original zurück. */
+export function withSides(s: Pick<AppState, 'customSides' | 'plan'>, { save, drop }: SideChanges): Pick<AppState, 'customSides' | 'plan'> {
+  const customSides = [
+    ...s.customSides.filter((x) => !drop.includes(x.id)).map((x) => save.find((n) => n.id === x.id) ?? x),
+    ...save.filter((n) => !s.customSides.some((x) => x.id === n.id)),
+  ]
+  const plan = Object.fromEntries(Object.entries(s.plan).map(([day, e]) => {
+    if (!e?.sides || e.status || !Object.values(e.sides).some((id) => drop.includes(id))) return [day, e]
+    const { sides, ...rest } = e
+    const left = Object.fromEntries(Object.entries(sides).filter(([, id]) => !drop.includes(id)))
+    return [day, Object.keys(left).length ? { ...rest, sides: left } : rest]
+  }))
+  return { customSides, plan }
+}
 
 /** Eigene Rezepte & Zutaten, Filter */
 export function recipeActions({ state, setState, cal, ui, flash, snapshot }: ActionContext) {
   const { today } = cal
 
-  /** Eigenes Rezept anlegen oder ändern */
-  /** ergibt die Id des gespeicherten Rezepts */
-  function saveCustom(r: Omit<CustomRecipe, 'id' | 'created'> & { id?: string }): string {
+  /** Eigenes Rezept anlegen oder ändern, samt Beilagen für andere Gerichte; ergibt die Id des gespeicherten Rezepts */
+  function saveCustom(r: Omit<CustomRecipe, 'id' | 'created'> & { id?: string }, sides: SideChanges = { save: [], drop: [] }): string {
     const snap = snapshot()
     const old = state.customRecipes.find((c) => c.id === r.id)
     const rec: CustomRecipe = { ...r, id: old?.id ?? `my-${uid()}`, created: old?.created ?? today }
     setState((s) => ({
       ...s,
       customRecipes: old ? s.customRecipes.map((c) => (c.id === rec.id ? rec : c)) : [...s.customRecipes, rec],
+      ...(sides.save.length || sides.drop.length ? withSides(s, sides) : {}),
     }))
     ui.setEditor(null)
     ui.setMeal(rec.meal)
@@ -64,9 +80,17 @@ export function recipeActions({ state, setState, cal, ui, flash, snapshot }: Act
     flash(`${title} gelöscht`, snap)
   }
 
+  /** Eigene Beilage aus der Auswahl nehmen; geplante Gerichte bekommen wieder ihre Beilage aus dem Rezept */
+  function deleteSide(id: string) {
+    const snap = snapshot()
+    const title = state.customSides.find((x) => x.id === id)?.title ?? 'Beilage'
+    setState((s) => ({ ...s, ...withSides(s, { save: [], drop: [id] }) }))
+    flash(`${title} gelöscht`, snap)
+  }
+
   function setFilters(f: Filters) {
     setState((s) => ({ ...s, filters: f }))
   }
 
-  return { saveCustom, createIngredient, learnWeight, deleteCustom, setFilters }
+  return { saveCustom, createIngredient, learnWeight, deleteCustom, deleteSide, setFilters }
 }

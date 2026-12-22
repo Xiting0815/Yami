@@ -1,13 +1,15 @@
 // Tests: Familien-Abgleich über eine HA-To-do-Liste – zwei simulierte Geräte (Marc, Lisa) mit Attrappen-HA
 //   npx vite-node scripts/test-sync.ts
-import { RECIPES, RECIPE_BY_ID } from '../src/data/recipes'
+import { RECIPES, RECIPE_BY_ID, registerCustom } from '../src/data/recipes'
 import { type AppState, newHa, sanitize } from '../src/store'
 import { type HaApi, type RemoteTodo } from '../src/haSync'
 import { HaError } from '../src/homeassistant'
 import { CHUNK, PREFIX, applyRound, extract, familySync, hashOf, leaseDecision, parseRemote, plannedBy, syncRound, syncStatusText } from '../src/sync'
 import { haRound } from '../src/haRun'
 import { settleDue } from '../src/app/upkeep'
-import { cookDue, allNeedsOf } from '../src/kitchen'
+import { cookDue, allNeedsOf, entryRecipe } from '../src/kitchen'
+import { withSides } from '../src/app/actions/recipes'
+import type { CustomRecipe, SideRecipe } from '../src/types'
 import { buildModel, dishValue, householdPreference, portionFactor } from '../src/learning'
 import { backupBody, parseBackup } from '../src/backup'
 
@@ -647,6 +649,44 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
   doc.description = JSON.stringify(body)
   l = await sync(h, l)
   ok(Object.keys(l.learnedPieceGrams).length === 0, 'Gewicht: unsinniger Wert von außen wird verworfen')
+}
+
+// ───── Eigene Beilagen und Beilagen-Einteilung ─────
+{
+  const DAY = '2026-11-20'
+  const GANS = 'weihnachtsgans'
+  const side: SideRecipe = { id: 'eigen-s1', title: 'Omas Knödel', dativ: 'Omas Knödeln', slot: 'saettigung', icon: '🥔', servings: 2, lead: 30, ingredients: [{ name: 'Ei', amount: 2, unit: 'Stk' }], steps: [{ text: 'Formen.' }] }
+  const recipe: CustomRecipe = {
+    id: 'my-s1', title: 'Braten', meal: 'dinner', cuisine: 'de', type: 'haupt', time: 60, servings: 2, created: '2026-11-01',
+    ingredients: [{ name: 'Schweineschnitzel', amount: 2, unit: 'Stk' }, { name: 'Zwiebel', amount: 1, unit: 'Stk' }], steps: ['Braten.', 'Zwiebel schmoren.'],
+    sideMarks: [{ slot: 'saettigung', label: 'Zwiebel', parts: [{ name: 'Zwiebel' }], steps: [1] }],
+  }
+  const h = new FakeHa()
+  // das Rezept kennen beide schon, eingeteilt wird die Beilage erst jetzt
+  let m = await sync(h, dev('Marc', { onboarding: 'done', customRecipes: [{ ...recipe, sideMarks: undefined }] }))
+  let l = await sync(h, dev('Lisa', { onboarding: 'done' }))
+  const old = h.items.filter((i) => i.summary.startsWith(PREFIX + 'recipes')).map((i) => ({ ...i }))
+  const order = syncRound({ state: dev('Marc', { customRecipes: [recipe], plan: { [DAY]: { recipeId: 'my-s1', servings: 2 } } }), todos: [], now: clock, today: TODAY, me: 'Marc' }).ops.map((o) => (o.op === 'add' ? o.summary : ''))
+  ok(order.indexOf(PREFIX + 'recipes') >= 0 && order.indexOf(PREFIX + 'recipes') < order.indexOf(PREFIX + 'kitchen'), 'Rezepte werden vor dem Plan geschrieben')
+  m = await sync(h, { ...m, customSides: [side], customRecipes: [recipe], plan: { [DAY]: { recipeId: GANS, servings: 2, sides: { saettigung: side.id } }, '2026-11-21': { recipeId: 'my-s1', servings: 2, sides: { saettigung: side.id } } } })
+  // Lisa liest einen neuen Plan, aber noch die alten Rezepte
+  const isRecipes = (i: Todo) => i.summary.startsWith(PREFIX + 'recipes')
+  const fresh = h.items.filter(isRecipes).map((i) => ({ ...i }))
+  h.items = [...h.items.filter((i) => !isRecipes(i)), ...old]
+  l = await sync(h, l)
+  ok(!l.customSides.length && l.plan[DAY]?.sides?.saettigung === side.id && entryRecipe(l.plan[DAY]!) === RECIPE_BY_ID[GANS], 'Plan zuerst: Wahl bleibt stehen, gerechnet wird das Original')
+  l = await sync(h, l)
+  h.items = [...h.items.filter((i) => !isRecipes(i)), ...fresh]
+  l = await sync(h, l)
+  ok(l.customSides[0]?.title === 'Omas Knödel' && entryRecipe(l.plan[DAY]!).ingredients.some((i) => i.name === 'Ei'), 'Beilage kommt nach: Wahl gilt')
+  ok(l.customRecipes[0]?.sideMarks?.[0].label === 'Zwiebel' && l.plan['2026-11-21']?.sides?.saettigung === side.id, 'Einteilung im eigenen Rezept kommt an')
+  m = await sync(h, m)
+  ok(m.plan[DAY]?.sides?.saettigung === side.id && m.plan['2026-11-21']?.sides?.saettigung === side.id && m.customSides.length === 1, 'bei Marc geht dabei nichts verloren')
+  // Lisa löscht die Beilage
+  l = await sync(h, { ...l, ...withSides(l, { save: [], drop: [side.id] }) })
+  m = await sync(h, m)
+  ok(!m.customSides.length && !m.plan[DAY]?.sides && m.customRecipes[0].sideMarks?.length === 1, 'gelöscht: auch bei Marc weg, Gericht mit Original-Beilage')
+  registerCustom([], [], {}, [])
 }
 
 console.log(fails ? `\n${fails} Test(s) fehlgeschlagen` : '\nAlle Tests OK')

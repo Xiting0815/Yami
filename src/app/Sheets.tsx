@@ -195,8 +195,8 @@ export function Sheets({ m }: { m: AppModel }) {
           initial={editor.recipe}
           prefill={editor.prefill}
           defaultMeal={ui.meal}
-          onSave={(r) => {
-            const id = act.saveCustom(r)
+          onSave={(r, sides) => {
+            const id = act.saveCustom(r, sides)
             // importiertes Rezept gespeichert → Auftrag ausblenden; endgültig weg erst nach dem Rückgängig-Fenster
             // (Abbrechen lässt ihn stehen, „Ansehen“ geht dann weiter)
             if (editor.importId) m.imp.markSaved(editor.importId, id)
@@ -204,6 +204,7 @@ export function Sheets({ m }: { m: AppModel }) {
           onCreateIngredient={act.createIngredient}
           onLearnWeight={act.learnWeight}
           learnedCats={state.customIngredients}
+          ownSides={state.customSides}
           onClose={() => ui.setEditor(null)}
         />
       )}
@@ -515,7 +516,7 @@ export function Sheets({ m }: { m: AppModel }) {
       )}
 
       {sidesRecipe && ui.sideSteps.length > 0 && (
-        <SidePicker recipe={sidesRecipe} choice={sidesChoice} log={state.sideLog} day={sidesDay ?? sheet?.day ?? today} steps={ui.sideSteps} onSteps={ui.setSideSteps} onTap={tapSides} />
+        <SidePicker recipe={sidesRecipe} choice={sidesChoice} log={state.sideLog} day={sidesDay ?? sheet?.day ?? today} steps={ui.sideSteps} onSteps={ui.setSideSteps} onTap={tapSides} onDelete={act.deleteSide} />
       )}
 
       {ui.rateDay && state.plan[ui.rateDay] && RECIPE_BY_ID[state.plan[ui.rateDay]!.recipeId] && (

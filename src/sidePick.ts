@@ -18,7 +18,7 @@ export const canPickSides = (r: Recipe | undefined): boolean => !!r && r.meal ==
 /** Beilage wählen; `id` fehlt = Original, `NO_SIDE` = ohne */
 export function pickSide(r: Recipe, c: SideChoice, slot: SideSlot, id: string | undefined): SideTap {
   const { [slot]: _old, ...others } = c.sides ?? {}
-  return { choice: cleanChoice(r, { ...c, sides: id ? { ...others, [slot]: id } : others }), tapped: [slot] }
+  return { choice: cleanChoice(r, { ...c, sides: id ? { ...others, [slot]: id } : others }, true), tapped: [slot] }
 }
 
 /** Dressing, wie es am Plan steht: die Vorgabe des Salats bleibt leer */
@@ -28,17 +28,17 @@ const stored = (saladId: string, dressing: string) => (dressing === RECIPE_BY_ID
 export function pickSalad(r: Recipe, c: SideChoice, id: string, log: SideLogEntry[], instead?: SideSlot): SideTap {
   const dressing = id === c.salad ? c.dressing : stored(id, preferredDressing(id, log))
   const sides = instead ? { ...c.sides, [instead]: NO_SIDE } : c.sides
-  return { choice: cleanChoice(r, { sides, salad: id, dressing }), tapped: instead ? [instead, 'salad'] : ['salad'] }
+  return { choice: cleanChoice(r, { sides, salad: id, dressing }, true), tapped: instead ? [instead, 'salad'] : ['salad'] }
 }
 
 /** Dressing zum gewählten Salat; `NO_SIDE` = ohne */
 export function pickDressing(r: Recipe, c: SideChoice, id: string): SideTap {
-  return { choice: cleanChoice(r, { ...c, dressing: c.salad && stored(c.salad, id) }), tapped: ['dressing'] }
+  return { choice: cleanChoice(r, { ...c, dressing: c.salad && stored(c.salad, id) }, true), tapped: ['dressing'] }
 }
 
 /** Salat samt Dressing wieder weg */
 export function dropSalad(r: Recipe, c: SideChoice): SideTap {
-  return { choice: cleanChoice(r, { sides: c.sides }), tapped: ['salad'] }
+  return { choice: cleanChoice(r, { sides: c.sides }, true), tapped: ['salad'] }
 }
 
 /** gewähltes oder vorgegebenes Dressing (`NO_SIDE` = ohne); undefined, wenn der Salat keins wählen lässt */
