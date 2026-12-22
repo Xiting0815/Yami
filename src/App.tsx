@@ -4,6 +4,7 @@ import { TabBar } from './app/TabBar'
 import { Sheets } from './app/Sheets'
 import { ToastBar } from './app/ToastBar'
 import { UpdateBanner } from './app/UpdateBanner'
+import { StorageBanner } from './app/StorageBanner'
 import { WeekTab } from './app/tabs/WeekTab'
 import { lazyNamed } from './app/lazy'
 
@@ -24,6 +25,7 @@ export default function App() {
     <div className="app">
       <TopBar m={m} />
       <UpdateBanner />
+      <StorageBanner m={m} />
 
       <main className={`content ${tab === 'wischen' ? 'swipe' : ''}`}>
         {tab === 'woche' && <WeekTab m={m} />}

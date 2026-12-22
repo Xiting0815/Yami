@@ -118,6 +118,14 @@ button:focus:not(:focus-visible) { outline: none; }
 }
 .update-banner span { flex: 1; min-width: 0; }
 .update-banner .btn { padding: 8px 14px; }
+.update-banner.storage { flex-direction: column; align-items: stretch; padding: 12px 14px; line-height: 1.4; }
+.update-banner.storage.voll { border-color: var(--red); }
+.storage-btns { display: flex; gap: 8px; }
+.storage-btns .btn { flex: 1; }
+.storage-use { margin-top: 14px; }
+.storage-use p { margin: 0; }
+.storage-bar { height: 8px; margin: 6px 0; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.storage-bar span { display: block; height: 100%; background: var(--accent); }
 .content { flex: 1; padding: 4px 16px calc(var(--tabbar-h) + var(--safe-b) + 24px); }
 /* Wischen: füllt genau den Platz zwischen Kopfzeile und Tabbar (siehe .swipe-screen) */
 .content.swipe { padding-bottom: calc(var(--tabbar-h) + var(--safe-b));

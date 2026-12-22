@@ -16,6 +16,7 @@ import { type Appearance, isAppearance } from './theme'
 import { type BfPrep, sanitizePreps } from './breakfastPrep'
 import { AVOID_DEFAULT, sanitizeAvoid } from './avoid'
 import { cleanChoice } from './sides'
+import { tryStore } from './storageUse'
 import { OWN_SIDE_PREFIX } from './data/beilagen'
 import { SIDE_SLOT_ICON, SIDE_TITLE_MAX, dativOf, readMarks, remapMarks } from './sideEdit'
 
@@ -894,11 +895,8 @@ export function useAppState() {
     })
   }, [state.pantry])
   useEffect(() => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(state))
-    } catch {
-      /* Speichern nicht möglich – App funktioniert trotzdem */
-    }
+    // klappt es nicht (Speicher voll), läuft die App weiter und meldet es oben (StorageBanner)
+    tryStore(KEY, JSON.stringify(state))
   }, [state])
   return [state, setState] as const
 }

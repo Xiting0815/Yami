@@ -1,8 +1,12 @@
+const MAX_PHOTO_BYTES = 60_000
+/** Länge der Data-URL eines Fotos, höchstens (Base64: 4 Zeichen je 3 Byte) */
+export const MAX_PHOTO_CHARS = 80_000
+
 /**
  * Foto verkleinern: höchstens 480 px breit, WebP (sonst JPEG) mit Qualität ≈ 0,7, möglichst unter 60 KB –
  * damit das Bild im localStorage Platz findet. Gibt eine Data-URL zurück.
  */
-export async function shrinkImage(file: File, maxWidth = 480, maxBytes = 60_000): Promise<string> {
+export async function shrinkImage(file: File, maxWidth = 480, maxBytes = MAX_PHOTO_BYTES): Promise<string> {
   const url = URL.createObjectURL(file)
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
