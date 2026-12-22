@@ -7,13 +7,15 @@ import { type HaApi, type RemoteTodo, plannedReminders } from '../src/haSync'
 import { HaError } from '../src/homeassistant'
 import { haLocalFor, haRound } from '../src/haRun'
 import { formatAmount, isBought } from '../src/shopping'
+import { holidayName } from '../src/data/holidays'
+import { restore, thaw } from '../src/kitchen'
 import { type AppState, newHa, parseIso, sanitize, weekDays, weekKeyOf } from '../src/store'
 import { extract, rebuild } from '../src/sync'
 import { applyBuy, applyLotStore, boughtLotId } from '../src/app/actions/shopping'
 import { todoSummary } from '../src/haSync'
 import { coveredText } from '../src/components/ShoppingList'
 import {
-  answerTrip, boughtDay, haveHint, usualHave, findHaItem, haTripItems, haveAmount, haveCounts, haveLot, isReleased, learnedShopDay, newSinceRelease, releaseTrip, reviewQueue,
+  answerTrip, boughtDay, holidayText, haveHint, usualHave, findHaItem, haTripItems, haveAmount, haveCounts, haveLot, isReleased, learnedShopDay, newSinceRelease, releaseTrip, reviewQueue,
   shopDaySuggestion, stockSuggestion, tripCoverText, tripReminderInput, tripsOf, unreleaseTrip,
 } from '../src/tripState'
 import { SHOP_ORDER, type WeekPlan } from '../src/types'
@@ -415,6 +417,37 @@ ok(keepDays(1) === 1 && keepDays(4) === 4 && keepDays(5) === 4 && keepDays(30) =
   // Umlagern: von Hand auf Kühlschrank → Do nicht mehr gedeckt → Hack wieder auf der Liste (Mittwoch)
   const fr = applyLotStore(after, lotH.id, 'fridge', today)
   ok(fr.pantry.find((l) => l.id === lotH.id)!.store === undefined && fr.storePrefs['Hackfleisch gemischt']?.fridge === 1, 'umgelagert auf Kühlschrank (aufgetaut) und gemerkt')
+}
+
+// ───── Feiertage: Weihnachten 2026 (Fr 25., Sa 26.12. zu) – Gans am 26. muss vorher auf die Liste ─────
+{
+  ok(['2026-04-03', '2026-04-06', '2026-05-14', '2026-05-25', '2026-10-03', '2026-12-25', '2027-01-01'].every((d) => !!holidayName(d)) && !holidayName('2026-12-24') && !holidayName('2026-04-04'), 'Feiertage: feste und bewegliche, Heiligabend und Karsamstag sind offen')
+  const goose: PantryLot = { id: 'g', name: 'Gans ganz', amount: 1, unit: 'Stk', expires: '2026-12-25' }
+  const st = (extra: Partial<AppState> = {}) => sanitize({
+    onboarding: 'done', pantry: [thaw(restore(goose, 'frozen', '2026-12-22'), '2026-12-22')],
+    bought: { [tripKey('2026-12-22')]: { 'Gans ganz': { lotId: 'g', amount: 1, at: '2026-12-22' } } },
+    plan: { '2026-12-26': { recipeId: 'weihnachtsgans', servings: 4 }, '2026-12-29': { recipeId: 'carbonara', servings: 2 } },
+    bakePlan: { '2026-12-24': [{ recipeId: 'kartoffelsalat-norddeutsch', amount: 1 }] }, ...extra,
+  } as Partial<AppState>)
+  for (const day of ['2026-12-22', '2026-12-23', '2026-12-24']) {
+    const t = tripsOf(st(), day)
+    const n = t.find((x) => x.kind === 'now')
+    ok(!!find(n, 'Beifuß') && !!find(n, 'Rotwein') && !t.some((x) => holidayName(x.date)), `${day}: Zutaten der Gans (26.) auf „Heute noch“, kein Einkauf am Feiertag (${t.map((x) => x.date).join(', ')})`)
+    ok(!t.some((x) => x.buy.some((b) => b.name === 'Gans ganz' && !isBought(b))), `${day}: aufgetaute Gans hält bis zum 26., keine zweite auf der Liste`)
+    ok(!!find(n, 'Gewürzgurke') && !!find(n, 'Kartoffeln festkochend') && n!.days.includes('2026-12-24'), `${day}: Salat ohne Hauptgericht steht auf der Liste`)
+  }
+  const t = tripsOf(st(), '2026-12-22')
+  const m = t.find((x) => x.kind === 'main')!
+  ok(m.date === '2026-12-28' && m.holiday?.date === '2026-12-26' && !!find(m, 'Spaghetti') && /Sa 26\.12\..*Mo 28\.12\./.test(holidayText(t) ?? ''), `Haupteinkauf rückt auf Mo 28.12.: „${holidayText(t)}“`)
+  ok(['2026-12-27', '2026-12-28'].every((d) => tripsOf(st(), d).find((x) => x.kind === 'main')!.date === '2026-12-28'), 'am So 27. und Mo 28. bleibt der verschobene Einkauf stehen')
+  ok(tripsOf(st(), '2026-12-29').find((x) => x.kind === 'main')!.date === '2027-01-02', 'danach wieder samstags')
+  ok(holidayText(tripsOf(base(), TODAY)) === undefined, 'ohne Feiertag kein Hinweis')
+  // Auftauen: ganzer Vogel 3 Tage vorher, nicht erst am Vorabend
+  const frozen = [restore(goose, 'frozen', '2026-12-15')]
+  const rem = (now: string) => plannedReminders({ breakfastPicks: {}, pantry: frozen, thaw: thawNeeds(st().plan, frozen, now.slice(0, 10), 6) }, new Date(now)).filter((r) => r.key.startsWith('rem:ice:'))
+  const r = rem('2026-12-22T09:00:00')
+  ok(r.length === 1 && r[0].start === '2026-12-23 18:00:00' && r[0].key.endsWith('2026-12-23'), `gefrorene Gans: Erinnerung 3 Tage vorher (${r[0]?.start})`)
+  ok(rem('2026-12-25T09:00:00').length === 0, 'gefrorene Gans: keine Erinnerung erst am Vorabend')
 }
 
 console.log(fails ? `\n${fails} Test(s) fehlgeschlagen` : '\nAlle Tests OK')

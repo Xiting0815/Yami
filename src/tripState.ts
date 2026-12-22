@@ -276,6 +276,14 @@ export function shopDaySuggestion(s: Pick<AppState, 'bought' | 'shopDay' | 'shop
 /** „Sa 21.11.“ */
 export const tripDateText = (t: Pick<Trip, 'date' | 'kind'>) => (t.kind === 'now' ? 'Heute noch' : `${wdShort(t.date)} ${shortDate(t.date)}`)
 
+/** „Sa 26.12. ist 2. Weihnachtstag …“ – solange ein wegen Feiertag verschobener Haupteinkauf der nächste ist */
+export function holidayText(trips: Trip[]): string | undefined {
+  const t = trips.find((x) => x.kind === 'main')
+  if (!t?.holiday) return undefined
+  const day = `${wdShort(t.holiday.date)} ${shortDate(t.holiday.date)}`
+  return `${day} ist Feiertag (${t.holiday.name}). Der Einkauf ist deshalb am ${tripDateText(t)} Was du vorher kochst, steht schon auf der Liste davor.`
+}
+
 /** „deckt Sa–Fr ab“ */
 export function tripCoverText(t: Trip): string {
   if (t.kind === 'now') return t.days.length ? `fehlt bis zum nächsten Einkauf (${t.days.map(wdShort).join(', ')})` : 'fehlt bis zum nächsten Einkauf'

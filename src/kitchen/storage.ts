@@ -77,8 +77,14 @@ export function vacuumDays(name: string): number {
   return Math.max(shelf, Math.min(cap, Math.round(shelf * f)))
 }
 
-/** Tage im Kühlschrank nach dem Auftauen */
+/** ganze große Vögel: tauen im Kühlschrank 2–3 Tage auf, ein Vorabend reicht nicht */
+const BIG_BIRD = /^(gans|pute|ente|truthahn)\b.*\bganz/i
+/** so viele Tage vor dem Kochtag aus dem Gefrierfach nehmen */
+export const thawLead = (name: string): number => (BIG_BIRD.test(name) ? 3 : 1)
+
+/** Tage im Kühlschrank nach dem Herausnehmen aus dem Gefrierfach (ganzer Vogel: 2 Tage auftauen + 2 Tage) */
 export function thawedDays(name: string): number {
+  if (BIG_BIRD.test(name)) return 4
   const shelf = PRODUCTS[name]?.shelf ?? 1
   const g = groupOf(name)
   return Math.max(1, Math.min(shelf, g === 'fleisch' || g === 'wurst' ? 2 : 1))

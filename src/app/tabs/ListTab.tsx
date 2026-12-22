@@ -4,7 +4,7 @@ import { TripReview } from '../../components/TripReview'
 import { type Trip, mainTrip, storeOf } from '../../kitchen'
 import { boughtLotId } from '../actions/shopping'
 import { isBought } from '../../shopping'
-import { isReleased, newSinceRelease, shopDaySuggestion, tripCoverText, tripDateText, weekdayAdverb } from '../../tripState'
+import { holidayText, isReleased, newSinceRelease, shopDaySuggestion, tripCoverText, tripDateText, weekdayAdverb } from '../../tripState'
 import type { AppModel } from '../useAppModel'
 import { HaStatus } from '../../components/HaStatus'
 
@@ -36,6 +36,7 @@ export function ListTab({ m }: { m: AppModel }) {
   const learnedDay = shopDaySuggestion(state, today)
   const haOn = !!state.ha?.enabled
   const left = openCount(trip)
+  const holiday = trip.kind === 'now' || trip === main ? holidayText(trips) : undefined
   const choose = (t: Trip) => {
     setSel(t.date)
     setReviewing(false)
@@ -70,6 +71,7 @@ export function ListTab({ m }: { m: AppModel }) {
       <div className="trip-title">
         <h2>{trip.kind === 'now' ? 'Heute noch besorgen' : `${trip.kind === 'extra' ? 'Zusatzeinkauf' : 'Einkauf'} ${tripDateText(trip)}`}</h2>
         <p className="muted small">{tripCoverText(trip)}</p>
+        {holiday && <p className="muted small">{holiday}</p>}
         <div className="trip-status">
           {released ? <span className="pill soft">✓ Freigegeben{haOn ? ' · in Google Tasks' : ''}</span> : <span className="pill ghost">Entwurf</span>}
           {released && st?.released && (

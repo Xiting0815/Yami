@@ -5,7 +5,7 @@
 import { RECIPE_BY_ID } from './data/recipes'
 import { assignBreakfasts, prepPlan, resolvePrepDay } from './breakfast'
 import { HaError } from './homeassistant'
-import { addDaysIso, entryRecipe, swapText } from './kitchen'
+import { addDaysIso, entryRecipe, swapText, thawLead } from './kitchen'
 import { choiceKey, sideText } from './sides'
 import type { PantryLot } from './kitchen'
 import { forDaysText, formatAmount, isBought, missingPacks, packText, scale } from './shopping'
@@ -391,7 +391,16 @@ export function plannedReminders(input: ReminderInput, now: Date): Desired[] {
       mk(`rem:thaw:${D}`, '❄️ Frühstück auftauen', `${title} für morgen aus dem Gefrierfach in den Kühlschrank legen.`, at(D, 20, 0))
     }
     // Auftauen aus dem Vorrat (eingefrorenes Fleisch/Fisch für das Gericht von morgen) – Vorrat ist geteilt
-    const ice = input.thaw?.find((t) => t.day === tm)
+    const iceOf = (day: string, lead: (n: number) => boolean) => {
+      const t = input.thaw?.find((x) => x.day === day)
+      return t && { ...t, names: t.names.filter((n) => lead(thawLead(n))) }
+    }
+    const big = iceOf(addDaysIso(D, 3), (n) => n === 3)
+    if (big?.names.length) {
+      const names = big.names.join(', ')
+      mk(`rem:ice:gross:${D}`, `❄️ Auftauen: ${names}`, `${names} für ${big.titles.join(', ')} in 3 Tagen heute aus dem Gefrierfach in den Kühlschrank legen, das Auftauen dauert 2 bis 3 Tage. In Gusto im Vorrat „aufgetaut“ tippen.`, at(D, 18, 0), big.names.join('|'))
+    }
+    const ice = iceOf(tm, (n) => n === 1)
     if (ice?.names.length)
       mk(
         `rem:ice:${D}`,

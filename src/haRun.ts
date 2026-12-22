@@ -144,7 +144,7 @@ export async function haRound(d: HaRunDeps): Promise<HaRunResult> {
     plannedReminders(
       {
         breakfastPicks: state.breakfastPicks, prepDays: state.prepDays, prepLate: state.prepLate, bfPreps: state.bfPreps, pantry: state.pantry, trips: tripReminderInput(trips, state.trips, today),
-        thaw: thawNeeds(state.plan, state.pantry, today, 3, portionFactor(householdFeedback(state), today), state.bakePlan),
+        thaw: thawNeeds(state.plan, state.pantry, today, 6, portionFactor(householdFeedback(state), today), state.bakePlan),
       },
       now,
     )

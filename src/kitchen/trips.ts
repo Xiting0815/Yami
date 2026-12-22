@@ -8,11 +8,15 @@
  * auf den Haupteinkauf (src/kitchen/storage.ts), damit es nicht am leicht übersehenen Zusatzeinkauf hängt. Fehlt etwas schon vor dem nächsten Einkauf
  * (z. B. fürs Abendessen heute), steht es auf „Heute noch besorgen“.
  *
+ * Feiertage: Fällt der Haupteinkauf auf einen bundesweiten Feiertag, rückt er auf den nächsten offenen Tag (Sa 26.12. → Mo 28.12.).
+ * Was bis dahin gekocht wird, gehört damit zum Einkauf davor (oder zu „Heute noch“).
+ *
  * Gerechnet wird mit planWeek (ListScope): Einkauf für Einkauf in zeitlicher Reihenfolge; was frühere Einkäufe
  * (eingeplant oder schon abgehakt) mitbringen, liegt für spätere als Vorrat bereit (erst ab ihrem Einkaufstag).
  */
 import { PRODUCTS } from '../data/products'
 import { RECIPE_BY_ID } from '../data/recipes'
+import { holidayName } from '../data/holidays'
 import type { BakePlan, WeekPlan } from '../types'
 import { bakeEntriesOf } from '../bakePlan'
 import { type BoughtMap, type PantryLot, type PriceOverrides, addDaysIso, daysUntil, needsOf } from './base'
@@ -38,6 +42,16 @@ export const wdShort = (iso: string) => WD[weekdayOfIso(iso)]
 /** nächster Tag mit diesem Wochentag ab `from` (einschließlich) */
 export function nextWeekday(from: string, wd: number): string {
   return addDaysIso(from, (wd - weekdayOfIso(from) + 7) % 7)
+}
+
+/** Laden an diesem Tag zu? (Feiertag oder Sonntag) */
+const closedOn = (iso: string) => !!holidayName(iso) || weekdayOfIso(iso) === 0
+/** Feiertag → nächster (`step` 1) bzw. voriger (-1) offener Tag; alle anderen Tage bleiben, auch ein selbst gewählter Sonntag */
+function openDay(iso: string, step: 1 | -1): string {
+  if (!holidayName(iso)) return iso
+  let d = iso
+  while (closedOn(d)) d = addDaysIso(d, step)
+  return d
 }
 
 /** Tage, die ein Produkt sicher hält: Haltbarkeit minus Sicherheitsabstand (ab 5 Tagen 1, ab 10 Tagen 2 Tage) */
@@ -73,6 +87,8 @@ export interface Trip {
   total: number
   /** frühere Wochenliste (Montag), deren Haken zu diesem Einkauf gehören */
   legacyKey?: string
+  /** wegen Feiertag verschoben: eigentlicher Einkaufstag */
+  holiday?: { date: string; name: string }
 }
 
 export interface TripInput {
@@ -133,12 +149,22 @@ export function shoppingTrips(inp: TripInput): Trip[] {
   for (let d = today; d <= end; d = addDaysIso(d, 1)) horizon.push(d)
 
   // ── Einkaufstage ──
-  const first = nextWeekday(today, main)
+  // eine Woche früher anfangen: Sa 26.12. (Feiertag) kann auf Mo 28.12. gerückt sein und noch bevorstehen
   const mains: string[] = []
-  for (let d = first; d <= end; d = addDaysIso(d, 7)) mains.push(d)
-  if (!mains.length) mains.push(first)
-  const extras = [addDaysIso(first, -7), ...mains]
-    .map((m) => addDaysIso(m, 4))
+  const moved = new Map<string, string>()
+  const nominal: string[] = []
+  for (let d = addDaysIso(nextWeekday(today, main), -7); ; d = addDaysIso(d, 7)) {
+    const open = openDay(d, 1)
+    if (open >= today) {
+      if (mains.length && open > end) break
+      mains.push(open)
+      if (open !== d) moved.set(open, d)
+    }
+    nominal.push(d)
+  }
+  const first = mains[0]
+  const extras = nominal
+    .map((m) => openDay(addDaysIso(m, 4), -1))
     .filter((e) => e > today && e <= end && !mains.includes(e))
   const hasNow = first > today
   const defaultOf = (day: string): string => [...mains].reverse().find((m) => m <= day) ?? today
@@ -162,11 +188,22 @@ export function shoppingTrips(inp: TripInput): Trip[] {
     else if (!cur || (!cur.freeze && day < cur.day)) m.set(name, { day, text })
     reasons.set(trip, m)
   }
+  /** schon auf einem Einkauf gekauft und bis zum Kochtag gut: gehört dorthin (sonst stünde es auf dem Zusatzeinkauf noch einmal) */
+  const boughtOn = (day: string, name: string) =>
+    [...(hasNow ? [today] : []), ...mains, ...extras].find((d) => {
+      const b = d <= day ? inp.bought[tripKey(d)]?.[name] : undefined
+      return b && inp.pantry.some((l) => l.id === b.lotId && l.amount > 0 && l.expires >= day)
+    })
   const owners = new Map<string, string>()
   const ownerOf = (day: string, name: string): string => {
     const k = `${day}|${name}`
     const hit = owners.get(k)
     if (hit) return hit
+    const got = boughtOn(day, name)
+    if (got) {
+      owners.set(k, got)
+      return got
+    }
     const def = defaultOf(day)
     let owner = def
     const prod = PRODUCTS[name]
@@ -279,6 +316,7 @@ export function shoppingTrips(inp: TripInput): Trip[] {
       staples: res.staples,
       total: res.total,
       ...(legacyOf(date) ? { legacyKey: legacyOf(date) } : {}),
+      ...(moved.has(date) ? { holiday: { date: moved.get(date)!, name: holidayName(moved.get(date)!)! } } : {}),
     })
   })
   return trips

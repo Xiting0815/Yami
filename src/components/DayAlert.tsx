@@ -34,6 +34,8 @@ const what = (w: UseShortage) => {
 export function DayAlert({ day, today, warnings, shift, shiftOut, swap, standIns, onBuy, onShift, onStandIn, onDropStandIn, onUndoShift, onBuyBack }: Props) {
   const missing = warnings.filter((w) => w.missing.length)
   const coming = warnings.flatMap((w) => w.coming.map((c) => c.name))
+  // was davon schon da ist: sonst wirkt es, als fehlten z. B. die Kartoffeln auf der Einkaufsliste
+  const stock = [...new Set(warnings.flatMap((w) => w.fromPantry.map((p) => p.name)))].filter((n) => !coming.includes(n) && !missing.some((w) => w.missing.some((m) => m.name === n)))
   const swaps = Object.entries(swap ?? {})
   if (!missing.length && !coming.length && !shift && !shiftOut && !swaps.length) return null
   const dinnerShort = missing.some((w) => w.kind === 'dinner')
@@ -72,6 +74,7 @@ export function DayAlert({ day, today, warnings, shift, shiftOut, swap, standIns
         </span>
       )}
       {coming.length > 0 && <div className="alert-line muted">🛒 {[...new Set(coming)].join(', ')} kommt mit „Heute noch“</div>}
+      {stock.length > 0 && <div className="alert-line muted">✅ Laut Vorrat schon da: {stock.join(', ')}</div>}
       {swaps.map(([from, to]) => (
         <div key={from} className="alert-line muted">
           🔁 {to} statt {from}
