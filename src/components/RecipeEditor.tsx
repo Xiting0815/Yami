@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { CATALOG } from '../data/catalog'
 import { CAT_DEFAULTS, baseUnitOf } from '../data/custom-registry'
 import { UNITS } from '../data/define'
-import { ingredientText, parseIngredientText, searchIngredients, titleCase, unitWorks, workingUnits, CONFIDENT } from '../customIngredients'
+import { PRODUCTS } from '../data/products'
+import { type WeightQuestion, ingredientText, parseIngredientText, searchIngredients, titleCase, unitWorks, weightQuestion, CONFIDENT } from '../customIngredients'
+import { validGrams } from '../data/learned-weights'
 import { guessCategory, guessHint, type Learned } from '../categoryGuess'
 import { shrinkDataUrl, shrinkImage } from '../imageResize'
 import type { ImportPrefill } from '../recipeImport'
-import { uid } from '../kitchen'
+import { activeLearnedGrams, canonical, uid } from '../kitchen'
 import { Sheet } from './Sheet'
 import {
   BREAKFAST_LABEL, CUISINE_ICON, CUISINE_LABEL, INGREDIENT_CATS, SHOP_ICON, SHOP_LABEL, SOURCE_LABEL, TYPE_LABEL,
@@ -26,6 +28,8 @@ interface Row {
   ignore?: boolean
   /** Auswahlfeld offen */
   picking: boolean
+  /** gelerntes Gewicht gerade ändern */
+  reweigh?: boolean
   q: string
   /** Formular „Als neue Zutat anlegen“ */
   create: null | {
@@ -75,6 +79,33 @@ function rowFrom(l: ReturnType<typeof parseIngredientText>[number]): Row {
   }
 }
 
+/** „Wie viel wiegt 1 Stk Drachenfrucht ungefähr?“ – mit Vorschlag; nach „Übernehmen“ lässt sich die Zeile umrechnen */
+function WeightAsk({ name, ask, onConfirm, onCancel }: { name: string; ask: WeightQuestion; onConfirm: (grams: number) => void; onCancel?: () => void }) {
+  const [value, setValue] = useState(fmt(ask.suggestion))
+  const id = useId()
+  const grams = num(value)
+  const ok = validGrams(grams)
+  const liquid = ask.measure === 'ml'
+  return (
+    <div className="ed-weight">
+      <label htmlFor={id}>{liquid ? `Wie viel ml sind 1 ${ask.unit} ${name} ungefähr?` : `Wie viel wiegt 1 ${ask.unit} ${name} ungefähr?`}</label>
+      <div className="ed-weight-line">
+        <input id={id} className="ed-input ed-amt" inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} aria-invalid={!ok} />
+        <span>{ask.measure}</span>
+        {onCancel && (
+          <button className="btn ghost" onClick={onCancel}>
+            Abbrechen
+          </button>
+        )}
+        <button className="btn primary grow" disabled={!ok} onClick={() => ok && onConfirm(grams)}>
+          Übernehmen
+        </button>
+      </div>
+      <p className="muted small">{ok ? 'Ein grober Wert reicht. Gusto merkt ihn sich für alle Rezepte.' : 'Bitte eine Zahl über 0 bis 5000 eingeben.'}</p>
+    </div>
+  )
+}
+
 interface Props {
   /** vorhandenes Rezept bearbeiten; ohne = neues */
   initial?: CustomRecipe
@@ -83,12 +114,14 @@ interface Props {
   defaultMeal: 'dinner' | 'breakfast'
   onSave: (r: Omit<CustomRecipe, 'id' | 'created'> & { id?: string }) => void
   onCreateIngredient: (c: CustomIngredient) => void
+  /** bestätigtes Gewicht von 1 Einheit (g bzw. ml) – gilt danach für alle Rezepte */
+  onLearnWeight: (name: string, unit: string, grams: number) => void
   /** eigene Zutaten mit ihrem Abschnitt – daraus lernt der Vorschlag für neue Zutaten (src/categoryGuess.ts) */
   learnedCats?: readonly Learned[]
   onClose: () => void
 }
 
-export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIngredient, learnedCats = [], onClose }: Props) {
+export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIngredient, onLearnWeight, learnedCats = [], onClose }: Props) {
   const [title, setTitle] = useState(initial?.title ?? prefill?.title ?? '')
   const [meal, setMeal] = useState<'dinner' | 'breakfast'>(initial?.meal ?? prefill?.meal ?? defaultMeal)
   const [cuisine, setCuisine] = useState<Cuisine>(initial?.cuisine ?? prefill?.cuisine ?? 'de')
@@ -176,12 +209,17 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
   const live = rows.filter((r) => !r.ignore && r.match && CATALOG[r.match])
   const ingredients = live.filter(rowOk).map((r) => ({ name: r.match!, amount: amountOf(r), unit: amountOf(r) == null ? '' : r.unit }))
   const srv = Math.max(1, Math.round(Number(servings) || 1))
-  const open = rows.filter((r) => !rowOk(r)).length
+  /** nur das Gewicht der Einheit fehlt noch */
+  const needsWeight = (r: Row) => !r.ignore && !!r.match && !!CATALOG[r.match] && amountOf(r) != null && !Number.isNaN(amountOf(r)) && !!weightQuestion(r.match, r.unit)
+  const notOk = rows.filter((r) => !rowOk(r))
+  const weights = notOk.filter(needsWeight).length
+  const open = notOk.length - weights
   const steps = parseSteps(stepsText)
   const missing: string[] = []
   if (!title.trim()) missing.push('Titel')
-  if (!ingredients.length && !open) missing.push('Zutaten')
+  if (!ingredients.length && !notOk.length) missing.push('Zutaten')
   if (open) missing.push(open === 1 ? '1 Zutat zuordnen' : `${open} Zutaten zuordnen`)
+  if (weights) missing.push(weights === 1 ? '1 Gewicht bestätigen' : `${weights} Gewichte bestätigen`)
   if (!steps.length) missing.push('Schritte')
   const canSave = missing.length === 0
 
@@ -382,7 +420,11 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
             {rows.map((r) => {
               const ok = rowOk(r)
               const known = !!r.match && !!CATALOG[r.match]
-              const unitBad = known && amountOf(r) != null && !unitWorks(r.match!, r.unit)
+              const counted = known && amountOf(r) != null && !Number.isNaN(amountOf(r))
+              const unitBad = counted && !unitWorks(r.match!, r.unit)
+              const learned = counted ? activeLearnedGrams(r.match!, r.unit) : undefined
+              const measure = known && PRODUCTS[canonical(r.match!)]?.unit === 'ml' ? 'ml' : 'g'
+              const ask = unitBad ? weightQuestion(r.match!, r.unit) : r.reweigh && learned != null ? { unit: r.unit, measure, suggestion: learned } as const : null
               const results = r.picking ? (r.q.trim() ? searchIngredients(r.q) : r.alts) : []
               return (
                 <li key={r.id} className={`ed-row ${r.ignore ? 'ign' : !known ? 'bad' : unitBad || r.guess ? 'warn' : 'good'}`}>
@@ -410,7 +452,6 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
                           {UNITS.map((u) => (
                             <option key={u} value={u}>
                               {u}
-                              {known && !unitWorks(r.match!, u) ? ' ✗' : ''}
                             </option>
                           ))}
                         </select>
@@ -422,10 +463,23 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
                       </div>
                       {!known && <div className="ed-status bad">Unbekannt – bitte zuordnen</div>}
                       {known && r.guess && <div className="ed-status warn">Bitte prüfen – ist das richtig?</div>}
-                      {unitBad && (
-                        <div className="ed-status warn">
-                          „{r.unit}“ passt nicht zu {r.match}. Nimm z. B. {workingUnits(r.match!).slice(0, 4).join(', ') || 'g'}.
-                        </div>
+                      {ask && (
+                        <WeightAsk
+                          key={`${r.match}|${ask.unit}`}
+                          name={r.match!}
+                          ask={ask}
+                          onConfirm={(g) => {
+                            onLearnWeight(r.match!, ask.unit, g)
+                            patch(r.id, { reweigh: false })
+                          }}
+                          onCancel={unitBad ? undefined : () => patch(r.id, { reweigh: false })}
+                        />
+                      )}
+                      {unitBad && !ask && <div className="ed-status warn">„{r.unit}“ lässt sich für {r.match} nicht umrechnen. Bitte eine andere Einheit wählen.</div>}
+                      {!ask && learned != null && (
+                        <button className="ed-learned" onClick={() => patch(r.id, { reweigh: true })}>
+                          1 {r.unit} ≈ {fmt(learned)} {measure} · <u>ändern</u>
+                        </button>
                       )}
                       {Number.isNaN(amountOf(r)) && <div className="ed-status warn">Menge ist keine Zahl.</div>}
 

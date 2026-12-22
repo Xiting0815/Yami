@@ -12,6 +12,7 @@
 import { SHOP_ALIAS } from './catalog'
 import { sliceG, yieldStock, type RawRecipe } from './define'
 import { EXTRA_CONVERT, EXTRA_PRODUCTS, EXTRA_YIELDS } from './extra'
+import { UNIT_CONVERT } from './unit-weights'
 
 export interface Product {
   pack: number
@@ -476,6 +477,7 @@ for (const [n, pr] of Object.entries(EXTRA_PRODUCTS)) {
   else PRODUCTS[n] = { ...pr }
 }
 for (const [n, c] of Object.entries(EXTRA_CONVERT)) if (!CONVERT[n]) CONVERT[n] = c
+for (const [n, c] of Object.entries(UNIT_CONVERT)) CONVERT[n] = { ...c, ...CONVERT[n] }
 
 const GENERIC_UNITS: Record<string, Record<string, number>> = { kg: { g: 1000 }, l: { ml: 1000 }, EL: { g: 15, ml: 15 }, TL: { g: 5, ml: 5 } }
 
@@ -501,4 +503,18 @@ for (const { recipe, name } of EXTRA_YIELDS) {
   PRODUCTS[name] = { pack: st.amount, unit: st.unit, price: Math.round(batchCost(recipe) * (recipe.yields!.share ?? 1) * 100) / 100, shelf: recipe.yields!.shelf }
   // Scheiben: g/kg aus dem Scheibengewicht; eigene Umrechnungen aus der Gruppe (z. B. 1 Stk Ciabatta = 8,7 Scheiben) bleiben
   if (st.unit === 'Scheibe') CONVERT[name] = { ...CONVERT[name], g: 1 / sliceG(recipe.yields), kg: 1000 / sliceG(recipe.yields) }
+}
+
+/** Packungsname im Produkt → Rezept-Einheiten, die genau diese Packung meinen */
+const PACK_UNITS: Record<string, string[]> = {
+  Stk: ['Stk'], Stück: ['Stk'], Kopf: ['Stk'], Knolle: ['Stk'], Kugel: ['Stk'], Würfel: ['Stk'], Ring: ['Stk'], Laib: ['Stk'], Rolle: ['Stk', 'Pck'],
+  Bund: ['Bund'], Glas: ['Glas'], Dose: ['Dose'], Becher: ['Becher', 'Pck'],
+  Pck: ['Pck'], Packung: ['Pck'], Beutel: ['Pck'], Tüte: ['Pck'], Schale: ['Pck'], Netz: ['Pck'], 'Tetra-Pack': ['Pck'], Tafel: ['Pck'],
+}
+
+/** „1 Dose Kokosmilch“ = die Packung aus dem Produktverzeichnis: Inhalt in dessen Einheit (Brühe nicht: 1 Glas Pulver ist kein Glas Brühe) */
+export function packContent(name: string, unit: string): { amount: number; unit: string } | undefined {
+  const p = PRODUCTS[name]
+  if (!p?.packName || p.unit === unit || p.yields || !PACK_UNITS[p.packName]?.includes(unit)) return undefined
+  return { amount: p.pack, unit: p.unit }
 }

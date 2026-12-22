@@ -13,7 +13,7 @@
  *   kitchen        Plan (Abendessen), Backplan, Vorrat, Einkauf (gekauft/abgehakt/eigene Artikel), Weggeworfenes
  *                  – bewusst EIN Dokument: Kochen/Einkaufen ändern Plan + Vorrat zusammen, so wird beides
  *                    immer gemeinsam gelesen und geschrieben (kein halber Stand → kein doppeltes Abziehen).
- *   recipes        eigene Rezepte und eigene Zutaten
+ *   recipes        eigene Rezepte, eigene Zutaten und gelernte Gewichte je Einheit
  *   prefs          Preise, geführte Grundzutaten (Form), Gewürze (da/alle), Vorrats-Wünsche
  *   person:<Name>  Lernsignale EINER Person: Bewertungen, Weggewischtes, Portions-Rückmeldung, Back-Bewertungen,
  *                  Gebackenes. Nur diese Person schreibt es (von all ihren Geräten); die anderen lesen es.
@@ -21,6 +21,7 @@
  *                  Zuordnungen), damit dort nichts doppelt entsteht.
  *
  * GETEILT (AppState-Felder): plan, bakePlan, pantry, bought, checked, custom, wasted, customRecipes, customIngredients,
+ *   learnedPieceGrams (gelernte Gewichte, pw:<Einheit>|<Zutat>),
  *   prices, staples, spices, pantryRequests, storePrefs (gelernte Lagerung Fleisch/Fisch, stor:<Produkt bzw. @Gruppe>), trips (Einkäufe: Freigabe + „Habe ich“-Antworten), shopDay (Einkaufstag), shopOrder (Abschnitts-Reihenfolge),
  *   removals (gelöschte Vorratsposten mit Grund → „oft vergessen“ haushaltsweit, rm:<Posten-Id>), shifts (automatische
  *   Verschiebungen, weil etwas fehlt, shift:<Id> – so verschiebt kein anderes Gerät dasselbe Gericht noch einmal).
@@ -40,7 +41,7 @@
  * ZUSAMMENFÜHREN (pro Eintrag, „letzte Änderung gewinnt“)
  *   Jeder Eintrag hat `{ t: ms, by: Person }`. Schlüssel: plan:<Tag>, bplan:<Tag>|<Rezept-Id>, lot:<Posten-Id>, bought:<Woche bzw. trip:Einkaufstag>|<Artikel>,
  *   check:<Woche>|<Artikel>, cust:<Woche>|<Id>, waste:<Prüfsumme>, trip:<Einkaufstag> (Freigabe), ans:<Einkaufstag>|<Artikel>, hamt:<Einkaufstag>|<Artikel> (Menge bei „Habe ich“)
- *   (Habe ich/Brauche ich), shop:day, recipe:<Id>, ing:<Name>, price:/staple:/spice:/req:/stor:<Name>,
+ *   (Habe ich/Brauche ich), shop:day, recipe:<Id>, ing:<Name>, pw:<Einheit>|<Zutat>, price:/staple:/spice:/req:/stor:<Name>,
  *   rating:<Tag:Id>, reject:<Datum>|<Id>, pf:<Tag:Id> (ältere Stände: nur <Tag>), bake:<Datum:Id>, baked:<Datum>|<Id>, bfr:<Prep-Tag:Id>, bfs:<Prep-Tag:Id>, avoid:<Zutat>, avoidno:<Zutat>.
  *   Lokale Änderungen erkennt der Abgleich selbst: Wert ≠ Prüfsumme im letzten Abgleich-Stand (`sync.base`) → neu
  *   gestempelt; fehlt ein Eintrag, der beim letzten Mal da war → Grabstein (Löschung wandert mit). Grabsteine werden
@@ -92,6 +93,7 @@ import type { BakeEntry } from './types'
 import { cookDue, uid } from './kitchen'
 import { unionAvoid } from './avoid'
 import { type PortionFeedback, portionFactor } from './learning'
+import { type LearnedGrams, sanitizeLearnedGrams } from './data/learned-weights'
 import { type AppState, type HaSettings, type TripState, sanitize, sanitizeStorePrefs, sharingActive, shortDate, weekdayName } from './store'
 import { type BaseEntry, type ItemMeta, type PersonSignals, type SyncLocal, type SyncNotice, emptySync, sanitizePerson } from './syncLocal'
 
@@ -149,7 +151,7 @@ const PERSON_KINDS = new Set(['rating', 'reject', 'pf', 'bake', 'baked', 'bfr', 
 const DOC_OF: Record<string, string> = {
   plan: 'kitchen', bplan: 'kitchen', lot: 'kitchen', bought: 'kitchen', check: 'kitchen', cust: 'kitchen', waste: 'kitchen',
   trip: 'kitchen', ans: 'kitchen', hamt: 'kitchen', rm: 'kitchen', shift: 'kitchen',
-  recipe: 'recipes', ing: 'recipes',
+  recipe: 'recipes', ing: 'recipes', pw: 'recipes',
   price: 'prefs', staple: 'prefs', spice: 'prefs', req: 'prefs', shop: 'prefs', stor: 'prefs',
 }
 export function docOf(key: string, me: string): string | undefined {
@@ -171,6 +173,7 @@ export function extract(s: AppState): Record<string, unknown> {
   for (const w of s.wasted) o[`waste:${hashOf(w)}`] = w
   for (const r of s.customRecipes) o[`recipe:${r.id}`] = r
   for (const i of s.customIngredients) o[`ing:${i.name}`] = i
+  for (const [n, us] of Object.entries(s.learnedPieceGrams ?? {})) for (const [u, g] of Object.entries(us)) o[`pw:${u}|${n}`] = g
   for (const [k, v] of Object.entries(s.prices)) o[`price:${k}`] = v
   for (const [k, v] of Object.entries(s.staples)) o[`staple:${k}`] = v
   for (const [k, v] of Object.entries(s.spices)) o[`spice:${k}`] = v
@@ -263,6 +266,14 @@ export function rebuild(s: AppState, live: Record<string, unknown>, kinds: Set<s
   }
   if (kinds.has('recipe')) next.customRecipes = byOrder(s.customRecipes, (r) => r.id, new Map(of('recipe') as [string, AppState['customRecipes'][number]][]))
   if (kinds.has('ing')) next.customIngredients = byOrder(s.customIngredients, (i) => i.name, new Map(of('ing') as [string, AppState['customIngredients'][number]][]))
+  if (kinds.has('pw')) {
+    const w: LearnedGrams = {}
+    for (const [r, v] of of('pw')) {
+      const [u, n] = split2(r)
+      ;(w[n] ??= {})[u] = v as number
+    }
+    next.learnedPieceGrams = sanitizeLearnedGrams(w)
+  }
   if (kinds.has('price')) next.prices = obj('price') as AppState['prices']
   if (kinds.has('staple')) next.staples = obj('staple') as AppState['staples']
   if (kinds.has('spice')) next.spices = obj('spice') as AppState['spices']
@@ -766,7 +777,7 @@ export function applyRound(cur: AppState, res: RoundResult): { state: AppState; 
     state: {
       ...cur,
       plan: n.plan, bakePlan: n.bakePlan, pantry: n.pantry, bought: n.bought, checked: n.checked, custom: n.custom, wasted: n.wasted,
-      customRecipes: n.customRecipes, customIngredients: n.customIngredients, prices: n.prices, staples: n.staples, spices: n.spices,
+      customRecipes: n.customRecipes, customIngredients: n.customIngredients, learnedPieceGrams: n.learnedPieceGrams, prices: n.prices, staples: n.staples, spices: n.spices,
       pantryRequests: n.pantryRequests, storePrefs: n.storePrefs, ratings: n.ratings, rejects: n.rejects, portionFeedback: n.portionFeedback, bakeRatings: n.bakeRatings, baked: n.baked,
       bfRatings: n.bfRatings, bfSatiety: n.bfSatiety, wishLog: n.wishLog, swaps: n.swaps, bfWishLog: n.bfWishLog, bfSwaps: n.bfSwaps, avoid: n.avoid, avoidAsked: n.avoidAsked,
       trips: n.trips, shopDay: n.shopDay, shopOrder: n.shopOrder, removals: n.removals, shifts: n.shifts,

@@ -4,11 +4,12 @@
  */
 import { CATALOG, SPICES } from './data/catalog'
 import { catalogVersion } from './data/custom-registry'
-import { UNITS } from './data/define'
-import { gramsOf } from './data/nutrition-calc'
+import { LEARN_UNITS, learnedGramsOf } from './data/learned-weights'
+import { DEFAULT_GRAMS } from './data/nutrition'
+import { builtinGrams, gramsOf } from './data/nutrition-calc'
 import { PRODUCTS } from './data/products'
-import { toBase } from './kitchen'
-import type { Ingredient } from './types'
+import { canonical, toBase } from './kitchen'
+import type { Ingredient, ShopCat } from './types'
 
 export interface ParsedLine {
   raw: string
@@ -461,13 +462,51 @@ export function unitWorks(name: string, unit: string): boolean {
   if (gramsOf(name, 1, unit) == null) return false
   // Gewürze zählen nur „da“/„alle“ – jede Einheit passt; Mengen-Grundzutaten (Öl, Mehl …) müssen sich umrechnen lassen
   if (SPICES.has(name)) return true
-  const prod = PRODUCTS[name]
-  return !prod || toBase(name, 1, unit, prod) != null
+  const buy = canonical(name)
+  const prod = PRODUCTS[buy]
+  return !prod || toBase(buy, 1, unit, prod) != null
 }
 
-/** Einheiten, die für die Zutat funktionieren */
-export function workingUnits(name: string): string[] {
-  return (UNITS as readonly string[]).filter((u) => unitWorks(name, u))
+export interface WeightQuestion {
+  /** Einheit, deren Gewicht fehlt (meist die der Zeile; sonst die der Packung) */
+  unit: string
+  /** Flüssiges in ml, alles andere in g */
+  measure: 'g' | 'ml'
+  suggestion: number
+}
+
+/** Fehlt für diese Einheit ein Gewicht? Dann die Frage dazu, mit Vorschlag (null = lässt sich umrechnen) */
+export function weightQuestion(name: string, unit: string): WeightQuestion | null {
+  if (unitWorks(name, unit)) return null
+  const prod = PRODUCTS[canonical(name)]
+  // „200 g“ einer Stückware ohne Stückgewicht: gefragt ist das Stück, nicht das Gramm
+  const ask = LEARN_UNITS.includes(unit) ? unit : prod?.unit
+  if (!ask || !LEARN_UNITS.includes(ask)) return null
+  return { unit: ask, measure: prod?.unit === 'ml' ? 'ml' : 'g', suggestion: suggestGrams(name, ask) }
+}
+
+/** Richtwert je Stück und Scheibe nach Abschnitt der Einkaufsliste */
+const PIECE_BY_CAT: Record<ShopCat, { Stk: number; Scheibe: number }> = {
+  gemuese: { Stk: 100, Scheibe: 10 }, konserven: { Stk: 20, Scheibe: 20 }, saucen: { Stk: 20, Scheibe: 20 }, backwaren: { Stk: 60, Scheibe: 40 },
+  nudeln: { Stk: 10, Scheibe: 20 }, gewuerze: { Stk: 5, Scheibe: 5 }, molkerei: { Stk: 125, Scheibe: 25 }, fleisch: { Stk: 150, Scheibe: 20 },
+  fisch: { Stk: 150, Scheibe: 30 }, tk: { Stk: 50, Scheibe: 50 }, vorrat: { Stk: 20, Scheibe: 20 },
+}
+
+/** Vorschlag für 1 Einheit: Gewicht einer ähnlich benannten Zutat (auch gelernt), sonst Packungsinhalt bzw. Richtwert */
+function suggestGrams(name: string, unit: string): number {
+  for (const r of rank(name).slice(0, 6)) {
+    if (r.name === name || r.score < MIN_MATCH || CATALOG[r.name] !== CATALOG[name]) continue
+    const g = builtinGrams(r.name, unit) ?? learnedGramsOf(r.name, unit)
+    if (g != null) return Math.max(0.1, Math.round(g * 10) / 10)
+  }
+  const prod = PRODUCTS[canonical(name)]
+  // Kräuter: Stück = Bund; Gemüse im Bund wiegt deutlich mehr als Kräuter
+  if (unit === 'Stk' && prod?.unit === 'Bund') return DEFAULT_GRAMS.Bund
+  if (unit === 'Bund' && CATALOG[name] === 'gemuese' && prod?.unit !== 'Zweig') return 250
+  if (unit === 'Stk' || unit === 'Scheibe') return PIECE_BY_CAT[CATALOG[name]][unit]
+  if (prod?.packName === 'Flasche' && (unit === 'Glas' || unit === 'Becher')) return 200
+  if (['Pck', 'Glas', 'Dose', 'Becher'].includes(unit) && prod && !prod.yields && (prod.unit === 'g' || prod.unit === 'ml') && prod.pack <= 1000) return prod.pack
+  return DEFAULT_GRAMS[unit] ?? 100
 }
 
 // ───────────── Hauptfunktion ─────────────

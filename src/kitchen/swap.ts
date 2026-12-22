@@ -7,6 +7,7 @@
  */
 import { PRODUCTS } from '../data/products'
 import { RECIPE_BY_ID } from '../data/recipes'
+import { learnedVersion } from '../data/learned-weights'
 import { gramsOf } from '../data/nutrition-calc'
 import { STAND_INS, substitutesFor } from '../data/substitutes'
 import { activeAvoid, activeAvoidKey, avoidHits, avoidMatches } from '../avoid'
@@ -38,7 +39,7 @@ export function entryRecipe(e: Pick<PlanEntry, 'recipeId' | 'swap'>): Recipe {
   const r = r0 ? avoidApplied(r0) : r0
   const swap = e.swap
   if (!r || !swap || !Object.keys(swap).length) return r
-  const key = `${r.id}|${activeAvoidKey()}|${Object.entries(swap).sort().map(([a, b]) => `${a}>${b}`).join(',')}`
+  const key = `${r.id}|${learnedVersion()}|${activeAvoidKey()}|${Object.entries(swap).sort().map(([a, b]) => `${a}>${b}`).join(',')}`
   const hit = cache.get(key)
   if (hit && hit.ingredients.length === r.ingredients.length) return hit
   const ingredients = r.ingredients.map((ing) => {
@@ -125,7 +126,7 @@ const avoidCache = new WeakMap<Recipe, { key: string; out: Recipe }>()
 /** Rezept mit ersetzten (bzw. weggelassenen) gemiedenen Nebenzutaten; sonst das Rezept selbst */
 export function avoidApplied(r: Recipe, list: string[] = activeAvoid()): Recipe {
   if (!r || !list.length) return r
-  const key = list === activeAvoid() ? activeAvoidKey() : list.join('|')
+  const key = `${learnedVersion()}|${list === activeAvoid() ? activeAvoidKey() : list.join('|')}`
   const hit = avoidCache.get(r)
   if (hit && hit.key === key) return hit.out
   const ch = avoidChanges(r, list)

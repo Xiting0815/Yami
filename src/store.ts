@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { RECIPE_BY_ID, registerCustom } from './data/recipes'
 import { CATALOG, RENAMED } from './data/catalog'
+import { registerLearnedGrams, sanitizeLearnedGrams, type LearnedGrams } from './data/learned-weights'
 import { PRODUCTS } from './data/products'
 import { rememberStaples, sanitizeMemos, sanitizeSpices, type SpiceStatus, type StapleMemos } from './staples'
 import {
@@ -220,6 +221,8 @@ export interface AppState {
   customRecipes: CustomRecipe[]
   /** selbst angelegte Zutaten, die nicht im Katalog stehen */
   customIngredients: CustomIngredient[]
+  /** gelernte Gewichte: Zutat → Einheit → Gramm bzw. ml (im Rezept-Editor bestätigt, siehe src/data/learned-weights.ts) */
+  learnedPieceGrams: LearnedGrams
   /** Zutaten, die du in den Vorrat getippt hast: Name → wie oft (lernt, wofür dir Rezepte fehlen) */
   pantryRequests: Record<string, number>
   /** Gewürze: Name → „da“ oder „alle“ (nur Gewürze, die du führst) */
@@ -414,6 +417,7 @@ const INITIAL: AppState = {
   reviewDismissed: [],
   customRecipes: [],
   customIngredients: [],
+  learnedPieceGrams: {},
   pantryRequests: {},
   spices: {},
   staples: {},
@@ -597,6 +601,7 @@ export function migrateNames(state: AppState): AppState {
     )
   // selbst eingetragene Preise und Abhak-Stände gelten für die alte Packung/Einheit – bei umbenannten Zutaten verwerfen
   if (next.prices && typeof next.prices === 'object' && keys(next.prices)) next.prices = Object.fromEntries(Object.entries(next.prices).filter(([k]) => !(k in RENAMED)))
+  next.learnedPieceGrams = rekey(next.learnedPieceGrams, (a, b) => ({ ...b, ...a }))
   if (next.pantryRequests && typeof next.pantryRequests === 'object') next.pantryRequests = rekey(next.pantryRequests, (a, b) => a + b)
   if (next.bought && typeof next.bought === 'object')
     next.bought = Object.fromEntries(
@@ -671,18 +676,21 @@ export function sanitize(parsed: unknown): AppState {
     if (cs.includes('de') && cs.includes('it') && cs.includes('as') && cs.includes('gr') && cs.includes('us') && !cs.includes('es')) cs = [...cs, 'es']
     if (cs !== state.filters.cuisines) state.filters = { ...state.filters, cuisines: cs }
   }
+  // gelernte Gewichte zuerst: schon das Umbenennen und Umrechnen des Vorrats rechnet damit
+  state.learnedPieceGrams = sanitizeLearnedGrams(state.learnedPieceGrams)
+  registerLearnedGrams(state.learnedPieceGrams)
   // zusammengeführte Zutaten (z. B. „Tomaten reif“ → „Tomate“) umbenennen, bevor eigene Rezepte geprüft werden
   Object.assign(state, migrateNames(state))
   // Planungswoche Sa–Fr: alte Montags-Schlüssel umrechnen (vor den Prüfungen unten)
   Object.assign(state, migrateWeekKeys(state))
   // Eigene Zutaten und Rezepte prüfen und eintragen, bevor der Plan geprüft wird (der Plan darf auf sie zeigen)
   state.customIngredients = state.customIngredients.filter(validIngredient)
-  registerCustom(state.customIngredients, [])
+  registerCustom(state.customIngredients, [], state.learnedPieceGrams)
   const seen = new Set<string>()
   state.customRecipes = state.customRecipes
     .map(validRecipe)
     .filter((r): r is CustomRecipe => !!r && !seen.has(r.id) && !!seen.add(r.id))
-  registerCustom(state.customIngredients, state.customRecipes)
+  registerCustom(state.customIngredients, state.customRecipes, state.learnedPieceGrams)
   // Vorrat & Plan-Einträge Stück für Stück prüfen (kaputte Posten würden sonst beim Abziehen/Rechnen abstürzen oder NaN liefern)
   state.pantry = state.pantry.map(validLot).filter((l): l is PantryLot => !!l)
   // Einträge zu Rezepten, die es nicht mehr gibt, entfernen
@@ -824,7 +832,7 @@ function load(): AppState {
 export function useAppState() {
   const [state, setState] = useState<AppState>(load)
   // eigene Zutaten/Rezepte vor dem Rendern in die Verzeichnisse eintragen (auch nach Rückgängig/Import); idempotent
-  registerCustom(state.customIngredients, state.customRecipes)
+  registerCustom(state.customIngredients, state.customRecipes, state.learnedPieceGrams)
   // Lernen: welche Grundzutaten (und in welcher Form) im Vorrat geführt werden, merkt sich die App
   useEffect(() => {
     setState((s) => {

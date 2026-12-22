@@ -10,7 +10,14 @@ import {
 } from '../src/recipeImport'
 import { importedRecipes } from '../src/recipeImport'
 import { isImported } from '../src/types'
-import { CONFIDENT } from '../src/customIngredients'
+import { CONFIDENT, parseLine, toIngredients, unitWorks, weightQuestion } from '../src/customIngredients'
+import { gramsOf } from '../src/data/nutrition-calc'
+import { GRAMS } from '../src/data/nutrition'
+import { MAX_LEARNED, learnedGramsOf, sanitizeLearnedGrams, setLearnedGrams } from '../src/data/learned-weights'
+import { activeLearnedGrams, entryRecipe, needsOf, planWeek } from '../src/kitchen'
+import { formatAmount } from '../src/shopping'
+import { revertChange } from '../src/undo'
+import type { CustomIngredient, CustomRecipe } from '../src/types'
 
 let fails = 0
 const ok = (c: boolean, m: string) => { console.log(`${c ? '✓' : '✗'} ${m}`); if (!c) fails++ }
@@ -254,6 +261,69 @@ ok(!isImported(st2.customRecipes[0]) && st2.customRecipes.filter(isImported).len
 const imps = importedRecipes(st2.customRecipes)
 ok(imps.map((r) => r.id).join() === 'my-imp3,my-imp1,my-imp4', 'Reiter: alle Arten, neueste zuerst, Eigenes fehlt')
 ok(importedRecipes([own as never]).length === 0, 'ohne Import: leere Liste')
+registerCustom([], [])
+
+// ───── Stückgewichte: eingebaut ─────
+const day = '2026-11-17'
+const week = ['2026-11-14', '2026-11-15', '2026-11-16', day, '2026-11-18', '2026-11-19', '2026-11-20']
+const recipeOf = (id: string, lines: string[]): CustomRecipe => ({
+  id, title: id, meal: 'dinner', cuisine: 'de', type: 'haupt', time: 30, servings: 2, created: '2026-11-10', ingredients: toIngredients(lines.map(parseLine)), steps: ['Kochen.'],
+})
+const near = (a: number | null | undefined, b: number) => a != null && Math.abs(a - b) < 0.01
+const needIn = (id: string, name: string) => needsOf(RECIPE_BY_ID[id], 2).find((n) => n.name === name)?.amount
+const buyIn = (id: string, name: string) => planWeek({ [day]: { recipeId: id, servings: 2 } }, week, [], {}, '2026-11-14', {}, formatAmount, {}, 11).buy.find((b) => b.name === name)
+const ginger = parseLine('1 Stk Ingwer')
+ok(ginger.match === 'Ingwer' && ginger.unit === 'Stk' && !ginger.unitProblem && unitWorks('Ingwer', 'Stk'), '„1 Stk Ingwer“ lässt sich speichern')
+sanitize({ customRecipes: [recipeOf('my-ing', ['1 Stk Ingwer', '200 g Zucchini', '2 EL Zitronensaft', '1 Dose Kokosmilch', '2 Eiweiß'])] })
+ok(near(needIn('my-ing', 'Ingwer'), 30) && !!buyIn('my-ing', 'Ingwer'), 'Ingwer: 30 g im Bedarf und auf der Einkaufsliste')
+ok(near(needIn('my-ing', 'Zucchini'), 0.8), '200 g Zucchini → 0,8 Stk (Gramm bei Stückware)')
+ok(near(needIn('my-ing', 'Zitrone'), 2 / 3), '2 EL Zitronensaft → 2/3 Zitrone')
+ok(near(needIn('my-ing', 'Kokosmilch'), 400) && near(needIn('my-ing', 'Eiklar'), 70), '1 Dose Kokosmilch → 400 ml (aus der Packung), 2 Eiweiß → 70 g')
+for (const l of ['2 Lorbeerblätter', '6 Champignons', '4 Kartoffeln', '1 Bund Möhren', '1 Becher Schmand', '1 Glas Rotwein', '1 Würfel Gemüsebrühe', '2 EL Petersilie', '2 Hähnchenbrustfilet', '1 Knolle Knoblauch', '150 g Zwiebeln', '1 Pck Blätterteig'])
+  ok(!!parseLine(l).match && !parseLine(l).unitProblem, `üblich: „${l}“ → ${parseLine(l).match} umrechenbar`)
+ok(!unitWorks('Weizenmehl', 'Stk') && !unitWorks('Hackfleisch gemischt', 'Stk') && !unitWorks('Gemüsebrühe', 'Glas'), 'keine erfundenen Einheiten (Stk Mehl, Stk Hack, Glas Brühe)')
+
+// ───── Stückgewichte: gelernt ─────
+const drachen: CustomIngredient = { name: 'Drachenfrucht', cat: 'gemuese', kcal: 60, protein: 1, unit: 'g' }
+const lr = recipeOf('my-learn', [])
+lr.ingredients = [{ name: 'Drachenfrucht', amount: 2, unit: 'Stk' }, { name: 'Zucchini', amount: 1, unit: 'Pck' }]
+const s0 = sanitize({ customIngredients: [drachen], customRecipes: [lr] })
+ok(!unitWorks('Drachenfrucht', 'Stk') && needIn('my-learn', 'Drachenfrucht') === undefined, 'ohne Gewicht: Einheit nicht umrechenbar, fehlt im Bedarf')
+const q = weightQuestion('Drachenfrucht', 'Stk')
+ok(q?.unit === 'Stk' && q.measure === 'g' && q.suggestion > 0, `Frage mit Vorschlag (${q?.suggestion} ${q?.measure})`)
+ok(weightQuestion('Ingwer', 'Stk') === null && weightQuestion('Drachenfrucht', 'g') === null, 'keine Frage, wo umgerechnet werden kann')
+ok(weightQuestion('Weißweinessig', 'Glas')?.measure === 'ml', 'Flüssiges fragt nach ml')
+const s1 = sanitize({ ...s0, learnedPieceGrams: { Drachenfrucht: { Stk: 350 }, Zucchini: { Pck: 500 } } })
+ok(unitWorks('Drachenfrucht', 'Stk') && !parseLine('2 Drachenfrucht').unitProblem, 'gelernt: speicherbar, auch beim nächsten Import')
+ok(near(needIn('my-learn', 'Drachenfrucht'), 700) && !!buyIn('my-learn', 'Drachenfrucht'), 'gelernt: 2 Stk → 700 g im Einkauf')
+ok(near(needIn('my-learn', 'Zucchini'), 2) && near(gramsOf('Zucchini', 1, 'Pck'), 500), 'gelernt bei Stückware: 1 Pck à 500 g → 2 Stk Zucchini')
+ok(RECIPE_BY_ID['my-learn'].nutrition.kcal > 200, 'Rezept wird mit dem gelernten Gewicht gebaut')
+const e = { recipeId: 'my-learn', swap: { Zucchini: 'Aubergine' } }
+const swapped = () => entryRecipe(e).ingredients.find((i) => i.name === 'Aubergine')?.amount
+const before = swapped()
+registerCustom(s1.customIngredients, s1.customRecipes, { ...s1.learnedPieceGrams, Zucchini: { Pck: 1000 } })
+ok(near(before, 2) && near(swapped(), 4) && near(needIn('my-learn', 'Zucchini'), 4), 'geändertes Gewicht wirkt sofort (auch im Zwischenspeicher für Ersatz)')
+registerCustom(s1.customIngredients, s1.customRecipes, {})
+ok(!unitWorks('Drachenfrucht', 'Stk') && needIn('my-learn', 'Drachenfrucht') === undefined && learnedGramsOf('Drachenfrucht', 'Stk') === undefined, 'entferntes Gewicht ist wieder abgemeldet')
+registerCustom([], [], { Ingwer: { Stk: 999 }, Kokosmilch: { Dose: 5 }, Zitrone: { EL: 999 } })
+ok(near(gramsOf('Ingwer', 1, 'Stk'), 30) && near(gramsOf('Kokosmilch', 1, 'Dose'), 400) && activeLearnedGrams('Ingwer', 'Stk') === undefined, 'eingebaute Gewichte gehen vor')
+ok(GRAMS['Ingwer'].Stk === 30, 'eingebaute Tabelle bleibt unverändert')
+registerCustom([], [])
+
+const junk = sanitizeLearnedGrams({
+  Ingwer: { Stk: 0, Bund: -5, Zehe: 6000, Pck: NaN, Glas: '30', g: 5, Eimer: 100, Dose: 5000 }, Leer: {}, Liste: [1], Zahl: 5, '': { Stk: 5 }, ['x'.repeat(61)]: { Stk: 5 },
+})
+ok(JSON.stringify(junk) === '{"Ingwer":{"Dose":5000}}', 'sanitize: nur > 0 bis 5000, bekannte Einheiten, sinnvolle Namen')
+ok(Object.keys(sanitizeLearnedGrams(Object.fromEntries(Array.from({ length: MAX_LEARNED + 50 }, (_, i) => [`Z${i}`, { Stk: 5 }])))).length === MAX_LEARNED, 'sanitize: Anzahl begrenzt')
+ok(JSON.stringify(sanitizeLearnedGrams([1])) === '{}' && JSON.stringify(sanitize({ learnedPieceGrams: 'x', plan: {} }).learnedPieceGrams) === '{}' && JSON.stringify(sanitize({}).learnedPieceGrams) === '{}', 'sanitize: falscher Typ und alte Stände → leer')
+const set1 = setLearnedGrams({}, 'Drachenfrucht', 'Stk', 350)
+ok(set1.Drachenfrucht.Stk === 350 && setLearnedGrams(set1, 'Drachenfrucht', 'Stk', 400).Drachenfrucht.Stk === 400 && setLearnedGrams(set1, 'Drachenfrucht', 'Stk', 0) === set1, 'erneute Eingabe ersetzt den Wert, Unsinn ändert nichts')
+
+const restored = parseBackup(JSON.stringify(backupBody(s1)))
+ok(restored.learnedPieceGrams.Drachenfrucht?.Stk === 350 && near(needIn('my-learn', 'Drachenfrucht'), 700), 'Sicherung: gelerntes Gewicht übersteht Export → Import')
+// Rückgängig des gespeicherten Rezepts nimmt nur das Rezept zurück, nicht das vorher bestätigte Gewicht
+const reverted = revertChange({ ...s1, customRecipes: [] }, s1, { ...s1, learnedPieceGrams: setLearnedGrams(s1.learnedPieceGrams, 'Zucchini', 'Pck', 750) })
+ok(reverted.customRecipes.length === 0 && reverted.learnedPieceGrams.Drachenfrucht.Stk === 350 && reverted.learnedPieceGrams.Zucchini.Pck === 750, 'Rückgängig lässt gelernte Gewichte stehen')
 registerCustom([], [])
 
 if (fails) {

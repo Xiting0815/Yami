@@ -14,6 +14,7 @@ import { breakfastsWe } from './breakfasts-we'
 import { basicsDe } from './recipes-basic'
 import { nutritionOf } from './nutrition-calc'
 import { registerCustomIngredients } from './custom-registry'
+import { NO_LEARNED, registerLearnedGrams, type LearnedGrams } from './learned-weights'
 import { DEVICE_STEPS } from './device-steps'
 import { substitutesFor } from './substitutes'
 import imageMap from './images.json'
@@ -142,12 +143,15 @@ export function registerCustomRecipes(list: CustomRecipe[]): void {
   }
 }
 
-/** Eigene Zutaten und Rezepte zusammen registrieren (idempotent – nur bei neuen Listen wird gearbeitet) */
-export function registerCustom(ingredients: CustomIngredient[], recipes: CustomRecipe[]): void {
-  const changedIng = ingredients !== lastIngredients
+/**
+ * Eigene Zutaten, gelernte Gewichte und Rezepte zusammen registrieren (idempotent – nur bei neuen Listen wird gearbeitet).
+ * `learned` fehlt = keine gelernten Gewichte (vorher eingetragene werden abgemeldet).
+ */
+export function registerCustom(ingredients: CustomIngredient[], recipes: CustomRecipe[], learned: LearnedGrams = NO_LEARNED): void {
+  const changedIng = registerLearnedGrams(learned) || ingredients !== lastIngredients
   lastIngredients = ingredients
   registerCustomIngredients(ingredients)
-  // neue Zutaten verändern Nährwerte/Vegetarisch-Flag → Rezepte neu bauen
+  // neue Zutaten und Gewichte verändern Nährwerte/Vegetarisch-Flag → Rezepte neu bauen
   if (changedIng) lastCustom = null
   registerCustomRecipes(recipes)
 }

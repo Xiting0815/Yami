@@ -1,9 +1,20 @@
 import type { Ingredient, Nutrition } from '../types'
+import { learnedGramsOf } from './learned-weights'
 import { DEFAULT_GRAMS, FRYING_FATS, GRAMS, NUTRI, lostFat } from './nutrition'
+import { packContent } from './products'
 
-/** Gewicht einer Zutatenmenge in Gramm (null = unbekannt) */
+/** eingebautes Gewicht von 1 Einheit genau dieser Zutat: Tabelle, sonst Inhalt der Packung („1 Dose Kokosmilch“) */
+export function builtinGrams(name: string, unit: string): number | undefined {
+  const g = GRAMS[name]?.[unit]
+  if (g != null) return g
+  const p = packContent(name, unit)
+  const per = p && (GRAMS[name]?.[p.unit] ?? DEFAULT_GRAMS[p.unit])
+  return p && per ? p.amount * per : undefined
+}
+
+/** Gewicht einer Zutatenmenge in Gramm (null = unbekannt): eingebaut → gelernt → Richtwert der Einheit */
 export function gramsOf(name: string, amount: number, unit: string): number | null {
-  const specific = GRAMS[name]?.[unit]
+  const specific = builtinGrams(name, unit) ?? learnedGramsOf(name, unit)
   if (specific != null) return amount * specific
   if (unit === 'Stk') return null
   const d = DEFAULT_GRAMS[unit]

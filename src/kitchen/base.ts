@@ -1,5 +1,7 @@
 /** Küchenlogik – Grundlagen: Typen, Produkte & Einheiten, Bedarf eines Rezepts, Kosten. */
 import { SHOP_ALIAS } from '../data/catalog'
+import { learnedGramsOf } from '../data/learned-weights'
+import { builtinGrams, gramsOf } from '../data/nutrition-calc'
 import { CONVERT, PRODUCTS, type Product } from '../data/products'
 import { inSeason } from '../data/season'
 import type { Recipe } from '../types'
@@ -96,6 +98,9 @@ const GENERIC: Record<string, Record<string, number>> = {
   TL: { g: 5, ml: 5, EL: 1 / 3 },
 }
 
+/** Einheiten, die schon ein Gewicht sind (ml ≈ g) */
+const MASS_G: Record<string, number> = { g: 1, kg: 1000, ml: 1, l: 1000 }
+
 /** Rezeptmenge in die Basiseinheit des Produkts umrechnen */
 export function toBase(name: string, amount: number, unit: string, prod: Product): number | null {
   if (unit === prod.unit) return amount
@@ -103,7 +108,19 @@ export function toBase(name: string, amount: number, unit: string, prod: Product
   if (specific != null) return amount * specific
   const g = GENERIC[unit]?.[prod.unit]
   if (g != null) return amount * g
-  return null
+  // über das Gewicht: nur mit einem Gewicht für genau diese Zutat (eingebaut oder gelernt), nicht mit dem Richtwert der Einheit
+  const from = MASS_G[unit] ?? builtinGrams(name, unit) ?? learnedGramsOf(name, unit)
+  const per = gramsOf(name, 1, prod.unit)
+  return from != null && per ? (amount * from) / per : null
+}
+
+/**
+ * Gelerntes Gewicht von 1 Einheit, falls es gilt – `undefined`, wenn nichts gelernt ist oder die App selbst einen Wert hat
+ * (nur dann kann der Editor es zum Ändern anbieten).
+ */
+export function activeLearnedGrams(name: string, unit: string): number | undefined {
+  const n = canonical(name)
+  return CONVERT[n]?.[unit] == null && builtinGrams(name, unit) == null ? learnedGramsOf(n, unit) : undefined
 }
 
 export interface Need {

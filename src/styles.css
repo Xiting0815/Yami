@@ -775,6 +775,13 @@ textarea.ed-input { resize: vertical; line-height: 1.4; }
 .ed-status { font-size: 12.5px; margin-top: 4px; font-weight: 600; color: var(--muted); }
 .ed-status.bad { color: var(--red-ink); }
 .ed-status.warn { color: var(--amber-ink); }
+.ed-weight { margin-top: 8px; background: var(--surface-2); border-radius: 12px; padding: 10px; }
+.ed-weight label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 8px; overflow-wrap: anywhere; }
+.ed-weight p { margin: 6px 0 0; }
+.ed-weight-line { display: flex; align-items: center; gap: 8px; }
+.ed-weight-line .btn { padding: 12px 14px; }
+.ed-weight-line .btn.ghost { background: var(--surface); }
+.ed-learned { display: block; min-height: var(--tap); padding: 0 4px; background: none; border: none; color: var(--muted); font-size: 13px; font-weight: 600; text-align: left; }
 .ed-pick { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
 .ed-results { display: flex; flex-wrap: wrap; gap: 8px; }
 .ed-create { display: flex; flex-direction: column; gap: 8px; background: var(--surface-2); border-radius: 12px; padding: 10px; }

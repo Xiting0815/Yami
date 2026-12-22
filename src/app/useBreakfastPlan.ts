@@ -50,7 +50,7 @@ export function useBreakfastPlan(
           return [r.id, { ...ins, score: ins.score + pref.score + sat, taste: why }]
         }),
       ),
-    [week.leftovers, today, state.prices, bLastSeen, jitter, picks.length, taste, todayMonth, satiety, state.customRecipes, state.customIngredients, avoidKey],
+    [week.leftovers, today, state.prices, bLastSeen, jitter, picks.length, taste, todayMonth, satiety, state.customRecipes, state.customIngredients, state.learnedPieceGrams, avoidKey],
   )
   const bDeck = useMemo(() => {
     const list = BREAKFASTS.filter(

@@ -7,6 +7,7 @@
 import { sliceG, type RawRecipe } from './define'
 import { CATALOG, SHOP_ALIAS, isMeatOrFishCat } from './catalog'
 import { EXTRA_GRAMS, EXTRA_NUTRI, EXTRA_YIELDS } from './extra'
+import { UNIT_GRAMS } from './unit-weights'
 
 type N = [number, number, number, number, number]
 
@@ -469,6 +470,8 @@ for (const [n, v] of Object.entries(EXTRA_NUTRI)) {
   else NUTRI[n] = v
 }
 for (const [n, g] of Object.entries(EXTRA_GRAMS)) if (!GRAMS[n]) GRAMS[n] = g
+// übliche Gewichte je Einheit (Ingwer 1 Stk …) ergänzen – vorhandene Werte gehen vor
+for (const [n, g] of Object.entries(UNIT_GRAMS)) GRAMS[n] = { ...g, ...GRAMS[n] }
 
 const gramsLocal = (name: string, amount: number, unit: string): number | null => {
   const sp = GRAMS[name]?.[unit]

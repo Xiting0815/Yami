@@ -1,4 +1,5 @@
 import type { CustomIngredient, CustomRecipe } from '../../types'
+import { setLearnedGrams } from '../../data/learned-weights'
 import { RECIPE_BY_ID } from '../../data/recipes'
 import type { Filters } from '../../store'
 import { uid, uncook } from '../../kitchen'
@@ -26,6 +27,11 @@ export function recipeActions({ state, setState, cal, ui, flash, snapshot }: Act
 
   function createIngredient(c: CustomIngredient) {
     setState((s) => (s.customIngredients.some((x) => x.name === c.name) ? s : { ...s, customIngredients: [...s.customIngredients, c] }))
+  }
+
+  /** „1 Stk Ingwer wiegt ungefähr …“ – gilt ab sofort für alle Rezepte; erneute Eingabe ersetzt den Wert */
+  function learnWeight(name: string, unit: string, grams: number) {
+    setState((s) => ({ ...s, learnedPieceGrams: setLearnedGrams(s.learnedPieceGrams, name, unit, grams) }))
   }
 
   /** Eigenes Rezept löschen – inklusive aller Plan-Einträge (Rückgängig stellt alles wieder her) */
@@ -62,5 +68,5 @@ export function recipeActions({ state, setState, cal, ui, flash, snapshot }: Act
     setState((s) => ({ ...s, filters: f }))
   }
 
-  return { saveCustom, createIngredient, deleteCustom, setFilters }
+  return { saveCustom, createIngredient, learnWeight, deleteCustom, setFilters }
 }

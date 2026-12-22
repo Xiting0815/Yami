@@ -1,6 +1,6 @@
 // Tests: Familien-Abgleich über eine HA-To-do-Liste – zwei simulierte Geräte (Marc, Lisa) mit Attrappen-HA
 //   npx vite-node scripts/test-sync.ts
-import { RECIPES } from '../src/data/recipes'
+import { RECIPES, RECIPE_BY_ID } from '../src/data/recipes'
 import { type AppState, newHa, sanitize } from '../src/store'
 import { type HaApi, type RemoteTodo } from '../src/haSync'
 import { HaError } from '../src/homeassistant'
@@ -618,6 +618,35 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
   let wife = dev('Lisa', { onboarding: 'done' })
   wife = await sync(h, wife)
   ok(wife.bfWishLog.length === 0 && wife.bfSwaps.length === 0 && wife.sync!.household.Marc?.bfWishLog.length === 1, 'Frühstück vorschlagen: bei Lisa nur unter Marc im Haushalt, nicht als eigene')
+}
+
+// ───── Gelernte Gewichte („1 Stk Drachenfrucht ≈ 350 g“) → Dokument `recipes`, gelten für alle Geräte ─────
+{
+  const h = new FakeHa()
+  const drachen = { name: 'Drachenfrucht', cat: 'gemuese' as const, kcal: 60, protein: 1, unit: 'g' }
+  const rezept = {
+    id: 'my-gew', title: 'Obstteller', meal: 'dinner' as const, cuisine: 'de' as const, type: 'haupt' as const, time: 10, servings: 2, created: '2026-11-10',
+    ingredients: [{ name: 'Drachenfrucht', amount: 2, unit: 'Stk' }], steps: ['Schneiden.'],
+  }
+  const need = () => allNeedsOf(RECIPE_BY_ID['my-gew'], 2).find((n) => n.name === 'Drachenfrucht')?.amount
+  let m = dev('Marc', { onboarding: 'done', customIngredients: [drachen], customRecipes: [rezept], learnedPieceGrams: { Drachenfrucht: { Stk: 350 } } })
+  m = await sync(h, m)
+  ok(!!h.items.find((i) => i.summary === PREFIX + 'recipes')?.description.includes('pw:Stk|Drachenfrucht'), 'Gewicht: steht im Dokument recipes')
+  let l = dev('Lisa', { onboarding: 'done' })
+  l = await sync(h, l)
+  ok(l.learnedPieceGrams.Drachenfrucht?.Stk === 350 && need() === 700, 'Gewicht: kommt bei Lisa an, Einkauf rechnet 2 Stk → 700 g')
+  l = await sync(h, { ...l, learnedPieceGrams: { Drachenfrucht: { Stk: 400, Pck: 800 } } })
+  m = await sync(h, m)
+  ok(m.learnedPieceGrams.Drachenfrucht.Stk === 400 && m.learnedPieceGrams.Drachenfrucht.Pck === 800 && need() === 800, 'Gewicht: Lisas spätere Änderung gilt auch bei Marc')
+  m = await sync(h, { ...m, learnedPieceGrams: {} })
+  l = await sync(h, l)
+  ok(Object.keys(l.learnedPieceGrams).length === 0 && need() === undefined, 'Gewicht: entfernt → auch bei Lisa weg und abgemeldet')
+  const doc = h.items.find((i) => i.summary === PREFIX + 'recipes')!
+  const body = JSON.parse(doc.description)
+  body.items['pw:Stk|Drachenfrucht'] = { t: clock + 500, by: 'Marc', v: 99999 }
+  doc.description = JSON.stringify(body)
+  l = await sync(h, l)
+  ok(Object.keys(l.learnedPieceGrams).length === 0, 'Gewicht: unsinniger Wert von außen wird verworfen')
 }
 
 console.log(fails ? `\n${fails} Test(s) fehlgeschlagen` : '\nAlle Tests OK')
