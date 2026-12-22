@@ -187,9 +187,9 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       text: 'Den Combair auf 200 °C Heißluft vorheizen. Die ganzen Paprika mit 0,5 EL Olivenöl einreiben, salzen und auf ein Blech legen.',
       settings: [vzug('combair', 'Heißluft', 200, { note: 'vorheizen' })],
     },
-    { text: 'Die Kartoffeln mit Schale halbieren, mit 0,5 EL Olivenöl einreiben, salzen und mit auf das Blech legen. Sie rösten die 40 Minuten mit, bis sie weich sind.' },
+    { text: 'Die Kartoffeln mit Schale halbieren, mit 0,5 EL Olivenöl einreiben, salzen und auf das Blech legen. Im vorgeheizten Combair rösten sie bei 200 °C Heißluft in 40 Minuten weich.', settings: [vzug('combair', 'Heißluft', 200, { minutes: 40, note: 'vorheizen, Blech, Ebene 2' })] },
     {
-      text: 'Im Combair bei 200 °C Heißluft 40 Minuten rösten, die Paprika nach der Hälfte wenden, bis die Haut schwarze Blasen wirft.',
+      text: 'Die Paprika im Combair bei 200 °C Heißluft 40 Minuten rösten und nach der Hälfte wenden, bis die Haut schwarze Blasen wirft.',
       settings: [vzug('combair', 'Heißluft', 200, { minutes: 40, note: 'Blech, Ebene 2' })],
     },
     { text: 'Die Paprika sofort in eine Schüssel legen, abdecken und 10 Minuten ziehen lassen – dann löst sich die Haut leicht. Häuten, entkernen und in Streifen zupfen, den Saft auffangen.' },
@@ -201,7 +201,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
         plancha('bora', 'Braten', { level: '7', minutes: 6, note: 'nach 3 Min. wenden' }),
       ],
     },
-    { text: 'Die Medaillons 2 Minuten ruhen lassen und mit den Paprika servieren.' },
+    { text: 'Die Medaillons 2 Minuten ruhen lassen und servieren.' },
   ],
   'pisto-manchego-con-huevo': [
     { text: 'Die Tomaten halbieren und auf der groben Reibe reiben, die Haut bleibt in der Hand. Zwiebel, Paprika und Zucchini in 1 cm große Würfel schneiden, den Knoblauch hacken.' },

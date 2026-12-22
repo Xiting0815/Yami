@@ -5,7 +5,10 @@ import { findPrep, preppedKeep, preppedText } from '../breakfastPrep'
 import { bfWishAffinity, buildModel, cuisineRotation, dishValue, pantryWishes, wishAffinity, portionNote, satietyNote, summarize } from '../learning'
 import { moveTargets } from './actions/plan'
 import { defaultWish } from '../weekSuggest'
-import { entryMods, lastSeenMap } from '../kitchen'
+import { entryMods, entryRecipe, lastSeenMap } from '../kitchen'
+import { preferredChoice } from '../sideLearning'
+import { type SideTap, addTap, canPickSides } from '../sidePick'
+import { choiceKey, sideChoiceOf, sideText } from '../sides'
 import { makeWeekScore } from './weekScore'
 import { cookTarget } from '../cookDone'
 import { bakesOn } from '../bakePlan'
@@ -28,6 +31,7 @@ import { DayPicker, dayNote } from '../components/DayPicker'
 import { FilterSheet } from '../components/FilterBar'
 import { RateSheet } from '../components/RateSheet'
 import { RecipeSheet } from '../components/RecipeSheet'
+import { SidePicker } from '../components/SidePicker'
 import type { AppModel } from './useAppModel'
 import { lazyNamed } from './lazy'
 
@@ -52,6 +56,23 @@ export function Sheets({ m }: { m: AppModel }) {
   const { sheet, editor, actionsDay } = ui
   const actionsEntry = actionsDay ? state.plan[actionsDay] : undefined
   const actionsRecipe = actionsEntry ? RECIPE_BY_ID[actionsEntry.recipeId] : undefined
+  // Beilagen & Salat: ein geplantes Gericht wird direkt am Plan geändert, sonst hält das Rezeptblatt die Wahl bis zum Einplanen
+  const sheetEntry = sheet?.day && state.plan[sheet.day]?.recipeId === sheet.recipe.id ? state.plan[sheet.day] : undefined
+  const sidesRecipe = actionsRecipe ?? (canPickSides(sheet?.recipe) ? sheet!.recipe : undefined)
+  const sidesDay = actionsRecipe ? actionsDay! : sheetEntry ? sheet!.day : undefined
+  const picked: SideTap | undefined = sheet && sidesRecipe && !sidesDay
+    ? ui.picked?.recipeId === sheet.recipe.id ? ui.picked : { choice: preferredChoice(sheet.recipe, state.sideLog, sheet.day ?? today), tapped: [] }
+    : undefined
+  const sidesChoice = picked?.choice ?? sideChoiceOf(sidesDay ? state.plan[sidesDay] : undefined)
+  const tapSides = (tap: SideTap) => {
+    if (sidesDay) act.setSides(sidesDay, tap.choice, tap.tapped)
+    else if (picked && sheet) ui.setPicked({ recipeId: sheet.recipe.id, ...addTap(picked, tap) })
+  }
+  // Abzeichen im Blatt (Vorrat, Zukauf) rechnen mit der Vorauswahl: weicht die gezeigte Wahl ab, neu rechnen
+  const sheetInsight = !sheet ? undefined
+    : sidesRecipe && choiceKey(sheet.recipe, sidesChoice) !== choiceKey(sheet.recipe, preferredChoice(sheet.recipe, state.sideLog, ui.swipeDay))
+      ? plan.insightFor(sheet.recipe, sidesChoice)
+      : plan.insights.get(sheet.recipe.id)
   // „Einplanen für“: was an jedem Tag schon geplant ist, und welches offene Abendessen ersetzt würde
   const noteOn = (day: string) => dayNote(state.plan, state.bakePlan, day)
   const dinnerOn = (day: string) => {
@@ -66,7 +87,11 @@ export function Sheets({ m }: { m: AppModel }) {
           key={sheet.recipe.id}
           recipe={sheet.recipe}
           prices={state.prices}
-          insight={plan.insights.get(sheet.recipe.id)}
+          insight={sheetInsight}
+          choice={sidesChoice}
+          swap={sheetEntry?.swap}
+          onSides={(step) => ui.setSideSteps([step])}
+          onSideTap={tapSides}
           householdNote={portionNote(plan.portion)}
           servings={
             sheet.recipe.breakfast
@@ -92,7 +117,7 @@ export function Sheets({ m }: { m: AppModel }) {
                   const t = cookTarget(state.plan, sheet.recipe.id, today, sheet.day)
                   return {
                     conflict: t.kind === 'conflict' ? t.title : undefined,
-                    run: (servings: number, replace: boolean) => act.finishCooking(sheet.recipe, servings, sheet.day, replace),
+                    run: (servings: number, replace: boolean) => act.finishCooking(sheet.recipe, servings, sheet.day, replace, picked),
                   }
                 })()
           }
@@ -145,7 +170,7 @@ export function Sheets({ m }: { m: AppModel }) {
               ? {
                   label: `Für ${weekdayName(sheet.day)} nehmen`,
                   onClick: (servings) => {
-                    act.take(sheet.recipe, sheet.day!, servings)
+                    act.take(sheet.recipe, sheet.day!, servings, picked ?? { choice: sidesChoice, tapped: [] })
                     ui.setSheet(null)
                   },
                 }
@@ -196,7 +221,7 @@ export function Sheets({ m }: { m: AppModel }) {
         />
       )}
 
-      {sheet?.mode === 'pick' && !sheet.recipe.breakfast && !sheet.recipe.basic && (
+      {sheet?.mode === 'pick' && !ui.sideSteps.length && !sheet.recipe.breakfast && !sheet.recipe.basic && (
         <DayPicker
           // eigener Schlüssel: gleicher Schlüssel wie das RecipeSheet daneben ließ React das Rezept-Sheet beim Schließen
           // im Bild stehen (unschließbar, App wirkte „hängen geblieben“)
@@ -206,7 +231,7 @@ export function Sheets({ m }: { m: AppModel }) {
           bakePlan={state.bakePlan}
           today={today}
           onPick={(day) => {
-            act.planOn(sheet.recipe, day)
+            act.planOn(sheet.recipe, day, picked)
             ui.setSheet(null)
           }}
         />
@@ -446,7 +471,17 @@ export function Sheets({ m }: { m: AppModel }) {
         <DayActionsSheet
           day={actionsDay}
           entry={actionsEntry}
-          recipe={actionsRecipe}
+          recipe={entryRecipe(actionsEntry)}
+          sides={sideText(actionsRecipe, actionsEntry)}
+          sidesAction={
+            canPickSides(actionsRecipe) && actionsEntry.status !== 'skipped'
+              ? {
+                  label: actionsRecipe.sideMarks?.length ? 'Beilage & Salat' : 'Salat dazu',
+                  // ohne tauschbare Beilage und ohne Salat gibt es nichts zu überblicken: gleich zur Salat-Auswahl
+                  onClick: () => ui.setSideSteps([actionsRecipe.sideMarks?.length || actionsEntry.salad ? { kind: 'menu' } : { kind: 'salad' }]),
+                }
+              : undefined
+          }
           today={today}
           prices={state.prices}
           onClose={() => ui.setActionsDay(null)}
@@ -477,6 +512,10 @@ export function Sheets({ m }: { m: AppModel }) {
             act.moveDinner(actionsDay, to)
           }}
         />
+      )}
+
+      {sidesRecipe && ui.sideSteps.length > 0 && (
+        <SidePicker recipe={sidesRecipe} choice={sidesChoice} log={state.sideLog} day={sidesDay ?? sheet?.day ?? today} steps={ui.sideSteps} onSteps={ui.setSideSteps} onTap={tapSides} />
       )}
 
       {ui.rateDay && state.plan[ui.rateDay] && RECIPE_BY_ID[state.plan[ui.rateDay]!.recipeId] && (

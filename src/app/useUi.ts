@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { BreakfastType } from '../types'
 import { useBackStack } from '../useBackStack'
 import { isoDate } from '../store'
+import type { SideStep, SideTap } from '../sidePick'
 import type { EditorState, Meal, SheetState, Tab } from './types'
 
 /** erster Tag der Woche, der nicht schon vorbei ist (sonst der erste, Samstag) – Wischen startet nie an einem vergangenen Tag */
@@ -14,7 +15,16 @@ const firstOpenDay = (days: string[]) => {
 export function useUi(days: string[], weekKey: string) {
   const [tab, setTab] = useState<Tab>('woche')
   const [swipeDay, setSwipeDay] = useState<string>(() => firstOpenDay(days))
-  const [sheet, setSheet] = useState<SheetState | null>(null)
+  const [sheet, setSheetRaw] = useState<SheetState | null>(null)
+  /** offene Ebenen der Beilagen-Auswahl über Rezept-Sheet bzw. Tages-Aktionen (oberste zuletzt, leer = zu) */
+  const [sideSteps, setSideSteps] = useState<SideStep[]>([])
+  /** Rezept-Sheet ohne Plan-Tag: dort Gewähltes, verfällt beim Schließen */
+  const [picked, setPicked] = useState<(SideTap & { recipeId: string }) | null>(null)
+  const setSheet = (v: SheetState | null) => {
+    setSheetRaw(v)
+    setSideSteps([])
+    setPicked(null)
+  }
   /** Kochmodus über dem Rezept-Sheet */
   const [cooking, setCooking] = useState(false)
   useEffect(() => {
@@ -40,7 +50,11 @@ export function useUi(days: string[], weekKey: string) {
   /** Wochenrückblick-Sheet: Samstag (Wochenschlüssel) der gezeigten Woche (null = zu) */
   const [reviewWeek, setReviewWeek] = useState<string | null>(null)
   /** Tag, dessen „⋯“-Aktionen offen sind */
-  const [actionsDay, setActionsDay] = useState<string | null>(null)
+  const [actionsDay, setActionsDayRaw] = useState<string | null>(null)
+  const setActionsDay = (v: string | null) => {
+    setActionsDayRaw(v)
+    setSideSteps([])
+  }
   /** „Was koche ich damit?“: Tag wählen (Sheet) und Wischen nach Vorrat sortieren */
   /** „Wie war’s?“-Sheet nach „Fertig gekocht“: Tag des Gerichts (null = zu) */
   const [rateDay, setRateDay] = useState<string | null>(null)
@@ -87,6 +101,8 @@ export function useUi(days: string[], weekKey: string) {
     [!!sheet, () => setSheet(null)],
     [!!editor, () => setEditor(null)],
     [!!importOpen, () => setImportOpen(null)],
+    // Beilagen-Auswahl: je Ebene ein Schritt zurück (höchstens Übersicht → Beilage → Salat)
+    ...[0, 1, 2].map((i): [boolean, () => void] => [sideSteps.length > i, () => setSideSteps((s) => s.slice(0, i))]),
     [cooking, () => setCooking(false)],
     [showPrep, () => setShowPrep(false)],
     [showProfile, () => setShowProfile(false)],
@@ -110,6 +126,8 @@ export function useUi(days: string[], weekKey: string) {
     tab, setTab,
     swipeDay, setSwipeDay,
     sheet, setSheet,
+    sideSteps, setSideSteps,
+    picked, setPicked,
     cooking, setCooking,
     showFilters, setShowFilters,
     rejected, setRejected,

@@ -335,7 +335,8 @@ export const recipesIt = [
       'Schnitzel dünn klopfen, salzen, pfeffern und mehlieren.',
       'In der Hälfte der Butter 1 Minute je Seite braten und herausnehmen.',
       'Mit Wein und Zitronensaft ablöschen, Kapern und restliche kalte Butter einrühren. Fleisch darin kurz wenden.',
-      'Spinat mit Knoblauch im Olivenöl zusammenfallen lassen, salzen und mit Ciabatta dazu servieren.',
+      'Spinat mit Knoblauch im Olivenöl zusammenfallen lassen und salzen.',
+      'Die Schnitzel mit der Zitronensauce und dem Ciabatta servieren.',
     ], 'Scaloppine al limone'),
 
   r('cotoletta', 'Cotoletta alla Milanese mit Rucola und Tomaten', 'it', 'haupt', 30,
@@ -507,7 +508,7 @@ export const recipesIt = [
       'Zwiebeln in hauchdünne Ringe schneiden und in Olivenöl und Butter 25 Minuten sanft weich schmoren.',
       'Polenta in 750 ml Salzwasser garen und Parmesan unterrühren.',
       'Leber in feine Streifen schneiden, zu den Zwiebeln geben und bei hoher Hitze 2 Minuten braten.',
-      'Mit Essig ablöschen, salzen, pfeffern und mit Petersilie auf der Polenta servieren.',
+      'Mit Essig ablöschen, salzen, pfeffern und mit Petersilie bestreut servieren.',
     ], 'Fegato alla veneziana'),
 
   // ───────────── Aufläufe ─────────────
@@ -654,7 +655,8 @@ export const recipesIt = [
       'Hähnchen in große Stücke schneiden, salzen, pfeffern und im Olivenöl rundum goldbraun braten, herausnehmen.',
       'Zwiebel, Paprika und Champignons zugeben und 5 Minuten braten, Knoblauch mitbraten und mit Weißwein ablöschen.',
       'Tomaten, Rosmarin, Oliven und Kapern zugeben, das Hähnchen zurücklegen und zugedeckt 25 Minuten schmoren.',
-      'Polenta nach Packungsanweisung in ca. 400 ml Salzwasser zu einem weichen Brei kochen und mit dem Hähnchen servieren.',
+      'Polenta nach Packungsanweisung in ca. 400 ml Salzwasser zu einem weichen Brei kochen.',
+      'Das Hähnchen mit dem Schmorgemüse anrichten.',
     ], 'chicken cacciatore polenta'),
 
   r('puten-saltimbocca', 'Puten-Saltimbocca mit Zucchini und Rosmarinkartoffeln', 'it', 'haupt', 35,
@@ -701,7 +703,8 @@ export const recipesIt = [
       'Zwiebel, Möhre und Sellerie grob würfeln, Knoblauch zerdrücken. Alles im Bratfett 5 Minuten anrösten, Tomatenmark kurz mitrösten und mit dem Rotwein ablöschen. Den Bratensatz lösen und den Wein auf etwa die Hälfte einkochen.',
       'Rosmarin, Lorbeer und Rinderfond zugeben, das Fleisch zurück in den Bräter legen. Zugedeckt etwa 2,5 Stunden schmoren, bis eine Gabel ohne Widerstand eindringt (Garprobe, Kerntemperatur etwa 85 °C).',
       'Das Fleisch herausnehmen und warm halten. Die Sauce samt Gemüse pürieren und, falls sie zu dünn ist, bei starker Hitze einkochen. Mit Salz und Pfeffer abschmecken und die kalte Butter einrühren.',
-      'Polenta nach Packungsangabe in Salzwasser unter Rühren zu einem weichen Brei kochen und Parmigiano unterrühren. Das Fleisch quer zur Faser in Scheiben schneiden und mit Sauce und Polenta servieren.',
+      'Polenta nach Packungsangabe in Salzwasser unter Rühren zu einem weichen Brei kochen und Parmigiano unterrühren.',
+      'Das Fleisch quer zur Faser in Scheiben schneiden und mit der Sauce servieren.',
     ], 'brasato al barolo'),
 
   r('arista-toscana', 'Arista di Maiale alla Toscana mit Rosmarinkartoffeln', 'it', 'haupt', 120,

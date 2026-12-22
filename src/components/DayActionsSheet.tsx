@@ -11,7 +11,12 @@ import { Sheet } from './Sheet'
 interface Props {
   day: string
   entry: PlanEntry
+  /** Rezept mit den gewählten Beilagen (`entryRecipe`) */
   recipe: Recipe
+  /** „mit Serviettenknödeln“ (leer = Original) */
+  sides: string
+  /** „Beilage & Salat“ bzw. „Salat dazu“ (fehlt, wenn es dort nichts zu wählen gibt) */
+  sidesAction?: { label: string; onClick: () => void }
   today: string
   prices: PriceOverrides
   onClose: () => void
@@ -28,7 +33,7 @@ interface Props {
 }
 
 /** „⋯“ in der Wochenansicht: alles, was man mit einem geplanten Tag tun kann */
-export function DayActionsSheet({ day, entry, recipe, today, prices, onClose, onServings, onView, onSwap, onUncook, onRecook, onRemove, moveTargets, onMove }: Props) {
+export function DayActionsSheet({ day, entry, recipe, sides, sidesAction, today, prices, onClose, onServings, onView, onSwap, onUncook, onRecook, onRemove, moveTargets, onMove }: Props) {
 
   const planned = !entry.status
   const [moving, setMoving] = useState(false)
@@ -39,6 +44,7 @@ export function DayActionsSheet({ day, entry, recipe, today, prices, onClose, on
         <RecipeImage recipe={recipe} className="thumb" />
         <div className="act-head-text">
           <b>{recipe.title}</b>
+          {sides && <small className="act-sides">{sides}</small>}
           <small>
             {weekdayName(day, true)} {shortDate(day)} · {formatTime(recipe.time)} · ≈ {formatEuro(recipeCost(recipe, entry.servings, prices))}
           </small>
@@ -80,6 +86,9 @@ export function DayActionsSheet({ day, entry, recipe, today, prices, onClose, on
         </div>
       )}
       <button className="act-row" onClick={onView}><Icon name="book" /> Rezept ansehen</button>
+      {sidesAction && (
+        <button className="act-row" onClick={sidesAction.onClick}><span className="act-arrows" aria-hidden="true">🥗</span> {sidesAction.label}</button>
+      )}
       {planned && moveTargets.length > 0 && (
         <button className="act-row" onClick={() => setMoving(true)}><span className="act-arrows" aria-hidden="true">↔</span> Verschieben / Tauschen</button>
       )}

@@ -70,10 +70,10 @@ export const recipesUs = [
     '2 Stk Hähnchenschenkel | 200 ml Buttermilch | 0.5 TL Cayennepfeffer | 250 g Weißkohl | 1 Stk Möhre | 4 EL Joghurt natur | 1 EL Apfelessig | 60 g Weizenmehl | 1 TL Backpulver | 1 TL Paprikapulver edelsüß | 1 TL Knoblauchpulver | 500 ml Frittieröl | Salz | Pfeffer',
     [
       'Die Hähnchenschenkel im Gelenk in Ober- und Unterschenkel teilen. Buttermilch mit 1 TL Salz und der Hälfte des Cayennepfeffers verrühren und das Fleisch darin zugedeckt mindestens 4 Stunden, besser über Nacht im Kühlschrank marinieren („Buttermilk Brine“: die milde Säure macht das Fleisch zart und saftig).',
-      'Für den Coleslaw Weißkohl fein hobeln, Möhre raspeln und mit Joghurt, Apfelessig, Salz und Pfeffer mischen (leichter als mit Mayonnaise).',
+      'Für den Coleslaw Weißkohl fein hobeln, Möhre raspeln und mit Joghurt, Apfelessig, Salz und Pfeffer mischen.',
       'Mehl, Backpulver, Paprikapulver, Knoblauchpulver, restlichen Cayennepfeffer, 1 TL Salz und Pfeffer mischen und 2 EL Marinade hineinreiben – die Klümpchen werden zur krossen, zerklüfteten Kruste. Die Hähnchenteile abtropfen lassen, kräftig darin wenden, andrücken und 10 Minuten ruhen lassen.',
       'Das Frittieröl in einem schweren Topf auf 165 °C erhitzen und die Teile 14 bis 16 Minuten goldbraun ausbacken, dabei mehrmals wenden. Innen müssen sie mindestens 80 °C haben.',
-      'Auf einem Gitter abtropfen lassen und mit dem Coleslaw servieren.',
+      'Auf einem Gitter abtropfen lassen und servieren.',
     ], 'southern fried chicken'),
 
   r('chicken-fried-steak', 'Chicken Fried Steak mit Pfeffer-Gravy, Kartoffelpüree und Bohnen', 'us', 'haupt', 50,
@@ -94,7 +94,7 @@ export const recipesUs = [
       'Für den Krautsalat Weißkohl fein hobeln, Möhre raspeln, mit Joghurt, Apfelessig, Salz und Pfeffer mischen und ziehen lassen.',
       'Zwiebel und Paprika fein würfeln, Knoblauch hacken. Das Hackfleisch in einer großen Pfanne krümelig braun anbraten, Zwiebel und Paprika 4 Minuten mitbraten, Knoblauch, Tomatenmark und Paprikapulver kurz mitrösten.',
       'Passierte Tomaten, Tomatenketchup, Worcestersauce, braunen Zucker und Senf einrühren und 10 Minuten dicklich einköcheln, mit Salz und Pfeffer abschmecken.',
-      'Die Brötchen aufschneiden und kurz anrösten, mit dem Hackfleisch füllen – „sloppy“ heißt schlampig, es darf herauslaufen – und mit Gewürzgurken und Krautsalat servieren.',
+      'Die Brötchen aufschneiden und kurz anrösten, mit dem Hackfleisch füllen – „sloppy“ heißt schlampig, es darf herauslaufen – und mit Gewürzgurken servieren.',
     ], 'sloppy joe'),
 
   r('meatloaf-mashed-potatoes', 'Meatloaf mit Ketchup-Glasur, Mashed Potatoes und Bohnen', 'us', 'haupt', 75,
@@ -153,7 +153,7 @@ export const recipesUs = [
   r('pulled-pork-nachos', 'Pulled-Pork-Nachos vom Blech mit Pico de Gallo', 'us', 'haupt', 35,
     '2 Stk Vollkorn-Tortilla | 2 TL Sonnenblumenöl | 200 g Pulled Pork | 2 EL BBQ-Sauce | 0.5 Dose Kidneybohnen | 0.5 Dose Mais | 60 g Cheddar gerieben | 2 Stk Tomate | 0.5 Stk Zwiebel rot | 1 Stk Chili rot | 0.5 Stk Limette | 0.5 Bund Koriander | 60 g Saure Sahne | Salz',
     [
-      'Den Backofen auf 180 °C Umluft vorheizen. Die Tortillas in je 8 Dreiecke schneiden, dünn mit dem Öl bepinseln, salzen und auf einem Blech 8 Minuten knusprig backen – selbstgemachte Chips haben deutlich weniger Fett als gekaufte.',
+      'Den Backofen auf 180 °C Umluft vorheizen. Die Tortillas in je 8 Dreiecke schneiden, dünn mit dem Öl bepinseln, salzen und auf einem Blech 8 Minuten knusprig backen.',
       'Das Pulled Pork (aus dem Vorrat am Vortag im Kühlschrank auftauen) mit der BBQ-Sauce erwärmen. Kidneybohnen und Mais abspülen und abtropfen lassen.',
       'Die Chips auf dem Blech eng zusammenschieben, Pulled Pork, Bohnen, Mais und Cheddar darauf verteilen und 5 Minuten backen, bis der Käse schmilzt.',
       'Für das Pico de Gallo Tomaten, Zwiebel und Chili fein würfeln, mit Limettensaft, gehacktem Koriander und Salz mischen. Die Nachos mit Pico de Gallo und Saurer Sahne direkt vom Blech servieren.',

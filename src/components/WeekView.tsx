@@ -8,7 +8,8 @@ import { shortTitle } from '../tapas'
 import { RECIPE_BY_ID } from '../data/recipes'
 import { shortDate, weekdayName } from '../store'
 import { formatTime } from '../filter'
-import { type PriceOverrides, formatEuro, recipeCost } from '../kitchen'
+import { type PriceOverrides, entryRecipe, formatEuro, recipeCost } from '../kitchen'
+import { sideText } from '../sides'
 import { RecipeImage } from './RecipeImage'
 import { Icon, type IconName } from './Icon'
 
@@ -170,7 +171,10 @@ export function WeekView(props: Props) {
             const by = planBy?.(day)
             const cooked = entry.status === 'cooked'
             const skipped = entry.status === 'skipped'
-            const facts = `${formatTime(recipe.time)} · ≈ ${formatEuro(recipeCost(recipe, entry.servings, prices))}`
+            // Zeit und Preis mit den gewählten Beilagen
+            const cooks = entryRecipe(entry)
+            const sides = sideText(recipe, entry)
+            const facts = `${formatTime(cooks.time)} · ≈ ${formatEuro(recipeCost(cooks, entry.servings, prices))}`
             // Zeile 2: Zeit & Preis
             const l2 = skipped ? (
               <span className="day-l2 muted">nicht gekocht</span>
@@ -189,6 +193,7 @@ export function WeekView(props: Props) {
                     </span>
                     <span className="day-text">
                       <span className="day-title two">{recipe.title}</span>
+                      {sides && <span className="day-sides">{sides}</span>}
                       {by && <span className="day-by">von {by}</span>}
                       {l2}
                     </span>

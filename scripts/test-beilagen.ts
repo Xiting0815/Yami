@@ -14,6 +14,7 @@ import { shortUses, standInsOf } from '../src/shortage'
 import { formatAmount } from '../src/shopping'
 import { sanitize } from '../src/store'
 import { extract, rebuild } from '../src/sync'
+import { rankedSides } from '../src/sideLearning'
 import { NO_SIDE, choiceKey, cleanChoice, composeEntry, sideAvoidTerms, sideChoiceOf, sideText } from '../src/sides'
 import { withDinner, movedDinner } from '../src/app/actions/plan'
 import type { CustomRecipe, PlanEntry, Recipe, WeekPlan } from '../src/types'
@@ -225,6 +226,8 @@ const pantry = [lot('Brötchen vom Vortag', 10, 'Stk'), lot('Kartoffelklöße fe
     pommes: /pommes|kartoffel/i, kroketten: /kroketten|kartoffel/i, spaetzle: /spätzle/i, bandnudeln: /nudeln/i, reis: /\breis/i,
     'apfelrotkohl-glas': /rotkohl/i, 'rotkohl-selbst': /rotkohl/i, sauerkraut: /kraut\b/i, rosenkohl: /rosenkohl/i, rahmwirsing: /wirsing/i,
     speckbohnen: /bohnen/i, 'erbsen-moehren': /erbsen/i,
+    kartoffelsalat: /kartoffel|\bsalat\b/i, ofenkartoffeln: KARTOFFEL, polenta: /polenta/i, roesti: /rösti|kartoffel/i, schupfnudeln: /nudeln/i,
+    krautsalat: /krautsalat|weißkohl/i, 'gruene-bohnen': /bohnen/i, blattspinat: /spinat/i, rahmkohlrabi: /kohlrabi/i, gurkengemuese: /gurke/i, zucchinigemuese: /zucchini/i,
   }
   const bad: string[] = []
   let n = 0
@@ -238,7 +241,7 @@ const pantry = [lot('Brötchen vom Vortag', 10, 'Stk'), lot('Kartoffelklöße fe
       for (const p of m.parts) if (p.amount != null && !(marks.length > 1 ? amt(o, p.name) >= 0 : amt(o, p.name) > 0)) bad.push(`${id}: vom ${p.name} bleibt nichts fürs Gericht`)
       if (!sameLength(o) && r.classicSteps) bad.push(`${id} ${m.slot}: Schritte ungleich lang`)
       if (o.steps.length !== r.steps.length - m.steps.length || o.steps.at(-1) !== r.steps.at(-1)) bad.push(`${id} ${m.slot}: falsche Schritte entfernt`)
-      const words = [WORT[m.is], ...gone.map((x) => new RegExp(x.split(/[\s(,]/)[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'))].filter((w): w is RegExp => !!w)
+      const words = [m.is ? WORT[m.is] : undefined, ...(m.label ? [new RegExp(m.label.split(' ')[0], 'i')] : []), ...gone.map((x) => new RegExp(x.split(/[\s(,]/)[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'))].filter((w): w is RegExp => !!w)
       for (const s of [...o.steps, ...(o.classicSteps ?? [])]) {
         const w = words.find((x) => x.test(s) && !o.ingredients.some((i) => x.test(i.name)))
         if (w) bad.push(`${id} ohne ${m.slot}: „${s.match(w)![0]}“ in „${s.slice(0, 90)}“`)
@@ -248,10 +251,21 @@ const pantry = [lot('Brötchen vom Vortag', 10, 'Stk'), lot('Kartoffelklöße fe
   for (const b of bad) console.log(`  ${b}`)
   ok(!bad.length, `${Object.keys(SIDE_MARKS).length} Gerichte, ${n} Beilagen: „Ohne“ entfernt Zutaten und Schritte, kein Schritt nennt die Beilage noch`)
 }
+// ───── nur ähnliche Beilage: Original hat keine Entsprechung in der Bibliothek ─────
+{
+  const p = RECIPE_BY_ID['piccata']
+  const c = { sides: { saettigung: 'bandnudeln' } }
+  const r = composeEntry(p, c)
+  ok(!p.sideMarks![0].is && JSON.stringify(cleanChoice(p, c)) === JSON.stringify(c) && choiceKey(p, c) === 'saettigung=bandnudeln', 'Piccata + Bandnudeln: echte Wahl, nicht Original')
+  ok(!has(r, 'Spaghetti') && !has(r, 'Geschälte Tomaten') && amt(r, 'Bandnudeln') === 200 && sameLength(r), 'Piccata + Bandnudeln: Tomatenspaghetti raus, Bandnudeln rein')
+  ok(sideText(p, c) === 'mit Bandnudeln' && sideText(p, { sides: { saettigung: NO_SIDE } }) === 'ohne Tomatenspaghetti', 'Piccata: Name des Originals aus dem Label')
+  ok(rankedSides(p, 'saettigung', [], day).some((s) => s.id === 'bandnudeln') && !rankedSides(RECIPE_BY_ID['rindergulasch'], 'saettigung', [], day).some((s) => s.id === 'bandnudeln'), 'Auswahl bietet Bandnudeln bei Piccata an, bei Gulasch (Original) nicht')
+  ok(Object.values(SIDE_MARKS).flat().every((m) => m.is || m.label), 'jede Markierung hat `is` oder `label`')
+}
 // ───── Bibliothek vollständig ─────
 {
-  const SAETT = 'kloesse-fertig kloesse-selbst serviettenknoedel semmelknoedel salzkartoffeln petersilienkartoffeln kartoffelpueree bratkartoffeln kroketten spaetzle bandnudeln reis kartoffelgratin pommes'.split(' ')
-  const GEM = 'apfelrotkohl-glas rotkohl-selbst rosenkohl rahmwirsing speckbohnen moehrengemuese erbsen-moehren sauerkraut brokkoli blumenkohl spargel'.split(' ')
+  const SAETT = 'kloesse-fertig kloesse-selbst serviettenknoedel semmelknoedel salzkartoffeln petersilienkartoffeln kartoffelpueree bratkartoffeln kroketten spaetzle bandnudeln reis kartoffelgratin pommes kartoffelsalat ofenkartoffeln polenta roesti schupfnudeln'.split(' ')
+  const GEM = 'apfelrotkohl-glas rotkohl-selbst rosenkohl rahmwirsing speckbohnen moehrengemuese erbsen-moehren sauerkraut brokkoli blumenkohl spargel krautsalat gruene-bohnen blattspinat rahmkohlrabi gurkengemuese erbspueree zucchinigemuese'.split(' ')
   const slotIds = (slot: string) => SIDES.filter((x) => x.slot === slot).map((x) => x.id).sort().join()
   ok(slotIds('saettigung') === SAETT.sort().join() && slotIds('gemuese') === GEM.sort().join(), 'alle Beilagen aus dem Plan, im richtigen Platz')
   ok(DRESSINGS.map((d) => d.id).sort().join() === 'american,balsamico,caesar,essig-oel,italienisch,joghurt-kraeuter,schmand,senf-honig,zitrone-olivenoel', 'alle Dressings')
@@ -260,7 +274,7 @@ const pantry = [lot('Brötchen vom Vortag', 10, 'Stk'), lot('Kartoffelklöße fe
   ok(DRESSING_BY_ID.schmand.ingredients.map((i) => i.name).sort().join() === 'Milch,Pfeffer,Salz,Schmand,Weißweinessig,Zucker', 'Schmand-Dressing unverändert')
   const vorgabe: Record<string, string> = { 'kopfsalat-zwiebeln': 'schmand', 'gurkensalat-zwiebeln': 'schmand', feldsalat: 'essig-oel', 'rucola-tomaten': 'balsamico', 'gemischter-salat': 'essig-oel' }
   for (const [id, d] of Object.entries(vorgabe)) ok(RECIPE_BY_ID[id]?.dressingChoice?.default === d, `${id}: Vorgabe ${d}`)
-  const season: Record<string, string> = { rosenkohl: '10,11,12,1,2', rahmwirsing: '9,10,11,12,1,2,3', speckbohnen: '6,7,8,9,10', brokkoli: '6,7,8,9,10', blumenkohl: '6,7,8,9,10,11', spargel: '4,5,6' }
+  const season: Record<string, string> = { rosenkohl: '10,11,12,1,2', rahmwirsing: '9,10,11,12,1,2,3', speckbohnen: '6,7,8,9,10', brokkoli: '6,7,8,9,10', blumenkohl: '6,7,8,9,10,11', spargel: '4,5,6', 'gruene-bohnen': '6,7,8,9,10', rahmkohlrabi: '5,6,7,8,9,10,11', gurkengemuese: '6,7,8,9', zucchinigemuese: '6,7,8,9' }
   ok(Object.entries(season).every(([id, m]) => SIDE_BY_ID[id]?.season?.join() === m), 'Saisongemüse mit Saison')
   ok(SIDES.every((x) => !!season[x.id] === !!x.season), 'nur Saisongemüse hat eine Saison')
 }

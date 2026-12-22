@@ -163,9 +163,9 @@ export const SIDE_SLOT_LABEL: Record<SideSlot, string> = { saettigung: 'Sättigu
 /** Markierung im Hauptrezept: welche Zutaten und Schritte zur Beilage gehören (src/data/side-marks.ts) */
 export interface SideMark {
   slot: SideSlot
-  /** Beilage der Bibliothek, die dem Original entspricht (ihre Wahl = Original) */
-  is: string
-  /** Name im Original, falls er vom Titel der Bibliotheks-Beilage abweicht („Kartoffelklöße“) */
+  /** Beilage der Bibliothek, die im Kern dieselbe ist (ihre Wahl = Original); fehlt, wenn es nur Ähnliches gibt */
+  is?: string
+  /** Name im Original, falls er vom Titel der Bibliotheks-Beilage abweicht („Kartoffelklöße“); ohne `is` Pflicht */
   label?: string
   /** Zutaten der Beilage; `amount` fehlt = ganze Zeile, sonst Teilmenge in der Einheit der Rezeptzeile */
   parts: { name: string; amount?: number }[]
@@ -206,6 +206,10 @@ export interface StepBlock {
   title: string
   /** so viele Minuten vor dem Essen beginnen */
   lead?: number
+  /** Portionen, für die Mengen in den Schritt-Texten gelten (die Zutatenliste ist umgerechnet) */
+  portions?: number
+  /** Zutaten nur dieses Abschnitts, auf `servings` des Gerichts gerechnet (in `ingredients` mit denen des Gerichts zusammengefasst) */
+  ingredients?: Ingredient[]
   from: number
   /** ausschließlich (wie bei slice) */
   to: number

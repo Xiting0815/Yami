@@ -2,7 +2,8 @@ import { useRef, useState } from 'react'
 import type { BakePlan, Cuisine, WeekPlan } from '../types'
 import { CUISINE_ICON, CUISINE_LABEL } from '../types'
 import { RECIPE_BY_ID } from '../data/recipes'
-import type { PantryLot } from '../kitchen'
+import { type PantryLot, entryRecipe } from '../kitchen'
+import { sideText } from '../sides'
 import { shortDate, weekdayName } from '../store'
 import { formatTime } from '../filter'
 import { WISH_CUISINES, WISH_KINDS, WISH_KIND_LABEL, type Suggestion, type SuggestInput, type WeekWish, type WishKind, suggestWeek, swapDay } from '../weekSuggest'
@@ -96,6 +97,8 @@ export function WeekWishSheet({ days, plan, bakePlan, today, pantry, servings, s
             {sug.days.map((d) => {
               const r = RECIPE_BY_ID[d.recipeId]
               if (!r) return null
+              // Vorauswahl der Beilagen gehört zum Vorschlag
+              const sides = sideText(r, d.choice ?? {})
               return (
                 <li key={d.day} className="ww-row">
                   <div className="ww-day">
@@ -105,7 +108,8 @@ export function WeekWishSheet({ days, plan, bakePlan, today, pantry, servings, s
                   <RecipeImage recipe={r} className="thumb" />
                   <div className="ww-text">
                     <b>{r.title}</b>
-                    <small>{formatTime(r.time)}{d.reason ? ` · ${d.reason}` : ''}</small>
+                    {sides && <small className="ww-sides">{sides}</small>}
+                    <small>{formatTime(entryRecipe({ recipeId: r.id, ...d.choice }).time)}{d.reason ? ` · ${d.reason}` : ''}</small>
                   </div>
                   <button className="icon-btn" onClick={() => swap(d.day)} aria-label={`${weekdayName(d.day)}: anderes Gericht`}>🔄</button>
                   <button className="icon-btn" onClick={() => drop(d.day)} aria-label={`${weekdayName(d.day)}: frei lassen`}>✕</button>

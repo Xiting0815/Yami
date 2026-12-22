@@ -14,7 +14,7 @@ import { activeFilterCount } from '../components/FilterBar'
 import { haTripItems, tripsOf } from '../tripState'
 import { yeastPreference } from '../yeast'
 import { preferredChoice } from '../sideLearning'
-import { composeEntry } from '../sides'
+import { type SideChoice, composeEntry } from '../sides'
 import type { Calendar } from './useCalendar'
 import type { Ui } from './useUi'
 
@@ -113,25 +113,25 @@ export function usePlanning(state: AppState, { today, days, weekKey }: Calendar,
 
   // Einkauf am Wochenanfang (oder heute) → wie viele Tage bis zum gewischten Kochtag?
   const freshDays = Math.max(0, daysUntil(swipeDay, today > days[0] ? today : days[0]))
+  /** Vorrat, Preis und Vorliebe zu einem Gericht mit bestimmten Beilagen */
+  const insightFor = (r: Recipe, choice: SideChoice) => {
+    // „Was koche ich damit?“: nur der echte Vorrat (ohne geplante Einkäufe) zählt für „x von y da“ und die Reihenfolge
+    const ins = insight(composeEntry(r, choice), state.defaultServings, pantryMode ? week.pantryLeft : week.leftovers, today, state.prices, lastSeen, jitter.get(r.id) ?? 0, weekRecipes, {
+      freshDays: freshDays,
+      month: swipeMonth,
+      day: swipeDay,
+      // gelernter Ruheabstand (nach dem Planen / nach dem Wegwischen) statt fester 21 Tage
+      rest: householdRest(taste, others, r, today),
+      rotation,
+    })
+    const pref = householdPreference(taste, others, r, swipeDay)
+    // Vorrats-Modus: Vorrat zuerst, gelernte Vorliebe nur als Tie-Breaker (×0,3)
+    return { ...ins, score: ins.score + pref.score, modeScore: ins.modeScore + pref.score * 0.3, taste: pref.reason }
+  }
   const insights = useMemo(
-    () =>
-      new Map(
-        RECIPES.map((r) => {
-          // „Was koche ich damit?“: nur der echte Vorrat (ohne geplante Einkäufe) zählt für „x von y da“ und die Reihenfolge
-          // Beilagen wie beim Einplanen vorausgewählt (Preis, Vorrat)
-          const ins = insight(composeEntry(r, preferredChoice(r, state.sideLog, swipeDay)), state.defaultServings, pantryMode ? week.pantryLeft : week.leftovers, today, state.prices, lastSeen, jitter.get(r.id) ?? 0, weekRecipes, {
-            freshDays: freshDays,
-            month: swipeMonth,
-            day: swipeDay,
-            // gelernter Ruheabstand (nach dem Planen / nach dem Wegwischen) statt fester 21 Tage
-            rest: householdRest(taste, others, r, today),
-            rotation,
-          })
-          const pref = householdPreference(taste, others, r, swipeDay)
-          // Vorrats-Modus: Vorrat zuerst, gelernte Vorliebe nur als Tie-Breaker (×0,3)
-          return [r.id, { ...ins, score: ins.score + pref.score, modeScore: ins.modeScore + pref.score * 0.3, taste: pref.reason }]
-        }),
-      ),
+    // Beilagen wie beim Einplanen vorausgewählt (Preis, Vorrat)
+    () => new Map(RECIPES.map((r) => [r.id, insightFor(r, preferredChoice(r, state.sideLog, swipeDay))])),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [week.leftovers, week.pantryLeft, pantryMode, today, state.prices, lastSeen, jitter, state.defaultServings, weekRecipes, freshDays, taste, others, rotation, swipeDay, swipeMonth, state.customRecipes, state.customIngredients, state.learnedPieceGrams, state.sideLog, avoidKey],
   )
   const perPortion = useMemo(() => new Map([...insights].map(([id, i]) => [id, i.perPortion])), [insights])
@@ -168,7 +168,7 @@ export function usePlanning(state: AppState, { today, days, weekKey }: Calendar,
     [state.rejects, state.plan, state.ratings, state.baked, state.bakeRatings, state.avoid, state.avoidAsked, today, state.tasteSince],
   )
 
-  return { portion, todayMonth, week, hints, trips, haLocal, jitter, taste, tasteInput, others, insights, perPortion, activeFilters, filteredCount, deck, avoidAsk }
+  return { portion, todayMonth, week, hints, trips, haLocal, jitter, taste, tasteInput, others, insights, insightFor, perPortion, activeFilters, filteredCount, deck, avoidAsk }
 }
 
 export type Planning = ReturnType<typeof usePlanning>

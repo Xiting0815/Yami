@@ -136,17 +136,51 @@ interface Plan {
 
 const planCache = new WeakMap<Recipe, Plan>()
 
+/** Zutaten des Gerichts ohne die der eingesetzten Beilagen: „40 g Butter“, wenn 20 g davon in den Knödel gehören → 20 g */
+function mainIngredients(recipe: Recipe): Ingredient[] {
+  let rest = recipe.ingredients
+  for (const own of (recipe.blocks ?? []).flatMap((b) => b.ingredients ?? [])) {
+    if (own.amount == null) {
+      if (recipe.composed?.added.includes(own.name)) rest = rest.filter((i) => i.name !== own.name || i.amount != null)
+      continue
+    }
+    let need = own.amount
+    rest = rest.flatMap((i) => {
+      if (i.name !== own.name || i.unit !== own.unit || i.amount == null || need <= 0) return [i]
+      const left = i.amount - need
+      need = Math.max(0, -left)
+      return left > 1e-6 ? [{ ...i, amount: left }] : []
+    })
+  }
+  return rest
+}
+
 function plan(recipe: Recipe): Plan {
   const hit = planCache.get(recipe)
   if (hit) return hit
+  // eingesetzte Beilagen und Salat haben eigene Zutaten: jeder Abschnitt wird für sich zugeordnet
+  const blocks = (recipe.blocks ?? []).filter((b) => b.ingredients)
+  const inBlock = (i: number) => blocks.some((b) => i >= b.from && i < b.to)
+  const main = assign(recipe.steps.map((s, i) => (inBlock(i) ? '' : s)), blocks.length ? mainIngredients(recipe) : recipe.ingredients)
+  const p: Plan = { perStep: [...main.perStep], unmatched: [...main.unmatched] }
+  for (const b of blocks) {
+    const part = assign(recipe.steps.slice(b.from, b.to), b.ingredients!)
+    part.perStep.forEach((x, k) => (p.perStep[b.from + k] = x))
+    p.unmatched.push(...part.unmatched)
+  }
+  planCache.set(recipe, p)
+  return p
+}
+
+function assign(steps: string[], ingredients: Ingredient[]): Plan {
   const claimed = new Set<number>()
-  const perStep = recipe.steps.map((step) => {
+  const perStep = steps.map((step) => {
     // pro Wort nur die Zutat(en) mit dem besten Treffer – „Tomatenmark“ zählt nicht als „Tomaten“
     const hits = new Set<number>()
     for (const w of words(step)) {
       let best = 0
       let winners: number[] = []
-      recipe.ingredients.forEach((ing, i) => {
+      ingredients.forEach((ing, i) => {
         const s = wordScore(w, ing.name)
         if (s <= 0) return
         if (s > best) {
@@ -158,12 +192,10 @@ function plan(recipe: Recipe): Plan {
     }
     const ids = [...hits].filter((i) => !claimed.has(i)).sort((a, b) => a - b)
     ids.forEach((i) => claimed.add(i))
-    return ids.map((i) => recipe.ingredients[i])
+    return ids.map((i) => ingredients[i])
   })
-  const unmatched = recipe.ingredients.filter((ing, i) => !claimed.has(i) && !isStaple(ing))
-  const p = { perStep, unmatched }
-  planCache.set(recipe, p)
-  return p
+  const unmatched = ingredients.filter((ing, i) => !claimed.has(i) && !isStaple(ing))
+  return { perStep, unmatched }
 }
 
 /** Gewürz ohne Menge – erscheint nur, wenn ein Schritt es nennt */

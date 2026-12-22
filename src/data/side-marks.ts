@@ -9,8 +9,9 @@
  *    Schritt entsprechen, denn `steps` gilt für beide.
  * 3. Eintrag hier:
  *      slot   'saettigung' (Klöße, Kartoffeln, Nudeln, Reis, Brot) oder 'gemuese'
- *      is     Beilage aus beilagen.ts, die dem Original entspricht (wird sie gewählt, bleibt das Rezept unverändert)
- *      label  Name im Original, wenn er vom Titel der Beilage abweicht
+ *      is     Beilage aus beilagen.ts, die im Kern dieselbe ist (ihre Wahl = Original, sie wird nicht extra angeboten). Nur
+ *             Ähnliches zählt nicht: Rigatoni sind keine Bandnudeln, Rosenkohl mit Speck ist nicht Rosenkohl → `is` weglassen
+ *      label  Name im Original, wenn er vom Titel der Beilage abweicht; Pflicht ohne `is`
  *      parts  Zutaten der Beilage, Namen wie in der Zutatenliste. Braucht das Gericht einen Teil selbst: `amount` = Anteil der
  *             Beilage in der Einheit der Zeile (2 Zwiebeln, eine davon im Knödel → { name: 'Zwiebel', amount: 1 })
  *      steps  Nummern der Schritte, ab 0 gezählt
@@ -123,7 +124,11 @@ export const SIDE_MARKS: Record<string, SideMark[]> = {
   'matjes-hausfrauenart': [{ slot: 'saettigung', is: 'salzkartoffeln', label: 'Pellkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }], steps: [0] }],
   'gruene-sosse': [{ slot: 'saettigung', is: 'salzkartoffeln', label: 'Pellkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }], steps: [0] }],
   'tafelspitz': [{ slot: 'saettigung', is: 'salzkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }], steps: [3] }],
-  'schweinshaxe': [{ slot: 'saettigung', is: 'kloesse-fertig', label: 'Kartoffelknödel', parts: [{ name: 'Kartoffelknödel halb und halb' }], steps: [4] }],
+  'schweinshaxe': [
+    { slot: 'saettigung', is: 'kloesse-fertig', label: 'Kartoffelknödel', parts: [{ name: 'Kartoffelknödel halb und halb' }], steps: [4] },
+    // Der Kümmel würzt vor allem die Haxen und bleibt beim Gericht
+    { slot: 'gemuese', is: 'krautsalat', parts: [{ name: 'Weißkohl' }, { name: 'Weißweinessig' }, { name: 'Sonnenblumenöl' }, { name: 'Zucker' }], steps: [3] },
+  ],
   'leber-berliner-art': [
     // Die andere Hälfte der Butter ist für die Apfelringe
     {
@@ -144,10 +149,17 @@ export const SIDE_MARKS: Record<string, SideMark[]> = {
   ],
   'gruenkohl': [
     // Vom Zucker kommt eine Prise an den Kohl, er bleibt deshalb ganz beim Gericht
-    { slot: 'saettigung', is: 'salzkartoffeln', label: 'Karamellkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Butter' }], steps: [3] },
+    { slot: 'saettigung', label: 'Karamellkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Butter' }], steps: [3] },
   ],
   'schaschlik-pfanne': [{ slot: 'saettigung', is: 'reis', parts: [{ name: 'Langkornreis' }], steps: [3] }],
-  'kotelett-rahmkohlrabi': [{ slot: 'saettigung', is: 'salzkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }], steps: [0] }],
+  'kotelett-rahmkohlrabi': [
+    { slot: 'saettigung', is: 'salzkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }], steps: [0] },
+    {
+      slot: 'gemuese', is: 'rahmkohlrabi',
+      parts: [{ name: 'Kohlrabi' }, { name: 'Sahne' }, { name: 'Gemüsebrühe' }, { name: 'Butter' }, { name: 'Weizenmehl' }, { name: 'Petersilie' }, { name: 'Muskatnuss' }],
+      steps: [1],
+    },
+  ],
   'gaensekeulen-rotkohl': [
     { slot: 'saettigung', is: 'kloesse-fertig', label: 'Kartoffelklöße', parts: [{ name: 'Kartoffelknödel halb und halb' }], steps: [5] },
     {
@@ -172,7 +184,15 @@ export const SIDE_MARKS: Record<string, SideMark[]> = {
     // Die andere Hälfte der Butter ist für die Champignons
     { slot: 'saettigung', is: 'spaetzle', parts: [{ name: 'Spätzle frisch' }, { name: 'Butter', amount: 0.5 }], steps: [3] },
   ],
-  'rinderfilet-rotweinjus': [{ slot: 'gemuese', is: 'speckbohnen', parts: [{ name: 'Grüne Bohnen' }, { name: 'Bacon' }], steps: [3, 5] }],
+  'rinderfilet-rotweinjus': [
+    { slot: 'gemuese', is: 'speckbohnen', parts: [{ name: 'Grüne Bohnen' }, { name: 'Bacon' }], steps: [3, 5] },
+    // 40 g Butter braucht der Jus
+    {
+      slot: 'saettigung', label: 'Herzoginkartoffeln',
+      parts: [{ name: 'Kartoffeln mehligkochend' }, { name: 'Eigelb' }, { name: 'Muskatnuss' }, { name: 'Butter', amount: 30 }],
+      steps: [2, 4],
+    },
+  ],
   'roastbeef-remoulade': [
     {
       slot: 'saettigung', is: 'bratkartoffeln',
@@ -182,11 +202,16 @@ export const SIDE_MARKS: Record<string, SideMark[]> = {
   ],
   'schaeufele-kloesse': [
     { slot: 'saettigung', is: 'kloesse-selbst', label: 'Kartoffelklöße', parts: [{ name: 'Kartoffeln mehligkochend' }, { name: 'Brötchen vom Vortag' }, { name: 'Butter' }], steps: [3, 4, 5] },
+    {
+      slot: 'gemuese', label: 'Speck-Krautsalat',
+      parts: [{ name: 'Weißkohl' }, { name: 'Speckwürfel' }, { name: 'Weißweinessig' }, { name: 'Sonnenblumenöl' }, { name: 'Zucker' }],
+      steps: [6],
+    },
   ],
   'krustenbraten-dunkelbier': [
     // 1 Zwiebel gehört in den Bratensud
     {
-      slot: 'saettigung', is: 'semmelknoedel', label: 'Brezenknödel',
+      slot: 'saettigung', label: 'Brezenknödel',
       parts: [
         { name: 'Laugenbrezel' }, { name: 'Milch' }, { name: 'Ei' }, { name: 'Petersilie' }, { name: 'Muskatnuss' },
         { name: 'Zwiebel', amount: 1 }, { name: 'Butter', amount: 10 },
@@ -194,7 +219,7 @@ export const SIDE_MARKS: Record<string, SideMark[]> = {
       steps: [3, 4],
     },
     {
-      slot: 'gemuese', is: 'rosenkohl', label: 'Rosenkohl mit Maronen',
+      slot: 'gemuese', label: 'Rosenkohl mit Maronen',
       parts: [{ name: 'Rosenkohl' }, { name: 'Maronen vorgegart' }, { name: 'Zucker' }, { name: 'Butter', amount: 20 }],
       steps: [5],
     },
@@ -205,9 +230,10 @@ export const SIDE_MARKS: Record<string, SideMark[]> = {
       parts: [{ name: 'Wirsing' }, { name: 'Zwiebel' }, { name: 'Kalbsfond' }, { name: 'Sahne' }, { name: 'Muskatnuss' }, { name: 'Butter', amount: 10 }],
       steps: [2],
     },
+    { slot: 'saettigung', is: 'schupfnudeln', parts: [{ name: 'Schupfnudeln' }, { name: 'Butter', amount: 10 }], steps: [3] },
   ],
   'lammkeule-rosmarinjus': [
-    // Butter: 20 g für den Jus, 10 g für die Bohnen
+    // Butter: 20 g für den Jus, je 10 g für Gratin und Bohnen; 2 Knoblauchzehen braten mit der Keule an
     {
       slot: 'saettigung', is: 'kartoffelgratin',
       parts: [
@@ -216,12 +242,22 @@ export const SIDE_MARKS: Record<string, SideMark[]> = {
       ],
       steps: [2],
     },
+    { slot: 'gemuese', is: 'gruene-bohnen', parts: [{ name: 'Grüne Bohnen' }, { name: 'Butter', amount: 10 }, { name: 'Knoblauch', amount: 1 }], steps: [4] },
   ],
   'puten-champignon-geschnetzeltes': [{ slot: 'saettigung', is: 'reis', parts: [{ name: 'Langkornreis' }], steps: [0] }],
   'seelachs-gemuesebett': [{ slot: 'saettigung', is: 'salzkartoffeln', label: 'Dillkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Dill' }], steps: [0, 4] }],
   'zander-gurkengemuese': [
     // Die andere Hälfte vom Dill kommt ins Gurkengemüse
     { slot: 'saettigung', is: 'salzkartoffeln', label: 'Dillkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Dill', amount: 0.25 }], steps: [0, 4] },
+    // Die andere Hälfte der Butter ist zum Braten des Zanders
+    {
+      slot: 'gemuese', is: 'gurkengemuese',
+      parts: [
+        { name: 'Salatgurke' }, { name: 'Zwiebel' }, { name: 'Gemüsebrühe' }, { name: 'Crème fraîche' }, { name: 'Weizenmehl' },
+        { name: 'Butter', amount: 0.5 }, { name: 'Dill', amount: 0.25 },
+      ],
+      steps: [1, 2],
+    },
   ],
   'schweinefilet-bohnen': [
     // Bohnen nicht markiert: Die Medaillons braten im Fett vom Bacon, der an die Bohnen kommt
@@ -230,7 +266,7 @@ export const SIDE_MARKS: Record<string, SideMark[]> = {
   'rosenkohl-speck-bratwurst': [
     { slot: 'saettigung', is: 'kartoffelpueree', parts: [{ name: 'Kartoffeln mehligkochend' }, { name: 'Milch' }, { name: 'Butter' }, { name: 'Muskatnuss' }], steps: [2, 3] },
     {
-      slot: 'gemuese', is: 'rosenkohl', label: 'Rosenkohl mit Speck',
+      slot: 'gemuese', label: 'Rosenkohl mit Speck',
       parts: [{ name: 'Rosenkohl' }, { name: 'Speckwürfel' }, { name: 'Zwiebel' }, { name: 'Olivenöl' }],
       steps: [0, 1],
     },
@@ -238,7 +274,7 @@ export const SIDE_MARKS: Record<string, SideMark[]> = {
   'rahm-rosenkohl-frikadellen': [
     { slot: 'saettigung', is: 'petersilienkartoffeln', label: 'Salzkartoffeln mit Petersilie', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Petersilie' }], steps: [1] },
     {
-      slot: 'gemuese', is: 'rosenkohl', label: 'Rahm-Rosenkohl',
+      slot: 'gemuese', label: 'Rahm-Rosenkohl',
       parts: [{ name: 'Rosenkohl' }, { name: 'Butter' }, { name: 'Sahne' }, { name: 'Gemüsebrühe' }, { name: 'Muskatnuss' }],
       steps: [2],
     },
@@ -246,7 +282,7 @@ export const SIDE_MARKS: Record<string, SideMark[]> = {
   'rosenkohl-speck-kasseler': [
     { slot: 'saettigung', is: 'petersilienkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Petersilie' }], steps: [0] },
     {
-      slot: 'gemuese', is: 'rosenkohl', label: 'Rosenkohl mit Speck',
+      slot: 'gemuese', label: 'Rosenkohl mit Speck',
       parts: [{ name: 'Rosenkohl' }, { name: 'Speckwürfel' }, { name: 'Zwiebel' }, { name: 'Butter' }, { name: 'Muskatnuss' }],
       steps: [1, 2, 3],
     },
@@ -258,6 +294,8 @@ export const SIDE_MARKS: Record<string, SideMark[]> = {
   'berliner-eisbein': [
     // 1 Zwiebel kommt in den Sud
     { slot: 'gemuese', is: 'sauerkraut', parts: [{ name: 'Sauerkraut' }, { name: 'Zwiebel', amount: 1 }, { name: 'Schweineschmalz' }], steps: [3] },
+    // Gelbe Schälerbsen machen satt wie Kartoffeln; das Erbsenpüree der Bibliothek ist aus grünen Erbsen
+    { slot: 'saettigung', label: 'Erbspüree', parts: [{ name: 'Schälerbsen gelb' }, { name: 'Butter' }, { name: 'Majoran' }], steps: [2] },
   ],
   'thueringer-rostbraetel': [
     {
@@ -281,6 +319,15 @@ export const SIDE_MARKS: Record<string, SideMark[]> = {
       parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Petersilie' }, { name: 'Butter', amount: 20 }],
       steps: [1, 5],
     },
+    // Mehl: 1 EL (10 g) für die Rahmsauce, der Rest zum Wenden der Schnitzel
+    {
+      slot: 'gemuese', label: 'Schwarzwurzeln in Rahm',
+      parts: [
+        { name: 'Schwarzwurzeln' }, { name: 'Zitrone' }, { name: 'Gemüsebrühe' }, { name: 'Sahne' }, { name: 'Muskatnuss' },
+        { name: 'Butter', amount: 20 }, { name: 'Weizenmehl', amount: 10 },
+      ],
+      steps: [0, 2, 3],
+    },
   ],
   'brathering-bratkartoffeln': [
     {
@@ -291,5 +338,37 @@ export const SIDE_MARKS: Record<string, SideMark[]> = {
   ],
   'hirschgulasch-semmelknoedel': [
     { slot: 'saettigung', is: 'semmelknoedel', parts: [{ name: 'Brötchen vom Vortag' }, { name: 'Milch' }, { name: 'Ei' }, { name: 'Petersilie' }], steps: [3, 4] },
+  ],
+  'wiener-schnitzel': [
+    {
+      slot: 'saettigung', is: 'kartoffelsalat', label: 'Kartoffel-Gurken-Salat',
+      parts: [
+        { name: 'Kartoffeln festkochend' }, { name: 'Salatgurke' }, { name: 'Zwiebel' }, { name: 'Gemüsebrühe' }, { name: 'Weißweinessig' },
+        { name: 'Sonnenblumenöl' }, { name: 'Senf mittelscharf' }, { name: 'Schnittlauch' }, { name: 'Zucker' },
+      ],
+      steps: [0, 1, 2],
+    },
+  ],
+  'backfisch': [
+    { slot: 'saettigung', is: 'kartoffelsalat', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Zwiebel' }, { name: 'Gemüsebrühe' }, { name: 'Weißweinessig' }], steps: [0, 1] },
+  ],
+  'scholle-finkenwerder': [
+    { slot: 'saettigung', is: 'kartoffelsalat', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Zwiebel' }, { name: 'Gemüsebrühe' }, { name: 'Weißweinessig' }], steps: [0] },
+  ],
+  'zuercher-geschnetzeltes': [
+    { slot: 'saettigung', is: 'roesti', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Butterschmalz', amount: 1 }], steps: [0, 1] },
+  ],
+  'lammhaxen-polenta': [
+    { slot: 'saettigung', is: 'polenta', parts: [{ name: 'Polenta' }, { name: 'Milch' }, { name: 'Parmigiano Reggiano' }, { name: 'Butter' }], steps: [3] },
+  ],
+  'haehnchen-paprika-pfanne': [
+    { slot: 'saettigung', is: 'ofenkartoffeln', label: 'Kartoffelspalten', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Paprikapulver edelsüß' }, { name: 'Sonnenblumenöl', amount: 1 }], steps: [0] },
+  ],
+  'bacon-bbq-burger': [
+    {
+      slot: 'gemuese', label: 'Coleslaw',
+      parts: [{ name: 'Weißkohl' }, { name: 'Möhre' }, { name: 'Mayonnaise' }, { name: 'Joghurt natur' }, { name: 'Apfelessig' }, { name: 'Zucker' }],
+      steps: [0],
+    },
   ],
 }

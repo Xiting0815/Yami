@@ -87,7 +87,8 @@ for (const [id, marks] of Object.entries(SIDE_MARKS)) {
   if (steps.includes(r.steps.length - 1)) err('der letzte Schritt (Anrichten) darf nicht zur Beilage gehören')
   const taken = new Map<string, number>()
   for (const m of marks) {
-    if (SIDE_BY_ID[m.is]?.slot !== m.slot) err(`„${m.is}“ gibt es nicht für den Platz ${m.slot}`)
+    if (!m.is && !m.label?.trim()) err(`${m.slot}: \`is\` oder \`label\` fehlt`)
+    if (m.is != null && SIDE_BY_ID[m.is]?.slot !== m.slot) err(`„${m.is}“ gibt es nicht für den Platz ${m.slot}`)
     if (!m.parts.length || !m.steps.length) err(`${m.slot}: Zutaten oder Schritte fehlen`)
     for (const p of m.parts) {
       const lines = r.ingredients.filter((i) => i.name === p.name)

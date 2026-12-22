@@ -362,11 +362,11 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Das Rinderfilet 1 Stunde vorher aus dem Kühlschrank nehmen, parieren (Sehnen, Fett und die silbrige Haut mit einem scharfen Messer abschneiden) und mit Küchengarn in Form binden. Die Pfanne vorheizen, das Filet direkt vor dem Anbraten salzen und im Butterschmalz rundum höchstens 5 Minuten anbraten, den Thymian kurz mitbraten.', settings: [b('9', 5, 'Pfanne vorheizen, max. 5 Min.')] },
     { text: 'Am Combair Zartgaren wählen und als Zieltemperatur 54 °C einstellen (rosa, etwas über „medium rare“). Das Filet auf den Gitterrost (Ebene 2) legen, darunter das Kuchenblech mit Alufolie (Ebene 1), den Gargutsensor mittig in die dickste Stelle stecken und die Tür geschlossen lassen. Das Gerät schaltet bei 54 °C ab (ca. 1,5 Stunden). Pfeffern.', settings: [{ device: 'combair', mode: 'Zartgaren', core: 54, note: 'Gargutsensor, Rost Ebene 2, Blech Ebene 1' }] },
     { text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln schälen, halbieren und auf dem gelochten Garbehälter dämpfen.', settings: [cs('Dämpfen', 100, 25, 'Wasserbehälter füllen, gelocht')] },
-    { text: 'Die Bohnen putzen und für die letzten 7 Minuten auf einer zweiten Ebene mitdämpfen, dann kalt abschrecken.', settings: [cs('Dämpfen', 100, 7, 'Bohnen dazu')] },
+    { text: 'Die Bohnen putzen und im CombiSteamer 7 Minuten dämpfen (Wasserbehälter gefüllt), dann kalt abschrecken. Läuft der CombiSteamer schon, die Bohnen für die letzten 7 Minuten auf einer zweiten Ebene dazuschieben.', settings: [cs('Dämpfen', 100, 7, 'Bohnen dazu')] },
     { text: 'Die Kartoffeln ausdampfen lassen, durchpressen und mit Eigelb, 30 g Butter, Salz und Muskat glatt rühren. Mit einem Spritzbeutel Rosetten auf das Kuchenblech mit Backpapier spritzen und im vorgeheizten CombiSteamer goldbraun backen.', settings: [cs('Heißluft', 200, 15, 'vorheizen, Ebene 2')] },
     { text: 'Die Bohnen zu 6 Bündeln mit je einer Scheibe Bacon umwickeln und in der Pfanne rundum knusprig braten.', settings: [b('6', 6, 'Pfanne')] },
     { text: 'Für den Jus die Schalotten fein würfeln und im Bratensatz anschwitzen. Mit Rotwein ablöschen und fast ganz einkochen, Rinderfond zugeben und auf ein Drittel reduzieren. Durch ein Sieb gießen und 40 g kalte Butter einschwenken.', settings: [b('4', 3, 'Schalotten'), b('8', 15, 'reduzieren'), b('Warmhalten', undefined, 'Butter einschwenken')] },
-    { text: 'Das Filet in Scheiben schneiden und mit Jus und Herzoginkartoffeln anrichten.' },
+    { text: 'Das Filet in Scheiben schneiden und mit dem Jus anrichten.' },
   ],
   'roastbeef-remoulade': [
     { text: 'Das Roastbeef 1 Stunde vorher aus dem Kühlschrank nehmen und den Fettdeckel rautenförmig einritzen. Die Pfanne vorheizen, das Fleisch direkt vor dem Anbraten salzen und in 1 EL Butterschmalz rundum höchstens 5 Minuten anbraten, die Fettseite zuerst.', settings: [b('9', 5, 'Pfanne vorheizen, max. 5 Min.')] },
@@ -400,7 +400,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Den Combair vorheizen. Das Filet im Butterschmalz rundum 4 Minuten anbraten, in eine Form legen, den Gargutsensor mittig hineinstecken und garen, bis der Kern 62 °C erreicht. 5 Minuten ruhen lassen.', settings: [b('7', 4, 'Pfanne vorheizen'), ca('Heißluft', 180, 20, 'vorheizen, Ebene 2, Gargutsensor', 62)] },
     { text: 'Den Wirsing in feine Streifen schneiden, die Zwiebel würfeln und in 10 g Butter glasig dünsten. Wirsing zugeben, mit Kalbsfond und Sahne aufgießen und sämig garen. Mit Salz, Pfeffer und Muskat abschmecken.', settings: [b('4', 3, 'Zwiebel'), b('3', 10, 'Deckel halb drauf')] },
     { text: 'Die Schupfnudeln in 10 g Butter goldbraun braten.', settings: [b('6', 8, 'Pfanne')] },
-    { text: 'Das Filet in dicke Scheiben schneiden und mit den Schupfnudeln anrichten.' },
+    { text: 'Das Filet in dicke Scheiben schneiden und anrichten.' },
   ],
   'lammkeule-rosmarinjus': [
     { text: 'Die Lammkeule 1 Stunde vorher aus dem Kühlschrank nehmen und mit Küchengarn in Form binden. Die Pfanne vorheizen, das Fleisch direkt vor dem Anbraten salzen und im Olivenöl rundum höchstens 5 Minuten anbraten, 2 angedrückte Knoblauchzehen und 2 Zweige Rosmarin kurz mitbraten.', settings: [b('8', 5, 'Pfanne vorheizen, max. 5 Min.')] },
@@ -408,7 +408,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Für das Gratin die Kartoffeln schälen und in dünne Scheiben hobeln. Eine Form mit 1 Knoblauchzehe ausreiben und mit 10 g Butter fetten. Kartoffeln einschichten, Sahne und Milch mit Salz, Pfeffer und Muskat darübergießen, mit Gruyère bestreuen und im vorgeheizten CombiSteamer backen, bis die Oberfläche goldbraun ist.', settings: [cs('Heißluft mit Beschwaden', 170, 45, 'vorheizen, Ebene 2')] },
     { text: 'Für den Jus die Schalotten fein würfeln und im Bratensatz anschwitzen, den restlichen Rosmarin zugeben. Mit Rotwein ablöschen und fast ganz einkochen, Lammfond zugeben und auf ein Drittel reduzieren. Passieren und 20 g kalte Butter einschwenken.', settings: [b('4', 3, 'Schalotten'), b('8', 15, 'reduzieren'), b('Warmhalten', undefined, 'Butter einschwenken')] },
     { text: 'Die Bohnen in Salzwasser garen und in der restlichen Butter mit der letzten, fein gehackten Knoblauchzehe schwenken.', settings: [b('Power', undefined, 'aufkochen'), b('6', 7), b('5', 2, 'schwenken')] },
-    { text: 'Die Keule aufschneiden und mit Jus und Bohnen anrichten.' },
+    { text: 'Die Keule aufschneiden und mit dem Jus anrichten.' },
   ],
   'lammhaxen-polenta': [
     { text: 'Die Lammhaxen salzen, pfeffern und im Olivenöl im Bräter rundum kräftig anbraten, dann herausnehmen. Dabei den Abzug eine Stufe höher stellen.', settings: [b('8', 8, 'Brücke')] },
@@ -416,7 +416,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Lammfond, Tomaten, Rosmarin und Lorbeer zugeben und die Haxen einlegen. Den Bräter zugedeckt in den vorgeheizten CombiSteamer schieben und schmoren, bis sich das Fleisch vom Knochen löst. Nach der Hälfte wenden.', settings: [cs('Heißluft feucht', 160, 150, 'vorheizen, Ebene 2, Deckel drauf')] },
     { text: 'Für die Polenta Milch, 300 ml Wasser und Salz aufkochen, die Polenta einrieseln lassen und unter Rühren bei kleiner Hitze quellen lassen. Parmesan und Butter unterrühren.', settings: [b('6', undefined, 'aufkochen'), b('2', 15, 'quellen, oft rühren')] },
     { text: 'Für die Gremolata Petersilie und den letzten Knoblauch fein hacken und mit abgeriebener Zitronenschale mischen.' },
-    { text: 'Die Schmorsauce etwas einkochen und abschmecken. Die Haxen mit Schmorgemüse und Sauce auf der Polenta anrichten und mit Gremolata bestreuen.', settings: [b('7', 5, 'einkochen')] },
+    { text: 'Die Schmorsauce etwas einkochen und abschmecken. Die Haxen mit Schmorgemüse und Sauce anrichten und mit Gremolata bestreuen.', settings: [b('7', 5, 'einkochen')] },
   ],
 
   // ───────────── Grundrezepte (Fonds) ─────────────
@@ -446,7 +446,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Das Hähnchen in mundgerechte Streifen schneiden, salzen und pfeffern. Paprika und Zwiebeln in Streifen, Champignons in Scheiben schneiden.' },
     { text: 'Das restliche Öl in einer großen Pfanne erhitzen und das Hähnchen 5 Minuten kräftig anbraten, dann herausnehmen.', settings: [b('8', 2, 'Pfanne vorheizen'), b('7', 5, 'Hähnchen')] },
     { text: 'Zwiebeln, Paprika und Champignons im Bratfett 6 Minuten braten. Das Tomatenmark kurz mitrösten und mit der Hühnerbrühe ablöschen.', settings: [b('6', 6), b('5', 1, 'Tomatenmark')] },
-    { text: 'Das Hähnchen zurück in die Pfanne geben, 5 Minuten köcheln lassen, abschmecken und mit Petersilie bestreut zu den Kartoffelspalten servieren.', settings: [b('3', 5, 'köcheln')] },
+    { text: 'Das Hähnchen zurück in die Pfanne geben, 5 Minuten köcheln lassen, abschmecken und mit Petersilie bestreut servieren.', settings: [b('3', 5, 'köcheln')] },
   ],
   'puten-champignon-geschnetzeltes': [
     { text: 'Den Wasserbehälter des CombiSteamers füllen. Den Langkornreis gründlich waschen, mit 180 ml Wasser und etwas Salz in eine flache Schale geben, auf den gelochten Garbehälter auf Ebene 2 stellen und dämpfen.', settings: [cs('Dämpfen', 100, 22, 'Ebene 2')] },
@@ -474,7 +474,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Die Hälfte der Butter erhitzen, Zwiebel und Gurke 3 Minuten dünsten, mit dem Mehl bestäuben, mit der Gemüsebrühe aufgießen und 5 Minuten köcheln lassen. Crème fraîche und die Hälfte des Dills einrühren, salzen und pfeffern.', settings: [b('4', 3, 'dünsten'), b('3', 5, 'köcheln')] },
     { text: 'Den Zander salzen, pfeffern, mit Zitronensaft beträufeln und in der restlichen Butter 3 bis 4 Minuten je Seite braten.', settings: [b('6', 8, 'Pfanne vorheizen')] },
     { text: 'Die Kartoffeln mit dem restlichen Dill mischen.' },
-    { text: 'Den Zander mit dem Gurkengemüse anrichten.' },
+    { text: 'Den Zander anrichten.' },
   ],
   'schweinefilet-bohnen': [
     { text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln schälen, halbieren, salzen, auf den gelochten Garbehälter legen und 25 Minuten dämpfen. Für die letzten 10 Minuten kommen die Bohnen dazu.', settings: [cs('Dämpfen', 100, 25, 'Wasserbehälter füllen')] },
@@ -549,7 +549,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Für den Coleslaw den Weißkohl fein hobeln, die Möhre raspeln. Mit Salz und Zucker kräftig durchkneten. Mayonnaise, Joghurt und Apfelessig verrühren, untermischen und 20 Minuten durchziehen lassen.' },
     { text: 'Den Bacon in einer kalten Pfanne langsam knusprig braten und auf Küchenpapier legen.', settings: [b('5', 6, 'kalte Pfanne, Bacon')] },
     { text: 'Das Rinderhackfleisch in 2 Patties à 180 g formen, salzen und pfeffern. Im Sonnenblumenöl braten, wenden, mit je 1 EL BBQ-Sauce bestreichen, Cheddar auflegen und fertig braten. Abzug eine Stufe höher stellen.', settings: [b('8', 2, 'Pfanne vorheizen, Abzug höher'), b('6', 7, 'braten, wenden, Cheddar')] },
-    { text: 'Die Burger-Brötchen aufschneiden, in der Butter anrösten und mit Kopfsalat belegen. Patty, Bacon, Röstzwiebeln und die restliche BBQ-Sauce daraufgeben, Deckel auflegen. Mit dem Coleslaw servieren.', settings: [b('5', 2, 'Brötchen rösten')] },
+    { text: 'Die Burger-Brötchen aufschneiden, in der Butter anrösten und mit Kopfsalat belegen. Patty, Bacon, Röstzwiebeln und die restliche BBQ-Sauce daraufgeben, Deckel auflegen.', settings: [b('5', 2, 'Brötchen rösten')] },
   ],
   'chicken-burger-leicht': [
     { text: 'Für den Coleslaw den Weißkohl fein hobeln, die Möhre raspeln. Joghurt, Apfelessig, Senf, Honig, Salz und Pfeffer verrühren, untermischen und durchziehen lassen.' },
@@ -564,7 +564,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Die Eisbeine bei kleinster Hitze ziehen lassen. Das Wasser soll kaum blubbern. Garprobe: Der Knochen lässt sich leicht drehen und das Fleisch löst sich fast von selbst.', settings: [b('Simmern', 110, 'Deckel auf Spalt')] },
     { text: 'Die Schälerbsen (ohne Einweichen) in 750 ml Wasser weich kochen, dabei gelegentlich umrühren. Mit Butter und Majoran fein pürieren und mit Salz und Pfeffer abschmecken.', settings: [b('4', 45, 'gelegentlich rühren')] },
     { text: 'Die zweite Zwiebel würfeln und im Schweineschmalz andünsten. Das Sauerkraut lockern, zugeben und zugedeckt köcheln lassen.', settings: [b('4', 3, 'andünsten'), b('3', 25, 'Deckel drauf')] },
-    { text: 'Die Eisbeine mit dem Erbspüree anrichten, Senf dazu reichen.' },
+    { text: 'Die Eisbeine anrichten und den Senf dazu reichen.' },
   ],
   'thueringer-rostbraetel': [
     { text: 'Den Schweinenacken in 4 Scheiben von 1,5 cm schneiden. Die Zwiebeln in Ringe schneiden, den Knoblauch pressen. Beides mit Bier, Senf, Paprikapulver, Majoran, Öl und Pfeffer mischen, die Scheiben darin wenden und mindestens 4 Stunden, besser über Nacht, zugedeckt kühl stellen.' },
@@ -599,12 +599,12 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   ],
   'schwarzwurzeln-kalbsschnitzel': [
     { text: 'Einen Topf mit 1 l Wasser und dem Saft der Zitrone bereitstellen. Die Schwarzwurzeln mit Handschuhen unter fließendem Wasser schälen (sie färben und kleben), in 4 cm lange Stücke schneiden und sofort ins Zitronenwasser legen.' },
-    { text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln schälen, halbieren und auf den gelochten Garbehälter legen und dämpfen. Nach 10 Minuten kommen die Schwarzwurzeln dazu.', settings: [cs('Dämpfen', 100, 25, 'Wasserbehälter füllen, gelocht')] },
-    { text: 'Die abgetropften Schwarzwurzeln in einer zweiten Schale mit Salz in den CombiSteamer stellen und bissfest dämpfen.', settings: [cs('Dämpfen', 100, 15, 'zweite Ebene, ohne Deckel')] },
+    { text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln schälen, halbieren, auf den gelochten Garbehälter legen und dämpfen.', settings: [cs('Dämpfen', 100, 25, 'Wasserbehälter füllen, gelocht')] },
+    { text: 'Die abgetropften Schwarzwurzeln in einer Schale mit Salz in den CombiSteamer stellen und bissfest dämpfen (Wasserbehälter gefüllt). Läuft der CombiSteamer schon, die Schwarzwurzeln für die letzten 15 Minuten auf einer zweiten Ebene dazustellen.', settings: [cs('Dämpfen', 100, 15, 'zweite Ebene, ohne Deckel')] },
     { text: '20 g Butter schmelzen, 1 EL Mehl kurz anschwitzen, mit Brühe und Sahne aufgießen und köcheln lassen. Die Schwarzwurzeln zugeben und mit Muskat, Salz und Pfeffer abschmecken.', settings: [b('Schmelzen', 2, 'Butter'), b('4', 5, 'köcheln')] },
     { text: 'Die Schnitzel zwischen Folie dünn klopfen, salzen, pfeffern und im restlichen Mehl wenden. Im Butterschmalz braten.', settings: [b('6', 2, 'Pfanne vorheizen'), b('6', 4, 'je Seite 2 Minuten')] },
     { text: 'Die Kartoffeln in der restlichen Butter schwenken und mit gehackter Petersilie bestreuen.' },
-    { text: 'Die Schnitzel mit den Schwarzwurzeln servieren.' },
+    { text: 'Die Schnitzel servieren.' },
   ],
   'weisswurst-brezn': [
     { text: 'Den Wasserbehälter des CombiSteamers füllen. Der Dampf soll etwa 80 °C haben, die Würste dürfen nicht kochen, sonst platzen sie.' },

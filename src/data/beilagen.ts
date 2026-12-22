@@ -9,7 +9,8 @@
  * - Schritte stehen für sich: Zutaten beim Namen nennen, Garzeit im Text, keine Gerätenamen (der Text gilt auch für die
  *   klassische Fassung). Das Gerät gehört in `settings` (`bora()`, `vzug()` aus device-helpers.ts).
  * - Nicht aufs Hauptgericht verweisen („zur Gans“), die Beilage passt zu vielen.
- * - Gibt es das Original eines Gerichts noch nicht, hier anlegen und in side-marks.ts bei `is` eintragen.
+ * - Gibt es das Original eines Gerichts hier nicht, kann es angelegt und in side-marks.ts bei `is` eingetragen werden. Lohnt sich
+ *   das nicht, dort nur `label` angeben.
  * Prüfung: `npm run check-data`.
  */
 import type { DeviceStep, SideRecipe, SideSlot } from '../types'
@@ -119,6 +120,40 @@ export const SIDES: SideRecipe[] = [
       { text: 'Die gefrorenen Pommes frites in einer Schicht auf ein mit Backpapier belegtes Blech verteilen.' },
       { text: 'Bei 220 °C Heißluft auf Ebene 2 in ca. 22 Minuten knusprig backen, nach der Hälfte wenden und salzen.', settings: [vzug('combair', 'Heißluft', 220, { minutes: 22, note: 'vorheizen, Ebene 2, einmal wenden' })] },
     ]),
+  beilage('kartoffelsalat', 'Kartoffelsalat', { slot: 'saettigung', dativ: 'Kartoffelsalat', icon: '🥔', lead: 90 },
+    '500 g Kartoffeln festkochend | 0.5 Stk Zwiebel | 150 ml Gemüsebrühe | 2 EL Weißweinessig | 1 TL Senf mittelscharf | 2 EL Sonnenblumenöl | 0.5 Bund Schnittlauch | Zucker | Salz | Pfeffer',
+    [
+      { text: 'Die Kartoffeln ungeschält über Dampf in ca. 35 Minuten gar dämpfen.', settings: [vzug('steamer', 'Dämpfen', 100, { minutes: 35, note: 'Wasserbehälter füllen, gelocht, Ebene 2' })] },
+      { text: 'Die Kartoffeln noch heiß pellen und in dünne Scheiben schneiden. Die Zwiebel fein würfeln.' },
+      { text: 'Gemüsebrühe und Zwiebel aufkochen, Essig, Senf, Salz, Pfeffer und eine Prise Zucker einrühren und heiß über die Kartoffeln gießen. Vorsichtig mischen und 30 Minuten ziehen lassen, bis die Brühe fast aufgesogen ist.', settings: [bora('Power', { note: 'aufkochen' })] },
+      { text: 'Das Sonnenblumenöl und den Schnittlauch in Röllchen unterheben. Den Kartoffelsalat lauwarm servieren.' },
+    ]),
+  beilage('ofenkartoffeln', 'Ofenkartoffeln mit Rosmarin', { slot: 'saettigung', dativ: 'Ofenkartoffeln', icon: '🥔', lead: 55 },
+    '600 g Kartoffeln festkochend | 2 EL Olivenöl | 2 Zweig Rosmarin | Salz | Pfeffer',
+    [
+      { text: 'Die Kartoffeln waschen und mit Schale in 2 cm dicke Spalten schneiden. Die Rosmarinnadeln abzupfen. Alles mit Olivenöl, Salz und Pfeffer mischen und nebeneinander auf einem mit Backpapier belegten Blech verteilen.' },
+      { text: 'Bei 200 °C Heißluft auf Ebene 2 in ca. 35 Minuten goldbraun rösten und nach der Hälfte wenden.', settings: [vzug('combair', 'Heißluft', 200, { minutes: 35, note: 'vorheizen, Ebene 2, einmal wenden' })] },
+    ]),
+  beilage('polenta', 'Polenta', { slot: 'saettigung', dativ: 'Polenta', icon: '🌽', lead: 25 },
+    '125 g Polenta | 250 ml Milch | 30 g Parmigiano Reggiano | 20 g Butter | Salz',
+    [
+      { text: 'Die Milch mit 250 ml Wasser und etwas Salz aufkochen und die Polenta unter Rühren einrieseln lassen.', settings: [bora('7', { note: 'aufkochen, Milch kocht leicht über' })] },
+      { text: 'Bei kleiner Hitze 15 Minuten quellen lassen und dabei häufig umrühren. Wird sie zu fest, etwas Wasser zugeben.', settings: [bora('2', { minutes: 15, note: 'häufig rühren' })] },
+      { text: 'Den Parmigiano Reggiano reiben, mit der Butter unterrühren und die Polenta mit Salz abschmecken.' },
+    ]),
+  beilage('roesti', 'Rösti', { slot: 'saettigung', dativ: 'Rösti', icon: '🥔', lead: 40 },
+    '600 g Kartoffeln festkochend | 2 EL Butterschmalz | Muskatnuss | Salz | Pfeffer',
+    [
+      { text: 'Die Kartoffeln schälen, grob raspeln und in einem Tuch gut ausdrücken. Mit Salz, Pfeffer und Muskatnuss würzen.' },
+      { text: 'Die Hälfte vom Butterschmalz in einer Pfanne erhitzen, die Raspel darin zu einem 2 cm dicken Fladen andrücken und 10 Minuten braten, bis die Unterseite goldbraun ist.', settings: [bora('5', { minutes: 10, note: 'Pfanne, erste Seite' })] },
+      { text: 'Die Rösti auf einen Teller stürzen, das restliche Butterschmalz in die Pfanne geben und die zweite Seite 10 Minuten braten. In Stücke schneiden.', settings: [bora('5', { minutes: 10, note: 'Pfanne, zweite Seite' })] },
+    ]),
+  beilage('schupfnudeln', 'Schupfnudeln', { slot: 'saettigung', dativ: 'Schupfnudeln', icon: '🥔', lead: 15 },
+    '400 g Schupfnudeln | 20 g Butter | Salz',
+    [
+      { text: 'Die Butter in einer großen Pfanne aufschäumen lassen.', settings: [bora('6', { note: 'Pfanne' })] },
+      { text: 'Die Schupfnudeln nebeneinander hineinlegen, in 8 Minuten rundum goldbraun braten und leicht salzen.', settings: [bora('6', { minutes: 8, note: 'Pfanne' })] },
+    ]),
 
   // ───────────── Gemüsebeilagen ─────────────
   beilage('apfelrotkohl-glas', 'Apfelrotkohl', { slot: 'gemuese', dativ: 'Apfelrotkohl', icon: '🥬', lead: 15 },
@@ -126,7 +161,7 @@ export const SIDES: SideRecipe[] = [
     [
       { text: 'Den Apfelrotkohl im Topf bei kleiner Hitze 15 Minuten erwärmen und dabei ab und zu umrühren.', settings: [bora('4', { minutes: 15, note: 'Deckel drauf' })] },
     ]),
-  beilage('rotkohl-selbst', 'Geschmorter Rotkohl', { slot: 'gemuese', dativ: 'geschmortem Rotkohl', icon: '🥬', lead: 65 },
+  beilage('rotkohl-selbst', 'Rotkohl geschmort', { slot: 'gemuese', dativ: 'geschmortem Rotkohl', icon: '🥬', lead: 65 },
     '500 g Rotkohl | 1 Stk Apfel säuerlich | 2 EL Rotweinessig | 1 EL Zucker | 2 Stk Nelke | 1 Blatt Lorbeerblatt | Salz',
     [
       { text: 'Den Rotkohl vierteln, den Strunk herausschneiden und den Kohl fein hobeln. Den Apfel schälen und klein würfeln.' },
@@ -193,6 +228,51 @@ export const SIDES: SideRecipe[] = [
     [
       { text: 'Den Spargel vom Kopf zum Ende hin schälen und die holzigen Enden abschneiden.' },
       { text: 'Den Spargel mit Salz, Zucker und Butter in eine flache Schale geben und 25 Minuten über Dampf garen.', settings: [vzug('steamer', 'Dämpfen', 100, { minutes: 25, note: 'Wasserbehälter füllen, gelocht, Ebene 2' })] },
+    ]),
+  beilage('krautsalat', 'Krautsalat', { slot: 'gemuese', dativ: 'Krautsalat', icon: '🥬', lead: 45 },
+    '300 g Weißkohl | 2 EL Weißweinessig | 2 EL Sonnenblumenöl | 1 TL Zucker | 0.5 TL Kümmel | Salz | Pfeffer',
+    [
+      { text: 'Den Strunk aus dem Weißkohl schneiden und den Kohl fein hobeln. Mit 1 TL Salz 3 Minuten kräftig durchkneten, bis er weich wird.' },
+      { text: 'Essig, Sonnenblumenöl, Zucker, Kümmel und Pfeffer untermischen und den Krautsalat 30 Minuten durchziehen lassen. Vor dem Servieren abschmecken.' },
+    ]),
+  beilage('gruene-bohnen', 'Grüne Bohnen', { slot: 'gemuese', dativ: 'grünen Bohnen', icon: '🫛', lead: 25, season: [6, 7, 8, 9, 10] },
+    '300 g Grüne Bohnen | 20 g Butter | Salz | Pfeffer',
+    [
+      { text: 'Die Enden der Grünen Bohnen abschneiden. Die Bohnen in kochendem Salzwasser 10 Minuten garen und abgießen.', settings: [bora('Power', { note: 'aufkochen' }), bora('6', { minutes: 10 })] },
+      { text: 'Die Butter im Topf schmelzen, die Bohnen darin schwenken und mit Salz und Pfeffer würzen.', settings: [bora('4', { note: 'schwenken' })] },
+    ]),
+  beilage('blattspinat', 'Blattspinat', { slot: 'gemuese', dativ: 'Blattspinat', icon: '🥬', lead: 20 },
+    '400 g Blattspinat TK | 0.5 Stk Zwiebel | 1 Zehe Knoblauch | 20 g Butter | Muskatnuss | Salz | Pfeffer',
+    [
+      { text: 'Zwiebel und Knoblauch fein würfeln und in der Butter 3 Minuten glasig dünsten.', settings: [bora('4', { minutes: 3, note: 'Zwiebel' })] },
+      { text: 'Den gefrorenen Blattspinat mit 3 EL Wasser zugeben und zugedeckt 10 Minuten auftauen und erhitzen, dabei ab und zu umrühren.', settings: [bora('4', { minutes: 10, note: 'Deckel drauf' })] },
+      { text: 'Den Deckel abnehmen, übrige Flüssigkeit kurz verkochen lassen und den Spinat mit Salz, Pfeffer und Muskatnuss abschmecken.', settings: [bora('6', { note: 'ohne Deckel' })] },
+    ]),
+  beilage('rahmkohlrabi', 'Rahmkohlrabi', { slot: 'gemuese', dativ: 'Rahmkohlrabi', icon: '🥬', lead: 30, season: [5, 6, 7, 8, 9, 10, 11] },
+    '2 Stk Kohlrabi | 20 g Butter | 1 EL Weizenmehl | 100 ml Gemüsebrühe | 100 ml Sahne | 0.5 Bund Petersilie | Muskatnuss | Salz | Pfeffer',
+    [
+      { text: 'Den Kohlrabi schälen und in 1 cm dicke Stifte schneiden. Die Petersilie hacken.' },
+      { text: 'Den Kohlrabi in der Butter 3 Minuten andünsten und mit dem Mehl bestäuben. Gemüsebrühe und Sahne einrühren und zugedeckt 12 Minuten bissfest garen.', settings: [bora('5', { minutes: 3, note: 'andünsten' }), bora('3', { minutes: 12, note: 'Deckel drauf' })] },
+      { text: 'Die Petersilie unterheben und mit Salz, Pfeffer und Muskatnuss abschmecken.' },
+    ]),
+  beilage('gurkengemuese', 'Gurkengemüse', { slot: 'gemuese', dativ: 'Gurkengemüse', icon: '🥒', lead: 25, season: [6, 7, 8, 9] },
+    '1 Stk Salatgurke | 0.5 Stk Zwiebel | 15 g Butter | 75 ml Gemüsebrühe | 75 g Crème fraîche | 0.5 Bund Dill | Salz | Pfeffer',
+    [
+      { text: 'Die Gurke schälen, längs halbieren, die Kerne herausschaben und die Hälften in 1 cm dicke Stücke schneiden. Die Zwiebel fein würfeln, den Dill hacken.' },
+      { text: 'Zwiebel und Gurke in der Butter 3 Minuten andünsten. Mit der Gemüsebrühe ablöschen und zugedeckt 8 Minuten schmoren, bis die Gurke glasig ist, aber noch Biss hat.', settings: [bora('5', { minutes: 3, note: 'andünsten' }), bora('3', { minutes: 8, note: 'Deckel drauf' })] },
+      { text: 'Crème fraîche und Dill einrühren und mit Salz und Pfeffer abschmecken.' },
+    ]),
+  beilage('erbspueree', 'Erbsenpüree', { slot: 'gemuese', dativ: 'Erbsenpüree', icon: '🫛', lead: 20 },
+    '400 g Erbsen TK | 20 g Butter | 50 ml Sahne | Muskatnuss | Salz | Pfeffer',
+    [
+      { text: 'Die gefrorenen Erbsen mit 100 ml Wasser und etwas Salz aufkochen, zugedeckt 6 Minuten garen und abgießen.', settings: [bora('Power', { note: 'aufkochen' }), bora('4', { minutes: 6, note: 'Deckel drauf' })] },
+      { text: 'Butter und Sahne zu den Erbsen geben und alles fein pürieren. Mit Salz, Pfeffer und Muskatnuss abschmecken.' },
+    ]),
+  beilage('zucchinigemuese', 'Zucchinigemüse', { slot: 'gemuese', dativ: 'Zucchinigemüse', icon: '🥒', lead: 20, season: [6, 7, 8, 9] },
+    '2 Stk Zucchini | 1 Zehe Knoblauch | 1 EL Olivenöl | 2 Zweig Thymian | Salz | Pfeffer',
+    [
+      { text: 'Die Zucchini in 1 cm dicke Scheiben schneiden. Den Knoblauch fein hacken, die Thymianblättchen abzupfen.' },
+      { text: 'Die Zucchini im Olivenöl 6 Minuten braten, bis sie Farbe haben. Knoblauch und Thymian zugeben, 1 Minute mitbraten und mit Salz und Pfeffer würzen.', settings: [bora('7', { minutes: 7, note: 'Pfanne' })] },
     ]),
 ]
 

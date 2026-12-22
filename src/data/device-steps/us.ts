@@ -124,7 +124,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       text: 'Die Hähnchenschenkel im Gelenk in Ober- und Unterschenkel teilen. Buttermilch mit 1 TL Salz und der Hälfte des Cayennepfeffers verrühren und das Fleisch darin zugedeckt mindestens 4 Stunden, besser über Nacht im Kühlschrank marinieren („Buttermilk Brine“: die milde Säure macht das Fleisch zart und saftig).',
     },
     {
-      text: 'Für den Coleslaw Weißkohl fein hobeln, Möhre raspeln und mit Joghurt, Apfelessig, Salz und Pfeffer mischen (leichter als mit Mayonnaise).',
+      text: 'Für den Coleslaw Weißkohl fein hobeln, Möhre raspeln und mit Joghurt, Apfelessig, Salz und Pfeffer mischen.',
     },
     {
       text: 'Weizenmehl, Backpulver, Paprikapulver, Knoblauchpulver, restlichen Cayennepfeffer, 1 TL Salz und Pfeffer mischen und 2 EL Marinade hineinreiben – die Klümpchen werden zur krossen, zerklüfteten Kruste. Die Hähnchenteile abtropfen lassen, kräftig darin wenden, andrücken und 10 Minuten ruhen lassen, damit die Panade hält.',
@@ -134,7 +134,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [airfryer(190, 25, 'vorheizen, nach der Hälfte wenden', 80)],
     },
     {
-      text: 'Kurz auf einem Gitter ruhen lassen und mit dem Coleslaw servieren.',
+      text: 'Kurz auf einem Gitter ruhen lassen und servieren.',
     },
   ],
   'chicken-fried-steak': [
@@ -177,7 +177,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [bora('3', { minutes: 10 })],
     },
     {
-      text: 'Die Brötchen aufschneiden und im Airfryer 3 Minuten anrösten. Mit dem Hackfleisch füllen – „sloppy“ heißt schlampig, es darf herauslaufen – und mit Gewürzgurken und Krautsalat servieren.',
+      text: 'Die Brötchen aufschneiden und im Airfryer 3 Minuten anrösten. Mit dem Hackfleisch füllen – „sloppy“ heißt schlampig, es darf herauslaufen – und mit Gewürzgurken servieren.',
       settings: [airfryer(170, 3, 'Brötchen anrösten')],
     },
   ],
@@ -295,7 +295,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   ],
   'pulled-pork-nachos': [
     {
-      text: 'Den Combair auf 180 °C Heißluft vorheizen. Die Vollkorn-Tortillas in je 8 Dreiecke schneiden, dünn mit dem Sonnenblumenöl bepinseln, salzen und auf einem Blech auf Ebene 2 8 Minuten knusprig backen – selbstgemachte Chips haben deutlich weniger Fett als gekaufte.',
+      text: 'Den Combair auf 180 °C Heißluft vorheizen. Die Vollkorn-Tortillas in je 8 Dreiecke schneiden, dünn mit dem Sonnenblumenöl bepinseln, salzen und auf einem Blech auf Ebene 2 8 Minuten knusprig backen.',
       settings: [vzug('combair', 'Heißluft', 180, { minutes: 8, note: 'vorheizen, Ebene 2' })],
     },
     {

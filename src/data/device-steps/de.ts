@@ -708,11 +708,11 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 35, note: 'gelocht' }],
     },
     {
-      text: 'Die Kartoffelraspel salzen. Butterschmalz in der Pfanne erhitzen, die Raspel darin zu 2 flachen Fladen (Rösti) andrücken und braten, bis die Unterseite goldbraun und knusprig ist. Mit Hilfe eines Tellers wenden und die zweite Seite ebenso lange braten.',
+      text: 'Die Kartoffelraspel salzen. 1 EL Butterschmalz in der Pfanne erhitzen, die Raspel darin zu 2 flachen Fladen (Rösti) andrücken und braten, bis die Unterseite goldbraun und knusprig ist. Mit Hilfe eines Tellers wenden und die zweite Seite ebenso lange braten.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '5', minutes: 16, note: 'nach 8 Min. wenden' }],
     },
     {
-      text: 'Das Kalbfleisch in feine Streifen schneiden, leicht mehlieren (in Mehl wenden, überschüssiges abklopfen) und portionsweise scharf anbraten. Herausnehmen. Dabei den Abzug eine Stufe höher stellen.',
+      text: 'Das Kalbfleisch in feine Streifen schneiden, leicht mehlieren (in Mehl wenden, überschüssiges abklopfen) und portionsweise im restlichen Butterschmalz scharf anbraten. Herausnehmen. Dabei den Abzug eine Stufe höher stellen.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '9', minutes: 6, note: 'zweite Zone' }],
     },
     {
@@ -720,7 +720,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: '5', minutes: 10 }],
     },
     {
-      text: 'Das Fleisch nur noch erwärmen, nicht mehr kochen. Abschmecken, mit Petersilie bestreuen und mit Rösti servieren.',
+      text: 'Das Fleisch nur noch erwärmen, nicht mehr kochen. Abschmecken, mit Petersilie bestreuen und servieren.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: 'Simmern', minutes: 2, note: 'nicht kochen' }],
     },
   ],
@@ -931,7 +931,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       text: 'Mehl, Bier, Ei und Salz zu einem dickflüssigen Bierteig verrühren. Den Kabeljau in Stücke schneiden, salzen und mit Zitrone beträufeln.',
     },
     {
-      text: 'Das Frittieröl im Topf auf 175 °C erhitzen (Thermometer, oder: an einem eingetauchten Holzlöffelstiel steigen kleine Bläschen auf). Den Fisch durch den Teig ziehen, abtropfen lassen und portionsweise 4 bis 5 Minuten goldbraun ausbacken, dann auf Küchenpapier abtropfen lassen. Mit Remoulade und Salat servieren.',
+      text: 'Das Frittieröl im Topf auf 175 °C erhitzen (Thermometer, oder: an einem eingetauchten Holzlöffelstiel steigen kleine Bläschen auf). Den Fisch durch den Teig ziehen, abtropfen lassen und portionsweise 4 bis 5 Minuten goldbraun ausbacken, dann auf Küchenpapier abtropfen lassen. Mit der Remoulade servieren.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '7', minutes: 5, note: 'Öl 175 °C' }],
     },
   ],
@@ -1027,7 +1027,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       ],
     },
     {
-      text: 'Den Bratensaft durch ein Sieb gießen, abschmecken und zu Haxen und Krautsalat reichen.',
+      text: 'Den Bratensaft durch ein Sieb gießen, abschmecken und zu den Haxen reichen.',
     },
   ],
 

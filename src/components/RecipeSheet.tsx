@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import type { Recipe } from '../types'
+import { Fragment, useState } from 'react'
+import type { PlanEntry, Recipe } from '../types'
 import { BBQ_GROUP_LABEL, BREAKFAST_LABEL, CUISINE_LABEL, KIND_ICON, KIND_LABEL, SALAT_GROUP_LABEL, SOURCE_LABEL, TAPAS_GROUP_LABEL, TYPE_LABEL, isBake, isBbq, isImported, isSalat, isStockDish, isTapa, isWefr, WEFR_STYLE_ICON, WEFR_STYLE_LABEL, replacesDinner } from '../types'
 import { leftoverText } from '../bbq'
 import { shelfText, yieldText } from '../bake'
@@ -8,7 +8,12 @@ import { formatAmount, scale } from '../shopping'
 import { yeastAlt, yeastStepHint } from '../yeast'
 import { RecipeImage } from './RecipeImage'
 import imageMap from '../data/images.json'
-import { type Insight, type PriceOverrides, avoidApplied, avoidChanges, avoidText, formatEuro, recipeCost } from '../kitchen'
+import { type Insight, type PriceOverrides, avoidApplied, avoidChanges, avoidText, canonical, entryRecipe, formatEuro, recipeCost, swapText } from '../kitchen'
+import { type SideChoice, choiceKey, composeEntry, sideText } from '../sides'
+import { type SideStep, type SideTap, canPickSides } from '../sidePick'
+import { cookKey } from '../cookProgress'
+import { leadText, portionHint, stepSections } from '../stepBlocks'
+import { SideRows } from './SidePicker'
 import { avoidMainTerms } from '../avoid'
 import { InsightBadges } from './SwipeDeck'
 import type { CookFinish } from './CookMode'
@@ -35,6 +40,13 @@ interface Props {
   recipe: Recipe
   servings: number
   onClose: () => void
+  /** gewählte Beilagen und Salat (geplant: aus dem Plan-Eintrag) */
+  choice?: SideChoice
+  /** angenommener Ersatz des Plan-Eintrags („Schmand statt Sahne“) */
+  swap?: PlanEntry['swap']
+  /** Beilagen-Auswahl öffnen; liegt als eigene Ebene über dem Blatt (App) */
+  onSides?: (step: SideStep) => void
+  onSideTap?: (tap: SideTap) => void
   /** Hauptaktion, z. B. "Für Montag nehmen" */
   action?: { label: string; onClick: (servings: number) => void }
   insight?: Insight
@@ -61,12 +73,18 @@ interface Props {
   bakePlanner?: { today: string; plannedDays: string[]; onPlan: (day: string, amount: number, replace?: boolean) => void; dinnerOn?: (day: string) => string | undefined; dayNote?: (day: string) => DayNote }
 }
 
-export function RecipeSheet({ recipe: original, servings: initial, onClose, action, insight, prices, householdNote, cooking, onFinish, onCooking, onEdit, onDelete, onOpenRecipe, showClassic, onShowClassic, bakePlanner }: Props) {
+export function RecipeSheet({ recipe: original, servings: initial, onClose, choice = {}, swap, onSides, onSideTap, action, insight, prices, householdNote, cooking, onFinish, onCooking, onEdit, onDelete, onOpenRecipe, showClassic, onShowClassic, bakePlanner }: Props) {
   const [servings, setServings] = useState(initial)
   // „Esse ich nicht“: Hauptsache gemieden → Hinweis (bleibt auffindbar); Nebenzutat → mit Ersatz zeigen und rechnen
-  const avoidMain = avoidMainTerms(original)
-  const avoidCh = avoidChanges(original)
-  const recipe = avoidCh.length ? avoidApplied(original) : original
+  // Gerechnet wird mit dem zusammengesetzten Rezept: eine weggetauschte Beilage löst keinen Hinweis mehr aus
+  const composed = composeEntry(original, choice)
+  const avoidMain = avoidMainTerms(composed)
+  const avoidCh = avoidChanges(composed)
+  const avoided = avoidApplied(composed)
+  const swaps = Object.entries(swap ?? {}).filter(([from]) => avoided.ingredients.some((i) => canonical(i.name) === from))
+  const recipe = swaps.length ? entryRecipe({ recipeId: original.id, ...choice, swap }) : avoided
+  const replaced = [...avoidCh, ...swaps.map(([from, to]) => ({ from, to }))]
+  const sides = sideText(original, choice)
   const credit = credits[recipe.id]
   const hasDevice = !!recipe.deviceSteps && !!recipe.classicSteps
   const classic = hasDevice && !!showClassic
@@ -86,7 +104,11 @@ export function RecipeSheet({ recipe: original, servings: initial, onClose, acti
   const y = recipe.yields
   // frische Hefe ↔ Trockenhefe: Hinweis einmal, beim ersten Schritt mit Hefe
   const stepYeast = yeastStepHint(recipe, recipe.steps)
+  const shownSteps = classic ? recipe.classicSteps! : recipe.steps
   const classicYeast = recipe.classicSteps ? yeastStepHint(recipe, recipe.classicSteps) : undefined
+
+  // Häkchen gehören zu genau diesen Schritten: andere Beilage, eigener Fortschritt
+  const progress = cookKey(original.id, choiceKey(original, choice))
 
   // Escape schließt zuerst den Kochmodus (liegt im Fenster-Stapel oben, siehe Sheet.tsx), dann das Sheet
 
@@ -135,11 +157,15 @@ export function RecipeSheet({ recipe: original, servings: initial, onClose, acti
             {recipe.custom && <span>{isImported(recipe) ? '📥 Importiert' : '✏️ Eigenes'}</span>}
           </div>
           <h2>{recipe.title}</h2>
+          {sides && <p className="sheet-sides">{sides}</p>}
           {avoidMain.length > 0 && (
             <p className="avoid-note">🚫 Enthält {avoidMain.join(', ')} – steht auf „Esse ich nicht“. Gusto schlägt das Gericht deshalb nicht vor.</p>
           )}
           {avoidCh.length > 0 && (
             <p className="avoid-note">🔄 {avoidText(avoidCh)} (Esse ich nicht). Einkaufsliste und Vorrat rechnen mit dem Ersatz.</p>
+          )}
+          {swaps.length > 0 && (
+            <p className="avoid-note">🔁 {swapText(Object.fromEntries(swaps))}, so für diesen Tag geplant.</p>
           )}
           {insight && <div className="sheet-badges"><InsightBadges ins={insight} /></div>}
 
@@ -151,6 +177,8 @@ export function RecipeSheet({ recipe: original, servings: initial, onClose, acti
               <button onClick={() => setServings((s) => Math.min(12, s + 1))} aria-label="mehr">+</button>
             </div>
           </div>
+
+          {canPickSides(original) && onSides && onSideTap && <SideRows recipe={original} choice={choice} onOpen={onSides} onTap={onSideTap} />}
 
           {(isBasic || bbq || wefr) && bakePlanner && (
             <div className="bake-plan">
@@ -251,7 +279,7 @@ export function RecipeSheet({ recipe: original, servings: initial, onClose, acti
                   <span className="amt">{formatAmount(scale(ing, recipe.servings, servings), ing.unit, !!recipe.kind && recipe.kind !== 'grundrezept') || 'n. B.'}</span>
                   <span>
                     {ing.name}
-                    {avoidCh.find((c) => c.to === ing.name) && <small className="ing-hint">statt {avoidCh.find((c) => c.to === ing.name)!.from}</small>}
+                    {replaced.find((c) => c.to === ing.name) && <small className="ing-hint">statt {replaced.find((c) => c.to === ing.name)!.from}</small>}
                     {INGREDIENT_HINT[ing.name] && <small className="ing-hint">{INGREDIENT_HINT[ing.name]}</small>}
                     {alt && <small className="ing-hint yeast-alt">{alt}</small>}
                   </span>
@@ -283,22 +311,34 @@ export function RecipeSheet({ recipe: original, servings: initial, onClose, acti
               <button onClick={() => onShowClassic?.(!classic)}>{classic ? 'Für meine Geräte anzeigen' : 'Klassisch anzeigen'}</button>
             </p>
           )}
-          <ol className="steps">
-            {classic
-              ? recipe.classicSteps!.map((s, i) => (
-                  <li key={i}>
-                    {s}
-                    {classicYeast?.step === i && <small className="yeast-hint">🍞 {classicYeast.text}</small>}
-                  </li>
-                ))
-              : recipe.steps.map((s, i) => (
-                  <li key={i}>
-                    {s}
-                    <DeviceChips settings={recipe.deviceSteps?.[i]?.settings} />
-                    {stepYeast?.step === i && <small className="yeast-hint">🍞 {stepYeast.text}</small>}
-                  </li>
-                ))}
-          </ol>
+          {stepSections(recipe, shownSteps.length).map(({ from, to, block }) => {
+            const texts = shownSteps.slice(from, to)
+            const list = (
+              <ol className="steps" start={from + 1}>
+                {texts.map((s, k) => {
+                  const i = from + k
+                  const yeast = classic ? classicYeast : stepYeast
+                  return (
+                    <li key={i}>
+                      {s}
+                      {!classic && <DeviceChips settings={recipe.deviceSteps?.[i]?.settings} />}
+                      {yeast?.step === i && <small className="yeast-hint">🍞 {yeast.text}</small>}
+                    </li>
+                  )
+                })}
+              </ol>
+            )
+            if (!block) return <Fragment key={from}>{list}</Fragment>
+            const note = portionHint(block, texts, servings)
+            return (
+              <section key={from} className="step-block">
+                <h4>{block.title}</h4>
+                {leadText(block) && <p>⏱ {leadText(block)}</p>}
+                {note && <p>{note}</p>}
+                {list}
+              </section>
+            )
+          })}
 
           {recipe.breakfast && (
             <>
@@ -340,7 +380,7 @@ export function RecipeSheet({ recipe: original, servings: initial, onClose, acti
           </div>
         )}
       </Sheet>
-      {cooking && <CookMode recipe={recipe} servings={servings} finish={onFinish} onClose={() => onCooking(false)} />}
+      {cooking && <CookMode key={progress} progressKey={progress} sides={sides} recipe={recipe} servings={servings} finish={onFinish} onClose={() => onCooking(false)} />}
     </>
   )
 }

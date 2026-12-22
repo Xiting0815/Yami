@@ -7,6 +7,7 @@ import { type PantryLot, cookDue, entryRecipe, insight, recook, uncook } from '.
 import { buildModel, type TasteInput } from '../src/learning'
 import { type PickedSides, type SideLogEntry, changedKinds, logSides, preferredChoice, preferredDressing, rankedSalads, rankedSides } from '../src/sideLearning'
 import { NO_SIDE, type SideChoice, composeEntry } from '../src/sides'
+import { addTap, canPickSides, currentDressing, dropSalad, pickDressing, pickSalad, pickSide } from '../src/sidePick'
 import { type AppState, sanitize } from '../src/store'
 import type { RemoteTodo } from '../src/haSync'
 import { applyRound, parseRemote, syncRound } from '../src/sync'
@@ -106,6 +107,10 @@ const salat = (id: string) => RECIPE_BY_ID[id]
   const s = rankedSides(GANS, 'saettigung', log, DEZ).map((x) => x.id)
   eq(s.slice(0, 2), ['serviettenknoedel', 'kroketten'], 'Beilagen: eigenes Gericht, dann Ähnliche')
   ok(!s.includes('kloesse-fertig') && s.length === SIDES.filter((x) => x.slot === 'saettigung').length - 1, 'Original steht nicht doppelt in der Liste, der Rest vollständig')
+  // Original ohne Entsprechung in der Bibliothek (Markierung ohne `is`): jede Beilage ist eine echte Wahl
+  const eigen = { ...GANS, sideMarks: GANS.sideMarks!.map((m) => ({ ...m, is: undefined, label: 'Hausklöße' })) } as unknown as Recipe
+  ok(rankedSides(eigen, 'saettigung', [], DEZ).length === SIDES.filter((x) => x.slot === 'saettigung').length, 'Markierung ohne `is`: alle Beilagen zur Wahl')
+  eq([changedKinds(eigen, {}, { sides: { saettigung: 'kloesse-fertig' } }, []), preferredChoice(eigen, [e('2026-12-01', GANS, 'saettigung', 'kloesse-fertig')], DEZ).sides], [['saettigung'], { saettigung: 'kloesse-fertig' }], '… wird gemerkt und vorausgewählt')
   const g = rankedSides(GANS, 'gemuese', [], JUNI)
   const off = (x: { season?: number[] }) => !!x.season && !x.season.includes(6)
   ok(g.findIndex(off) > g.map(off).lastIndexOf(false), 'außer Saison am Ende')
@@ -152,7 +157,7 @@ const strip = (x: PlanEntry | undefined) => x && ({ sides: x.sides, salad: x.sal
   eq([strip(a.box.state.plan['2026-12-16']), a.box.state.sideLog], [{}, []], 'Einplanen ohne Gelerntes: Original, kein Eintrag')
   a.act().setSides('2026-12-16', KN)
   eq(a.box.state.sideLog.map((x) => [x.day, x.recipeId, x.kind, x.pick]), [['2026-12-16', GANS.id, 'saettigung', 'serviettenknoedel']], 'setSides: Plan und Protokoll')
-  ok(a.box.state.plan['2026-12-16']?.sides?.saettigung === 'serviettenknoedel' && a.box.msgs.at(-1) === `${GANS.title}: mit Serviettenknödeln ✓`, `Meldung: ${a.box.msgs.at(-1)}`)
+  ok(a.box.state.plan['2026-12-16']?.sides?.saettigung === 'serviettenknoedel' && a.box.msgs.at(-1) === 'Mittwoch: mit Serviettenknödeln ✓', `Meldung: ${a.box.msgs.at(-1)}`)
   const log = a.box.state.sideLog
   a.act().take(GANS, '2026-12-20')
   a.act().planOn(GANS, '2026-12-22')
@@ -197,6 +202,9 @@ const strip = (x: PlanEntry | undefined) => x && ({ sides: x.sides, salad: x.sal
   const c = app({ plan: { '2026-12-16': { recipeId: GANS.id, servings: 2, ...KN, salad: 'feldsalat', swap: { Milch: 'Sahne' } } } })
   c.act().finishCooking(GANS, 2, undefined, false, { choice: {}, tapped: [] })
   eq([strip(c.box.state.plan[today]), c.box.state.plan[today]?.swap, c.box.state.plan['2026-12-16']], [{}, { Milch: 'Sahne' }, undefined], 'für später geplant, heute mit Original gekocht: alte Wahl weg, Ersatz bleibt')
+  const d = app({ plan: { [today]: { recipeId: GANS.id, servings: 2 } }, pantry: [lot('Brötchen vom Vortag', 10, 'Stk')] })
+  d.act().finishCooking(GANS, 2, undefined, false, { choice: KN, tapped: ['saettigung'] })
+  eq([strip(d.box.state.plan[today]), d.box.state.plan[today]?.status, d.box.state.sideLog.length, d.box.state.pantry[0].amount], [strip({ recipeId: '', servings: 2, ...KN }), 'cooked', 1, 7], 'heute geplant, aus dem Rezepte-Tab mit anderer Beilage gekocht: abgezogen und gemerkt wird das Gezeigte')
 }
 
 // ───── 8) schon gekocht ─────
@@ -311,7 +319,31 @@ const full = sanitize({ onboarding: 'done', sideLog: [e('2026-12-01', GANS, 'sae
   eq([lisa.sideLog, marc.sideLog], [[], []], 'Löschung wandert mit und kommt nicht zurück')
 }
 
-// ───── 12) Rest ─────
+// ───── 13) Antippen in der Auswahl ─────
+{
+  const none: SideChoice = {}
+  eq(pickSide(GANS, none, 'saettigung', 'serviettenknoedel'), { choice: KN, tapped: ['saettigung'] }, 'Beilage antippen')
+  eq(pickSide(GANS, { ...KN, salad: 'feldsalat' }, 'saettigung', undefined), { choice: { salad: 'feldsalat' }, tapped: ['saettigung'] }, 'Original: nur dieser Platz zurück, Salat bleibt')
+  eq(pickSalad(GANS, KN, 'kopfsalat-zwiebeln', [], 'saettigung'), { choice: { sides: { saettigung: NO_SIDE }, salad: 'kopfsalat-zwiebeln' }, tapped: ['saettigung', 'salad'] }, 'Salat stattdessen: Beilage weg, Salat dazu')
+  // gelerntes Dressing kommt mit, zählt aber nicht als angetippt
+  const learned = logSides([], GANS, DEZ, { salad: 'kopfsalat-zwiebeln', dressing: 'senf-honig' }, ['dressing'], 1)
+  const s = pickSalad(GANS, none, 'kopfsalat-zwiebeln', learned)
+  eq(s, { choice: { salad: 'kopfsalat-zwiebeln', dressing: 'senf-honig' }, tapped: ['salad'] }, 'Salat bringt das gelernte Dressing mit, angetippt ist nur der Salat')
+  eq(currentDressing({ salad: 'kopfsalat-zwiebeln' }), 'schmand', 'Vorgabe des Salats gilt als gewählt')
+  eq(pickDressing(GANS, s.choice, 'schmand').choice, { salad: 'kopfsalat-zwiebeln' }, 'Vorgabe gewählt: nichts Eigenes am Plan')
+  eq(pickDressing(GANS, s.choice, NO_SIDE).choice, { salad: 'kopfsalat-zwiebeln', dressing: NO_SIDE }, 'ohne Dressing')
+  eq(pickSalad(GANS, pickDressing(GANS, s.choice, NO_SIDE).choice, 'kopfsalat-zwiebeln', learned).choice.dressing, NO_SIDE, 'derselbe Salat noch einmal: Dressing bleibt')
+  eq(dropSalad(GANS, { ...KN, salad: 'kopfsalat-zwiebeln', dressing: NO_SIDE }).choice, KN, 'Salat entfernen: Beilage bleibt')
+  // mehrere Antipper vor dem Einplanen
+  let t = addTap({ choice: none, tapped: [] }, pickSalad(GANS, none, 'kopfsalat-zwiebeln', []))
+  t = addTap(t, pickDressing(GANS, t.choice, 'essig-oel'))
+  eq(t.tapped, ['salad', 'dressing'], 'Salat und Dressing angetippt')
+  t = addTap(t, pickSalad(GANS, t.choice, 'feldsalat', []))
+  eq(t, { choice: { salad: 'feldsalat' }, tapped: ['salad'] }, 'anderer Salat: sein Dressing ist nur vorausgewählt')
+  ok(canPickSides(GANS) && canPickSides(RECIPE_BY_ID.carbonara) && !canPickSides(RECIPE_BY_ID['kopfsalat-zwiebeln']) && !canPickSides(RECIPE_BY_ID['brot-box']), 'Salat dazu nur beim Abendessen')
+}
+
+// ───── 14) Rest ─────
 {
   const st = sanitize({ onboarding: 'done', plan: { [DEZ]: { recipeId: GANS.id, servings: 2, ...KN, salad: 'feldsalat' }, '2026-12-27': { recipeId: SCHMOR.id, servings: 2 } } })
   eq(strip(withDinner(st, DEZ, { recipeId: ENTE.id, servings: 2 }).plan[DEZ]), {}, 'withDinner: nichts vom alten Gericht')

@@ -95,7 +95,7 @@ export function sideText(r: Recipe, c: SideChoice): string {
 }
 
 /** Name der ursprünglichen Beilage */
-export const markTitle = (m: SideMark): string => m.label ?? SIDE_BY_ID[m.is]?.title ?? ''
+export const markTitle = (m: SideMark): string => m.label ?? own(SIDE_BY_ID, m.is)?.title ?? ''
 
 /** „Esse ich nicht“-Begriffe, die eine Beilage, ein Salat oder ein Dressing enthält (leer = nichts), für Hinweise in der Auswahl */
 export function sideAvoidTerms(x: { ingredients: Ingredient[] }, list: string[] = activeAvoid()): string[] {
@@ -169,7 +169,7 @@ function addTo(ings: Ingredient[], more: Ingredient[]): Ingredient[] {
   return out
 }
 
-interface Insert { title: string; lead: number; steps: DeviceStep[]; classic: string[] }
+interface Insert { title: string; lead: number; portions: number; ingredients: Ingredient[]; steps: DeviceStep[]; classic: string[] }
 
 /** Position des letzten Schritts, der bleibt (Anrichten); davor kommt der Salat */
 const lastKept = (length: number, gone: Set<number>) => {
@@ -211,15 +211,16 @@ function build(r: Recipe, swaps: Swap[], salad: Recipe | undefined, dressing: (t
     const more = scaled(ings, r.servings / servings)
     ingredients = addTo(ingredients, more)
     nutrition = combine(nutrition, nutritionOf(more, r.servings), 1)
+    return more
   }
-  for (const { side } of swaps) if (side) add(side.ingredients, side.servings)
-  if (salad) add(salad.ingredients, salad.portions ?? 2)
-  if (dressing) add(dressing.ingredients, dressing.servings)
+  const sideIngs = swaps.map(({ side }) => (side ? add(side.ingredients, side.servings) : []))
+  let saladIngs = salad ? add(salad.ingredients, salad.portions ?? 2) : []
+  if (dressing) saladIngs = addTo(saladIngs, add(dressing.ingredients, dressing.servings))
 
   // Schritte
   const gone = new Set(swaps.flatMap((s) => s.mark.steps))
-  const inserts: (Insert & { first?: number })[] = swaps.flatMap(({ mark, side }) =>
-    side ? [{ title: `Beilage: ${side.title}`, lead: side.lead, steps: side.steps, classic: side.steps.map((s) => s.text), first: mark.steps.length ? Math.min(...mark.steps) : undefined }] : [])
+  const inserts: (Insert & { first?: number })[] = swaps.flatMap(({ mark, side }, k) =>
+    side ? [{ title: `Beilage: ${side.title}`, lead: side.lead, portions: side.servings, ingredients: sideIngs[k], steps: side.steps, classic: side.steps.map((s) => s.text), first: mark.steps.length ? Math.min(...mark.steps) : undefined }] : [])
   if (salad) {
     const steps = salad.deviceSteps ?? salad.steps.map((text) => ({ text }))
     // klassische Fassung des Salats nur, wenn sie Schritt für Schritt passt
@@ -227,6 +228,8 @@ function build(r: Recipe, swaps: Swap[], salad: Recipe | undefined, dressing: (t
     inserts.push({
       title: `Dazu: ${short(salad.title)}${dressing ? ` · ${dressing.title}` : ''}`,
       lead: salad.time,
+      portions: salad.portions ?? 2,
+      ingredients: saladIngs,
       steps: [...steps, ...(dressing?.steps ?? [])],
       classic: [...classic, ...(dressing?.steps ?? []).map((s) => s.text)],
     })
@@ -234,7 +237,7 @@ function build(r: Recipe, swaps: Swap[], salad: Recipe | undefined, dressing: (t
   const place = <T,>(list: T[], items: (i: Insert) => T[], onInsert?: (k: number, from: number, to: number) => void) =>
     splice(list, gone, inserts.map((i) => ({ at: i.first ?? lastKept(list.length, gone), items: items(i) })), onInsert)
   const blocks: StepBlock[] = []
-  const all = place<DeviceStep>(r.deviceSteps ?? r.steps.map((text) => ({ text })), (i) => i.steps, (k, from, to) => blocks.push({ title: inserts[k].title, lead: inserts[k].lead, from, to }))
+  const all = place<DeviceStep>(r.deviceSteps ?? r.steps.map((text) => ({ text })), (i) => i.steps, (k, from, to) => blocks.push({ title: inserts[k].title, lead: inserts[k].lead, portions: inserts[k].portions, ingredients: inserts[k].ingredients, from, to }))
   const withDevices = !!r.deviceSteps || all.some((s) => s.settings?.length)
 
   const names = (ings: Ingredient[]) => new Set(ings.map((i) => i.name))

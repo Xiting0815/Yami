@@ -44,10 +44,12 @@ export const recipesDe = [
   r('wiener-schnitzel', 'Wiener Schnitzel mit Kartoffel-Gurken-Salat', 'de', 'haupt', 60,
     '2 Stk Kalbsschnitzel | 2 Stk Ei | 60 g Weizenmehl | 100 g Paniermehl | 100 g Butterschmalz | 1 Stk Zitrone | 500 g Kartoffeln festkochend | 0.5 Stk Salatgurke | 1 Stk Zwiebel | 200 ml Gemüsebrühe | 3 EL Weißweinessig | 3 EL Sonnenblumenöl | 1 TL Senf mittelscharf | 0.5 Bund Schnittlauch | Salz | Pfeffer | Zucker',
     [
-      'Kartoffeln als Pellkartoffeln kochen, pellen und noch warm in Scheiben schneiden. Fein gewürfelte Zwiebel in der Brühe aufkochen, mit Essig, Senf, Salz, Pfeffer und einer Prise Zucker über die Kartoffeln gießen und 30 Minuten ziehen lassen.',
+      'Kartoffeln als Pellkartoffeln kochen, pellen und noch warm in Scheiben schneiden.',
+      'Fein gewürfelte Zwiebel in der Brühe aufkochen, mit Essig, Senf, Salz, Pfeffer und einer Prise Zucker über die Kartoffeln gießen und 30 Minuten ziehen lassen.',
       'Gurke fein hobeln, leicht salzen, ausdrücken und mit Öl und Schnittlauch unter den Salat heben.',
       'Schnitzel zwischen Frischhaltefolie dünn klopfen (ca. 4 mm), salzen und pfeffern. Nacheinander in Mehl, verquirltem Ei und Paniermehl wenden. Die Panade nicht andrücken.',
-      'Butterschmalz in einer großen Pfanne fingerhoch erhitzen. Die Schnitzel schwimmend 2 bis 3 Minuten je Seite goldbraun ausbacken, dabei die Pfanne schwenken, damit die Panade souffliert. Auf Küchenpapier abtropfen lassen und mit Zitronenspalten servieren.',
+      'Butterschmalz in einer großen Pfanne fingerhoch erhitzen. Die Schnitzel schwimmend 2 bis 3 Minuten je Seite goldbraun ausbacken, dabei die Pfanne schwenken, damit die Panade souffliert.',
+      'Auf Küchenpapier abtropfen lassen und mit Zitronenspalten servieren.',
     ], 'Wiener Schnitzel'),
 
   r('jaegerschnitzel', 'Jägerschnitzel mit Spätzle', 'de', 'haupt', 45,
@@ -271,10 +273,11 @@ export const recipesDe = [
   r('zuercher-geschnetzeltes', 'Zürcher Geschnetzeltes mit Rösti', 'de', 'haupt', 45,
     '400 g Kalbsschnitzel | 200 g Champignons | 1 Stk Schalotte | 100 ml Weißwein | 200 ml Sahne | 100 ml Kalbsfond | 1 EL Weizenmehl | 2 EL Butterschmalz | 600 g Kartoffeln festkochend | 0.5 Bund Petersilie | Salz | Pfeffer',
     [
-      'Kartoffeln vorab als Pellkartoffeln kochen, auskühlen lassen und grob raspeln. Salzen, in Butterschmalz zu 2 Rösti formen und von jeder Seite 8 Minuten knusprig braten.',
-      'Fleisch in feine Streifen schneiden, leicht mehlieren und portionsweise scharf anbraten. Herausnehmen.',
+      'Kartoffeln vorab als Pellkartoffeln kochen, auskühlen lassen und grob raspeln.',
+      'Die Kartoffelraspel salzen, in 1 EL Butterschmalz zu 2 Rösti formen und von jeder Seite 8 Minuten knusprig braten.',
+      'Fleisch in feine Streifen schneiden, leicht mehlieren und portionsweise im restlichen Butterschmalz scharf anbraten. Herausnehmen.',
       'Schalotte und Champignons im Bratfett andünsten, mit Wein ablöschen, dann Fond und Sahne zugeben und sämig einkochen.',
-      'Das Fleisch nur noch erwärmen, nicht mehr kochen. Abschmecken, mit Petersilie bestreuen und mit Rösti servieren.',
+      'Das Fleisch nur noch erwärmen, nicht mehr kochen. Abschmecken, mit Petersilie bestreuen und servieren.',
     ], 'Zürcher Geschnetzeltes'),
 
   r('schweinemedaillons-pfefferrahm', 'Schweinemedaillons in Pfefferrahm mit Spätzle', 'de', 'haupt', 35,
@@ -360,10 +363,11 @@ export const recipesDe = [
   r('backfisch', 'Backfisch mit Remoulade und Kartoffelsalat', 'de', 'haupt', 45,
     '400 g Kabeljaufilet | 100 g Weizenmehl | 150 ml Bier hell | 1 Stk Ei | 500 ml Frittieröl | 100 g Mayonnaise | 1 Stk Gewürzgurke | 1 TL Kapern | 0.5 Bund Petersilie | 500 g Kartoffeln festkochend | 1 Stk Zwiebel | 200 ml Gemüsebrühe | 3 EL Weißweinessig | 1 Stk Zitrone | Salz | Pfeffer',
     [
-      'Kartoffeln als Pellkartoffeln kochen, in Scheiben schneiden und mit heißer Brühe, Zwiebelwürfeln, Essig, Salz und Pfeffer zu Kartoffelsalat anmachen.',
+      'Kartoffeln als Pellkartoffeln kochen, pellen und in Scheiben schneiden.',
+      'Die Kartoffeln mit heißer Brühe, Zwiebelwürfeln, Essig, Salz und Pfeffer zu Kartoffelsalat anmachen.',
       'Für die Remoulade die Mayonnaise mit fein gehackter Gurke, Kapern und Petersilie verrühren.',
       'Mehl, Bier, Ei und Salz zu einem dickflüssigen Bierteig verrühren. Fisch in Stücke schneiden, salzen und mit Zitrone beträufeln.',
-      'Fisch durch den Teig ziehen und im 175 °C heißen Öl 4 bis 5 Minuten goldbraun ausbacken. Mit Remoulade und Salat servieren.',
+      'Fisch durch den Teig ziehen und im 175 °C heißen Öl 4 bis 5 Minuten goldbraun ausbacken. Mit der Remoulade servieren.',
     ], 'Backfisch'),
 
   r('pellkartoffeln-kraeuterquark', 'Pellkartoffeln mit Kräuterquark und Leinöl', 'de', 'haupt', 40,
@@ -404,7 +408,7 @@ export const recipesDe = [
       'Zum Schluss 15 Minuten bei 220 °C mit Grillfunktion knusprig backen.',
       'Kohl fein hobeln, mit Salz kräftig durchkneten und mit Essig, Öl, Zucker und Kümmel zu Krautsalat anmachen.',
       'Knödel nach Packungsanweisung zubereiten.',
-      'Bratensaft passieren und zu Haxen und Krautsalat reichen.',
+      'Bratensaft passieren und zu den Haxen reichen.',
     ], 'Schweinshaxe'),
 
   r('leber-berliner-art', 'Leber Berliner Art mit Apfel, Zwiebeln und Püree', 'de', 'haupt', 35,
@@ -952,7 +956,7 @@ export const recipesDe = [
       'Die Kartoffeln ausdampfen lassen, durchpressen und mit Eigelb, 30 g Butter, Salz und Muskat glatt rühren. Mit einem Spritzbeutel Rosetten auf ein Blech spritzen und bei 200 °C ca. 15 Minuten goldbraun backen.',
       'Die Bohnen zu 6 Bündeln mit je einer Scheibe Bacon umwickeln und in der Pfanne rundum knusprig braten.',
       'Für den Jus die Schalotten fein würfeln und im Bratensatz anschwitzen. Mit Rotwein ablöschen und fast ganz einkochen, Rinderfond zugeben und auf ein Drittel reduzieren. Durch ein Sieb gießen und 40 g kalte Butter einschwenken.',
-      'Das Filet in Scheiben schneiden und mit Jus und Herzoginkartoffeln anrichten.',
+      'Das Filet in Scheiben schneiden und mit dem Jus anrichten.',
     ], 'beef tenderloin medium rare red wine jus duchess potatoes'),
 
   r('roastbeef-remoulade', 'Roastbeef rosa mit Remoulade und Bratkartoffeln', 'de', 'haupt', 150,
@@ -998,7 +1002,7 @@ export const recipesDe = [
       'Im Butterschmalz rundum 4 Minuten anbraten und bei 180 °C ca. 18 Minuten garen, bis der Kern 62 °C erreicht. 5 Minuten ruhen lassen.',
       'Den Wirsing in feine Streifen schneiden, die Zwiebel würfeln und in 10 g Butter glasig dünsten. Wirsing zugeben, mit Kalbsfond und Sahne aufgießen und 10 Minuten sämig garen. Mit Salz, Pfeffer und Muskat abschmecken.',
       'Die Schupfnudeln in 10 g Butter goldbraun braten.',
-      'Das Filet in dicke Scheiben schneiden und mit den Schupfnudeln anrichten.',
+      'Das Filet in dicke Scheiben schneiden und anrichten.',
     ], 'pork tenderloin wrapped bacon savoy cabbage'),
 
   r('lammkeule-rosmarinjus', 'Lammkeule rosa mit Rosmarin-Knoblauch-Jus, grünen Bohnen und Kartoffelgratin', 'de', 'haupt', 180,
@@ -1009,7 +1013,7 @@ export const recipesDe = [
       'Für das Gratin die Kartoffeln schälen und in dünne Scheiben hobeln. Eine Form mit 1 Knoblauchzehe ausreiben und mit 10 g Butter fetten. Kartoffeln einschichten, Sahne und Milch mit Salz, Pfeffer und Muskat darübergießen, mit Gruyère bestreuen und bei 170 °C ca. 45 Minuten backen.',
       'Für den Jus die Schalotten fein würfeln und im Bratensatz anschwitzen, den restlichen Rosmarin zugeben. Mit Rotwein ablöschen und fast ganz einkochen, Lammfond zugeben und auf ein Drittel reduzieren. Passieren und 20 g kalte Butter einschwenken.',
       'Die Bohnen in Salzwasser 7 Minuten garen und in der restlichen Butter mit der letzten, fein gehackten Knoblauchzehe schwenken.',
-      'Die Keule aufschneiden und mit Jus und Bohnen anrichten.',
+      'Die Keule aufschneiden und mit dem Jus anrichten.',
     ], 'roast leg of lamb pink gratin green beans'),
 
   r('lammhaxen-polenta', 'Geschmorte Lammhaxen mit Rosmarin, Schmorgemüse und cremiger Polenta', 'de', 'haupt', 180,
@@ -1020,7 +1024,7 @@ export const recipesDe = [
       'Lammfond, Tomaten, Rosmarin und Lorbeer zugeben, die Haxen einlegen und zugedeckt bei 160 °C ca. 2,5 Stunden schmoren, bis sich das Fleisch vom Knochen löst. Nach der Hälfte wenden.',
       'Für die Polenta Milch, 300 ml Wasser und Salz aufkochen, die Polenta einrieseln lassen und unter Rühren bei kleiner Hitze 15 Minuten quellen lassen. Parmesan und Butter unterrühren.',
       'Für die Gremolata Petersilie und den letzten Knoblauch fein hacken und mit abgeriebener Zitronenschale mischen.',
-      'Die Schmorsauce etwas einkochen und abschmecken. Die Haxen mit Schmorgemüse und Sauce auf der Polenta anrichten und mit Gremolata bestreuen.',
+      'Die Schmorsauce etwas einkochen und abschmecken. Die Haxen mit Schmorgemüse und Sauce anrichten und mit Gremolata bestreuen.',
     ], 'braised lamb shank polenta'),
 
   // ───────────── Eintöpfe ─────────────
@@ -1095,7 +1099,7 @@ export const recipesDe = [
       'Hähnchen in mundgerechte Streifen schneiden, salzen und pfeffern. Paprika und Zwiebeln in Streifen, Champignons in Scheiben schneiden.',
       'Restliches Öl in einer großen Pfanne erhitzen und das Hähnchen 5 Minuten kräftig anbraten, herausnehmen.',
       'Zwiebeln, Paprika und Champignons im Bratfett 6 Minuten braten. Tomatenmark kurz mitrösten und mit der Brühe ablöschen.',
-      'Hähnchen zurück in die Pfanne geben, 5 Minuten köcheln lassen, abschmecken und mit Petersilie bestreut zu den Kartoffelspalten servieren.',
+      'Hähnchen zurück in die Pfanne geben, 5 Minuten köcheln lassen, abschmecken und mit Petersilie bestreut servieren.',
     ], 'chicken bell pepper skillet'),
 
   r('puten-champignon-geschnetzeltes', 'Putengeschnetzeltes in leichter Champignonsauce mit Reis', 'de', 'haupt', 30,
@@ -1135,7 +1139,7 @@ export const recipesDe = [
       'Die Hälfte der Butter erhitzen, Zwiebel und Gurke 3 Minuten dünsten, mit Mehl bestäuben, mit Brühe aufgießen und 5 Minuten köcheln. Crème fraîche und die Hälfte des Dills einrühren, salzen und pfeffern.',
       'Den Zander salzen, pfeffern, mit Zitronensaft beträufeln und in der restlichen Butter 3 bis 4 Minuten je Seite braten.',
       'Kartoffeln mit dem restlichen Dill mischen.',
-      'Den Zander mit dem Gurkengemüse anrichten.',
+      'Den Zander anrichten.',
     ], 'pikeperch cucumber vegetables dill potatoes'),
 
   r('schweinefilet-bohnen', 'Schweinefilet-Medaillons mit grünen Bohnen und Kartoffeln', 'de', 'haupt', 35,
@@ -1242,7 +1246,7 @@ export const recipesDe = [
       'Für den Coleslaw den Weißkohl fein hobeln, die Möhre raspeln. Mit Salz und Zucker kräftig durchkneten. Mayonnaise, Joghurt und Essig verrühren, untermischen und 20 Minuten durchziehen lassen.',
       'Das Hack in 2 Patties à 180 g formen, salzen und pfeffern. Den Bacon in einer Pfanne knusprig braten und auf Küchenpapier legen.',
       'Die Patties im restlichen Öl bei starker Hitze 4 Minuten braten, wenden, mit je 1 EL BBQ-Sauce bestreichen, Cheddar auflegen und 3 Minuten fertig braten.',
-      'Die Brötchen aufschneiden, in der Butter anrösten und mit Salat belegen. Patty, Bacon, Röstzwiebeln und die restliche BBQ-Sauce daraufgeben, Deckel auflegen. Mit dem Coleslaw servieren.',
+      'Die Brötchen aufschneiden, in der Butter anrösten und mit Salat belegen. Patty, Bacon, Röstzwiebeln und die restliche BBQ-Sauce daraufgeben, Deckel auflegen.',
     ], 'Bacon BBQ burger coleslaw'),
 
   r('chicken-burger-leicht', 'Leichter Chicken-Burger mit Coleslaw', 'de', 'haupt', 40,
@@ -1263,7 +1267,7 @@ export const recipesDe = [
       'Langsam aufkochen, den Schaum abschöpfen und die Eisbeine bei kleinster Hitze 100 bis 120 Minuten ziehen lassen. Das Wasser soll kaum blubbern. Garprobe: Der Knochen lässt sich leicht drehen und das Fleisch löst sich fast von selbst.',
       'Die Schälerbsen (ohne Einweichen) in 750 ml Wasser 45 Minuten weich kochen, dabei gelegentlich umrühren. Mit Butter und Majoran fein pürieren und mit Salz und Pfeffer abschmecken.',
       'Die zweite Zwiebel würfeln und im Schweineschmalz andünsten. Das Sauerkraut lockern, zugeben und zugedeckt 25 Minuten köcheln lassen.',
-      'Die Eisbeine mit dem Erbspüree anrichten, Senf dazu reichen.',
+      'Die Eisbeine anrichten und den Senf dazu reichen.',
     ], 'Eisbein Sauerkraut Erbspüree'),
 
   r('thueringer-rostbraetel', 'Thüringer Rostbrätel mit Röstzwiebeln und Bratkartoffeln', 'de', 'haupt', 45,
@@ -1318,7 +1322,7 @@ export const recipesDe = [
       '20 g Butter schmelzen, 1 EL Mehl kurz anschwitzen, mit Brühe und Sahne aufgießen und 5 Minuten köcheln lassen. Die Schwarzwurzeln zugeben und mit Muskat, Salz und Pfeffer abschmecken.',
       'Die Schnitzel zwischen Folie dünn klopfen, salzen, pfeffern und im restlichen Mehl wenden. Im Butterschmalz 2 Minuten je Seite braten.',
       'Die Kartoffeln in der restlichen Butter schwenken und mit gehackter Petersilie bestreuen.',
-      'Die Schnitzel mit den Schwarzwurzeln servieren.',
+      'Die Schnitzel servieren.',
     ], 'Kalbsschnitzel Schwarzwurzeln Rahm'),
 
   r('weisswurst-brezn', 'Weißwurstfrühstück mit Brezn und süßem Senf', 'de', 'brotzeit', 20,

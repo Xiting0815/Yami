@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import type { Ingredient, Recipe } from '../types'
 import { formatAmount, scale } from '../shopping'
 import { yeastAlt, yeastStepHint } from '../yeast'
@@ -7,6 +7,7 @@ import { DeviceChips } from './DeviceChip'
 import { isBake, isBbq, isTapa, isWefr } from '../types'
 import { shelfText, yieldText } from '../bake'
 import { clearCookSteps, loadCookSteps, saveCookSteps } from '../cookProgress'
+import { leadText, portionHint, stepSections } from '../stepBlocks'
 import { useModalLayer } from './Sheet'
 
 /** „Fertig gekocht/gebacken/vorbereitet“ am Ende des Kochmodus */
@@ -45,6 +46,10 @@ function finishLabel(recipe: Recipe): string {
 
 interface Props {
   recipe: Recipe
+  /** Schlüssel für die abgehakten Schritte (`cookKey`: Rezept und Beilagen-Wahl) */
+  progressKey: string
+  /** „mit Serviettenknödeln“ (leer = Original) */
+  sides?: string
   /** Portionen aus dem Rezept-Sheet */
   servings: number
   finish?: CookFinish
@@ -66,12 +71,14 @@ function Chip({ ing, base, servings, exact = false }: { ing: Ingredient; base: n
   )
 }
 
-export function CookMode({ recipe, servings, finish, onClose }: Props) {
+export function CookMode({ recipe, progressKey, sides, servings, finish, onClose }: Props) {
   // abgehakte Schritte bleiben erhalten, wenn man mit Zurück rausgeht – bis das Rezept abgeschlossen ist
-  const [done, setDone] = useState<Set<number>>(() => loadCookSteps(recipe.id))
+  const [done, setDone] = useState<Set<number>>(() => loadCookSteps(progressKey))
   const [asking, setAsking] = useState(false)
   const [wake, setWake] = useState<Wake>('checking')
   const loose = unmatched(recipe)
+  // Beilage und Salat fangen oft vor dem Hauptgericht an: gleich oben zeigen
+  const early = (recipe.blocks ?? []).filter((b) => b.lead).sort((a, b) => b.lead! - a.lead!)
   const yeast = yeastStepHint(recipe, recipe.steps)
 
   // Zurück-Taste schließt über App, Escape über den Fenster-Stapel; Hintergrund gesperrt, Fokus auf ✕
@@ -123,7 +130,7 @@ export function CookMode({ recipe, servings, finish, onClose }: Props) {
       const next = new Set(prev)
       if (next.has(i)) next.delete(i)
       else next.add(i)
-      saveCookSteps(recipe.id, next)
+      saveCookSteps(progressKey, next)
       return next
     })
   const finishRun = (replace: boolean) => {
@@ -148,6 +155,7 @@ export function CookMode({ recipe, servings, finish, onClose }: Props) {
               : recipe.basic
                 ? `${servings} ${servings === 1 ? 'Ansatz' : 'Ansätze'} · ergibt ${stockText(recipe, servings)}`
                 : `für ${servings} ${servings === 1 ? 'Portion' : 'Portionen'}`}
+            {sides ? ` · ${sides}` : ''}
           </div>
         </div>
         <button className="cook-close" onClick={onClose} aria-label="Kochmodus beenden">
@@ -163,6 +171,17 @@ export function CookMode({ recipe, servings, finish, onClose }: Props) {
           </p>
         )}
 
+        {early.length > 0 && (
+          <section className="cook-box">
+            <h3>Rechtzeitig anfangen</h3>
+            <ul className="cook-early">
+              {early.map((b) => (
+                <li key={b.from}><b>{b.title}</b> – {leadText(b)}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {loose.length > 0 && (
           <section className="cook-box">
             <h3>Alles bereitstellen</h3>
@@ -174,29 +193,45 @@ export function CookMode({ recipe, servings, finish, onClose }: Props) {
           </section>
         )}
 
-        <ol className="cook-steps">
-          {recipe.steps.map((text, i) => {
-            const isDone = done.has(i)
-            const needs = ingredientsForStep(recipe, i)
-            return (
-              <li key={i}>
-                <button className={`cook-step ${isDone ? 'done' : ''}`} onClick={() => toggle(i)} aria-pressed={isDone}>
-                  <span className="cook-num">{i + 1}</span>
-                  <span className="cook-text">{text}</span>
-                  <DeviceChips settings={recipe.deviceSteps?.[i]?.settings} />
-                  {yeast?.step === i && <span className="yeast-hint">🍞 {yeast.text}</span>}
-                  {needs.length > 0 && (
-                    <span className="cook-chips">
-                      {needs.map((ing, j) => (
-                        <Chip key={j} ing={ing} base={recipe.servings} servings={servings} exact={!!recipe.kind && recipe.kind !== 'grundrezept'} />
-                      ))}
-                    </span>
-                  )}
-                </button>
-              </li>
-            )
-          })}
-        </ol>
+        {stepSections(recipe).map(({ from, to, block }) => {
+          const texts = recipe.steps.slice(from, to)
+          const list = (
+            <ol className="cook-steps" start={from + 1}>
+              {texts.map((text, k) => {
+                const i = from + k
+                const isDone = done.has(i)
+                const needs = ingredientsForStep(recipe, i)
+                return (
+                  <li key={i}>
+                    <button className={`cook-step ${isDone ? 'done' : ''}`} onClick={() => toggle(i)} aria-pressed={isDone}>
+                      <span className="cook-num">{i + 1}</span>
+                      <span className="cook-text">{text}</span>
+                      <DeviceChips settings={recipe.deviceSteps?.[i]?.settings} />
+                      {yeast?.step === i && <span className="yeast-hint">🍞 {yeast.text}</span>}
+                      {needs.length > 0 && (
+                        <span className="cook-chips">
+                          {needs.map((ing, j) => (
+                            <Chip key={j} ing={ing} base={recipe.servings} servings={servings} exact={!!recipe.kind && recipe.kind !== 'grundrezept'} />
+                          ))}
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                )
+              })}
+            </ol>
+          )
+          if (!block) return <Fragment key={from}>{list}</Fragment>
+          const note = portionHint(block, texts, servings)
+          return (
+            <section key={from} className="cook-block">
+              <h3>{block.title}</h3>
+              {leadText(block) && <p>⏱ {leadText(block)}</p>}
+              {note && <p>{note}</p>}
+              {list}
+            </section>
+          )
+        })}
 
         {finish && (
           <section className="cook-finish" aria-label="Fertig">

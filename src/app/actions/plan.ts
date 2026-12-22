@@ -209,7 +209,7 @@ export function planActions({ state, setState, cal, ui, flash, dropUndo, snapsho
     const now = Date.now()
     setState((s) => withSides(s, day, choice, tapped, now, portionFactor(householdFeedback(s), today)))
     const text = sideText(r, choice) || 'wie im Rezept'
-    flash(`${r.title}: ${text} ✓${e.status === 'cooked' && !same ? ' · Vorrat angepasst' : ''}`, snap)
+    flash(`${weekdayName(day)}: ${text} ✓${e.status === 'cooked' && !same ? ' · Vorrat angepasst' : ''}`, snap)
   }
 
   /** Karte nach links: ans Ende des Stapels */
@@ -295,8 +295,8 @@ export function planActions({ state, setState, cal, ui, flash, dropUndo, snapsho
   /**
    * „Fertig gekocht“: Eintrag sofort als gekocht eintragen (Vorrat wird jetzt abgezogen, cookDue morgen nicht noch einmal),
    * danach fragt das „Wie war’s?“-Sheet nach Bewertung und Portion. Bei `replace` wird ein anderes Gericht von heute ersetzt.
-   * `picked`: im Rezeptblatt gewählte Beilagen eines nicht geplanten Gerichts. Ohne gilt das Original (keine Vorauswahl: abgezogen
-   * wird, was das Blatt gezeigt hat); bei geplanten Gerichten zählt der Plan, dort vorher `setSides`.
+   * `picked`: Beilagen aus einem Rezeptblatt ohne Plan-Tag. Abgezogen wird, was das Blatt gezeigt hat, auch wenn das Gericht für
+   * heute mit anderen Beilagen geplant ist (aus dem Rezepte-Tab geöffnet). Ohne `picked` zählt der Plan, sonst das Original.
    */
   function finishCooking(recipe: Recipe, servings: number, ctxDay?: string, replace = false, picked?: PickedSides) {
     const t = cookTarget(state.plan, recipe.id, today, ctxDay)
@@ -304,7 +304,8 @@ export function planActions({ state, setState, cal, ui, flash, dropUndo, snapsho
     const snap = snapshot()
     const now = Date.now()
     if (!(t.kind === 'entry' && t.done)) {
-      setState((s) => {
+      setState((cur) => {
+        const s = t.kind === 'entry' && picked ? withSides(cur, t.day, picked.choice, picked.tapped, now) : cur
         // für später geplant, heute gekocht → verschieben statt doppelt (Ersatz, Beilagen und Salat kommen mit)
         const moved = futureDuplicate(s.plan, recipe.id, today, ctxDay)
         const mods = t.kind === 'entry' ? {} : { ...entryMods(moved ? s.plan[moved] : undefined), ...(picked ? { sides: undefined, salad: undefined, dressing: undefined, ...cleanChoice(recipe, picked.choice) } : {}) }

@@ -10,24 +10,25 @@ const reis = (name: string, step: number): SideMark => ({ slot: 'saettigung', is
 export const INTL_SIDE_MARKS: Record<string, SideMark[]> = {
   // ───────────── Italienisch ─────────────
   'saltimbocca': [
-    { slot: 'saettigung', is: 'bratkartoffeln', label: 'Rosmarinkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Rosmarin' }, { name: 'Olivenöl' }], steps: [0] },
+    { slot: 'saettigung', is: 'ofenkartoffeln', label: 'Rosmarinkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Rosmarin' }, { name: 'Olivenöl' }], steps: [0] },
   ],
   'puten-saltimbocca': [
-    { slot: 'saettigung', is: 'bratkartoffeln', label: 'Rosmarinkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Rosmarin' }, { name: 'Olivenöl', amount: 0.5 }], steps: [0] },
+    { slot: 'saettigung', is: 'ofenkartoffeln', label: 'Rosmarinkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Rosmarin' }, { name: 'Olivenöl', amount: 0.5 }], steps: [0] },
+    { slot: 'gemuese', is: 'zucchinigemuese', label: 'Zucchini', parts: [{ name: 'Zucchini' }, { name: 'Knoblauch' }, { name: 'Olivenöl', amount: 0.5 }], steps: [2] },
   ],
   'ossobuco': [
     // Butter: 20 g zum Anbraten der Haxen
-    { slot: 'saettigung', is: 'reis', label: 'Risottoreis', parts: [{ name: 'Risottoreis' }, { name: 'Butter', amount: 10 }], steps: [3] },
+    { slot: 'saettigung', label: 'Risottoreis', parts: [{ name: 'Risottoreis' }, { name: 'Butter', amount: 10 }], steps: [3] },
   ],
   'piccata': [
     {
-      slot: 'saettigung', is: 'bandnudeln', label: 'Tomatenspaghetti',
+      slot: 'saettigung', label: 'Tomatenspaghetti',
       parts: [{ name: 'Spaghetti' }, { name: 'Geschälte Tomaten' }, { name: 'Knoblauch' }, { name: 'Basilikum' }, { name: 'Olivenöl', amount: 1 }],
       steps: [0, 2, 4],
     },
   ],
   'involtini': [
-    { slot: 'saettigung', is: 'bandnudeln', label: 'Rigatoni', parts: [{ name: 'Rigatoni' }], steps: [3] },
+    { slot: 'saettigung', label: 'Rigatoni', parts: [{ name: 'Rigatoni' }], steps: [3] },
   ],
   'bollito-misto': [
     // die erste Möhre kocht in der Brühe
@@ -36,6 +37,12 @@ export const INTL_SIDE_MARKS: Record<string, SideMark[]> = {
   'maiale-al-latte': [
     { slot: 'saettigung', is: 'salzkartoffeln', parts: [{ name: 'Kartoffeln mehligkochend' }], steps: [3] },
   ],
+  'scaloppine-limone': [
+    { slot: 'gemuese', is: 'blattspinat', parts: [{ name: 'Blattspinat frisch' }, { name: 'Knoblauch' }, { name: 'Olivenöl' }], steps: [3] },
+  ],
+  'fegato-veneziana': [{ slot: 'saettigung', is: 'polenta', parts: [{ name: 'Polenta' }, { name: 'Parmigiano Reggiano' }], steps: [1] }],
+  'cacciatora-leggera': [{ slot: 'saettigung', is: 'polenta', parts: [{ name: 'Polenta' }], steps: [3] }],
+  'brasato-barolo': [{ slot: 'saettigung', is: 'polenta', parts: [{ name: 'Polenta' }, { name: 'Parmigiano Reggiano' }], steps: [4] }],
 
   // ───────────── Asiatisch ─────────────
   'gruenes-curry': [reis('Jasminreis', 0)],
@@ -53,7 +60,7 @@ export const INTL_SIDE_MARKS: Record<string, SideMark[]> = {
   'bifteki-feta': [
     // 1 EL Olivenöl bleibt für die Pfanne
     {
-      slot: 'saettigung', is: 'bratkartoffeln', label: 'Ofenkartoffeln',
+      slot: 'saettigung', is: 'ofenkartoffeln', label: 'Ofenkartoffeln',
       parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Oregano getrocknet' }, { name: 'Zitrone' }, { name: 'Olivenöl', amount: 1 }],
       steps: [0],
     },
@@ -68,12 +75,18 @@ export const INTL_SIDE_MARKS: Record<string, SideMark[]> = {
   'chicken-fried-steak': [
     // Milch: 250 ml für die Gravy
     { slot: 'saettigung', is: 'kartoffelpueree', parts: [{ name: 'Kartoffeln mehligkochend' }, { name: 'Butter' }, { name: 'Milch', amount: 50 }], steps: [0, 5] },
-    { slot: 'gemuese', is: 'speckbohnen', label: 'Grüne Bohnen', parts: [{ name: 'Grüne Bohnen' }], steps: [1] },
+    { slot: 'gemuese', is: 'gruene-bohnen', parts: [{ name: 'Grüne Bohnen' }], steps: [1] },
   ],
   'meatloaf-mashed-potatoes': [
     // Milch: 50 ml zum Einweichen des Paniermehls
     { slot: 'saettigung', is: 'kartoffelpueree', parts: [{ name: 'Kartoffeln mehligkochend' }, { name: 'Butter' }, { name: 'Milch', amount: 100 }], steps: [2, 5] },
-    { slot: 'gemuese', is: 'speckbohnen', label: 'Grüne Bohnen', parts: [{ name: 'Grüne Bohnen' }], steps: [3] },
+    { slot: 'gemuese', is: 'gruene-bohnen', parts: [{ name: 'Grüne Bohnen' }], steps: [3] },
+  ],
+  'southern-fried-chicken': [
+    { slot: 'gemuese', label: 'Coleslaw', parts: [{ name: 'Weißkohl' }, { name: 'Möhre' }, { name: 'Joghurt natur' }, { name: 'Apfelessig' }], steps: [1] },
+  ],
+  'sloppy-joes': [
+    { slot: 'gemuese', label: 'Krautsalat mit Joghurt', parts: [{ name: 'Weißkohl' }, { name: 'Möhre' }, { name: 'Joghurt natur' }, { name: 'Apfelessig' }], steps: [0] },
   ],
 
   // ───────────── Spanisch ─────────────
@@ -84,13 +97,18 @@ export const INTL_SIDE_MARKS: Record<string, SideMark[]> = {
     { slot: 'saettigung', is: 'salzkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }], steps: [3] },
   ],
   'pollo-al-ajillo': [
-    { slot: 'saettigung', is: 'pommes', label: 'Kartoffelstäbchen', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Olivenöl', amount: 1 }], steps: [1, 4] },
+    { slot: 'saettigung', label: 'Kartoffelstäbchen', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Olivenöl', amount: 1 }], steps: [1, 4] },
   ],
   'carrillada-iberica-al-pedro-ximenez': [
     { slot: 'saettigung', is: 'kartoffelpueree', parts: [{ name: 'Kartoffeln mehligkochend' }, { name: 'Milch' }, { name: 'Butter' }], steps: [3] },
   ],
   'solomillo-con-pimientos-asados': [
-    // Olivenöl: 0,5 EL für die Paprika, je 1 EL zum Anmachen und Braten
-    { slot: 'saettigung', is: 'bratkartoffeln', label: 'Ofenkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Olivenöl', amount: 0.5 }], steps: [1] },
+    // Olivenöl: 0,5 EL für die Kartoffeln, 0,5 EL zum Rösten und 1 EL zum Anmachen der Paprika, 1 EL zum Braten
+    { slot: 'saettigung', is: 'ofenkartoffeln', label: 'Ofenkartoffeln', parts: [{ name: 'Kartoffeln festkochend' }, { name: 'Olivenöl', amount: 0.5 }], steps: [1] },
+    {
+      slot: 'gemuese', label: 'Geröstete Paprika',
+      parts: [{ name: 'Paprika rot' }, { name: 'Knoblauch' }, { name: 'Sherryessig' }, { name: 'Olivenöl', amount: 1.5 }],
+      steps: [0, 2, 3, 4],
+    },
   ],
 }

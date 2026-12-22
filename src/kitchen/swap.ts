@@ -44,6 +44,13 @@ export const entryMods = (e: EntryMods | undefined): EntryMods => ({
   ...sideChoiceOf(e),
 })
 
+/** Zutatenliste ändern, auch die der eingesetzten Beilagen (`blocks`, Kochmodus) */
+const mapIngredients = (r: Recipe, f: (list: Ingredient[]) => Ingredient[]): Recipe => ({
+  ...r,
+  ingredients: f(r.ingredients),
+  ...(r.blocks ? { blocks: r.blocks.map((b) => (b.ingredients ? { ...b, ingredients: f(b.ingredients) } : b)) } : {}),
+})
+
 /** je Rezept-Objekt (nach Beilagen und „Esse ich nicht“), damit geänderte eigene Rezepte und Beilagen nie alte Treffer liefern */
 const cache = new WeakMap<Recipe, Map<string, Recipe>>()
 
@@ -61,7 +68,7 @@ export function entryRecipe(e: Pick<PlanEntry, 'recipeId'> & EntryMods): Recipe 
   cache.set(r, byKey)
   const hit = byKey.get(key)
   if (hit) return hit
-  const ingredients = r.ingredients.map((ing) => {
+  const out = mapIngredients(r, (list) => list.map((ing) => {
     const name = canonical(ing.name)
     const sub = swap[name]
     const prod = PRODUCTS[name]
@@ -71,8 +78,7 @@ export function entryRecipe(e: Pick<PlanEntry, 'recipeId'> & EntryMods): Recipe 
     const base = toBase(name, ing.amount, ing.unit, prod)
     const v = base == null ? null : convertAmount(name, base, sub)
     return v == null ? ing : { name: sub, amount: v, unit: subProd.unit }
-  })
-  const out: Recipe = { ...r, ingredients }
+  }))
   byKey.set(key, out)
   return out
 }
@@ -151,13 +157,10 @@ export function avoidApplied(r: Recipe, list: string[] = activeAvoid()): Recipe 
   const ch = avoidChanges(r, list)
   let out = r
   if (ch.length) {
-    const ingredients: Ingredient[] = []
-    for (const ing of r.ingredients) {
+    out = mapIngredients(r, (list) => list.flatMap((ing) => {
       const c = ch.find((x) => x.from === ing.name)
-      if (!c) ingredients.push(ing)
-      else if (c.to) ingredients.push(replaceIng(ing, c.to) ?? ing)
-    }
-    out = { ...r, ingredients }
+      return !c ? [ing] : c.to ? [replaceIng(ing, c.to) ?? ing] : []
+    }))
   }
   avoidCache.set(r, { key, out })
   return out

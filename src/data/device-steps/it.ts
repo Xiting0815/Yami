@@ -240,7 +240,8 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Kalbsschnitzel dünn klopfen, salzen, pfeffern und mit Mehl bestäuben.' },
     { text: 'In der Hälfte der Butter 1 Minute je Seite braten und herausnehmen.', settings: [bora('6', { minutes: 2, note: 'Pfanne vorheizen' })] },
     { text: 'Mit Weißwein und Zitronensaft ablöschen, Kapern und restliche kalte Butter einrühren. Fleisch darin kurz wenden.', settings: [bora('4', { minutes: 2 })] },
-    { text: 'Blattspinat mit Knoblauch im Olivenöl zusammenfallen lassen, salzen und mit Ciabatta dazu servieren.', settings: [bora('6', { minutes: 3 })] },
+    { text: 'Blattspinat mit Knoblauch im Olivenöl zusammenfallen lassen und salzen.', settings: [bora('6', { minutes: 3 })] },
+    { text: 'Die Schnitzel mit der Zitronensauce und dem Ciabatta servieren.' },
   ],
   cotoletta: [
     { text: 'Kalbskoteletts am Knochen leicht flach klopfen.' },
@@ -359,7 +360,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Zwiebeln in hauchdünne Ringe schneiden und in Olivenöl und Butter 25 Minuten sanft weich schmoren.', settings: [bora('3', { minutes: 25, note: 'Deckel drauf' })] },
     { text: 'Gleichzeitig 750 ml Salzwasser aufkochen, die Polenta unter Rühren mit dem Schneebesen einrieseln lassen und bei kleiner Hitze unter häufigem Rühren 30 Minuten (Instant-Polenta: 5 Minuten) zu einem dicken Brei garen. Zum Schluss den Parmigiano Reggiano unterrühren.', settings: [boil(), bora('2', { minutes: 30, note: 'rühren' })] },
     { text: 'Kalbsleber in feine Streifen schneiden, zu den Zwiebeln geben und bei hoher Hitze nur 2 Minuten braten, bis sie außen nicht mehr rosa ist – länger gebraten wird Leber zäh.', settings: [bora('8', { minutes: 2, note: 'Abzug höher' })] },
-    { text: 'Mit Essig ablöschen, salzen, pfeffern und mit Petersilie auf der Polenta servieren.' },
+    { text: 'Mit Essig ablöschen, salzen, pfeffern und mit Petersilie bestreut servieren.' },
   ],
 
   // ───────────── Aufläufe ─────────────
@@ -461,7 +462,8 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Das Hähnchen in große Stücke schneiden, salzen, pfeffern und im Olivenöl rundum goldbraun braten, dann herausnehmen.', settings: [bora('8', { minutes: 2, note: 'Pfanne vorheizen' }), bora('7', { minutes: 8 })] },
     { text: 'Zwiebel, Paprika und Champignons zugeben und 5 Minuten braten, den Knoblauch mitbraten und mit dem Weißwein ablöschen.', settings: [bora('6', { minutes: 5 })] },
     { text: 'Geschälte Tomaten, Rosmarin, Oliven und Kapern zugeben, das Hähnchen zurücklegen und zugedeckt 25 Minuten schmoren.', settings: [bora('9', { note: 'aufkochen' }), bora('3', { minutes: 25, note: 'Deckel drauf' })] },
-    { text: 'In den letzten 10 Minuten der Schmorzeit die Polenta nach Packungsanweisung in ca. 400 ml Salzwasser zu einem weichen Brei kochen und mit dem Hähnchen servieren.', settings: [bora('Power', { note: 'aufkochen' }), bora('2', { minutes: 10, note: 'Polenta rühren' })] },
+    { text: 'In den letzten 10 Minuten der Schmorzeit die Polenta nach Packungsanweisung in ca. 400 ml Salzwasser zu einem weichen Brei kochen.', settings: [bora('Power', { note: 'aufkochen' }), bora('2', { minutes: 10, note: 'Polenta rühren' })] },
+    { text: 'Das Hähnchen mit dem Schmorgemüse anrichten.' },
   ],
   'puten-saltimbocca': [
     { text: 'Die Kartoffeln in 2 cm große Würfel schneiden, mit der Hälfte des Olivenöls, Rosmarin und Salz mischen und im Airfryer knusprig garen. Den Korb halb füllen und 1- bis 2-mal schütteln.', settings: [dev('airfryer', 'Heissluft', 200, { minutes: 20, note: 'Korb halb voll' })] },
@@ -495,7 +497,8 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Zwiebel, Möhre und Sellerie grob würfeln, Knoblauch zerdrücken. Alles im Bratfett 5 Minuten anrösten, Tomatenmark kurz mitrösten und mit dem Rotwein ablöschen. Den Bratensatz lösen und den Wein auf etwa die Hälfte einkochen.', settings: [bora('6', { minutes: 5 }), bora('8', { minutes: 8, note: 'einkochen' })] },
     { text: 'Rosmarin, Lorbeer und Rinderfond zugeben, das Fleisch zurück in den Bräter legen. Mit Deckel auf Ebene 2 in den vorgeheizten CombiSteamer schieben und etwa 2,5 Stunden schmoren, bis eine Gabel ohne Widerstand eindringt (Garprobe).', settings: [dev('steamer', 'Heißluft feucht', 140, { minutes: 150, core: 85, note: 'Ebene 2, Deckel drauf' })] },
     { text: 'Das Fleisch herausnehmen und warm halten. Die Sauce samt Gemüse pürieren und, falls sie zu dünn ist, bei starker Hitze einkochen. Mit Salz und Pfeffer abschmecken und die kalte Butter einrühren.', settings: [bora('7', { minutes: 8, note: 'einkochen' })] },
-    { text: 'Die Polenta nach Packungsangabe in Salzwasser unter Rühren zu einem weichen Brei kochen und den Parmigiano unterrühren. Das Fleisch quer zur Faser in Scheiben schneiden und mit Sauce und Polenta servieren.', settings: [bora('3', { minutes: 10, note: 'rühren' })] },
+    { text: 'Die Polenta nach Packungsangabe in Salzwasser unter Rühren zu einem weichen Brei kochen und den Parmigiano unterrühren.', settings: [bora('3', { minutes: 10, note: 'rühren' })] },
+    { text: 'Das Fleisch quer zur Faser in Scheiben schneiden und mit der Sauce servieren.' },
   ],
   'arista-toscana': [
     { text: 'Knoblauch, Rosmarinnadeln und Salbei fein hacken und mit der Hälfte des Olivenöls, 1,5 TL Salz und reichlich Pfeffer zu einer Paste verrühren. Den Schweinenacken ringsum einreiben und nach Möglichkeit 1 Stunde (oder über Nacht im Kühlschrank) durchziehen lassen.' },
