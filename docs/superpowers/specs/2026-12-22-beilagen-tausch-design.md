@@ -119,11 +119,17 @@ weiter. Das betrifft nur die kurze Zeit bis zum Update und wird hingenommen (Ent
 - Neu: Blattsalate als Salat-Grundlage (Kopfsalat, Feldsalat, Rucola, gemischter Salat …), kleine Zutatenmenge je
   Portion, Kennzeichen `dressing: true` = Dressing wird gewählt.
 - Neu: Dressings `src/data/dressings.ts`, nur selbstgemacht: Essig-Öl, Senf-Honig, Joghurt-Kräuter, Balsamico, Caesar,
-  Zitrone-Olivenöl. Zutaten je Portion, ein bis zwei Schritte. Kein Flaschendressing.
+  Zitrone-Olivenöl, American Dressing, italienisches Dressing, Schmand-Dressing „wie bei Oma“ (Nutzer-Wunsch).
+  Zutaten je Portion, ein bis zwei Schritte. Kein Flaschendressing.
+- Schmand-Dressing (Nutzer-Vorgabe): dazu nur Kopfsalat und Zwiebeln, sonst nichts. Es gibt also „Kopfsalat mit
+  Zwiebeln“ als Grundlage; Schmand ist dort vorausgewählt, solange nichts gelernt ist. Klassisch angerührt: Schmand,
+  Essig oder Zitrone, Zucker, Salz, Pfeffer, etwas Milch.
+- Gurkensalat bekommt ebenfalls Dressing-Wahl, Schmand vorausgewählt. Der vorhandene Gurkensalat mit Dill und
+  Joghurt-Dressing bleibt im Reiter „Salate“ unverändert.
 - `PlanEntry.dressing?: string` (Id oder `'ohne'`), nur wirksam bei Salaten mit Dressing-Wahl. `entryRecipe` nimmt
   Zutaten und Schritte des Dressings mit auf, auf die Portionen gerechnet.
 - Ablauf: Salat wählen → bei Blattsalaten zweiter Schritt „Dressing“ (zuletzt gewähltes zu diesem Salat vorausgewählt,
-  sonst Essig-Öl). Salate mit eigenem Dressing fragen nicht nach.
+  sonst die Vorgabe des Salats, sonst Essig-Öl). Salate mit eigenem Dressing fragen nicht nach.
 - Lernen wie bei Beilagen: nur eigene Auswahl zählt, die letzte Wahl je Salat wird vorausgewählt.
 
 ### Beilagen beim Import
