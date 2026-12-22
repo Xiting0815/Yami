@@ -6,7 +6,7 @@ from typing import Any
 
 import httpx
 
-from .normalize import CUISINES, KINDS
+from .normalize import CUISINES, KINDS, SIDE_SLOTS
 
 MAX_INPUT_CHARS = 30000  # passt mit Anweisungen und Antwort in num_ctx 16384
 
@@ -21,9 +21,24 @@ RECIPE_SCHEMA: dict[str, Any] = {
         "kind": {"type": "string", "enum": list(KINDS)},
         "ingredients": {"type": "array", "items": {"type": "string"}},
         "steps": {"type": "array", "items": {"type": "string"}},
+        # Nach den Listen: Die KI nennt die Zeilen im Wortlaut, normalize macht daraus Verweise (kleine Modelle verzählen sich)
+        "sides": {
+            "type": "array",
+            "maxItems": 2,
+            "items": {
+                "type": "object",
+                "properties": {
+                    "title": {"type": "string"},
+                    "slot": {"type": "string", "enum": list(SIDE_SLOTS)},
+                    "ingredients": {"type": "array", "items": {"type": "string"}},
+                    "steps": {"type": "array", "items": {"type": "string"}},
+                },
+                "required": ["title", "slot", "ingredients", "steps"],
+            },
+        },
         "notes": {"type": "string"},
     },
-    "required": ["found", "title", "servings", "minutes", "cuisine", "kind", "ingredients", "steps"],
+    "required": ["found", "title", "servings", "minutes", "cuisine", "kind", "ingredients", "steps", "sides"],
 }
 
 SYSTEM_PROMPT = """Du überträgst Kochrezepte in eine feste deutsche Form für eine Rezept-App.
@@ -41,6 +56,9 @@ Regeln:
 - minutes: gesamte Zeit in Minuten, wenn genannt oder klar ableitbar, sonst null. servings: Portionen laut Rezept, sonst null.
 - cuisine: de deutsch/österreichisch, it italienisch, as asiatisch, es spanisch, gr griechisch, us amerikanisch, fr französisch, tr türkisch, mx mexikanisch, in indisch, sonst other.
 - kind: haupt, beilage, suppe, salat, dessert, fruehstueck, backen (Brot, Kuchen, Gebäck), snack.
+- sides: nur Beilagen, die getrennt vom Hauptgericht zubereitet werden. Höchstens eine mit slot saettigung (Klöße, Kartoffeln, Reis, Brot) und eine mit slot gemuese (Rotkohl, Bohnen, Salat dazu). Bei Eintopf, Suppe, Pasta, Auflauf, Bowl und im Zweifel: sides leer.
+  Die Zeilen der Beilage bleiben in ingredients und steps stehen. In sides wiederholst du ihre Zutatenzeilen wortgleich und von jedem ihrer Schritte die ersten fünf Wörter. Zutaten und Schritte, die auch zum Hauptgericht gehören, nennst du dort nicht. Beschreibt ein Satz im Original Hauptgericht und Beilage, mache daraus zwei Schritte.
+  Beispiel (nur die Form) für Schnitzel mit Kartoffelsalat: "sides": [{"title": "Kartoffelsalat", "slot": "saettigung", "ingredients": ["800 g Kartoffeln (festkochend)", "150 ml Gemüsebrühe"], "steps": ["Kartoffeln kochen, pellen und in"]}]
 - Keine Kalorien, keine Nährwerte.
 - notes: nur kurze Hinweise aus dem Original (z. B. Variante, Aufbewahrung), sonst leer.
 - Steht kein Rezept im Text: found=false und Listen leer."""

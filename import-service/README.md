@@ -305,6 +305,12 @@ Alle Aufrufe außer `/health` brauchen den Kopf `X-Gusto-Key: <GUSTO_KEY>` (sons
 }
 ```
 
+Bei einem Hauptgericht mit getrennter Beilage kommt `sides` dazu, z. B. Schweinebraten mit Klößen:
+
+```json
+"sides": [{"title": "Klöße", "slot": "saettigung", "ingredients": [2, 3], "steps": [1, 2]}]
+```
+
 | Feld | Typ | Werte |
 |---|---|---|
 | `title` | Text | deutsch, max. 120 Zeichen |
@@ -318,6 +324,9 @@ Alle Aufrufe außer `/health` brauchen den Kopf `X-Gusto-Key: <GUSTO_KEY>` (sons
 | `source_kind` | Text | `web` `instagram` `tiktok` `youtube` `text` |
 | `image` | Text oder `null` | JPEG als Daten-URL, höchstens 150 KB, längste Seite ≤ 900 px |
 | `notes` | Text, optional | fehlt, wenn leer |
+| `sides` | Liste, optional | erkannte Beilagen, höchstens eine je `slot` (`saettigung`, `gemuese`); fehlt, wenn keine erkannt wurde. `title`: max. 80 Zeichen. `ingredients` (≥ 1) und `steps` (auch leer): Stellen in den Listen oben, ab 0 gezählt, aufsteigend, keine Stelle in zwei Beilagen |
+
+Zu `sides`: Die Zeilen der Beilage stehen weiter in `ingredients` und `steps`. Die KI zählt nicht selbst, sondern wiederholt die Zutatenzeilen und die ersten Wörter der Schritte; der Dienst sucht sie in den fertigen Listen. Findet er eine Zutat nicht eindeutig, fällt die Beilage weg und das Rezept bleibt, wie es ist. Ein nicht gefundener Schritt wird nur ausgelassen.
 
 Keine Kalorien oder Nährwerte: Zeilen damit werden entfernt.
 
