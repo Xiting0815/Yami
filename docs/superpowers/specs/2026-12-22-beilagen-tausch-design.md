@@ -22,7 +22,10 @@ weil Gusto kein Stückgewicht für Ingwer kennt (`unitWorks` in `src/customIngre
 4. **Lernen:** gewählte Beilage je Gericht wird beim nächsten Mal vorausgewählt; gleiche Wahl bei ähnlichen Gerichten
    (gleiche Hauptzutat/Art) überträgt sich als Vorschlag. Gusto lernt auch, welche Salate zu welchen Gerichten
    genommen werden, und schlägt sie unter „+ Salat dazu“ zuerst vor.
-5. **Stückgewichte:** typische frische Zutaten bekommen Stückgewichte; fehlt eins, fragt der Editor einmal
+5. **Dressing wählen** bei Blattsalaten, nur selbstgemachte Dressings (Nutzer-Entscheidung) oder „Ohne“.
+6. **Import:** Die KI erkennt Beilagen im importierten Rezept; sie sind danach tauschbar und auf Wunsch auch für andere
+   Gerichte wählbar.
+7. **Stückgewichte:** typische frische Zutaten bekommen Stückgewichte; fehlt eins, fragt der Editor einmal
    („Wie viel wiegt 1 Stk Ingwer ungefähr?“ mit Vorschlag) und merkt sich die Antwort für alle Rezepte.
 
 ## Nicht-Ziele
@@ -110,6 +113,33 @@ Tages-Aktionen, Rezeptblatt und Kochmodus eines geplanten Gerichts nutzen ebenfa
 Sanitize: unbekannte Ids verwerfen. Abgleich: Ein Gerät mit alter App-Version entfernt die neuen Felder und gibt das
 weiter. Das betrifft nur die kurze Zeit bis zum Update und wird hingenommen (Entscheidung des Entwurfs).
 
+### Blattsalate und Dressings
+
+- Bestand: 18 Salate, alle mit fest eingebautem Dressing, kein einfacher Blattsalat.
+- Neu: Blattsalate als Salat-Grundlage (Kopfsalat, Feldsalat, Rucola, gemischter Salat …), kleine Zutatenmenge je
+  Portion, Kennzeichen `dressing: true` = Dressing wird gewählt.
+- Neu: Dressings `src/data/dressings.ts`, nur selbstgemacht: Essig-Öl, Senf-Honig, Joghurt-Kräuter, Balsamico, Caesar,
+  Zitrone-Olivenöl. Zutaten je Portion, ein bis zwei Schritte. Kein Flaschendressing.
+- `PlanEntry.dressing?: string` (Id oder `'ohne'`), nur wirksam bei Salaten mit Dressing-Wahl. `entryRecipe` nimmt
+  Zutaten und Schritte des Dressings mit auf, auf die Portionen gerechnet.
+- Ablauf: Salat wählen → bei Blattsalaten zweiter Schritt „Dressing“ (zuletzt gewähltes zu diesem Salat vorausgewählt,
+  sonst Essig-Öl). Salate mit eigenem Dressing fragen nicht nach.
+- Lernen wie bei Beilagen: nur eigene Auswahl zählt, die letzte Wahl je Salat wird vorausgewählt.
+
+### Beilagen beim Import
+
+- Import-Dienst: KI-Antwort bekommt `sides` (höchstens je eine Beilage pro Platz): `title`, `slot`, Zutaten und Schritte
+  der Beilage als Verweise (Index) auf `ingredients`/`steps`. Die KI trennt gemischte Schritte in Haupt- und
+  Beilagen-Schritt, erfindet nichts. Ungültige oder überlappende Verweise verwirft `normalize`, das Rezept bleibt
+  dann ohne Beilage gültig. Fehlt `sides` (alter Dienst), verhält sich die App wie bisher.
+- RecipeEditor: Abschnitt „Beilage“ zeigt die erkannte Einteilung vor dem Speichern; je Zutat und Schritt umschaltbar
+  (Hauptgericht/Beilage), Beilage entfernbar. Auch für selbst getippte Rezepte nutzbar.
+- Haken „auch für andere Gerichte anbieten“ (Standard aus): legt die Beilage als eigene Beilage in die Auswahl
+  (`customSides` im Zustand; Abgleich, Sicherung, sanitize). Eigene Beilagen lassen sich in der Auswahl löschen;
+  geplante Gerichte mit gelöschter Beilage fallen auf das Original zurück.
+- `CustomRecipe` speichert die Markierung im selben Format wie die eingebauten Rezepte. Beim Umsortieren oder Löschen von
+  Zeilen im Editor wandern die Verweise mit.
+
 ### Oberfläche
 
 - **RecipeSheet** (Rezept offen, auch vor dem Planen): bei markierten Gerichten Bereich „Beilage“ mit je Platz einer
@@ -150,7 +180,9 @@ weiter. Das betrifft nur die kurze Zeit bis zum Update und wird hingenommen (Ent
   Einkauf, Abziehen, Schritte/Geräte-Schritte gleich lang; Original ohne Wahl unverändert; Kombination mit `swap`
   und „Esse ich nicht“; Lernen (Vorauswahl je Gericht, Übertragung nach 2 Wahlen); Salat-Vorschlagsreihenfolge;
   sanitize mit unbekannter Id; „Ohne“; Salat auf 2 Portionen gerechnet; Einkäufe, Auftauen, Kochen und Kalender
-  rechnen mit der neuen Beilage; Vorauswahl erzeugt kein Lernsignal.
+  rechnen mit der neuen Beilage; Vorauswahl erzeugt kein Lernsignal; Blattsalat mit Dressing und mit „Ohne“.
+- Import: pytest für `sides` in `normalize` (gültig, ungültig, überlappend, fehlend); App-Test für Vorbefüllung,
+  Umschalten, eigene Beilage anbieten und löschen.
 - Stückgewicht: Test für Ingwer „1 Stk“ speicherbar; gelerntes Gewicht wirkt in `unitWorks` und Einkauf.
 - `check-data`-Prüfungen für Markierungen und Bibliothek.
 - E2E: Szenario „Gans planen → Beilage ändern → Einkaufsliste enthält Brötchen statt Klöße“.
