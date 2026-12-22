@@ -8,7 +8,7 @@
  * Daten: src/data/beilagen.ts, dressings.ts, side-marks.ts, extra/salate/blattsalate.ts (Anleitungen dort im Kopf).
  * Dieses Modul importiert nichts aus src/kitchen (sonst Zirkel).
  */
-import { SIDE_BY_ID } from './data/beilagen'
+import { SIDE_BY_ID, isOwnSide } from './data/beilagen'
 import { SPICES, isVegetarian } from './data/catalog'
 import { DRESSING_BY_ID } from './data/dressings'
 import { learnedVersion } from './data/learned-weights'
@@ -41,8 +41,11 @@ export function sideChoiceOf(e: Partial<PlanEntry> | undefined): SideChoice {
 /**
  * Wahl prüfen: nur bekannte Beilagen für markierte Plätze, vorhandene Salate, Dressing nur zu Salaten mit Dressing-Wahl.
  * Was nicht passt (gelöscht, falscher Platz, entspricht dem Original), fällt einzeln weg.
+ *
+ * `keep`: fürs Speichern. Behält auch, was dieses Gerät noch nicht auflösen kann: eine eigene Beilage, die es nicht kennt, und die
+ * Wahl zu einem eigenen Rezept ohne Markierung. Beides kann beim Abgleich später ankommen als der Plan. Bis dahin gilt das Original.
  */
-export function cleanChoice(r: Recipe | undefined, c: unknown): SideChoice {
+export function cleanChoice(r: Recipe | undefined, c: unknown, keep = false): SideChoice {
   if (!r || r.meal !== 'dinner' || r.basic || typeof c !== 'object' || c === null) return {}
   const x = c as Record<string, unknown>
   const raw = (typeof x.sides === 'object' && x.sides !== null ? x.sides : {}) as Record<string, unknown>
@@ -50,8 +53,9 @@ export function cleanChoice(r: Recipe | undefined, c: unknown): SideChoice {
   for (const slot of SIDE_SLOTS) {
     const mark = r.sideMarks?.find((m) => m.slot === slot)
     const id = raw[slot]
-    if (!mark || typeof id !== 'string' || id === mark.is) continue
-    if (id === NO_SIDE || own(SIDE_BY_ID, id)?.slot === slot) sides[slot] = id
+    if (typeof id !== 'string' || id === mark?.is || (!mark && !(keep && r.custom))) continue
+    const side = own(SIDE_BY_ID, id)
+    if (id === NO_SIDE || side?.slot === slot || (keep && !side && isOwnSide(id) && id.length <= 60)) sides[slot] = id
   }
   const salad = own(RECIPE_BY_ID, x.salad)
   const withSalad = salad && isSalat(salad) ? salad : undefined
@@ -142,9 +146,17 @@ function takeOut(ings: Ingredient[], parts: SideMark['parts']): { rest: Ingredie
   let rest = ings
   const removed: Ingredient[] = []
   for (const p of parts) {
+    // mit Einheit ist genau eine Zeile gemeint (die Zutat gehört auch zum Hauptgericht)
+    const at = p.unit == null ? -1 : rest.findIndex((i) => i.name === p.name && i.unit === p.unit && (i.amount ?? undefined) === p.amount)
+    if (at >= 0) {
+      removed.push(rest[at])
+      rest = rest.filter((_, k) => k !== at)
+      continue
+    }
+    if (p.unit != null && p.amount == null) continue
     let need = p.amount
     rest = rest.flatMap((i) => {
-      if (i.name !== p.name) return [i]
+      if (i.name !== p.name || (p.unit != null && (i.unit !== p.unit || i.amount == null))) return [i]
       if (need == null || i.amount == null) {
         removed.push(i)
         return []

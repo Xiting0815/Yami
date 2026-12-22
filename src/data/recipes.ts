@@ -1,4 +1,5 @@
-import type { CustomIngredient, CustomRecipe, Recipe } from '../types'
+import type { CustomIngredient, CustomRecipe, Recipe, SideRecipe } from '../types'
+import { registerCustomSides } from './beilagen'
 import { isVegetarian } from './catalog'
 import { pieceSize, yieldStock, type RawRecipe } from './define'
 import { EXTRA_RECIPES } from './extra'
@@ -124,6 +125,7 @@ function buildCustom(c: CustomRecipe): Recipe {
   rec.image = c.image
   rec.custom = true
   if (c.source) rec.source = c.source
+  if (c.sideMarks?.length && meal === 'dinner') rec.sideMarks = c.sideMarks
   return rec
 }
 
@@ -147,15 +149,17 @@ export function registerCustomRecipes(list: CustomRecipe[]): void {
 }
 
 /**
- * Eigene Zutaten, gelernte Gewichte und Rezepte zusammen registrieren (idempotent – nur bei neuen Listen wird gearbeitet).
- * `learned` fehlt = keine gelernten Gewichte (vorher eingetragene werden abgemeldet).
+ * Eigene Zutaten, gelernte Gewichte, Rezepte und Beilagen zusammen registrieren (idempotent – nur bei neuen Listen wird gearbeitet).
+ * `learned` bzw. `sides` fehlt = keine (vorher eingetragene werden abgemeldet).
  */
-export function registerCustom(ingredients: CustomIngredient[], recipes: CustomRecipe[], learned: LearnedGrams = NO_LEARNED): void {
+export function registerCustom(ingredients: CustomIngredient[], recipes: CustomRecipe[], learned: LearnedGrams = NO_LEARNED, sides: SideRecipe[] = NO_SIDES): void {
   const changedIng = registerLearnedGrams(learned) || ingredients !== lastIngredients
   lastIngredients = ingredients
   registerCustomIngredients(ingredients)
   // neue Zutaten und Gewichte verändern Nährwerte/Vegetarisch-Flag → Rezepte neu bauen
   if (changedIng) lastCustom = null
+  registerCustomSides(sides)
   registerCustomRecipes(recipes)
 }
+const NO_SIDES: SideRecipe[] = []
 let lastIngredients: CustomIngredient[] | null = null

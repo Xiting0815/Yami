@@ -4,11 +4,12 @@ import { CATALOG } from '../src/data/catalog'
 import { PRODUCTS } from '../src/data/products'
 import { NUTRI } from '../src/data/nutrition'
 import { parseIngredientText, parseLine, splitLines, toIngredients, unitWorks } from '../src/customIngredients'
-import { parseSteps } from '../src/components/RecipeEditor'
+import { type Owner, type StepMemory, buildMarks, leadOf, moveOwners, newStepMemory, ownersOfRows, parseSteps } from '../src/sideEdit'
+import { NO_SIDE, composeEntry } from '../src/sides'
 import { planWeek, needsOf, recipeCost } from '../src/kitchen'
 import { formatAmount } from '../src/shopping'
 import { sanitize } from '../src/store'
-import { parseBackup } from '../src/backup'
+import { backupBody, parseBackup } from '../src/backup'
 import { buildModel, preference } from '../src/learning'
 import type { CustomIngredient, CustomRecipe } from '../src/types'
 
@@ -121,6 +122,67 @@ ok(back.customRecipes.length === 1 && back.customIngredients[0]?.name === 'Drach
 const m0 = buildModel({ plan: {}, breakfast: {}, breakfastPicks: {}, rejects: [], ratings: {}, today: '2026-11-16' })
 const m1 = buildModel({ plan: {}, breakfast: {}, breakfastPicks: {}, rejects: [], ratings: {}, today: '2026-11-16', customRecipes: [{ id: 'my-test1', created: '2026-11-10' }] })
 ok(preference(m1, RECIPE_BY_ID['my-test1']).score > preference(m0, RECIPE_BY_ID['my-test1']).score && m1.signals === 1, 'Lernen: eigenes Rezept ist ein positives Signal')
+
+// ───── Beilagen einteilen: Zuordnung wandert mit dem Schritte-Text ─────
+{
+  const A = 'Schnitzel klopfen und panieren.'
+  const B = 'Kartoffeln schälen und kochen.'
+  const C = 'Kartoffeln mit Milch stampfen.'
+  const D = 'Schnitzel goldbraun ausbacken.'
+  const before = [A, B, C, D]
+  const own: Owner[] = [undefined, 'p', 'p', undefined]
+  const mv = (after: string[], o = own, mem?: StepMemory) => { const m = moveOwners(before, o, after, mem); return m.owners.map((x) => x ?? '-').join('') + (m.unsure.length ? `?${m.unsure.length}` : '') }
+  ok(mv(before) === '-pp-', 'unverändert')
+  ok(mv(['Ofen vorheizen.', ...before]) === '--pp-', 'Schritt davor eingefügt')
+  ok(mv([A, B, 'Backblech holen.', C, D]) === '-p-p-', 'Schritt dazwischen: gehört zum Hauptgericht')
+  ok(mv([B, C, D]) === 'pp-' && mv([A, C, D]) === '-p-', 'Schritt gelöscht')
+  ok(mv([A, B + ' Salz ins Wasser.', C, D]) === '-pp-', 'Beilagen-Schritt bearbeitet')
+  ok(mv([A, 'Kartoffeln schälen', 'und kochen.', C, D]) === '-ppp-', 'Beilagen-Schritt geteilt')
+  ok(mv([A, `${B} ${C}`, D]) === '-p-', 'zwei Beilagen-Schritte zusammengefügt')
+  ok(mv([`${A} ${B}`, C, D]) === '-p-?1', 'Haupt- und Beilagen-Schritt zusammengefügt: Hauptgericht, wird gemeldet')
+  ok(mv([A, 'Reis nach Packung garen, dann quellen lassen!', C, D]) === '--p-?1', 'ganz anderer Text an der Stelle: Hauptgericht, wird gemeldet')
+  ok(mv([C, B, A, D]).split('?')[0] === 'pp--', 'umgestellt')
+  ok(mv([]) === '' && mv(['Alles neu.']).startsWith('-'), 'Feld geleert')
+  const mem = newStepMemory()
+  const cut = moveOwners(before, own, [A, C, D], mem)
+  ok(moveOwners([A, C, D], cut.owners, [A, C, D, B], mem).owners.join() === ',p,,p', 'ausgeschnitten und unten eingefügt: gehört wieder zur Beilage')
+  // Zeichen für Zeichen tippen verliert nichts
+  let text = before.join('\n')
+  let o = own
+  let unsure = 0
+  const typing = newStepMemory()
+  const type = (at: number, s: string) => { for (const ch of s) { const next = text.slice(0, at) + ch + text.slice(at); const m = moveOwners(parseSteps(text), o, parseSteps(next), typing); text = next; o = m.owners; unsure += m.unsure.length; at++ } }
+  type(0, 'Pfanne erhitzen.\n')
+  type(text.indexOf(C), 'Milch erwärmen.\n')
+  const steps = parseSteps(text)
+  ok(steps.length === 6 && steps.every((s, i) => (o[i] === 'p') === (s === B || s === C)) && unsure === 1, `getippt: nur die beiden Kartoffel-Schritte gehören zur Beilage, der davor getippte wird gemeldet (${o.map((x) => x ?? '-').join('')})`)
+}
+
+// ───── Eigenes Rezept mit Beilage: speichern, laden, bauen ─────
+{
+  const ings = [
+    { name: 'Hackfleisch gemischt', amount: 400, unit: 'g' }, { name: 'Butter', amount: 20, unit: 'g' }, { name: 'Kartoffeln mehligkochend', amount: 500, unit: 'g' },
+    { name: 'Butter', amount: 2, unit: 'EL' }, { name: 'Salz', amount: null, unit: '' }, { name: 'Salz', amount: null, unit: '' },
+  ]
+  const steps = ['Frikadellen braten.', 'Kartoffeln kochen.', 'Stampfen.', 'Anrichten.']
+  const marks = buildMarks([{ key: 'p', slot: 'saettigung', title: 'Kartoffelpüree' }], ings, [undefined, undefined, 'p', 'p', undefined, 'p'], [undefined, 'p', 'p', undefined])
+  ok(marks.length === 1 && marks[0].label === 'Kartoffelpüree' && marks[0].steps.join() === '1,2', 'Markierung gebaut')
+  ok(ownersOfRows(marks, ings).map((x) => x ?? '-').join('') === '--000-', 'Markierung → Zeilen: dieselbe Einteilung beim erneuten Öffnen (die zwei Salz-Zeilen sind gleich)')
+  const rec: CustomRecipe = { id: 'my-side', title: 'Frikadellen', meal: 'dinner', cuisine: 'de', type: 'haupt', time: 40, servings: 2, created: '2026-12-01', ingredients: ings, steps, sideMarks: marks }
+  const s = sanitize({ customRecipes: [rec] })
+  ok(JSON.stringify(s.customRecipes[0].sideMarks) === JSON.stringify(marks) && RECIPE_BY_ID['my-side'].sideMarks === s.customRecipes[0].sideMarks, 'sanitize behält die Markierung, Rezept bekommt sideMarks')
+  const swapped = composeEntry(RECIPE_BY_ID['my-side'], { sides: { saettigung: NO_SIDE } })
+  ok(swapped.ingredients.map((i) => `${i.amount ?? ''}${i.unit}${i.name}`).join() === '400gHackfleisch gemischt,20gButter,Salz', 'ohne Beilage: ihre Butter und ihr Salz weg, die des Hauptgerichts bleiben')
+  ok(swapped.steps.join() === 'Frikadellen braten.,Anrichten.', 'ohne Beilage: nur ihre Schritte weg')
+  const lost = sanitize({ customRecipes: [{ ...rec, ingredients: [{ name: 'Gibtsnicht', amount: 1, unit: 'g' }, ...ings], steps: ['', ...steps], sideMarks: [{ ...marks[0], steps: [2, 3] }] }] }).customRecipes[0]
+  ok(lost.sideMarks?.[0].steps.join() === '1,2', 'weggefallener Schritt: Verweise wandern mit')
+  for (const bad of ['x', [{ slot: 'saettigung' }], [{ slot: 'x', label: 'a', parts: [], steps: [] }], [{ slot: 'saettigung', label: 'Alles', parts: [...new Set(ings.map((i) => i.name))].map((name) => ({ name })), steps: [] }]])
+    ok(sanitize({ customRecipes: [{ ...rec, sideMarks: bad as never }] }).customRecipes[0]?.sideMarks === undefined, 'kaputte Markierung: Rezept ohne Beilage')
+  ok(!('sideMarks' in sanitize({ customRecipes: [{ ...rec, sideMarks: undefined }] }).customRecipes[0]), 'altes Rezept ohne Markierung unverändert')
+  ok(parseBackup(JSON.stringify(backupBody(s))).customRecipes[0].sideMarks?.length === 1, 'Sicherung: Markierung kommt zurück')
+  ok(leadOf(['20 Minuten kochen.', '1 Stunde ziehen lassen.'], 200) === 90 && leadOf(['Kochen.'], 25) === 25, 'Vorlauf aus den Zeiten der Schritte')
+  registerCustom([], [])
+}
 
 if (fails) { console.error(`${fails} Test(s) fehlgeschlagen`); process.exit(1) }
 console.log('Alle Tests OK')

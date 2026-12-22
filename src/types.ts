@@ -167,8 +167,12 @@ export interface SideMark {
   is?: string
   /** Name im Original, falls er vom Titel der Bibliotheks-Beilage abweicht („Kartoffelklöße“); ohne `is` Pflicht */
   label?: string
-  /** Zutaten der Beilage; `amount` fehlt = ganze Zeile, sonst Teilmenge in der Einheit der Rezeptzeile */
-  parts: { name: string; amount?: number }[]
+  /**
+   * Zutaten der Beilage; `amount` fehlt = ganze Zeile, sonst Teilmenge in der Einheit der Rezeptzeile.
+   * `unit` nur bei eigenen Rezepten, wenn dieselbe Zutat auch zum Hauptgericht gehört: meint genau eine Zeile mit dieser Menge und
+   * Einheit (`unit: ''` ohne `amount` = eine Zeile „nach Bedarf“).
+   */
+  parts: { name: string; amount?: number; unit?: string }[]
   /** 0-basierte Schritte; gelten für `steps`, `deviceSteps` und `classicSteps` (bei markierten Rezepten gleich lang) */
   steps: number[]
 }
@@ -380,6 +384,8 @@ export interface CustomRecipe {
   created: string
   /** aus einem Link oder Text importiert (Rezept-Import); fehlt bei selbst getippten Rezepten */
   source?: RecipeSource
+  /** eingeteilte Beilagen (nur Abendessen), immer mit `label`; `is` = daraus angelegte eigene Beilage (`AppState.customSides`) */
+  sideMarks?: SideMark[]
 }
 
 /** Herkunft eines importierten Rezepts */

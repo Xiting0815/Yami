@@ -9,10 +9,13 @@ import { guessCategory, guessHint, type Learned } from '../categoryGuess'
 import { shrinkDataUrl, shrinkImage } from '../imageResize'
 import type { ImportPrefill } from '../recipeImport'
 import { activeLearnedGrams, canonical, uid } from '../kitchen'
+import { OWN_SIDE_PREFIX } from '../data/beilagen'
+import { type Owner, buildMarks, expandSteps, moveOwners, newStepMemory, ownersOfRows, ownersOfSteps, parseSteps, toSideRecipe } from '../sideEdit'
 import { Sheet } from './Sheet'
+import { type SideDraft, SideEditor } from './SideEditor'
 import {
-  BREAKFAST_LABEL, CUISINE_ICON, CUISINE_LABEL, INGREDIENT_CATS, SHOP_ICON, SHOP_LABEL, SOURCE_LABEL, TYPE_LABEL,
-  type BreakfastType, type Cuisine, type CustomIngredient, type CustomRecipe, type DishType, type ShopCat,
+  BREAKFAST_LABEL, CUISINE_ICON, CUISINE_LABEL, INGREDIENT_CATS, SHOP_ICON, SHOP_LABEL, SIDE_SLOTS, SOURCE_LABEL, TYPE_LABEL,
+  type BreakfastType, type Cuisine, type CustomIngredient, type CustomRecipe, type DishType, type ShopCat, type SideRecipe,
 } from '../types'
 
 interface Row {
@@ -26,6 +29,8 @@ interface Row {
   guess: boolean
   alts: string[]
   ignore?: boolean
+  /** gehört zu dieser Beilage (`SideDraft.key`), sonst zum Hauptgericht */
+  side?: Owner
   /** Auswahlfeld offen */
   picking: boolean
   /** gelerntes Gewicht gerade ändern */
@@ -52,16 +57,6 @@ const num = (s: string): number | null => {
   return Number.isFinite(v) && v >= 0 ? v : NaN
 }
 const fmt = (v: number | null) => (v == null ? '' : String(Math.round(v * 100) / 100).replace('.', ','))
-
-/** Schrittliste aus Text: eine Zeile je Schritt, Nummerierung ("1.", "2)", "Schritt 3:") entfällt */
-export function parseSteps(text: string): string[] {
-  let lines = text.split(/\r?\n/)
-  // alles in einer Zeile mit "1. … 2. …" → trennen
-  if (lines.filter((l) => l.trim()).length === 1 && /(^|\s)1[.)]\s.*\s2[.)]\s/.test(text)) lines = text.split(/\s+(?=\d{1,2}[.)]\s)/)
-  return lines
-    .map((l) => l.replace(/^\s*(schritt\s*\d+\s*[:.)-]?|\d{1,2}\s*[.):]|[-–•*])\s*/i, '').trim())
-    .filter(Boolean)
-}
 
 function rowFrom(l: ReturnType<typeof parseIngredientText>[number]): Row {
   return {
@@ -106,22 +101,60 @@ function WeightAsk({ name, ask, onConfirm, onCancel }: { name: string; ask: Weig
   )
 }
 
+/** eigene Beilagen, die mit dem Rezept gespeichert bzw. nicht mehr angeboten werden */
+export interface SideChanges {
+  save: SideRecipe[]
+  drop: string[]
+}
+
+/** Anfangszustand: Zutaten, Schritte und Beilagen aus dem gespeicherten Rezept oder dem Import */
+function startDraft(initial: CustomRecipe | undefined, prefill: ImportPrefill | undefined, shared: ReadonlySet<string>) {
+  if (!initial) {
+    const found = prefill?.sides ?? []
+    const sides: SideDraft[] = found.map((s) => ({ key: uid(), slot: s.slot, title: s.title, share: false }))
+    const ownerIn = (key: 'ingredients' | 'steps', i: number): Owner => sides[found.findIndex((s) => s[key].includes(i))]?.key
+    const steps = expandSteps(prefill?.steps ?? [])
+    return {
+      sides,
+      rows: (prefill?.lines ?? []).map((l, i): Row => ({ ...rowFrom(l), side: ownerIn('ingredients', i) })),
+      steps: steps.map((x) => x.text),
+      owners: steps.map((x) => ownerIn('steps', x.from)),
+    }
+  }
+  const marks = initial.sideMarks ?? []
+  const sides: SideDraft[] = marks.map((m) => ({ key: uid(), slot: m.slot, title: m.label ?? '', share: !!m.is && shared.has(m.is), is: m.is }))
+  const keyOf = (i: number | undefined): Owner => (i == null ? undefined : sides[i].key)
+  const rowOwners = ownersOfRows(marks, initial.ingredients)
+  const stepOwners = ownersOfSteps(marks, initial.steps.length)
+  const steps = expandSteps(initial.steps)
+  return {
+    sides,
+    rows: initial.ingredients.map((i, k): Row => ({
+      id: uid(), raw: ingredientText(i), amount: fmt(i.amount), unit: i.unit, match: i.name, guess: false, alts: [], picking: false, q: '', create: null, side: keyOf(rowOwners[k]),
+    })),
+    steps: steps.map((x) => x.text),
+    owners: steps.map((x) => keyOf(stepOwners[x.from])),
+  }
+}
+
 interface Props {
   /** vorhandenes Rezept bearbeiten; ohne = neues */
   initial?: CustomRecipe
   /** aus dem Rezept-Import vorausgefüllt (neues Rezept, gespeichert wird erst auf Knopfdruck) */
   prefill?: ImportPrefill
   defaultMeal: 'dinner' | 'breakfast'
-  onSave: (r: Omit<CustomRecipe, 'id' | 'created'> & { id?: string }) => void
+  onSave: (r: Omit<CustomRecipe, 'id' | 'created'> & { id?: string }, sides: SideChanges) => void
   onCreateIngredient: (c: CustomIngredient) => void
   /** bestätigtes Gewicht von 1 Einheit (g bzw. ml) – gilt danach für alle Rezepte */
   onLearnWeight: (name: string, unit: string, grams: number) => void
   /** eigene Zutaten mit ihrem Abschnitt – daraus lernt der Vorschlag für neue Zutaten (src/categoryGuess.ts) */
   learnedCats?: readonly Learned[]
+  /** eigene Beilagen, die schon für andere Gerichte zur Wahl stehen */
+  ownSides?: readonly SideRecipe[]
   onClose: () => void
 }
 
-export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIngredient, onLearnWeight, learnedCats = [], onClose }: Props) {
+export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIngredient, onLearnWeight, learnedCats = [], ownSides = [], onClose }: Props) {
   const [title, setTitle] = useState(initial?.title ?? prefill?.title ?? '')
   const [meal, setMeal] = useState<'dinner' | 'breakfast'>(initial?.meal ?? prefill?.meal ?? defaultMeal)
   const [cuisine, setCuisine] = useState<Cuisine>(initial?.cuisine ?? prefill?.cuisine ?? 'de')
@@ -136,12 +169,15 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
   const servingsTouched = useRef(!!initial || !!prefill)
   const source = initial?.source ?? prefill?.source
   const [paste, setPaste] = useState('')
-  const [rows, setRows] = useState<Row[]>(() =>
-    prefill && !initial ? prefill.lines.map(rowFrom) : (initial?.ingredients ?? []).map((i) => ({
-      id: uid(), raw: ingredientText(i), amount: fmt(i.amount), unit: i.unit, match: i.name, guess: false, alts: [], picking: false, q: '', create: null,
-    })),
-  )
-  const [stepsText, setStepsText] = useState((initial?.steps ?? prefill?.steps ?? []).join('\n'))
+  const [start] = useState(() => startDraft(initial, prefill, new Set(ownSides.map((s) => s.id))))
+  const [rows, setRows] = useState<Row[]>(start.rows)
+  const [stepsText, setStepsText] = useState(start.steps.join('\n'))
+  const [sides, setSides] = useState<SideDraft[]>(start.sides)
+  /** je Schritt aus `parseSteps(stepsText)`, zu welcher Beilage er gehört */
+  const [owners, setOwners] = useState<Owner[]>(start.owners)
+  const [unsure, setUnsure] = useState<string[]>([])
+  /** ausgeschnittene und bearbeitete Schritte, siehe `moveOwners` */
+  const stepMemory = useRef(newStepMemory())
   const [image, setImage] = useState<string | undefined>(initial?.image ?? prefill?.image)
   const [imgError, setImgError] = useState('')
 
@@ -215,16 +251,73 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
   const weights = notOk.filter(needsWeight).length
   const open = notOk.length - weights
   const steps = parseSteps(stepsText)
+
+  /** Schritte-Text geändert: die Zuordnung zu den Beilagen wandert mit */
+  function changeSteps(text: string) {
+    const next = parseSteps(text)
+    const moved = moveOwners(steps, owners, next, stepMemory.current)
+    setStepsText(text)
+    setOwners(moved.owners)
+    setUnsure((old) => [...new Set([...old.filter((t) => next.includes(t)), ...moved.unsure])])
+  }
+
+  function addSide(): string {
+    const key = uid()
+    setSides([...sides, { key, slot: SIDE_SLOTS.find((s) => sides.every((x) => x.slot !== s))!, title: '', share: false }])
+    return key
+  }
+
+  function removeSide(key: string) {
+    setSides(sides.filter((s) => s.key !== key))
+    setRows((rs) => rs.map((r) => (r.side === key ? { ...r, side: undefined } : r)))
+    setOwners(owners.map((o) => (o === key ? undefined : o)))
+    stepMemory.current = newStepMemory()
+    if (sides.length === 1) setUnsure([])
+  }
+
   const missing: string[] = []
   if (!title.trim()) missing.push('Titel')
   if (!ingredients.length && !notOk.length) missing.push('Zutaten')
   if (open) missing.push(open === 1 ? '1 Zutat zuordnen' : `${open} Zutaten zuordnen`)
   if (weights) missing.push(weights === 1 ? '1 Gewicht bestätigen' : `${weights} Gewichte bestätigen`)
   if (!steps.length) missing.push('Schritte')
+  if (meal === 'dinner' && sides.length) {
+    const used = rows.filter((r) => !r.ignore)
+    for (const s of sides) {
+      const name = s.title.trim()
+      if (!name) missing.push('Name der Beilage')
+      if (used.length && !used.some((r) => r.side === s.key)) missing.push(name ? `Zutaten für ${name} antippen` : 'Zutaten der Beilage antippen')
+    }
+    if (used.length && used.every((r) => r.side)) missing.push('mindestens 1 Zutat fürs Hauptgericht')
+    if (steps.length && owners.every((o) => o)) missing.push('mindestens 1 Schritt fürs Hauptgericht')
+  }
   const canSave = missing.length === 0
+
+  /** Einteilung fürs Speichern, dazu die Beilagen für andere Gerichte */
+  function sidesToSave() {
+    const changes: SideChanges = { save: [], drop: [] }
+    if (meal !== 'dinner') return { marks: [], changes }
+    const minutes = Math.max(1, Math.round(Number(time) || 30))
+    const known = (id: string | undefined) => ownSides.some((s) => s.id === id)
+    const ingOwners = live.map((r) => r.side)
+    const heads = sides.map((s) => {
+      if (s.share) {
+        const id = s.is ?? `${OWN_SIDE_PREFIX}${uid()}`
+        changes.save.push(toSideRecipe(id, s, { servings: srv, time: minutes }, ingredients.filter((_, i) => ingOwners[i] === s.key), steps.filter((_, i) => owners[i] === s.key)))
+        return { ...s, is: id }
+      }
+      if (s.is && known(s.is)) {
+        changes.drop.push(s.is)
+        return { ...s, is: undefined }
+      }
+      return s
+    })
+    return { marks: buildMarks(heads, ingredients, ingOwners, owners), changes }
+  }
 
   function save() {
     if (!canSave) return
+    const { marks, changes } = sidesToSave()
     onSave({
       id: initial?.id,
       title: title.trim(),
@@ -237,6 +330,7 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
       steps,
       image,
       ...(source ? { source } : {}),
+      ...(marks.length ? { sideMarks: marks } : {}),
       breakfast:
         meal === 'breakfast'
           ? {
@@ -247,7 +341,7 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
               morning: morning.trim(),
             }
           : undefined,
-    })
+    }, changes)
   }
 
   async function onPhoto(file: File | undefined) {
@@ -567,12 +661,31 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
           className="ed-input ed-text"
           rows={5}
           value={stepsText}
-          onChange={(e) => setStepsText(e.target.value)}
+          onChange={(e) => changeSteps(e.target.value)}
           placeholder={'Ein Schritt pro Zeile oder nummeriert:\n1. Zwiebeln anbraten\n2. Hack dazugeben …'}
           aria-label="Schritte"
         />
         {steps.length > 0 && <p className="muted small">{steps.length} {steps.length === 1 ? 'Schritt' : 'Schritte'} erkannt</p>}
 
+        {meal === 'dinner' && (
+          <SideEditor
+            sides={sides}
+            ingredients={rows.filter((r) => !r.ignore).map((r) => {
+              const a = amountOf(r)
+              return { id: r.id, text: r.match ? ingredientText({ name: r.match, amount: Number.isNaN(a) ? null : a, unit: r.unit }) : r.raw, owner: r.side }
+            })}
+            steps={steps.map((text, i) => ({ id: i, text, owner: owners[i] }))}
+            unsure={sides.length ? unsure : []}
+            onSides={setSides}
+            onAdd={addSide}
+            onRemove={removeSide}
+            onIngredient={(id, side) => patch(id, { side })}
+            onStep={(at, side) => {
+              setOwners(owners.map((o, i) => (i === at ? side : o)))
+              setUnsure(unsure.filter((t) => t !== steps[at]))
+            }}
+          />
+        )}
       </div>
       <div className="sheet-footer">
         {!canSave && <p className="ed-missing">Noch offen: {missing.join(' · ')}</p>}

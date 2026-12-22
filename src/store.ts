@@ -5,8 +5,8 @@ import { registerLearnedGrams, sanitizeLearnedGrams, type LearnedGrams } from '.
 import { PRODUCTS } from './data/products'
 import { rememberStaples, sanitizeMemos, sanitizeSpices, type SpiceStatus, type StapleMemos } from './staples'
 import {
-  BREAKFAST_LABEL, CUISINE_LABEL, SHOP_LABEL, SOURCE_LABEL, TYPE_LABEL,
-  type BreakfastType, type Cuisine, type CustomIngredient, type CustomRecipe, type DishType, type Ingredient, type BakePlan, type PlanEntry, type RecipeSource, type SourceKind, type ShopSection, type Snack, type WeekPlan,
+  BREAKFAST_LABEL, CUISINE_LABEL, SHOP_LABEL, SIDE_SLOTS, SOURCE_LABEL, TYPE_LABEL,
+  type BreakfastType, type Cuisine, type CustomIngredient, type CustomRecipe, type DishType, type Ingredient, type BakePlan, type PlanEntry, type RecipeSource, type SideRecipe, type SourceKind, type ShopSection, type Snack, type WeekPlan,
 } from './types'
 import { STORES, WASTED_MAX, addDaysIso, toBase, uid, type BoughtMap, type PantryLot, type PriceOverrides, type StorePrefs, type WastedItem } from './kitchen'
 import type { MoveEvent, PortionFeedback, Rating, RejectEvent } from './learning'
@@ -16,6 +16,8 @@ import { type Appearance, isAppearance } from './theme'
 import { type BfPrep, sanitizePreps } from './breakfastPrep'
 import { AVOID_DEFAULT, sanitizeAvoid } from './avoid'
 import { cleanChoice } from './sides'
+import { OWN_SIDE_PREFIX } from './data/beilagen'
+import { SIDE_SLOT_ICON, SIDE_TITLE_MAX, dativOf, readMarks, remapMarks } from './sideEdit'
 
 export interface Filters {
   cuisines: Cuisine[]
@@ -224,6 +226,8 @@ export interface AppState {
   customRecipes: CustomRecipe[]
   /** selbst angelegte Zutaten, die nicht im Katalog stehen */
   customIngredients: CustomIngredient[]
+  /** eigene Beilagen, die für alle Gerichte zur Wahl stehen („auch für andere Gerichte anbieten“ im Rezept-Editor; Haushalt, geteilt) */
+  customSides: SideRecipe[]
   /** gelernte Gewichte: Zutat → Einheit → Gramm bzw. ml (im Rezept-Editor bestätigt, siehe src/data/learned-weights.ts) */
   learnedPieceGrams: LearnedGrams
   /** Zutaten, die du in den Vorrat getippt hast: Name → wie oft (lernt, wofür dir Rezepte fehlen) */
@@ -421,6 +425,7 @@ const INITIAL: AppState = {
   reviewDismissed: [],
   customRecipes: [],
   customIngredients: [],
+  customSides: [],
   learnedPieceGrams: {},
   pantryRequests: {},
   spices: {},
@@ -456,6 +461,14 @@ function validIngredient(x: unknown): x is CustomIngredient {
   )
 }
 
+/** Zutatenzeile eines eigenen Rezepts bzw. einer eigenen Beilage; null = unbekannt oder kaputt */
+function validRow(x: unknown): Ingredient | null {
+  const i = x as Partial<Ingredient> | null
+  return !!i && typeof i.name === 'string' && !!CATALOG[i.name] && typeof i.unit === 'string' && (i.amount === null || Number.isFinite(i.amount))
+    ? { name: i.name, amount: i.amount as number | null, unit: i.unit }
+    : null
+}
+
 /** Eigenes Rezept prüfen; Zutaten, die es nicht (mehr) gibt, entfallen */
 function validRecipe(x: unknown): CustomRecipe | null {
   const c = x as Partial<CustomRecipe> | null
@@ -463,13 +476,12 @@ function validRecipe(x: unknown): CustomRecipe | null {
   if (c.meal !== 'dinner' && c.meal !== 'breakfast') return null
   if (!c.cuisine || !(c.cuisine in CUISINE_LABEL) || !c.type || !(c.type in TYPE_LABEL)) return null
   if (!Array.isArray(c.ingredients) || !Array.isArray(c.steps)) return null
-  const ingredients: Ingredient[] = c.ingredients
-    .filter(
-      (i): i is Ingredient =>
-        !!i && typeof i.name === 'string' && !!CATALOG[i.name] && typeof i.unit === 'string' && (i.amount === null || Number.isFinite(i.amount)),
-    )
-    .map((i) => ({ name: i.name, amount: i.amount, unit: i.unit }))
+  const rows = c.ingredients.map(validRow)
+  const ingredients = rows.filter((i): i is Ingredient => !!i)
   if (!ingredients.length) return null
+  const stepRows = c.steps.map((s: unknown) => (typeof s === 'string' && s.trim() ? s.trim() : null))
+  // Beilagen: Verweise wandern mit, wenn eine Zeile wegfällt; bleibt nichts Sinnvolles übrig, ist es ein Rezept ohne Beilage
+  const sideMarks = c.meal === 'dinner' ? remapMarks(readMarks(c.sideMarks), rows, rows, stepRows) : []
   const b = c.breakfast
   const breakfast =
     c.meal === 'breakfast'
@@ -492,12 +504,34 @@ function validRecipe(x: unknown): CustomRecipe | null {
     time: Number.isFinite(c.time) && c.time! > 0 ? Math.round(c.time!) : 30,
     servings: Number.isFinite(c.servings) && c.servings! >= 1 ? Math.round(c.servings!) : c.meal === 'breakfast' ? 1 : 2,
     ingredients,
-    steps: c.steps.filter((s): s is string => typeof s === 'string' && s.trim() !== '').map((s) => s.trim()),
+    steps: stepRows.filter((s): s is string => s !== null),
     image,
     breakfast,
     created: typeof c.created === 'string' && ISO.test(c.created) ? c.created : '1970-01-01',
     ...(source ? { source } : {}),
+    ...(sideMarks.length ? { sideMarks } : {}),
   }
+}
+
+export const CUSTOM_SIDES_MAX = 100
+
+/** eigene Beilagen prüfen (Zutaten müssen schon registriert sein) */
+function validSides(x: unknown[]): SideRecipe[] {
+  const out: SideRecipe[] = []
+  const int = (v: unknown, min: number, max: number, d: number) => (isNum(v) ? Math.min(max, Math.max(min, Math.round(v))) : d)
+  for (const s of x as (Partial<SideRecipe> | null)[]) {
+    if (!s || typeof s !== 'object' || typeof s.id !== 'string' || !s.id.startsWith(OWN_SIDE_PREFIX) || s.id.length > 60 || out.some((o) => o.id === s.id)) continue
+    const title = typeof s.title === 'string' ? s.title.trim().slice(0, SIDE_TITLE_MAX) : ''
+    if (!title || !s.slot || !SIDE_SLOTS.includes(s.slot) || !Array.isArray(s.ingredients) || !Array.isArray(s.steps)) continue
+    const ingredients = s.ingredients.map(validRow).filter((i): i is Ingredient => !!i)
+    if (!ingredients.length) continue
+    out.push({
+      id: s.id, title, dativ: typeof s.dativ === 'string' && s.dativ.trim() ? s.dativ.trim().slice(0, SIDE_TITLE_MAX + 1) : dativOf(title),
+      slot: s.slot, icon: SIDE_SLOT_ICON[s.slot], servings: int(s.servings, 1, 50, 2), lead: int(s.lead, 1, 24 * 60, 30), ingredients,
+      steps: s.steps.flatMap((t) => (t && typeof t.text === 'string' && t.text.trim() ? [{ text: t.text.trim() }] : [])),
+    })
+  }
+  return out.slice(-CUSTOM_SIDES_MAX)
 }
 
 /** Herkunft eines importierten Rezepts: bekannte Art, Link nur http(s) */
@@ -551,12 +585,29 @@ function validEntry(e: PlanEntry, defaultServings: number): PlanEntry {
   return {
     recipeId: e.recipeId, servings, ...(status ? { status } : {}), ...(consumed ? { consumed } : {}), ...(prep ? { prep } : {}),
     ...(swap && Object.keys(swap).length ? { swap } : {}),
-    // Beilagen, Salat, Dressing: nur was es gibt und zum Gericht passt (Unbekanntes = Original)
-    ...cleanChoice(RECIPE_BY_ID[e.recipeId], e),
+    // Beilagen, Salat, Dressing: nur was es gibt und zum Gericht passt (Unbekanntes = Original); eine eigene Beilage, die noch
+    // nicht angekommen ist, bleibt stehen (kommt beim Abgleich in einem anderen Dokument)
+    ...cleanChoice(RECIPE_BY_ID[e.recipeId], e, true),
   }
 }
 
 const renameKey = (n: string) => RENAMED[n] ?? n
+
+function renamedRow(i: Ingredient): Ingredient {
+  if (!i || !(i.name in RENAMED)) return i
+  const name = renameKey(i.name)
+  const prod = PRODUCTS[name]
+  const amount = i.amount != null && prod && i.unit !== prod.unit ? toBase(name, i.amount, i.unit, prod) : i.amount
+  return amount == null && i.amount != null ? { ...i, name } : { ...i, name, amount, unit: i.amount != null && prod && amount != null ? prod.unit : i.unit }
+}
+
+/** eigenes Rezept mit umbenannten Zutaten; die Beilagen-Markierung nennt Zutaten beim Namen und zieht mit um */
+function withRenamed(r: CustomRecipe): CustomRecipe {
+  const ingredients = r.ingredients.map(renamedRow)
+  const { sideMarks, ...rest } = r
+  if (!sideMarks || !Array.isArray(r.steps)) return { ...rest, ingredients }
+  return { ...rest, ingredients, sideMarks: remapMarks(readMarks(sideMarks), r.ingredients, ingredients, r.steps) }
+}
 
 /** Umbenennungen zusammengeführter Zutaten (RENAMED) in einem gespeicherten Stand nachziehen */
 export function migrateNames(state: AppState): AppState {
@@ -593,18 +644,11 @@ export function migrateNames(state: AppState): AppState {
   if (Array.isArray(next.customRecipes))
     next.customRecipes = next.customRecipes.map((r) =>
       r && Array.isArray(r.ingredients) && r.ingredients.some((i) => i && i.name in RENAMED)
-        ? {
-            ...r,
-            ingredients: r.ingredients.map((i) => {
-              if (!i || !(i.name in RENAMED)) return i
-              const name = renameKey(i.name)
-              const prod = PRODUCTS[name]
-              const amount = i.amount != null && prod && i.unit !== prod.unit ? toBase(name, i.amount, i.unit, prod) : i.amount
-              return amount == null && i.amount != null ? { ...i, name } : { ...i, name, amount, unit: i.amount != null && prod && amount != null ? prod.unit : i.unit }
-            }),
-          }
+        ? withRenamed(r)
         : r,
     )
+  if (Array.isArray(next.customSides))
+    next.customSides = next.customSides.map((s) => (s && Array.isArray(s.ingredients) && s.ingredients.some((i) => i && i.name in RENAMED) ? { ...s, ingredients: s.ingredients.map(renamedRow) } : s))
   // selbst eingetragene Preise und Abhak-Stände gelten für die alte Packung/Einheit – bei umbenannten Zutaten verwerfen
   if (next.prices && typeof next.prices === 'object' && keys(next.prices)) next.prices = Object.fromEntries(Object.entries(next.prices).filter(([k]) => !(k in RENAMED)))
   next.learnedPieceGrams = rekey(next.learnedPieceGrams, (a, b) => ({ ...b, ...a }))
@@ -696,7 +740,9 @@ export function sanitize(parsed: unknown): AppState {
   state.customRecipes = state.customRecipes
     .map(validRecipe)
     .filter((r): r is CustomRecipe => !!r && !seen.has(r.id) && !!seen.add(r.id))
-  registerCustom(state.customIngredients, state.customRecipes, state.learnedPieceGrams)
+  // eigene Beilagen ebenfalls vor dem Plan: sonst gälte ihre Wahl dort als unbekannt
+  state.customSides = validSides(state.customSides)
+  registerCustom(state.customIngredients, state.customRecipes, state.learnedPieceGrams, state.customSides)
   // Vorrat & Plan-Einträge Stück für Stück prüfen (kaputte Posten würden sonst beim Abziehen/Rechnen abstürzen oder NaN liefern)
   state.pantry = state.pantry.map(validLot).filter((l): l is PantryLot => !!l)
   // Einträge zu Rezepten, die es nicht mehr gibt, entfernen
@@ -839,7 +885,7 @@ function load(): AppState {
 export function useAppState() {
   const [state, setState] = useState<AppState>(load)
   // eigene Zutaten/Rezepte vor dem Rendern in die Verzeichnisse eintragen (auch nach Rückgängig/Import); idempotent
-  registerCustom(state.customIngredients, state.customRecipes, state.learnedPieceGrams)
+  registerCustom(state.customIngredients, state.customRecipes, state.learnedPieceGrams, state.customSides)
   // Lernen: welche Grundzutaten (und in welcher Form) im Vorrat geführt werden, merkt sich die App
   useEffect(() => {
     setState((s) => {

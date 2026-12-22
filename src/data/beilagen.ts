@@ -329,3 +329,23 @@ export const SIDES: SideRecipe[] = [
 ]
 
 export const SIDE_BY_ID: Record<string, SideRecipe> = Object.fromEntries(SIDES.map((s) => [s.id, s]))
+
+// ───────────── eigene Beilagen (zur Laufzeit) ─────────────
+
+const BUILTIN = SIDES.length
+export const OWN_SIDE_PREFIX = 'eigen-'
+/** eigene Beilage aus einem eigenen Rezept („auch für andere Gerichte anbieten“), auch wenn sie (noch) nicht da ist */
+export const isOwnSide = (id: string): boolean => id.startsWith(OWN_SIDE_PREFIX)
+let lastOwn: SideRecipe[] | null = null
+
+/** Eigene Beilagen in SIDES und SIDE_BY_ID eintragen (ersetzt die zuvor eingetragenen); Aufruf über `registerCustom` */
+export function registerCustomSides(list: SideRecipe[]): void {
+  if (list === lastOwn) return
+  lastOwn = list
+  for (const s of SIDES.splice(BUILTIN)) delete SIDE_BY_ID[s.id]
+  for (const s of list) {
+    if (SIDE_BY_ID[s.id]) continue
+    SIDES.push(s)
+    SIDE_BY_ID[s.id] = s
+  }
+}

@@ -13,7 +13,7 @@
  *   kitchen        Plan (Abendessen), Backplan, Vorrat, Einkauf (gekauft/abgehakt/eigene Artikel), Weggeworfenes
  *                  – bewusst EIN Dokument: Kochen/Einkaufen ändern Plan + Vorrat zusammen, so wird beides
  *                    immer gemeinsam gelesen und geschrieben (kein halber Stand → kein doppeltes Abziehen).
- *   recipes        eigene Rezepte, eigene Zutaten und gelernte Gewichte je Einheit
+ *   recipes        eigene Rezepte (samt Beilagen-Einteilung), eigene Zutaten, eigene Beilagen und gelernte Gewichte je Einheit
  *   prefs          Preise, geführte Grundzutaten (Form), Gewürze (da/alle), Vorrats-Wünsche, gewählte Beilagen
  *   person:<Name>  Lernsignale EINER Person: Bewertungen, Weggewischtes, Portions-Rückmeldung, Back-Bewertungen,
  *                  Gebackenes. Nur diese Person schreibt es (von all ihren Geräten); die anderen lesen es.
@@ -21,6 +21,7 @@
  *                  Zuordnungen), damit dort nichts doppelt entsteht.
  *
  * GETEILT (AppState-Felder): plan, bakePlan, pantry, bought, checked, custom, wasted, customRecipes, customIngredients,
+ *   customSides (eigene Beilagen, cside:<Id>; der Plan darf auf eine zeigen, die noch nicht angekommen ist, siehe cleanChoice),
  *   learnedPieceGrams (gelernte Gewichte, pw:<Einheit>|<Zutat>),
  *   prices, staples, spices, pantryRequests, storePrefs (gelernte Lagerung Fleisch/Fisch, stor:<Produkt bzw. @Gruppe>), trips (Einkäufe: Freigabe + „Habe ich“-Antworten), shopDay (Einkaufstag), shopOrder (Abschnitts-Reihenfolge),
  *   sideLog (angetippte Beilagen, Salate, Dressings, side:<Tag>|<Platz>|<Rezept-Id>: gekocht wird gemeinsam),
@@ -42,7 +43,7 @@
  * ZUSAMMENFÜHREN (pro Eintrag, „letzte Änderung gewinnt“)
  *   Jeder Eintrag hat `{ t: ms, by: Person }`. Schlüssel: plan:<Tag>, bplan:<Tag>|<Rezept-Id>, lot:<Posten-Id>, bought:<Woche bzw. trip:Einkaufstag>|<Artikel>,
  *   check:<Woche>|<Artikel>, cust:<Woche>|<Id>, waste:<Prüfsumme>, trip:<Einkaufstag> (Freigabe), ans:<Einkaufstag>|<Artikel>, hamt:<Einkaufstag>|<Artikel> (Menge bei „Habe ich“)
- *   (Habe ich/Brauche ich), shop:day, recipe:<Id>, ing:<Name>, pw:<Einheit>|<Zutat>, price:/staple:/spice:/req:/stor:<Name>,
+ *   (Habe ich/Brauche ich), shop:day, recipe:<Id>, ing:<Name>, cside:<Id>, pw:<Einheit>|<Zutat>, price:/staple:/spice:/req:/stor:<Name>,
  *   rating:<Tag:Id>, reject:<Datum>|<Id>, pf:<Tag:Id> (ältere Stände: nur <Tag>), bake:<Datum:Id>, baked:<Datum>|<Id>, bfr:<Prep-Tag:Id>, bfs:<Prep-Tag:Id>, avoid:<Zutat>, avoidno:<Zutat>.
  *   Lokale Änderungen erkennt der Abgleich selbst: Wert ≠ Prüfsumme im letzten Abgleich-Stand (`sync.base`) → neu
  *   gestempelt; fehlt ein Eintrag, der beim letzten Mal da war → Grabstein (Löschung wandert mit). Grabsteine werden
@@ -153,7 +154,7 @@ const PERSON_KINDS = new Set(['rating', 'reject', 'pf', 'bake', 'baked', 'bfr', 
 const DOC_OF: Record<string, string> = {
   plan: 'kitchen', bplan: 'kitchen', lot: 'kitchen', bought: 'kitchen', check: 'kitchen', cust: 'kitchen', waste: 'kitchen',
   trip: 'kitchen', ans: 'kitchen', hamt: 'kitchen', rm: 'kitchen', shift: 'kitchen',
-  recipe: 'recipes', ing: 'recipes', pw: 'recipes',
+  recipe: 'recipes', ing: 'recipes', pw: 'recipes', cside: 'recipes',
   price: 'prefs', staple: 'prefs', spice: 'prefs', req: 'prefs', shop: 'prefs', stor: 'prefs', side: 'prefs',
 }
 export function docOf(key: string, me: string): string | undefined {
@@ -175,6 +176,7 @@ export function extract(s: AppState): Record<string, unknown> {
   for (const w of s.wasted) o[`waste:${hashOf(w)}`] = w
   for (const r of s.customRecipes) o[`recipe:${r.id}`] = r
   for (const i of s.customIngredients) o[`ing:${i.name}`] = i
+  for (const x of s.customSides ?? []) o[`cside:${x.id}`] = x
   for (const [n, us] of Object.entries(s.learnedPieceGrams ?? {})) for (const [u, g] of Object.entries(us)) o[`pw:${u}|${n}`] = g
   for (const [k, v] of Object.entries(s.prices)) o[`price:${k}`] = v
   for (const [k, v] of Object.entries(s.staples)) o[`staple:${k}`] = v
@@ -269,6 +271,7 @@ export function rebuild(s: AppState, live: Record<string, unknown>, kinds: Set<s
   }
   if (kinds.has('recipe')) next.customRecipes = byOrder(s.customRecipes, (r) => r.id, new Map(of('recipe') as [string, AppState['customRecipes'][number]][]))
   if (kinds.has('ing')) next.customIngredients = byOrder(s.customIngredients, (i) => i.name, new Map(of('ing') as [string, AppState['customIngredients'][number]][]))
+  if (kinds.has('cside')) next.customSides = byOrder(s.customSides ?? [], (x) => x.id, new Map(of('cside') as [string, AppState['customSides'][number]][]))
   if (kinds.has('pw')) {
     const w: LearnedGrams = {}
     for (const [r, v] of of('pw')) {
@@ -641,7 +644,8 @@ export function syncRound(inp: RoundInput): RoundResult {
   const remoteHasData = [...remote.docs.entries()].some(([n, it]) => n === 'kitchen' && Object.keys(it).length > 0)
   const first = !sync.joined
   const local = stampLocal(localVals, sync.base, now, me, first ? (remoteHasData ? 0 : 1) : undefined)
-  const myDocs = new Set(['kitchen', 'recipes', 'prefs', `person:${me}`])
+  // Rezepte vor dem Plan schreiben: wer dazwischen liest, soll kein geplantes Rezept finden, das er noch nicht kennt
+  const myDocs = new Set(['recipes', 'kitchen', 'prefs', `person:${me}`])
 
   // zusammenführen (Dokumente, die gerade halb geschrieben sind, bleiben lokal)
   const merged: Items = {}
@@ -729,8 +733,9 @@ export function syncRound(inp: RoundInput): RoundResult {
   }
   for (const [p, sig] of Object.entries(sync.household)) if (!(p in household) && remote.partial.has(`person:${p}`)) household[p] = sig
 
-  // vergangene Abendessen abziehen – nur mit frisch gelesenem Küchen-Dokument (siehe Kopf)
-  if (!remote.partial.has('kitchen')) {
+  // vergangene Abendessen abziehen – nur mit frisch gelesenem Küchen-Dokument (siehe Kopf); fehlen gerade die Rezepte, kennt
+  // dieses Gerät eine gewählte eigene Beilage womöglich noch nicht und zöge das Original ab → nächstes Mal
+  if (!remote.partial.has('kitchen') && !remote.partial.has('recipes')) {
     const fb = [next.portionFeedback, ...Object.values(household).map((p) => p.portionFeedback)]
     const r = cookDue(next.plan, next.pantry, today, portionFactor(fb, today))
     if (r.changed) {
@@ -804,7 +809,7 @@ export function applyRound(cur: AppState, res: RoundResult): { state: AppState; 
     state: {
       ...cur,
       plan: n.plan, bakePlan: n.bakePlan, pantry: n.pantry, bought: n.bought, checked: n.checked, custom: n.custom, wasted: n.wasted,
-      customRecipes: n.customRecipes, customIngredients: n.customIngredients, learnedPieceGrams: n.learnedPieceGrams, prices: n.prices, staples: n.staples, spices: n.spices,
+      customRecipes: n.customRecipes, customIngredients: n.customIngredients, customSides: n.customSides, learnedPieceGrams: n.learnedPieceGrams, prices: n.prices, staples: n.staples, spices: n.spices,
       pantryRequests: n.pantryRequests, storePrefs: n.storePrefs, sideLog: n.sideLog, ratings: n.ratings, rejects: n.rejects, portionFeedback: n.portionFeedback, bakeRatings: n.bakeRatings, baked: n.baked,
       bfRatings: n.bfRatings, bfSatiety: n.bfSatiety, wishLog: n.wishLog, swaps: n.swaps, bfWishLog: n.bfWishLog, bfSwaps: n.bfSwaps, avoid: n.avoid, avoidAsked: n.avoidAsked,
       trips: n.trips, shopDay: n.shopDay, shopOrder: n.shopOrder, removals: n.removals, shifts: n.shifts,

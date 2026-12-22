@@ -606,6 +606,8 @@ img.thumb { display: block; }
 .side-option.on { font-weight: 700; }
 .side-option.on .act-label small { font-weight: 400; }
 .side-option.on .icon { color: var(--accent-text); flex: none; }
+.side-option-wrap { display: flex; align-items: center; border-top: 1px solid var(--line); }
+.side-option-wrap .side-option { flex: 1; min-width: 0; border-top: none; }
 .side-foot { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 -16px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); box-shadow: 0 -1px 0 var(--line); }
 .side-foot .btn { flex: 1 1 130px; min-width: min-content; padding: 10px 12px; }
 .side-foot .btn.on { box-shadow: inset 0 0 0 2px var(--accent); }
@@ -832,6 +834,20 @@ textarea.ed-input { resize: vertical; line-height: 1.4; }
 .ed-results { display: flex; flex-wrap: wrap; gap: 8px; }
 .ed-create { display: flex; flex-direction: column; gap: 8px; background: var(--surface-2); border-radius: 12px; padding: 10px; }
 .ed-create .ed-grid { margin-top: 0; }
+.ed-side { margin: 0 0 8px; border-radius: 14px; background: var(--surface); }
+.ed-side-body { padding: 0 12px 12px; }
+.ed-side-body .segmented button { min-height: var(--tap); }
+.ed-side-list { list-style: none; margin: 0; padding: 0; }
+.ed-side-list li + li { border-top: 1px solid var(--line); }
+.ed-side-line { width: 100%; min-height: var(--tap); display: flex; align-items: center; gap: 12px; padding: 8px 2px; border: none; background: none; color: var(--text); font-size: 15px; line-height: 1.35; text-align: left; }
+.ed-side-line.on { font-weight: 700; }
+.ed-side-box { flex: none; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--control-line); border-radius: 7px; background: var(--bg); }
+.ed-side-line.on .ed-side-box { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.ed-side-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ed-side-text small { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.ed-side-share { margin: 10px 0 8px; }
+.ed-side-note { margin: 0 0 10px; padding: 10px 12px; border-left: 4px solid #e0a100; border-radius: 12px; background: var(--surface); font-size: 13.5px; line-height: 1.4; }
+.ed-side-note ul { margin: 6px 0 0; padding-left: 18px; }
 .ed-missing { margin: 0 0 8px; font-size: 12.5px; color: var(--muted); text-align: center; }
 .sheet.editor .sheet-footer { background: var(--bg); box-shadow: 0 -1px 0 var(--line); }
 
