@@ -570,6 +570,16 @@ function sanitizeMainHa(x: Record<string, unknown>): MainDoc['ha'] {
   return { items, events, ...(done ? { done } : {}) }
 }
 
+/** so lange darf ein fremder Upload in Teilen dauern, danach gilt er als abgerissen */
+export const HALF_STALE_MS = 5 * 60_000
+
+/** Kopf eines halb geschriebenen Dokuments: Teil 0 wird zuerst geschrieben, gehört also zum letzten Versuch */
+function halfWritten(todos: RemoteTodo[], name: string): { h: string; at: number; by: string } | undefined {
+  const d = todos.find((t) => t.summary === `${PREFIX}${name}#0`)?.description ?? ''
+  const m = /^([a-z0-9]+)\|0\/\d+\|\{"v":1,"at":(\d+),"by":("(?:[^"\\]|\\.)*")/.exec(d)
+  return m ? { h: m[1], at: Number(m[2]), by: JSON.parse(m[3]) as string } : undefined
+}
+
 /** Dokument als Text bzw. in Teilen */
 export function encodeDoc(name: string, text: string): { summary: string; description: string }[] {
   if (text.length <= CHUNK) return [{ summary: PREFIX + name, description: text }]
@@ -765,14 +775,25 @@ export function syncRound(inp: RoundInput): RoundResult {
   // schreiben: eigene Dokumente, deren Inhalt sich vom gelesenen unterscheidet
   const ops: Op[] = []
   for (const name of myDocs) {
-    if (remote.partial.has(name)) continue
+    const half = remote.partial.has(name) ? halfWritten(inp.todos, name) : undefined
+    // halb geschrieben: schreibt gerade ein anderes Gerät, abwarten – dauert es zu lange, ist der Upload abgerissen und bliebe
+    // sonst für immer liegen. Dann den eigenen Stand schreiben (Einträge der anderen kommen bei deren nächstem Abgleich dazu).
+    if (remote.partial.has(name) && first) continue
+    const running = !!half && now - half.at < HALF_STALE_MS
     const items = Object.fromEntries(Object.entries(merged).filter(([k]) => docOf(k, me) === name))
     const r = remote.docs.get(name)
     if (r && hashOf(r) === hashOf(items) && !remote.broken.has(name)) continue
     // leere Dokumente nicht anlegen – außer dem eigenen Personen-Dokument (zeigt den anderen: „mit Lisa“)
     if (!r && !Object.keys(items).length && !remote.entries.has(name) && name !== `person:${me}`) continue
-    const text = JSON.stringify({ v: 1, at: now, by: me, items })
-    ops.push(...planWrite(remote.entries.get(name) ?? [], inp.todos, encodeDoc(name, text)))
+    const encode = (at: number) => encodeDoc(name, JSON.stringify({ v: 1, at, by: me, items }))
+    let parts = encode(now)
+    if (half) {
+      // eigener abgerissener Upload mit gleichem Inhalt: nur die fehlenden Teile nachliefern
+      const again = half.by === me ? encode(half.at) : []
+      if (again[0]?.description.split('|', 1)[0] === half.h) parts = again
+      else if (running) continue
+    }
+    ops.push(...planWrite(remote.entries.get(name) ?? [], inp.todos, parts))
   }
   return { next, startHash, changed: kinds.size > 0 || next.plan !== state.plan, ops, notices, remote }
 }

@@ -689,5 +689,49 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
   registerCustom([], [], {}, [])
 }
 
+// ───── abgerissener Upload in Teilen: darf nicht für immer liegen bleiben ─────
+{
+  registerCustom([], [], {}, [])
+  const h = new FakeHa()
+  const rec = (n: number): CustomRecipe => ({ id: `my-u${n}`, title: `Import ${n}`, meal: 'dinner', cuisine: 'de', type: 'haupt', time: 30, servings: 2, ingredients: [{ name: 'Zwiebel', amount: 1, unit: 'Stk' }], steps: ['Kochen.'], image: 'data:image/jpeg;base64,' + String(n).repeat(60_000), created: '2026-11-15' })
+  const recs = [1, 2, 3, 4, 5].map(rec)
+  let m = await sync(h, dev('Marc', { customRecipes: recs.slice(0, 3), onboarding: 'done' }))
+  let l = await sync(h, dev('Lisa'))
+  ok(l.customRecipes.length === 3, 'Ausgang: beide haben 3 Rezepte')
+  // Marc speichert zwei weitere; nach zwei Teilen reißt die Verbindung ab
+  m = { ...m, customRecipes: recs }
+  const cut = async (s: AppState, parts: number) => {
+    tick()
+    const api = h.api()
+    let n = 0
+    const { res, error } = await familySync({ ...api, callService: async (...a: Parameters<HaApi['callService']>) => { if (++n > parts) throw new HaError('network', 'weg'); return api.callService(...a) } } as HaApi, 'todo.yami_sync', s, s.ha!.me!, new Date(clock), TODAY)
+    ok(!!error && parseRemote(h.items).partial.has('recipes'), `${s.ha!.me}: Upload nach ${parts} Teilen abgerissen`)
+    return applyRound(s, res).state
+  }
+  m = await cut(m, 2)
+  l = await sync(h, l)
+  ok(parseRemote(h.items).partial.has('recipes') && l.customRecipes.length === 3, 'Lisa wartet, solange der Upload frisch ist')
+  const before = h.calls
+  m = await sync(h, m)
+  const total = h.items.filter((i) => i.summary.startsWith(PREFIX + 'recipes')).length
+  ok(!parseRemote(h.items).partial.has('recipes') && h.calls - before === total - 2, 'Marc liefert nur die fehlenden Teile nach')
+  l = await sync(h, l)
+  ok(l.customRecipes.length === 5, 'Lisa bekommt alle 5 Rezepte')
+  // Marc kommt nicht wieder: nach 5 Minuten schreibt Lisa ihren Stand, Marcs Änderung kommt später trotzdem an
+  m = await cut({ ...m, customRecipes: m.customRecipes.map((r) => (r.id === 'my-u1' ? { ...r, title: 'Neu benannt' } : r)) }, 1)
+  tick(6 * 60_000)
+  l = await sync(h, l)
+  ok(!parseRemote(h.items).partial.has('recipes'), 'nach 5 Minuten repariert Lisa das Dokument')
+  m = await sync(h, m)
+  l = await sync(h, l)
+  ok(m.customRecipes.length === 5 && l.customRecipes.find((r) => r.id === 'my-u1')?.title === 'Neu benannt', 'Marcs Änderung geht dabei nicht verloren')
+  // ein neues Gerät tritt bei, während das Dokument kaputt ist: überschreibt nichts
+  m = await cut({ ...m, customRecipes: m.customRecipes.map((r) => (r.id === 'my-u2' ? { ...r, title: 'Zwei' } : r)) }, 1)
+  tick(6 * 60_000)
+  await sync(h, dev('Lisa'))
+  ok(parseRemote(h.items).partial.has('recipes'), 'neues Gerät schreibt nicht über einen halben Stand')
+  registerCustom([], [], {}, [])
+}
+
 console.log(fails ? `\n${fails} Test(s) fehlgeschlagen` : '\nAlle Tests OK')
 if (fails) process.exit(1)
