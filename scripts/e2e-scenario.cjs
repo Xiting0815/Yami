@@ -590,6 +590,33 @@ const amt = (s, name) => s.pantry.filter((l) => l.name === name).reduce((a, l) =
     await shot('woche-2')
   })
 
+  // ── Liste: Abgehaktes rutscht nach unten (am Tag danach, das Festessen ist geplant) ──
+  await day('2026-12-24', '09:00', async (page, st) => {
+    await tab(page, 'Liste')
+    await page.waitForTimeout(200)
+    const now = page.locator('.trip-tabs button', { hasText: 'Heute noch' })
+    if (await now.count()) await now.click()
+    const openRows = page.locator('.shop-section:not(.shop-done):not(.covered):not(.cat-vorrat) li')
+    const doneBox = page.locator('.shop-done')
+    const nameOf = (l) => l.locator('.item-name').evaluate((e) => e.firstChild.textContent)
+    const n = await openRows.count()
+    ok(n >= 2 && !(await doneBox.count()), `Liste: ${n} offene Artikel, noch nichts erledigt`)
+    const name = await nameOf(openRows.first())
+    await openRows.first().locator('label').click()
+    await page.waitForTimeout(200)
+    ok((await openRows.count()) === n - 1 && (await nameOf(doneBox.locator('li').first())) === name, `abgehakt: ${name} steht unter „Erledigt“, oben nur Offenes`)
+    const y = (l) => l.evaluate((e) => e.getBoundingClientRect().top)
+    ok((await y(doneBox)) > (await y(page.locator('.add-custom'))), '„Erledigt“ steht ganz unten')
+    await doneBox.scrollIntoViewIfNeeded()
+    await page.screenshot({ path: `${SHOT}/40-liste-erledigt.png`, fullPage: true })
+    await doneBox.locator('li').first().locator('label').click()
+    await page.waitForTimeout(200)
+    ok((await openRows.count()) === n && !(await doneBox.count()) && (await nameOf(openRows.first())) === name, 'Haken weg: Artikel steht wieder an seinem Platz')
+    while (await openRows.count()) { await openRows.first().locator('label').click(); await page.waitForTimeout(60) }
+    ok(await page.getByText('Alles im Wagen').isVisible() && (await doneBox.locator('li').count()) >= n, 'alles abgehakt: „Alles im Wagen“')
+    ok(Object.keys((await st()).bought).length > 0, 'Gekauftes ist gespeichert')
+  })
+
   ok(errors.length === 0, `keine Fehler in der Konsole ${errors.length ? JSON.stringify(errors) : ''}`)
   await browser.close()
   console.log(fails ? `\n${fails} Fehler` : '\nAlle Tests OK')

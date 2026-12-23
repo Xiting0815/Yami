@@ -74,6 +74,76 @@ export function ShoppingList(props: Props) {
   const done =
     result.buy.filter(isBought).length + custom.filter((c) => checkedSet.has(`custom:${c.id}`)).length
 
+  const sorted = [...result.buy].sort(compareShop(order))
+  const open = sorted.filter((b) => !isBought(b))
+  const customDone = (c: CustomItem) => checkedSet.has(`custom:${c.id}`)
+  const staples = [...result.staples].sort((a, b) => a.name.localeCompare(b.name, 'de'))
+  const doneStaples = staples.filter((it) => checkedSet.has(it.key))
+  const doneCount = done + doneStaples.length
+
+  const itemRow = (it: TripItem) => {
+    const on = isBought(it)
+    const partly = !on && it.bought > 0
+    const stored = on && onStore && canStore(it.name) ? storeOf?.(it) : undefined
+    return (
+      <li key={it.key} className={on ? 'done' : ''}>
+        <label>
+          <input type="checkbox" checked={on} onChange={() => onToggleBuy(it)} />
+          <span className="check" aria-hidden />
+          <span className="item-name">
+            {it.name}
+            {it.forgot && <small className="forgot">{it.forgot}</small>}
+            {it.note && <small className="item-note">{NOTE_TEXT[it.note]}</small>}
+            {it.reason && (it.freeze ? <small className="item-note freeze">{it.reason}</small> : <small className="item-note">🕒 {it.reason}</small>)}
+            {it.forDays && <small className="item-note">{forDaysText(it)}</small>}
+            {newKeys?.has(it.key) && <small className="item-note new">neu seit Freigabe</small>}
+          </span>
+          <span className="item-amt">
+            {partly ? `noch ${missingPacks(it)} ${it.product.packName ?? 'Stk'}` : packText(it)}
+            <small>{partly ? 'Portionen erhöht' : formatEuro(it.cost)}</small>
+          </span>
+        </label>
+        <button className="icon-btn tiny" onClick={() => setExpanded(expanded === it.key ? null : it.key)} aria-label="Details">
+          {it.recipes.length > 1 ? `${it.recipes.length}×` : 'ⓘ'}
+        </button>
+        {stored && (
+          <div className="store-row">
+            <span className="muted small">Eingeräumt:</span>
+            <StoreChoice name={it.name} value={stored} onPick={(st) => onStore!(it, st)} />
+          </div>
+        )}
+        {expanded === it.key && <ItemDetails it={it} onEditPrice={onEditPrice} />}
+      </li>
+    )
+  }
+  const customRow = (c: CustomItem) => {
+    const key = `custom:${c.id}`
+    const on = checkedSet.has(key)
+    return (
+      <li key={key} className={on ? 'done' : ''}>
+        <label>
+          <input type="checkbox" checked={on} onChange={() => onToggleKey(key)} />
+          <span className="check" aria-hidden />
+          <span className="item-name">{c.name}</span>
+        </label>
+        <button className="icon-btn tiny" onClick={() => onRemoveCustom(c.id)} aria-label="Entfernen">✕</button>
+      </li>
+    )
+  }
+  const stapleRow = (it: Props['result']['staples'][number]) => {
+    const on = checkedSet.has(it.key)
+    return (
+      <li key={it.key} className={on ? 'done' : ''}>
+        <label>
+          <input type="checkbox" checked={on} onChange={() => onToggleKey(it.key)} />
+          <span className="check" aria-hidden />
+          <span className="item-name">{it.name}</span>
+          <span className="item-amt">{it.amount}</span>
+        </label>
+      </li>
+    )
+  }
+
   return (
     <div className="shop">
       {header}
@@ -91,100 +161,35 @@ export function ShoppingList(props: Props) {
         <span>{done} von {keys.length} im Wagen</span>
         {done > 0 && <button className="link" onClick={onResetChecks}>Haken zurücksetzen</button>}
       </div>
-      <p className="muted small">Abgehakte Artikel wandern automatisch in deinen Vorrat.</p>
+      <p className="muted small">Abgehakte Artikel rutschen nach unten und wandern automatisch in deinen Vorrat.</p>
       {haShared && haOnWeek && <p className="muted small">🏠 Mit Home Assistant geteilt</p>}
       {haError && haOnWeek && <p className="muted small" role="status">🏠 Home Assistant: {haError} – die Liste hier funktioniert trotzdem.</p>}
 
       {order.filter((c) => c !== 'vorrat').map((cat) => {
-        const items = result.buy.filter((b) => b.cat === cat)
-        const cust = custom.filter((c) => c.cat === cat)
+        const items = open.filter((b) => b.cat === cat)
+        const cust = custom.filter((c) => c.cat === cat && !customDone(c))
         if (!items.length && !cust.length) return null
-        const sorted = [...items].sort(
-          (a, b) => Number(isBought(a)) - Number(isBought(b)) || compareShop(order)(a, b),
-        )
         return (
           <section key={cat} className={`shop-section cat-${cat}`}>
             <h3>
               <span>{SHOP_ICON[cat]}</span> {SHOP_LABEL[cat]}
             </h3>
             <ul>
-              {sorted.map((it) => {
-                const on = isBought(it)
-                const partly = !on && it.bought > 0
-                const stored = on && onStore && canStore(it.name) ? storeOf?.(it) : undefined
-                return (
-                  <li key={it.key} className={on ? 'done' : ''}>
-                    <label>
-                      <input type="checkbox" checked={on} onChange={() => onToggleBuy(it)} />
-                      <span className="check" aria-hidden />
-                      <span className="item-name">
-                        {it.name}
-                        {it.forgot && <small className="forgot">{it.forgot}</small>}
-                        {it.note && <small className="item-note">{NOTE_TEXT[it.note]}</small>}
-                        {it.reason && (it.freeze ? <small className="item-note freeze">{it.reason}</small> : <small className="item-note">🕒 {it.reason}</small>)}
-                        {it.forDays && <small className="item-note">{forDaysText(it)}</small>}
-                        {newKeys?.has(it.key) && <small className="item-note new">neu seit Freigabe</small>}
-                      </span>
-                      <span className="item-amt">
-                        {partly ? `noch ${missingPacks(it)} ${it.product.packName ?? 'Stk'}` : packText(it)}
-                        <small>{partly ? 'Portionen erhöht' : formatEuro(it.cost)}</small>
-                      </span>
-                    </label>
-                    <button className="icon-btn tiny" onClick={() => setExpanded(expanded === it.key ? null : it.key)} aria-label="Details">
-                      {it.recipes.length > 1 ? `${it.recipes.length}×` : 'ⓘ'}
-                    </button>
-                    {stored && (
-                      <div className="store-row">
-                        <span className="muted small">Eingeräumt:</span>
-                        <StoreChoice name={it.name} value={stored} onPick={(st) => onStore!(it, st)} />
-                      </div>
-                    )}
-                    {expanded === it.key && <ItemDetails it={it} onEditPrice={onEditPrice} />}
-                  </li>
-                )
-              })}
-              {cust.map((c) => {
-                const key = `custom:${c.id}`
-                const on = checkedSet.has(key)
-                return (
-                  <li key={key} className={on ? 'done' : ''}>
-                    <label>
-                      <input type="checkbox" checked={on} onChange={() => onToggleKey(key)} />
-                      <span className="check" aria-hidden />
-                      <span className="item-name">{c.name}</span>
-                    </label>
-                    <button className="icon-btn tiny" onClick={() => onRemoveCustom(c.id)} aria-label="Entfernen">✕</button>
-                  </li>
-                )
-              })}
+              {items.map(itemRow)}
+              {cust.map(customRow)}
             </ul>
           </section>
         )
       })}
+      {keys.length > 0 && done === keys.length && <p className="shop-all-done" role="status">✅ Alles im Wagen</p>}
 
-      {result.staples.length > 0 && (
+      {staples.some((it) => !checkedSet.has(it.key)) && (
         <section className="shop-section cat-vorrat">
           <h3>
             <span>{SHOP_ICON.vorrat}</span> {SHOP_LABEL.vorrat}
             <small> – Gewürze & Grundzutaten, kurz prüfen</small>
           </h3>
-          <ul>
-            {[...result.staples]
-              .sort((a, b) => Number(checkedSet.has(a.key)) - Number(checkedSet.has(b.key)) || a.name.localeCompare(b.name, 'de'))
-              .map((it) => {
-                const on = checkedSet.has(it.key)
-                return (
-                  <li key={it.key} className={on ? 'done' : ''}>
-                    <label>
-                      <input type="checkbox" checked={on} onChange={() => onToggleKey(it.key)} />
-                      <span className="check" aria-hidden />
-                      <span className="item-name">{it.name}</span>
-                      <span className="item-amt">{it.amount}</span>
-                    </label>
-                  </li>
-                )
-              })}
-          </ul>
+          <ul>{staples.filter((it) => !checkedSet.has(it.key)).map(stapleRow)}</ul>
         </section>
       )}
 
@@ -247,6 +252,18 @@ export function ShoppingList(props: Props) {
         </select>
         <button className="btn primary" type="submit">+</button>
       </form>
+
+      {/* Abgehaktes ganz unten, damit oben nur steht, was noch fehlt */}
+      {doneCount > 0 && (
+        <section className="shop-section shop-done" aria-label="Erledigt">
+          <h3>✓ Erledigt ({doneCount})</h3>
+          <ul>
+            {sorted.filter(isBought).map(itemRow)}
+            {custom.filter(customDone).map(customRow)}
+            {doneStaples.map(stapleRow)}
+          </ul>
+        </section>
+      )}
     </div>
   )
 }
