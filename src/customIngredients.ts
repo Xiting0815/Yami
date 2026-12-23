@@ -78,6 +78,28 @@ export function nameStems(s: string): string[] {
 // ───────────── Synonyme ─────────────
 
 const SYN_RAW: Record<string, string> = {
+  salccica: 'Salsiccia',
+  salsicca: 'Salsiccia',
+  rindshackfleisch: 'Rinderhackfleisch',
+  'shiitake pilze': 'Shiitake',
+  sesamkörner: 'Sesam',
+  sesamsamen: 'Sesam',
+  'gochujang paste': 'Gochujang',
+  'ketjap manis': 'Kecap Manis',
+  passata: 'Passierte Tomaten',
+  'passata di pomodoro': 'Passierte Tomaten',
+  gambas: 'Garnelen roh TK',
+  mungobohnensprossen: 'Sojasprossen',
+  mungbohnensprossen: 'Sojasprossen',
+  vollmilch: 'Milch',
+  'stange staudensellerie': 'Staudensellerie',
+  'saft von 1 limette': 'Limette',
+  'quick cooking noodles': 'Mie-Nudeln',
+  'crispy chili oil': 'Crispy Chiliöl',
+  'crispy chilli oil': 'Crispy Chiliöl',
+  'crispy chilli öl': 'Crispy Chiliöl',
+  'crispy chili öl': 'Crispy Chiliöl',
+  'gyros gewürz': 'Gyros-Gewürz',
   hack: 'Hackfleisch gemischt',
   hackfleisch: 'Hackfleisch gemischt',
   'gemischtes hack': 'Hackfleisch gemischt',
@@ -141,7 +163,6 @@ const SYN_RAW: Record<string, string> = {
   rapsöl: 'Sonnenblumenöl',
   mehl: 'Weizenmehl',
   'mehl type 405': 'Weizenmehl',
-  passata: 'Passierte Tomaten',
   dosentomaten: 'Geschälte Tomaten',
   'stückige tomaten': 'Gehackte Tomaten',
   'tomaten gehackt': 'Gehackte Tomaten',
@@ -231,7 +252,7 @@ const SYN_RAW: Record<string, string> = {
 const SYN: Map<string, string> = new Map()
 for (const [k, v] of Object.entries(SYN_RAW)) SYN.set(normalize(k), v)
 
-const IGNORED = new Set(['wasser', 'leitungswasser', 'heisses wasser', 'kochendes wasser', 'eiswasser', 'warmes wasser', 'kaltes wasser'])
+const IGNORED = new Set(['wasser', 'leitungswasser', 'heisses wasser', 'kochendes wasser', 'eiswasser', 'warmes wasser', 'kaltes wasser', 'nudelwasser', 'pastawasser', 'kochwasser'])
 
 // ───────────── Einheiten ─────────────
 
@@ -259,7 +280,7 @@ const FRACTIONS: Record<string, number> = { '½': 0.5, '¼': 0.25, '¾': 0.75, '
 function readAmount(s: string): { amount: number | null; rest: string } {
   let t = s.replace(/^(ca\.?|circa|etwa|ungefähr|ca)\s+/i, '')
   // Bereich "2-3" → erster Wert
-  let m = t.match(/^(\d+(?:[.,]\d+)?)\s*[-–—]\s*\d+(?:[.,]\d+)?\s*/)
+  let m = t.match(/^(\d+(?:[.,]\d+)?)(?:\s*[-–—]\s*|\s+bis\s+)\d+(?:[.,]\d+)?\s*/)
   if (m) return { amount: parseFloat(m[1].replace(',', '.')), rest: t.slice(m[0].length) }
   // gemischte Zahl "1 1/2", "1½"
   m = t.match(/^(\d+)\s*([½¼¾⅓⅔⅛])\s*/)
@@ -538,6 +559,13 @@ export function parseLine(raw: string): ParsedLine {
     text = text.replace(/^zehen?\s+/i, '')
   }
   text = text.replace(/^(von|vom|aus|an)\s+/i, '').trim()
+  // „1 Handvoll Edamame“ ≈ 30 g
+  const h = text.match(/^handvoll\s+(.+)$/i)
+  if (h) {
+    amount = Math.round((amount ?? 1) * 30)
+    unit = 'g'
+    text = h[1]
+  }
 
   if (IGNORED.has(normalize(text))) {
     return { raw, amount, unit, text, confidence: 1, alternatives: [], unitProblem: false, ignore: true }

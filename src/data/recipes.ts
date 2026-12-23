@@ -15,6 +15,7 @@ import { breakfastsWe } from './breakfasts-we'
 import { basicsDe } from './recipes-basic'
 import { nutritionOf } from './nutrition-calc'
 import { registerCustomIngredients } from './custom-registry'
+import { importDeviceSteps } from './recipe-fixes'
 import { NO_LEARNED, registerLearnedGrams, type LearnedGrams } from './learned-weights'
 import { DEVICE_STEPS } from './device-steps'
 import { SIDE_MARKS } from './side-marks'
@@ -125,6 +126,8 @@ function buildCustom(c: CustomRecipe): Recipe {
   rec.image = c.image
   rec.custom = true
   if (c.source) rec.source = c.source
+  const device = importDeviceSteps(c)
+  if (device) Object.assign(rec, { deviceSteps: device, classicSteps: c.steps, steps: device.map((d) => d.text) })
   if (c.sideMarks?.length && meal === 'dinner') rec.sideMarks = c.sideMarks
   return rec
 }

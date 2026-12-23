@@ -191,6 +191,22 @@ export const RENAMED: Record<string, string> = {
   'Tomaten reif': 'Tomate',
   'Lauchzwiebel dick': 'Frühlingszwiebel',
   'Fabes getrocknet': 'Weiße Bohnen getrocknet',
+  // aus Importen als eigene Zutat angelegt, gibt es aber schon
+  Salccica: 'Salsiccia',
+  Rindshackfleisch: 'Rinderhackfleisch',
+  'Shiitake Pilze': 'Shiitake',
+  Sesamkörner: 'Sesam',
+  'Stange Staudensellerie': 'Staudensellerie',
+  'Gochujang-Paste': 'Gochujang',
+  'Ketjap Manis': 'Kecap Manis',
+  'Skyr natur': 'Skyr',
+  'Passata di Pomodoro': 'Passierte Tomaten',
+  'Geschälte Gambas': 'Garnelen roh TK',
+  Mungobohnensprossen: 'Sojasprossen',
+  'Quick Cooking Noodles': 'Mie-Nudeln',
+  'Saft von 1 Limette': 'Limette',
+  Vollmilch: 'Milch',
+  'Handvoll Edamame': 'Edamame',
 }
 
 /** Nicht-vegetarische Zutaten außerhalb der Fleisch/Fisch-Kategorie */

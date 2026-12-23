@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { RECIPE_BY_ID, registerCustom } from './data/recipes'
 import { CATALOG, RENAMED } from './data/catalog'
+import { fixImports } from './data/recipe-fixes'
 import { registerLearnedGrams, sanitizeLearnedGrams, type LearnedGrams } from './data/learned-weights'
 import { PRODUCTS } from './data/products'
 import { rememberStaples, sanitizeMemos, sanitizeSpices, type SpiceStatus, type StapleMemos } from './staples'
@@ -730,12 +731,14 @@ export function sanitize(parsed: unknown): AppState {
   // gelernte Gewichte zuerst: schon das Umbenennen und Umrechnen des Vorrats rechnet damit
   state.learnedPieceGrams = sanitizeLearnedGrams(state.learnedPieceGrams)
   registerLearnedGrams(state.learnedPieceGrams)
+  // Importe aus Dez. 2026 einmalig korrigieren (nur unveränderte) – vor dem Umbenennen, die Prüfsumme gilt für den alten Text
+  Object.assign(state, fixImports(state))
   // zusammengeführte Zutaten (z. B. „Tomaten reif“ → „Tomate“) umbenennen, bevor eigene Rezepte geprüft werden
   Object.assign(state, migrateNames(state))
   // Planungswoche Sa–Fr: alte Montags-Schlüssel umrechnen (vor den Prüfungen unten)
   Object.assign(state, migrateWeekKeys(state))
   // Eigene Zutaten und Rezepte prüfen und eintragen, bevor der Plan geprüft wird (der Plan darf auf sie zeigen)
-  state.customIngredients = state.customIngredients.filter(validIngredient)
+  state.customIngredients = state.customIngredients.filter((c) => validIngredient(c) && !(c.name in RENAMED))
   registerCustom(state.customIngredients, [], state.learnedPieceGrams)
   const seen = new Set<string>()
   state.customRecipes = state.customRecipes

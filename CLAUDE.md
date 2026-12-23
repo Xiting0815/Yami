@@ -16,10 +16,11 @@ Die App heißt **Gusto** (früher „Yami“). Repo, URL (/Yami/) und interne Sc
 ## Projekt
 
 - Vite + React + TypeScript, kein UI-Framework, Styles in `src/styles.css`, Zustand lokal in `localStorage` (`src/store.ts`).
-- Vor jedem Commit: `npx tsc -b`, `npm run check-data`, `npx vite-node scripts/test-*.ts` (kitchen, breakfast, leftovers, learning, season, backup, cook, review, custom, ha, pantry, staples, scenario, devices, done, basic, backen, sync, bakeplan, trips, bbq, spanien, search, weekplan, wefruehstueck, avoid, bfsuggest, import, undo, kategorien, beilagen, beilagen-lernen, speicher), `npx vite build`.
+- Vor jedem Commit: `npx tsc -b`, `npm run check-data`, `npx vite-node scripts/test-*.ts` (kitchen, breakfast, leftovers, learning, season, backup, cook, review, custom, ha, pantry, staples, scenario, devices, done, basic, backen, sync, bakeplan, trips, bbq, spanien, search, weekplan, wefruehstueck, avoid, bfsuggest, import, undo, kategorien, beilagen, beilagen-lernen, speicher, importe), `npx vite build`.
 - Lernen: `src/learning.ts` (Signale: Wischen, gekocht, Bewertung; Muster nach Küche/Art/Hauptzutat/Zeit). Neue Funktionen dort anbinden, wenn sie etwas über Vorlieben verraten.
 - Ein Push auf `main` veröffentlicht automatisch auf GitHub Pages (https://xiting0815.github.io/Yami/) – nur geprüften Stand pushen.
 - Rezepte/Zutaten: jede Zutat braucht Kategorie (`catalog.ts`), Produkt mit Packung/Preis/Haltbarkeit (`products.ts`) und Nährwerte (`nutrition.ts` – nur intern, z. B. Frühstücks-Sättigung; nie anzeigen).
+- Importierte Rezepte nachbearbeiten (Mengen, Schritte, Geräte): `src/data/recipe-fixes.ts` + `recipe-fixes-devices.ts`, Ablauf in `docs/importe.md`.
 - Logo: `src/components/Logo.tsx` = `public/icon.svg` (Kochtopf in Terrakotta mit Kraut-Blatt); PNG-Icons in `public/` sind daraus gerendert.
 
 ## Geplante Erweiterungen (vom Nutzer bestätigt)
