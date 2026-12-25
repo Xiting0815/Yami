@@ -227,7 +227,7 @@ ok(keepDays(1) === 1 && keepDays(4) === 4 && keepDays(5) === 4 && keepDays(30) =
         const it = items.find((i) => i.uid === data.item)!
         if (data.rename !== undefined) it.summary = String(data.rename)
         if (data.status !== undefined) it.status = data.status as Todo['status']
-      } else if (service === 'remove_item') lists[String(target?.entity_id)] = items.filter((i) => i.uid !== data.item)
+      } else if (service === 'remove_item') lists[String(target?.entity_id)] = items.filter((i) => ![data.item].flat().includes(i.uid))
       return null
     },
     async subscribe(_m: Record<string, unknown>, cb: (e: unknown) => void) {

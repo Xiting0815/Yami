@@ -32,6 +32,8 @@ export interface HaRunDeps {
   now: Date
   /** live gesehene Haken der Einkaufsliste (uid → Tag) – für Listen ohne Abhak-Zeit (siehe noteLiveTodo) */
   live?: Record<string, string>
+  /** es folgen viele Schreibschritte: Live-Abo der Sync-Liste ruhen lassen (siehe FamilyHooks) */
+  bulk?: () => void
 }
 
 export interface HaRunResult {
@@ -188,15 +190,18 @@ export async function haRound(d: HaRunDeps): Promise<HaRunResult> {
   // ── Familie teilen ──
   const me = h0.me
   if (h0.otherShare) patchHa({ otherShare: undefined })
-  const fam = await familySync(d.api, h0.syncList, s0, me, now, today)
+  let again = false
+  const fam = await familySync(d.api, h0.syncList, s0, me, now, today, {
+    onMerged: (res) =>
+      d.setState((cur) => {
+        const a = applyRound(cur, res)
+        if (a.stale) again = true
+        return a.state
+      }),
+    bulk: d.bulk,
+  })
   let error = fam.error
   const state = applyRound(s0, fam.res).state
-  let again = false
-  d.setState((cur) => {
-    const a = applyRound(cur, fam.res)
-    if (a.stale) again = true
-    return a.state
-  })
   const record = (m: MainDoc) => d.setState((s) => (s.sync ? { ...s, sync: { ...s.sync, main: { device: m.device, person: m.person, t: m.t } } } : s))
   const trips = tripsOf(state, today)
   const { personal, shared } = splitReminders(remindersOf(state, trips), me)

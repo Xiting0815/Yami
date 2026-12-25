@@ -55,7 +55,7 @@ async function handle(page, m) {
         if (d.description !== undefined) it.description = d.description
         if (d.rename !== undefined) it.summary = d.rename
         if (d.status !== undefined) it.status = d.status
-      } else if (m.service === 'remove_item') ha.lists[entity] = items.filter((i) => i.uid !== d.item)
+      } else if (m.service === 'remove_item') ha.lists[entity] = items.filter((i) => ![d.item].flat().includes(i.uid))
       setTimeout(() => void notify(entity), 30)
       return res(null)
     }

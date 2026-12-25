@@ -163,7 +163,7 @@ class FakeHa {
         else if (service === 'update_item') {
           const it = self.items.find((i) => i.uid === data.item)!
           if (data.description !== undefined) it.description = String(data.description)
-        } else if (service === 'remove_item') self.items = self.items.filter((i) => i.uid !== data.item)
+        } else if (service === 'remove_item') self.items = self.items.filter((i) => ![data.item].flat().includes(i.uid))
         return null
       },
       async subscribe() { return () => {} },

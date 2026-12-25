@@ -46,8 +46,15 @@ export function useHomeAssistant(input: HaInput) {
     ref.current.setState((s) => (s.ha ? { ...s, ha: { ...s.ha, ...p } } : s))
   }, [])
 
+  // Familien-Abgleich: Änderungen der anderen kommen live über die Sync-Liste
+  const watchSync = useCallback(async () => {
+    if (unsubSync.current || !sharingActive(ref.current.ha)) return
+    unsubSync.current = await haClient.subscribe({ type: 'todo/item/subscribe', entity_id: ref.current.ha.syncList }, () => requestRef.current(500)).catch(() => null)
+  }, [])
+
   const ensureConnected = useCallback(async () => {
-    if (haClient.ready) return
+    // nach vielen Schreibschritten (`bulk`) ist das Abo der Sync-Liste abgemeldet → wieder anmelden
+    if (haClient.ready) return watchSync()
     if (!connecting.current) {
       const h = ref.current.ha!
       setLive('connecting')
@@ -63,18 +70,16 @@ export function useHomeAssistant(input: HaInput) {
               requestRef.current(500)
             })
             .catch(() => null)
-          // Familien-Abgleich: Änderungen der anderen kommen live über die Sync-Liste
           unsubSync.current?.()
           unsubSync.current = null
-          if (sharingActive(ref.current.ha))
-            unsubSync.current = await haClient.subscribe({ type: 'todo/item/subscribe', entity_id: ref.current.ha.syncList }, () => requestRef.current(500)).catch(() => null)
+          await watchSync()
         })
         .finally(() => {
           connecting.current = null
         })
     }
     await connecting.current
-  }, [])
+  }, [watchSync])
 
   const run = useCallback(async () => {
     const cur = ref.current
@@ -85,6 +90,7 @@ export function useHomeAssistant(input: HaInput) {
     }
     running.current = true
     setSyncing(true)
+    let paused = false
     try {
       await ensureConnected()
       // Familien-Abgleich → Schreibstab → Einkaufsliste & Kalender (src/haRun.ts)
@@ -95,8 +101,14 @@ export function useHomeAssistant(input: HaInput) {
         onBought: (keys, when) => ref.current.onBought(keys, when),
         now: new Date(),
         live: liveDone.current,
+        bulk: () => {
+          unsubSync.current?.()
+          unsubSync.current = null
+          paused = true
+        },
       })
-      if (r.again) again.current = true
+      // Abo ruhte: noch einmal lesen, das meldet es wieder an und holt, was inzwischen kam
+      if (r.again || (paused && !r.error)) again.current = true
       setLive(r.error ? 'error' : 'ok')
     } catch (e) {
       patch({ error: haErrorText(e) })
@@ -107,7 +119,7 @@ export function useHomeAssistant(input: HaInput) {
       if (again.current) {
         again.current = false
         requestRef.current(1000)
-      }
+      } else if (paused) requestRef.current(60_000) // Schreiben abgebrochen: in einer Minute weiter, nicht im Sekundentakt
     }
   }, [ensureConnected, patch])
 

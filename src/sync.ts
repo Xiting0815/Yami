@@ -13,7 +13,11 @@
  *   kitchen        Plan (Abendessen), Backplan, Vorrat, Einkauf (gekauft/abgehakt/eigene Artikel), Weggeworfenes
  *                  – bewusst EIN Dokument: Kochen/Einkaufen ändern Plan + Vorrat zusammen, so wird beides
  *                    immer gemeinsam gelesen und geschrieben (kein halber Stand → kein doppeltes Abziehen).
- *   recipes        eigene Rezepte (samt Beilagen-Einteilung), eigene Zutaten, eigene Beilagen und gelernte Gewichte je Einheit
+ *   recipe:<Id>    EIN eigenes Rezept samt Foto und Beilagen-Einteilung. Je Rezept ein Eintrag: Eine Änderung schreibt nur dieses
+ *                  Rezept, und reißt ein Upload ab, bleiben alle anderen lesbar.
+ *   zutaten        eigene Zutaten, eigene Beilagen und gelernte Gewichte je Einheit
+ *   recipes        bis Dez. 2026: alles aus recipe:<Id> und zutaten in einem Dokument (über 2 MB in 23 Teilen, riss auf dem Handy ab).
+ *                  Wird noch gelesen und danach entfernt.
  *   prefs          Preise, geführte Grundzutaten (Form), Gewürze (da/alle), Vorrats-Wünsche, gewählte Beilagen
  *   person:<Name>  Lernsignale EINER Person: Bewertungen, Weggewischtes, Portions-Rückmeldung, Back-Bewertungen,
  *                  Gebackenes. Nur diese Person schreibt es (von all ihren Geräten); die anderen lesen es.
@@ -67,6 +71,11 @@
  *   aus dasselbe Ergebnis (Mengen werden gesetzt, nicht addiert) → auch dann nur einmal abgezogen.
  *   Hat ein Gerät gekocht und das andere vorher ohne Abgleich Beilage oder Portionen geändert, bleibt „gekocht“ (keepCooked).
  *   Frühstück ist persönlich und wird weiter lokal abgezogen; Abgelaufenes (moveExpired) ist auf allen Geräten gleich.
+ *
+ * REIHENFOLGE
+ *   Gelesenes wird übernommen, BEVOR das Gerät selbst schreibt (`FamilyHooks.onMerged`): Wer die App während eines langen Uploads
+ *   schließt, behält, was von den anderen kam. Während vieler Schreibschritte ruht das Live-Abo der Liste (`bulk`), denn HA
+ *   schickt nach jedem Schritt die ganze Liste an jedes Abo.
  *
  * GRENZEN
  *   - Vorrat: Menge je Posten „letzte Änderung gewinnt“. Nehmen beide gleichzeitig (offline) etwas vom SELBEN Posten,
@@ -154,11 +163,15 @@ const PERSON_KINDS = new Set(['rating', 'reject', 'pf', 'bake', 'baked', 'bfr', 
 const DOC_OF: Record<string, string> = {
   plan: 'kitchen', bplan: 'kitchen', lot: 'kitchen', bought: 'kitchen', check: 'kitchen', cust: 'kitchen', waste: 'kitchen',
   trip: 'kitchen', ans: 'kitchen', hamt: 'kitchen', rm: 'kitchen', shift: 'kitchen',
-  recipe: 'recipes', ing: 'recipes', pw: 'recipes', cside: 'recipes',
+  ing: 'zutaten', pw: 'zutaten', cside: 'zutaten',
   price: 'prefs', staple: 'prefs', spice: 'prefs', req: 'prefs', shop: 'prefs', stor: 'prefs', side: 'prefs',
 }
+/** altes Sammel-Dokument für Rezepte, Zutaten, Beilagen und Gewichte */
+const LEGACY = 'recipes'
+const isRecipeDoc = (name: string) => name.startsWith('recipe:')
 export function docOf(key: string, me: string): string | undefined {
   const k = kindOf(key)
+  if (k === 'recipe') return key
   return PERSON_KINDS.has(k) ? `person:${me}` : DOC_OF[k]
 }
 
@@ -457,6 +470,8 @@ export interface RemoteState {
   docs: Map<string, Items>
   /** Personen-Dokumente: Name → Zeitpunkt (ms) des letzten Schreibens */
   personAt: Map<string, number>
+  /** Dokument → Zeitpunkt (ms) des letzten Schreibens */
+  at: Map<string, number>
   /** unvollständig (gerade halb geschrieben) → diesmal nicht verwenden und nicht überschreiben */
   partial: Set<string>
   /** vorhanden, aber kaputt (falsches JSON) → mit eigenem Stand reparieren */
@@ -481,7 +496,7 @@ function validItems(x: unknown): Items | null {
 }
 
 export function parseRemote(todos: RemoteTodo[]): RemoteState {
-  const st: RemoteState = { docs: new Map(), personAt: new Map(), partial: new Set(), broken: new Set(), entries: new Map() }
+  const st: RemoteState = { docs: new Map(), personAt: new Map(), at: new Map(), partial: new Set(), broken: new Set(), entries: new Map() }
   const chunks = new Map<string, { i: number; n: number; h: string; d: string }[]>()
   const texts = new Map<string, string[]>()
   for (const t of todos) {
@@ -555,6 +570,7 @@ export function parseRemote(todos: RemoteTodo[]): RemoteState {
     }
     st.partial.delete(name)
     if (name !== 'main') st.docs.set(name, merged)
+    st.at.set(name, at)
     if (name.startsWith('person:')) st.personAt.set(name.slice(7), at)
   }
   return st
@@ -654,24 +670,20 @@ export function syncRound(inp: RoundInput): RoundResult {
   const remoteHasData = [...remote.docs.entries()].some(([n, it]) => n === 'kitchen' && Object.keys(it).length > 0)
   const first = !sync.joined
   const local = stampLocal(localVals, sync.base, now, me, first ? (remoteHasData ? 0 : 1) : undefined)
-  // Rezepte vor dem Plan schreiben: wer dazwischen liest, soll kein geplantes Rezept finden, das er noch nicht kennt
-  const myDocs = new Set(['recipes', 'kitchen', 'prefs', `person:${me}`])
-
   // zusammenführen (Dokumente, die gerade halb geschrieben sind, bleiben lokal)
-  const merged: Items = {}
-  for (const [k, it] of Object.entries(local)) merged[k] = it
-  for (const name of myDocs) {
-    if (remote.partial.has(name)) continue
-    const r = remote.docs.get(name)
-    if (!r) continue
-    const mine = Object.fromEntries(Object.entries(local).filter(([k]) => docOf(k, me) === name))
+  let theirs: Items = {}
+  for (const [name, r] of remote.docs) {
     // nur Schlüssel, die in dieses Dokument gehören (fremde/kaputte Einträge ignorieren)
-    const theirs = Object.fromEntries(Object.entries(r).filter(([k]) => docOf(k, me) === name))
-    Object.assign(merged, mergeItems(mine, theirs, now))
-    if (!first) keepCooked(merged, mine, theirs, sync.base)
-    // Grabsteine, die beim Zusammenführen vergessen wurden, auch lokal vergessen
-    for (const k of Object.keys(mine)) if (!(k in merged) || (merged[k].d && merged[k].t < now - TOMB_MS)) delete merged[k]
+    const own = Object.fromEntries(
+      Object.entries(r).filter(([k]) => {
+        const doc = docOf(k, me)
+        return doc === name || (name === LEGACY && !!doc && (doc === 'zutaten' || isRecipeDoc(doc)))
+      }),
+    )
+    theirs = mergeItems(theirs, own, now)
   }
+  const merged: Items = mergeItems(local, theirs, now)
+  if (!first) keepCooked(merged, local, theirs, sync.base)
   for (const k of Object.keys(merged)) if (merged[k].d && merged[k].t < now - TOMB_MS) delete merged[k]
 
   // was kommt von außen? → Felder neu bauen
@@ -691,6 +703,10 @@ export function syncRound(inp: RoundInput): RoundResult {
   if (kinds.size) next = build(state, kinds)
   // Werte von außen, die die Prüfung verwirft (kaputt, unbekanntes Rezept …): ignorieren, eigenen Wert behalten
   const dropped = new Set<string>()
+  // … ein geplantes eigenes Rezept, das hier noch nicht angekommen ist, und Rezepte aus einer neueren Gusto-Version bleiben für
+  // die anderen stehen; alles andere Unbrauchbare wird entfernt
+  const mayArrive = (k: string, v: unknown) => kindOf(k) === 'recipe' || (kindOf(k) === 'plan' && String((v as { recipeId?: unknown }).recipeId).startsWith('my-'))
+  const kept: Items = {}
   if (changes.length) {
     const vals = extract(next)
     const restore = new Set<string>()
@@ -700,7 +716,15 @@ export function syncRound(inp: RoundInput): RoundResult {
       if (c.l && !c.l.d) {
         merged[c.k] = c.l
         restore.add(kindOf(c.k))
-      } else delete merged[c.k]
+      } else {
+        delete merged[c.k]
+        if (mayArrive(c.k, c.m.v)) kept[c.k] = c.m
+      }
+    }
+    // nichts davon übernommen → Stand unverändert lassen (neue Objekte würden sofort den nächsten Abgleich auslösen)
+    if (changes.every((c) => dropped.has(c.k))) {
+      next = state
+      restore.clear()
     }
     if (restore.size) next = build(next, restore)
   }
@@ -745,7 +769,7 @@ export function syncRound(inp: RoundInput): RoundResult {
 
   // vergangene Abendessen abziehen – nur mit frisch gelesenem Küchen-Dokument (siehe Kopf); fehlen gerade die Rezepte, kennt
   // dieses Gerät eine gewählte eigene Beilage womöglich noch nicht und zöge das Original ab → nächstes Mal
-  if (!remote.partial.has('kitchen') && !remote.partial.has('recipes')) {
+  if (![...remote.partial].some((n) => n === 'kitchen' || n === 'zutaten' || n === LEGACY || isRecipeDoc(n))) {
     const fb = [next.portionFeedback, ...Object.values(household).map((p) => p.portionFeedback)]
     const r = cookDue(next.plan, next.pantry, today, portionFactor(fb, today))
     if (r.changed) {
@@ -774,17 +798,40 @@ export function syncRound(inp: RoundInput): RoundResult {
 
   // schreiben: eigene Dokumente, deren Inhalt sich vom gelesenen unterscheidet
   const ops: Op[] = []
+  const byDoc = new Map<string, Items>()
+  for (const [k, it] of Object.entries({ ...merged, ...kept })) {
+    const doc = docOf(k, me)
+    if (!doc) continue
+    if (!byDoc.has(doc)) byDoc.set(doc, {})
+    byDoc.get(doc)![k] = it
+  }
+  // Rezepte aus dem Plan vor dem Plan (wer dazwischen liest, soll sie schon kennen), die übrigen mit ihren Fotos zuletzt
+  const planned = new Set(Object.values(next.plan).map((e) => `recipe:${e?.recipeId}`))
+  const recipeDocs = [...new Set([...byDoc.keys(), ...remote.entries.keys()])].filter(isRecipeDoc)
+  const myDocs = ['zutaten', ...recipeDocs.filter((n) => planned.has(n)), 'kitchen', 'prefs', `person:${me}`, ...recipeDocs.filter((n) => !planned.has(n))]
+  const oldParts = (remote.entries.get(LEGACY) ?? []).map((e): Op => ({ op: 'remove', uid: e.uid }))
+  const oldHalf = remote.partial.has(LEGACY)
+  const oldAt = oldHalf ? halfWritten(inp.todos, LEGACY)?.at : remote.at.get(LEGACY)
+  // altes Sammel-Dokument: schreibt es gerade ein Gerät mit älterer Gusto-Version, abwarten
+  const dropOld = !first && oldParts.length > 0 && now - (oldAt ?? 0) >= HALF_STALE_MS
+  // unvollständig = für niemanden lesbar → gleich weg, das macht die Liste klein und das Schreiben schnell
+  if (dropOld && oldHalf) ops.push(...oldParts)
   for (const name of myDocs) {
     const half = remote.partial.has(name) ? halfWritten(inp.todos, name) : undefined
     // halb geschrieben: schreibt gerade ein anderes Gerät, abwarten – dauert es zu lange, ist der Upload abgerissen und bliebe
     // sonst für immer liegen. Dann den eigenen Stand schreiben (Einträge der anderen kommen bei deren nächstem Abgleich dazu).
     if (remote.partial.has(name) && first) continue
     const running = !!half && now - half.at < HALF_STALE_MS
-    const items = Object.fromEntries(Object.entries(merged).filter(([k]) => docOf(k, me) === name))
+    const items = byDoc.get(name) ?? {}
     const r = remote.docs.get(name)
     if (r && hashOf(r) === hashOf(items) && !remote.broken.has(name)) continue
     // leere Dokumente nicht anlegen – außer dem eigenen Personen-Dokument (zeigt den anderen: „mit Lisa“)
     if (!r && !Object.keys(items).length && !remote.entries.has(name) && name !== `person:${me}`) continue
+    // gelöschtes Rezept, dessen Grabstein abgelaufen ist → Eintrag entfernen
+    if (isRecipeDoc(name) && !Object.keys(items).length) {
+      ops.push(...remote.entries.get(name)!.map((e): Op => ({ op: 'remove', uid: e.uid })))
+      continue
+    }
     const encode = (at: number) => encodeDoc(name, JSON.stringify({ v: 1, at, by: me, items }))
     let parts = encode(now)
     if (half) {
@@ -795,7 +842,9 @@ export function syncRound(inp: RoundInput): RoundResult {
     }
     ops.push(...planWrite(remote.entries.get(name) ?? [], inp.todos, parts))
   }
-  return { next, startHash, changed: kinds.size > 0 || next.plan !== state.plan, ops, notices, remote }
+  // lesbar: erst entfernen, wenn alles daraus in den neuen Dokumenten steht (bricht das Schreiben ab, kommt es nicht so weit)
+  if (dropOld && !oldHalf) ops.push(...oldParts)
+  return { next, startHash, changed: changes.some((c) => !dropped.has(c.k)) || next.plan !== state.plan, ops, notices, remote }
 }
 
 /**
@@ -845,10 +894,16 @@ export function applyRound(cur: AppState, res: RoundResult): { state: AppState; 
 
 export async function runOps(api: HaApi, entity: string, ops: Op[]): Promise<void> {
   const target = { entity_id: entity }
-  for (const o of ops) {
+  for (let i = 0; i < ops.length; i++) {
+    const o = ops[i]
     if (o.op === 'add') await api.callService('todo', 'add_item', { item: o.summary, description: o.description }, target)
     else if (o.op === 'update') await api.callService('todo', 'update_item', { item: o.uid, description: o.description }, target)
-    else await api.callService('todo', 'remove_item', { item: o.uid }, target)
+    else {
+      // aufeinanderfolgende Löschungen in einem Aufruf
+      const uids = [o.uid]
+      for (let n = ops[i + 1]; n?.op === 'remove'; n = ops[++i + 1]) uids.push(n.uid)
+      await api.callService('todo', 'remove_item', { item: uids.length > 1 ? uids : uids[0] }, target)
+    }
   }
 }
 
@@ -858,10 +913,20 @@ export interface FamilyResult {
   error?: string
 }
 
-/** Lesen → zusammenführen → schreiben. Wirft nur bei Netzwerkfehlern beim Lesen. */
-export async function familySync(api: HaApi, entity: string, state: AppState, me: string, now: Date, today: string): Promise<FamilyResult> {
+export interface FamilyHooks {
+  /** Gelesenes übernehmen – läuft vor dem Schreiben, das auf dem Handy Minuten dauern und abreißen kann */
+  onMerged?: (res: RoundResult) => void
+  /** es folgen viele Schreibschritte: Live-Abo der Liste ruhen lassen */
+  bulk?: () => void
+}
+const BULK_OPS = 4
+
+/** Lesen → zusammenführen → übernehmen → schreiben. Wirft nur bei Netzwerkfehlern beim Lesen. */
+export async function familySync(api: HaApi, entity: string, state: AppState, me: string, now: Date, today: string, hooks: FamilyHooks = {}): Promise<FamilyResult> {
   const todos = await listTodo(api, entity)
   const res = syncRound({ state, todos, now: now.getTime(), today, me })
+  hooks.onMerged?.(res)
+  if (res.ops.length >= BULK_OPS) hooks.bulk?.()
   let error: string | undefined
   try {
     await runOps(api, entity, res.ops)

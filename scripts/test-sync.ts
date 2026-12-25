@@ -4,7 +4,7 @@ import { RECIPES, RECIPE_BY_ID, registerCustom } from '../src/data/recipes'
 import { type AppState, newHa, sanitize } from '../src/store'
 import { type HaApi, type RemoteTodo } from '../src/haSync'
 import { HaError } from '../src/homeassistant'
-import { CHUNK, PREFIX, applyRound, extract, familySync, hashOf, leaseDecision, parseRemote, plannedBy, syncRound, syncStatusText } from '../src/sync'
+import { CHUNK, PREFIX, applyRound, encodeDoc, extract, familySync, hashOf, leaseDecision, parseRemote, plannedBy, syncRound, syncStatusText } from '../src/sync'
 import { haRound } from '../src/haRun'
 import { settleDue } from '../src/app/upkeep'
 import { cookDue, allNeedsOf, entryRecipe } from '../src/kitchen'
@@ -58,7 +58,7 @@ class FakeHa {
           if (data.description !== undefined) it.description = String(data.description)
           if (data.rename !== undefined) it.summary = String(data.rename)
           if (data.status !== undefined) it.status = data.status as Todo['status']
-        } else if (service === 'remove_item') self.lists[entity] = items.filter((i) => i.uid !== data.item)
+        } else if (service === 'remove_item') self.lists[entity] = items.filter((i) => ![data.item].flat().includes(i.uid))
         return null
       },
       async subscribe(msg: Record<string, unknown>, cb: (e: unknown) => void) {
@@ -289,8 +289,8 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
   marc = sanitize({ ...marc, customRecipes: [rec] })
   ok(marc.customRecipes.length === 1, 'eigenes Rezept mit großem Foto angelegt')
   marc = await sync(hass, marc)
-  const parts = hass.items.filter((i) => i.summary.startsWith(PREFIX + 'recipes#'))
-  ok(parts.length >= 3 && parts.every((p) => p.description.length <= CHUNK + 40), `Rezepte-Dokument in ${parts.length} Teile zerlegt (je ≤ ~90 KB)`)
+  const parts = hass.items.filter((i) => i.summary.startsWith(PREFIX + 'recipe:my-test#'))
+  ok(parts.length >= 3 && parts.every((p) => p.description.length <= CHUNK + 40), `Rezept in ${parts.length} Teile zerlegt (je ≤ ~90 KB)`)
   lisa = await sync(hass, lisa)
   ok(lisa.customRecipes[0]?.image === img, 'Lisa: Rezept mit Foto vollständig angekommen')
   lisa = { ...lisa, plan: { ...lisa.plan, '2026-11-24': { recipeId: 'my-test', servings: 2 } } }
@@ -299,17 +299,17 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
   ok(marc.plan['2026-11-24']?.recipeId === 'my-test', 'eigenes Rezept geplant → bei Marc')
   // halb geschrieben (ein Teil fehlt / anderer Stand) → überspringen, nichts löschen
   const saved = hass.items.map((i) => ({ ...i }))
-  hass.items = hass.items.filter((i) => i.summary !== PREFIX + 'recipes#1')
+  hass.items = hass.items.filter((i) => i.summary !== PREFIX + 'recipe:my-test#1')
   const r = parseRemote(hass.items)
-  ok(r.partial.has('recipes') && !r.docs.has('recipes'), 'unvollständige Teile erkannt')
+  ok(r.partial.has('recipe:my-test') && !r.docs.has('recipe:my-test'), 'unvollständige Teile erkannt')
   lisa = await sync(hass, lisa)
   ok(lisa.customRecipes.length === 1, 'unvollständige Teile: Lisas Rezepte bleiben')
-  ok(!hass.items.some((i) => i.summary.startsWith(PREFIX + 'recipes#1')), 'unvollständige Teile: nicht überschrieben')
+  ok(!hass.items.some((i) => i.summary.startsWith(PREFIX + 'recipe:my-test#1')), 'unvollständige Teile: nicht überschrieben')
   hass.items = saved
   // kleiner geworden → wieder ein Eintrag, Teile entfernt
   marc = { ...marc, customRecipes: marc.customRecipes.map((x) => ({ ...x, image: undefined })) }
   marc = await sync(hass, marc)
-  ok(hass.items.filter((i) => i.summary.startsWith(PREFIX + 'recipes')).length === 1, 'kleiner geworden: Teile durch einen Eintrag ersetzt')
+  ok(hass.items.filter((i) => i.summary.startsWith(PREFIX + 'recipe:my-test')).length === 1, 'kleiner geworden: Teile durch einen Eintrag ersetzt')
 }
 
 // ───── 10) Offline, später zusammenführen ─────
@@ -622,7 +622,7 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
   ok(wife.bfWishLog.length === 0 && wife.bfSwaps.length === 0 && wife.sync!.household.Marc?.bfWishLog.length === 1, 'Frühstück vorschlagen: bei Lisa nur unter Marc im Haushalt, nicht als eigene')
 }
 
-// ───── Gelernte Gewichte („1 Stk Drachenfrucht ≈ 350 g“) → Dokument `recipes`, gelten für alle Geräte ─────
+// ───── Gelernte Gewichte („1 Stk Drachenfrucht ≈ 350 g“) → Dokument `zutaten`, gelten für alle Geräte ─────
 {
   const h = new FakeHa()
   const drachen = { name: 'Drachenfrucht', cat: 'gemuese' as const, kcal: 60, protein: 1, unit: 'g' }
@@ -633,7 +633,7 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
   const need = () => allNeedsOf(RECIPE_BY_ID['my-gew'], 2).find((n) => n.name === 'Drachenfrucht')?.amount
   let m = dev('Marc', { onboarding: 'done', customIngredients: [drachen], customRecipes: [rezept], learnedPieceGrams: { Drachenfrucht: { Stk: 350 } } })
   m = await sync(h, m)
-  ok(!!h.items.find((i) => i.summary === PREFIX + 'recipes')?.description.includes('pw:Stk|Drachenfrucht'), 'Gewicht: steht im Dokument recipes')
+  ok(!!h.items.find((i) => i.summary === PREFIX + 'zutaten')?.description.includes('pw:Stk|Drachenfrucht'), 'Gewicht: steht im Dokument zutaten')
   let l = dev('Lisa', { onboarding: 'done' })
   l = await sync(h, l)
   ok(l.learnedPieceGrams.Drachenfrucht?.Stk === 350 && need() === 700, 'Gewicht: kommt bei Lisa an, Einkauf rechnet 2 Stk → 700 g')
@@ -643,7 +643,7 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
   m = await sync(h, { ...m, learnedPieceGrams: {} })
   l = await sync(h, l)
   ok(Object.keys(l.learnedPieceGrams).length === 0 && need() === undefined, 'Gewicht: entfernt → auch bei Lisa weg und abgemeldet')
-  const doc = h.items.find((i) => i.summary === PREFIX + 'recipes')!
+  const doc = h.items.find((i) => i.summary === PREFIX + 'zutaten')!
   const body = JSON.parse(doc.description)
   body.items['pw:Stk|Drachenfrucht'] = { t: clock + 500, by: 'Marc', v: 99999 }
   doc.description = JSON.stringify(body)
@@ -665,12 +665,12 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
   // das Rezept kennen beide schon, eingeteilt wird die Beilage erst jetzt
   let m = await sync(h, dev('Marc', { onboarding: 'done', customRecipes: [{ ...recipe, sideMarks: undefined }] }))
   let l = await sync(h, dev('Lisa', { onboarding: 'done' }))
-  const old = h.items.filter((i) => i.summary.startsWith(PREFIX + 'recipes')).map((i) => ({ ...i }))
+  const isRecipes = (i: Todo) => i.summary.startsWith(PREFIX + 'recipe:') || i.summary === PREFIX + 'zutaten'
+  const old = h.items.filter(isRecipes).map((i) => ({ ...i }))
   const order = syncRound({ state: dev('Marc', { customRecipes: [recipe], plan: { [DAY]: { recipeId: 'my-s1', servings: 2 } } }), todos: [], now: clock, today: TODAY, me: 'Marc' }).ops.map((o) => (o.op === 'add' ? o.summary : ''))
-  ok(order.indexOf(PREFIX + 'recipes') >= 0 && order.indexOf(PREFIX + 'recipes') < order.indexOf(PREFIX + 'kitchen'), 'Rezepte werden vor dem Plan geschrieben')
+  ok(order.indexOf(PREFIX + 'recipe:my-s1') >= 0 && order.indexOf(PREFIX + 'recipe:my-s1') < order.indexOf(PREFIX + 'kitchen'), 'Rezepte werden vor dem Plan geschrieben')
   m = await sync(h, { ...m, customSides: [side], customRecipes: [recipe], plan: { [DAY]: { recipeId: GANS, servings: 2, sides: { saettigung: side.id } }, '2026-11-21': { recipeId: 'my-s1', servings: 2, sides: { saettigung: side.id } } } })
   // Lisa liest einen neuen Plan, aber noch die alten Rezepte
-  const isRecipes = (i: Todo) => i.summary.startsWith(PREFIX + 'recipes')
   const fresh = h.items.filter(isRecipes).map((i) => ({ ...i }))
   h.items = [...h.items.filter((i) => !isRecipes(i)), ...old]
   l = await sync(h, l)
@@ -689,47 +689,104 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
   registerCustom([], [], {}, [])
 }
 
-// ───── abgerissener Upload in Teilen: darf nicht für immer liegen bleiben ─────
+// ───── Rezepte einzeln: abgerissener Upload, Umstieg vom alten Sammel-Dokument ─────
 {
   registerCustom([], [], {}, [])
-  const h = new FakeHa()
   const rec = (n: number): CustomRecipe => ({ id: `my-u${n}`, title: `Import ${n}`, meal: 'dinner', cuisine: 'de', type: 'haupt', time: 30, servings: 2, ingredients: [{ name: 'Zwiebel', amount: 1, unit: 'Stk' }], steps: ['Kochen.'], image: 'data:image/jpeg;base64,' + String(n).repeat(60_000), created: '2026-11-15' })
   const recs = [1, 2, 3, 4, 5].map(rec)
-  let m = await sync(h, dev('Marc', { customRecipes: recs.slice(0, 3), onboarding: 'done' }))
-  let l = await sync(h, dev('Lisa'))
-  ok(l.customRecipes.length === 3, 'Ausgang: beide haben 3 Rezepte')
-  // Marc speichert zwei weitere; nach zwei Teilen reißt die Verbindung ab
-  m = { ...m, customRecipes: recs }
-  const cut = async (s: AppState, parts: number) => {
+  const docs = (h: FakeHa) => h.items.filter((i) => i.summary.startsWith(PREFIX + 'recipe:')).length
+  const old = (h: FakeHa) => h.items.filter((i) => i.summary.startsWith(PREFIX + 'recipes')).length
+  /** Abgleich, der nach `steps` Schreibschritten abreißt; `closed`: App dabei geschlossen, es zählt nur, was vorher übernommen war */
+  const cut = async (h: FakeHa, s: AppState, steps: number) => {
     tick()
     const api = h.api()
     let n = 0
-    const { res, error } = await familySync({ ...api, callService: async (...a: Parameters<HaApi['callService']>) => { if (++n > parts) throw new HaError('network', 'weg'); return api.callService(...a) } } as HaApi, 'todo.yami_sync', s, s.ha!.me!, new Date(clock), TODAY)
-    ok(!!error && parseRemote(h.items).partial.has('recipes'), `${s.ha!.me}: Upload nach ${parts} Teilen abgerissen`)
-    return applyRound(s, res).state
+    let kept = s
+    const { error } = await familySync({ ...api, callService: async (...a: Parameters<HaApi['callService']>) => { if (++n > steps) throw new HaError('network', 'weg'); return api.callService(...a) } } as HaApi, 'todo.yami_sync', s, s.ha!.me!, new Date(clock), TODAY, { onMerged: (res) => { ok(n === 0, 'übernommen wird vor dem ersten Schreiben'); kept = applyRound(s, res).state } })
+    ok(!!error, `${s.ha!.me}: Upload nach ${steps} Schritten abgerissen`)
+    return kept
   }
-  m = await cut(m, 2)
-  l = await sync(h, l)
-  ok(parseRemote(h.items).partial.has('recipes') && l.customRecipes.length === 3, 'Lisa wartet, solange der Upload frisch ist')
-  const before = h.calls
-  m = await sync(h, m)
-  const total = h.items.filter((i) => i.summary.startsWith(PREFIX + 'recipes')).length
-  ok(!parseRemote(h.items).partial.has('recipes') && h.calls - before === total - 2, 'Marc liefert nur die fehlenden Teile nach')
-  l = await sync(h, l)
-  ok(l.customRecipes.length === 5, 'Lisa bekommt alle 5 Rezepte')
-  // Marc kommt nicht wieder: nach 5 Minuten schreibt Lisa ihren Stand, Marcs Änderung kommt später trotzdem an
-  m = await cut({ ...m, customRecipes: m.customRecipes.map((r) => (r.id === 'my-u1' ? { ...r, title: 'Neu benannt' } : r)) }, 1)
-  tick(6 * 60_000)
-  l = await sync(h, l)
-  ok(!parseRemote(h.items).partial.has('recipes'), 'nach 5 Minuten repariert Lisa das Dokument')
-  m = await sync(h, m)
-  l = await sync(h, l)
-  ok(m.customRecipes.length === 5 && l.customRecipes.find((r) => r.id === 'my-u1')?.title === 'Neu benannt', 'Marcs Änderung geht dabei nicht verloren')
-  // ein neues Gerät tritt bei, während das Dokument kaputt ist: überschreibt nichts
-  m = await cut({ ...m, customRecipes: m.customRecipes.map((r) => (r.id === 'my-u2' ? { ...r, title: 'Zwei' } : r)) }, 1)
-  tick(6 * 60_000)
-  await sync(h, dev('Lisa'))
-  ok(parseRemote(h.items).partial.has('recipes'), 'neues Gerät schreibt nicht über einen halben Stand')
+  {
+    const h = new FakeHa()
+    let m = await cut(h, dev('Marc', { customRecipes: recs, onboarding: 'done' }), 5)
+    const there = docs(h)
+    let l = await sync(h, dev('Lisa', { onboarding: 'done' }))
+    ok(there > 0 && there < 5 && l.customRecipes.length === there, `Lisa sieht die ${there} fertigen Rezepte trotz abgerissenem Upload`)
+    m = await sync(h, m)
+    l = await sync(h, l)
+    ok(l.customRecipes.length === 5 && m.customRecipes.length === 5, 'danach haben beide alle 5')
+    const before = h.calls
+    m = await sync(h, { ...m, customRecipes: m.customRecipes.map((r) => (r.id === 'my-u1' ? { ...r, title: 'Neu benannt' } : r)) })
+    ok(h.calls - before === 1, 'ein Rezept geändert → genau ein Schreibschritt')
+    // Lisa hat viel hochzuladen und schließt die App dabei: Marcs Änderung ist trotzdem gespeichert
+    l = await cut(h, { ...l, customRecipes: [...l.customRecipes, rec(6), rec(7), rec(8), rec(9)] }, 1)
+    ok(l.customRecipes.find((r) => r.id === 'my-u1')?.title === 'Neu benannt', 'App beim Hochladen geschlossen: Gelesenes bleibt')
+    l = await sync(h, l)
+    m = await sync(h, m)
+    ok(m.customRecipes.length === 9, 'Lisas neue Rezepte kommen bei Marc an')
+    m = await sync(h, { ...m, customRecipes: m.customRecipes.filter((r) => r.id !== 'my-u2') })
+    l = await sync(h, l)
+    ok(l.customRecipes.length === 8 && !l.customRecipes.some((r) => r.id === 'my-u2'), 'Löschen wandert mit')
+    const quiet = h.calls
+    l = await sync(h, l)
+    m = await sync(h, m)
+    ok(h.calls === quiet, 'danach ist Ruhe: niemand schreibt mehr')
+    tick(31 * 86400_000)
+    m = await sync(h, m)
+    ok(!h.items.some((i) => i.summary === PREFIX + 'recipe:my-u2') && docs(h) === 8, 'abgelaufener Grabstein: Eintrag entfernt')
+  }
+  // altes Sammel-Dokument bauen (wie Gusto bis Dez. 2026)
+  const legacy = (h: FakeHa, list: CustomRecipe[], by: string, only = Infinity) => {
+    const text = JSON.stringify({ v: 1, at: clock, by, items: { ...Object.fromEntries(list.map((r) => [`recipe:${r.id}`, { t: clock, by, v: r }])), 'pw:Stk|Zwiebel': { t: clock, by, v: 77 } } })
+    h.items.push(...encodeDoc('recipes', text).slice(0, only).map((p, i) => ({ uid: `alt-${i}`, summary: p.summary, description: p.description, status: 'needs_action' })))
+  }
+  {
+    const h = new FakeHa()
+    let l = await sync(h, dev('Lisa', { onboarding: 'done', customRecipes: [rec(6)] }))
+    legacy(h, recs, 'Marc')
+    l = await sync(h, l)
+    ok(l.customRecipes.length === 6 && l.learnedPieceGrams.Zwiebel?.Stk === 77 && old(h) > 0, 'altes Dokument: gelesen, frisch geschrieben bleibt es noch stehen')
+    tick(6 * 60_000)
+    l = await sync(h, l)
+    ok(old(h) === 0 && docs(h) === 6, 'altes Dokument: nach 5 Minuten entfernt, jedes Rezept steht einzeln')
+    const m = await sync(h, dev('Marc', { onboarding: 'done' }))
+    ok(m.customRecipes.length === 6 && m.learnedPieceGrams.Zwiebel?.Stk === 77, 'neues Gerät bekommt alles aus den einzelnen Dokumenten')
+  }
+  {
+    // genau der Fall vom 25.12.: Lisa hat 1 eigenes, Marc 5; das alte Dokument ist halb
+    const h = new FakeHa()
+    let l = await sync(h, dev('Lisa', { onboarding: 'done', customRecipes: [rec(6)] }))
+    let m = await sync(h, dev('Marc', { onboarding: 'done' }))
+    m = { ...m, customRecipes: [...m.customRecipes, ...recs] }
+    legacy(h, recs, 'Lisa', 2)
+    l = await sync(h, l)
+    ok(old(h) === 2, 'halbes altes Dokument: frischer Upload wird abgewartet')
+    tick(6 * 60_000)
+    await sync(h, dev('Lisa'))
+    ok(old(h) === 2, 'ein neu beitretendes Gerät räumt nicht auf')
+    l = await sync(h, l)
+    ok(old(h) === 0, 'halbes altes Dokument: danach entfernt')
+    m = await sync(h, m)
+    l = await sync(h, l)
+    ok(m.customRecipes.length === 6 && l.customRecipes.length === 6, 'beide haben alle 6 Rezepte')
+  }
+  {
+    // Marc plant ein eigenes Rezept, das bei Lisa noch nicht angekommen ist: ihr Abgleich löscht es nicht aus dem Plan
+    const h = new FakeHa()
+    let l = await sync(h, dev('Lisa', { onboarding: 'done' }))
+    let m = await sync(h, dev('Marc', { onboarding: 'done' }))
+    m = await sync(h, { ...m, customRecipes: [rec(1)], plan: { '2026-11-21': { recipeId: 'my-u1', servings: 2 } } })
+    const hidden = h.items.filter((i) => i.summary.startsWith(PREFIX + 'recipe:'))
+    h.items = h.items.filter((i) => !hidden.includes(i))
+    registerCustom([], [], {}, [])
+    l = await sync(h, { ...l, plan: { ...l.plan, '2026-11-22': { recipeId: A.id, servings: 2 } } })
+    ok(!l.plan['2026-11-21'] && parseRemote(h.items).docs.get('kitchen')?.['plan:2026-11-21']?.v !== undefined, 'unbekanntes geplantes Rezept bleibt im gemeinsamen Plan stehen')
+    const same = await sync(h, l)
+    ok(same.plan === l.plan, 'und löst keinen weiteren Abgleich aus')
+    h.items.push(...hidden)
+    l = await sync(h, same)
+    ok(l.plan['2026-11-21']?.recipeId === 'my-u1', 'Rezept kommt nach: Gericht steht im Plan')
+  }
   registerCustom([], [], {}, [])
 }
 

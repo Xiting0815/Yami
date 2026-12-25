@@ -2,15 +2,20 @@
 //   npx vite-node scripts/importe-offen.ts <Datei mit dem Inhalt von todo.yami_sync (JSON aus ha_get_todo)>
 import { readFileSync } from 'fs'
 import { RECIPE_FIXES, recipeTextHash } from '../src/data/recipe-fixes'
-import { parseRemote } from '../src/sync'
+import { type Items, mergeItems, parseRemote } from '../src/sync'
 import { type CustomIngredient, type CustomRecipe, isImported } from '../src/types'
 
 const file = process.argv.slice(2).find((a) => a.endsWith('.txt') || a.endsWith('.json'))
 if (!file) { console.error('Datei fehlt'); process.exit(2) }
 const { items } = JSON.parse(readFileSync(file, 'utf8')) as { items: { summary: string; uid: string; description?: string }[] }
 const remote = parseRemote(items as Parameters<typeof parseRemote>[0])
-if (remote.partial.has('recipes') || remote.broken.has('recipes') || !remote.docs.has('recipes')) { console.log('NICHT LESBAR: Die Rezepte werden gerade geschrieben oder sind unvollständig. Später erneut versuchen.'); process.exit(3) }
-const live = Object.entries(remote.docs.get('recipes')!).filter(([, x]) => !x.d)
+// Rezepte stehen einzeln (`recipe:<Id>`), eigene Zutaten in `zutaten`; bis Dez. 2026 lag alles in `recipes`
+const mine = (n: string) => n === 'recipes' || n === 'zutaten' || n.startsWith('recipe:')
+const half = [...remote.partial, ...remote.broken].filter(mine)
+const names = [...remote.docs.keys()].filter(mine)
+if (!names.some((n) => n === 'recipes' || n.startsWith('recipe:'))) { console.log('NICHT LESBAR: Die Rezepte werden gerade geschrieben oder sind unvollständig. Später erneut versuchen.'); process.exit(3) }
+if (half.length) console.log(`Noch unvollständig, diesmal ausgelassen: ${half.join(', ')}`)
+const live = Object.entries(names.reduce<Items>((all, n) => mergeItems(all, remote.docs.get(n)!, Date.now()), {})).filter(([, x]) => !x.d)
 const recipes = live.filter(([k]) => k.startsWith('recipe:')).map(([, x]) => x.v as CustomRecipe)
 const open = recipes.filter((r) => isImported(r) && !(r.id in RECIPE_FIXES))
 console.log(`${recipes.length} Rezepte, ${recipes.filter(isImported).length} importiert, ${open.length} offen`)
