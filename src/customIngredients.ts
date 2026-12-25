@@ -509,7 +509,7 @@ export function weightQuestion(name: string, unit: string): WeightQuestion | nul
 /** Richtwert je Stück und Scheibe nach Abschnitt der Einkaufsliste */
 const PIECE_BY_CAT: Record<ShopCat, { Stk: number; Scheibe: number }> = {
   gemuese: { Stk: 100, Scheibe: 10 }, konserven: { Stk: 20, Scheibe: 20 }, saucen: { Stk: 20, Scheibe: 20 }, backwaren: { Stk: 60, Scheibe: 40 },
-  nudeln: { Stk: 10, Scheibe: 20 }, gewuerze: { Stk: 5, Scheibe: 5 }, molkerei: { Stk: 125, Scheibe: 25 }, fleisch: { Stk: 150, Scheibe: 20 },
+  nudeln: { Stk: 10, Scheibe: 20 }, backen: { Stk: 10, Scheibe: 5 }, gewuerze: { Stk: 5, Scheibe: 5 }, suesses: { Stk: 10, Scheibe: 10 }, molkerei: { Stk: 125, Scheibe: 25 }, fleisch: { Stk: 150, Scheibe: 20 },
   fisch: { Stk: 150, Scheibe: 30 }, tk: { Stk: 50, Scheibe: 50 }, vorrat: { Stk: 20, Scheibe: 20 },
 }
 

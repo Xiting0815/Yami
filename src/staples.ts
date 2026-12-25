@@ -45,7 +45,7 @@ export const STAPLE_SHOP_CAT = 'konserven' as const
 
 /**
  * Abschnitt einer gekauften Grundzutat bzw. eines Gewürzes: ihr Katalog-Abschnitt (z. B. Sojasauce → „Saucen & International“,
- * Pfeffer → „Gewürze & Backzutaten“); steht sie noch unter 'vorrat', bei den Konserven (Mehl, Zucker … → „Nudeln, Reis & Mehl“).
+ * Pfeffer → „Gewürze“); steht sie noch unter 'vorrat', bei den Konserven (Mehl, Zucker … → „Nudeln, Reis & Mehl“).
  */
 export function stapleShopSection(name: string): ShopSection {
   const cat = CATALOG[name]

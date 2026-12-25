@@ -20,6 +20,8 @@ export interface SheetState {
 /** Rezept-Editor: leer = neues Rezept */
 export interface EditorState {
   recipe?: CustomRecipe
+  /** neues Rezept: vorgewählte Mahlzeit („+ Eigene Nachspeise“) */
+  meal?: 'dessert'
   /** aus einem Import vorausgefüllt */
   prefill?: ImportPrefill
   /** Import-Auftrag, aus dem das Rezept stammt (nach dem Speichern erledigt) */

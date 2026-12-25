@@ -7,7 +7,9 @@ import { SHOP_ORDER, type ShopCat, type ShopSection } from './types'
  * – Trockenpasta und -nudeln (frische Pasta wie Gnocchi, Spätzle, Tortellini, Maultaschen liegt im Kühlregal → „Butter & Käse“)
  * – alle Mehle (…mehl, außer Paniermehl), Grieß, Polenta
  * – Reis (steht im Kaufland neben den Nudeln)
- * – Backzutaten (Zucker, Backpulver, Speisestärke, Paniermehl; liegen beim Mehl)
+ * – Paniermehl (liegt beim Mehl)
+ * Zucker, Backpulver, Stärke usw. gehören unter „Backzutaten“ – auch eigene Zutaten, die noch unter „Gewürze“ gespeichert sind (der
+ * Abschnitt hieß bis Dez. 2026 „Gewürze & Backzutaten“).
  * Haferflocken bleiben bei „Konserven“ (Müsli-/Frühstücksregal, nicht neben den Nudeln).
  */
 const DRY_PASTA = new Set([
@@ -15,23 +17,25 @@ const DRY_PASTA = new Set([
   'Orecchiette', 'Ziti', 'Bucatini', 'Ditalini', 'Cannelloni', 'Lasagneplatten', 'Kritharaki', 'Suppennudeln',
   'Reisbandnudeln', 'Mie-Nudeln',
 ])
-const BAKING = new Set(['Zucker', 'Puderzucker', 'Brauner Zucker', 'Vanillezucker', 'Backpulver', 'Speisestärke', 'Paniermehl', 'Polenta', 'Reis'])
+const BESIDE_FLOUR = new Set(['Paniermehl', 'Polenta', 'Reis'])
+const BAKING = /zucker$|backpulver|natron$|stärke$|puddingpulver|^vanille|gelatine|agar|aroma$|kakao|trockenhefe|dicksaft$|streusel$|kuvertüre|sahnesteif|tortenguss/i
 /** nur diese Katalog-Kategorien kommen für den Abschnitt in Frage (Gemüse, Fleisch, TK … nie) */
 const FROM: ReadonlySet<ShopCat> = new Set<ShopCat>(['konserven', 'molkerei', 'vorrat'])
 
 export function isNoodleOrFlour(name: string): boolean {
-  return DRY_PASTA.has(name) || BAKING.has(name) || /(?<!Panier)mehl(?!\p{L})/u.test(name) || /grieß$/.test(name) || /reis$/.test(name)
+  return DRY_PASTA.has(name) || BESIDE_FLOUR.has(name) || /(?<!Panier)mehl(?!\p{L})/u.test(name) || /grieß$/.test(name) || /reis$/.test(name)
 }
 
 /** Abschnitt einer Zutat auf der Einkaufsliste (Katalog-Kategorie; Rückfall „Nudeln, Reis & Mehl“ über den Namen) */
 export function shopSection(name: string, cat: ShopCat): ShopSection {
+  if ((FROM.has(cat) || cat === 'gewuerze') && BAKING.test(name)) return 'backen'
   return FROM.has(cat) && isNoodleOrFlour(name) ? 'nudeln' : cat
 }
 
 /**
  * Reihenfolge der Abschnitte: Standard (`SHOP_ORDER`) oder die Haushalts-Einstellung `AppState.shopOrder`.
  * Unbekannte Einträge fallen weg; „Vorrat prüfen“ bleibt immer zuletzt. Fehlende Abschnitte (z. B. die neuen „Saucen &
- * International“, „Gewürze & Backzutaten“, „Fisch & Meeresfrüchte“ in einer früher gespeicherten Reihenfolge) kommen direkt hinter
+ * International“, „Backzutaten“, „Süßes & Aufstriche“, „Fisch & Meeresfrüchte“ in einer früher gespeicherten Reihenfolge) kommen direkt hinter
  * ihren Vorgänger aus der Standardreihenfolge – ohne Vorgänger vor den nächsten vorhandenen Nachfolger.
  */
 export function shopOrderOf(override?: readonly string[]): ShopSection[] {

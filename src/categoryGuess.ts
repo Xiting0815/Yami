@@ -14,6 +14,7 @@
  */
 import { CATALOG } from './data/catalog'
 import { nameStems, normalize, rank } from './customIngredients'
+import { shopSection } from './shopSection'
 import type { ShopCat } from './types'
 
 export type CatSource = 'gelernt' | 'stichwort' | 'aehnlich'
@@ -48,7 +49,7 @@ export function learnedCategory(name: string, learned: readonly Learned[]): CatG
   let bestScore = 0
   for (const l of learned) {
     if (normalize(l.name) === full) {
-      best = { cat: l.cat, source: 'gelernt', from: l.name }
+      best = { cat: shopSection(l.name, l.cat), source: 'gelernt', from: l.name }
       bestScore = Infinity
       continue
     }
@@ -62,7 +63,7 @@ export function learnedCategory(name: string, learned: readonly Learned[]): CatG
         else if (b.endsWith(a)) score = Math.max(score, a.length * 1.5) // gelernt „Riesengarnelen“, gesucht „Garnelen“
       }
     if (score > 0 && score >= bestScore) {
-      best = { cat: l.cat, source: 'gelernt', from: l.name }
+      best = { cat: shopSection(l.name, l.cat), source: 'gelernt', from: l.name }
       bestScore = score
     }
   }
@@ -78,13 +79,17 @@ const RULES: [RegExp, ShopCat][] = [
   [/\b(tk|tiefkuhl\w*|tiefgekuhlt\w*|gefroren\w*)\b/, 'tk'],
   [/gnocchi|tortellini|ravioli|spatzle|maultasche|schupfnudel|frischhefe|hefe frisch|frische hefe|(nudel|pasta|lasagne)\w* frisch|frische (nudel|pasta)/, 'molkerei'],
   [/\b(in (ol|olivenol|sonnenblumenol|lake|salzlake|tomatensauce|eigenem saft|wasser)|dose|dosen|konserve|eingelegt\w*)\b|fond\b|bruhe\b|gewurzgurk|essiggurk/, 'konserven'],
+  [/schokosauce|schokoladensauce|karamellsauce/, 'suesses'],
+  [/backpulver|puddingpulver|cremepulver|kakaopulver|backkakao|natron|zucker\b|starke\b|gelatine|agar|vanille(schote|extrakt|aroma|paste|mark)|aroma\b|streusel|lebensmittelfarbe|sahnesteif|tortenguss|kuverture|dicksaft|trockenhefe|kokosraspel|(mandeln|haselnusse?|nusse) gemahlen|gemahlene (mandeln|haselnusse|nusse)|mandelblatt|rosinen|orangeat|zitronat|marzipan|schokotropfen|backschokolade|puddingcreme/, 'backen'],
+  [/schoko|keks|cookie|biskuit|lotus|biscoff|spekulatius|oreo|nutella|nougat|praline|bonbon|gummibar|marmelade|konfiture|gelee\b|pflaumenmus|erdnuss(mus|butter|creme)|haselnusscreme|karamell|waffelrolle|baiser|marshmallow|printen|lebkuchen|zuckerrubensirup/, 'suesses'],
   [/gewurz|senfsaat|senfkorn|senfpulver|pulver\b/, 'gewuerze'],
   [/sauce|sojasauce|\bsoja\b|miso|paste\b|hoisin|sriracha|sambal|kokosmilch|kokosnussmilch|kokoscreme|pesto|senf|ketchup|mayo|chiliol|tahin|harissa|gochujang|dressing|teriyaki|worcester|ponzu|tabasco|chutney|relish|aioli|mirin|kecap|essig\b|balsamico/, 'saucen'],
   [/schinken|salami|wurst|speck|bacon|pancetta|guanciale|chorizo|mortadella/, 'fleisch'],
   [/garnele|shrimp|scampi|gamba|krabbe|krebs|hummer|langust|muschel|auster|tintenfisch|calamar|kalmar|oktopus|pulpo|sepia|lachs|forelle|kabeljau|dorsch|thunfisch|zander|dorade|wolfsbarsch|scholle|hering|matjes|makrele|sardine|sardelle|anchovi|seeteufel|heilbutt|rotbarsch|surimi|kaviar|hecht|karpfen|pangasius|tilapia|steinbutt|seezunge|rollmops|meeresfrucht|\bfisch|fisch\b/, 'fisch'],
   [/nudel|pasta|spaghetti|penne|fusilli|rigatoni|linguine|tagliatelle|fettuccine|farfalle|makkaroni|maccheroni|orzo|kritharaki|lasagne|cannelloni|tortiglioni|paccheri|orecchiette|bucatini|ditalini|ramen|udon|\bsoba\b|reis\b|risotto|basmati|couscous|bulgur|griess|polenta|mehl\b|quinoa|graupen|hirse|semmelbrosel|panko|haferflocke|buchweizen|tapioka|reispapier|yufka|filoteig/, 'nudeln'],
   [/fleisch\b|\bhack|steak|kotelett|schnitzel|gulasch|braten\b|filet|hahnchen|huhn|\bpute|\bente\b|enten|gans|\brind|schwein|\bkalb|\blamm|leber\b|haxe|keule|rippchen|spareribs/, 'fleisch'],
-  [/pfeffer|kurkuma|kummel|kardamom|zimt|muskat|nelke|piment|anis\b|fenchelsamen|bockshornklee|garam masala|ras el hanout|zatar|za atar|sumach|sumak|safran|vanille|hefe\b|backpulver|natron|zucker|starke\b|kakao|gelatine|agar|lorbeer|wacholder|chiliflocken|paprikaflocken|\brub\b|salz\b|aroma\b|streusel|lebensmittelfarbe|getrocknet\w* (oregano|thymian|majoran|basilikum|rosmarin)|(oregano|thymian|majoran|basilikum|rosmarin|petersilie|dill) getrocknet/, 'gewuerze'],
+  [/vanille|hefe\b|zucker|kakao/, 'backen'],
+  [/pfeffer|kurkuma|kummel|kardamom|zimt|muskat|nelke|piment|anis\b|fenchelsamen|bockshornklee|garam masala|ras el hanout|zatar|za atar|sumach|sumak|safran|lorbeer|wacholder|chiliflocken|paprikaflocken|\brub\b|salz\b|getrocknet\w* (oregano|thymian|majoran|basilikum|rosmarin)|(oregano|thymian|majoran|basilikum|rosmarin|petersilie|dill) getrocknet/, 'gewuerze'],
 ]
 
 /** Stichwort-Raten (ohne Gelerntes) */

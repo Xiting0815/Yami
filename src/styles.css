@@ -1054,7 +1054,7 @@ textarea.ed-input { resize: vertical; line-height: 1.4; }
 
 /* ───── Rezepte: sieben Bereiche (Frühstück, Abendessen, Backen / BBQ, Tapas, Salate / Importiert über die volle Breite) ───── */
 .segmented.six { grid-template-columns: repeat(3, 1fr); }
-.segmented.six button.wide { grid-column: 1 / -1; }
+.segmented.six button.wide { grid-column: span 2; }
 .segmented.six button { padding: 5px 2px; min-height: var(--tap); font-size: 13.5px; line-height: 1.15; }
 
 /* ───── Tapas: Mehrfachauswahl für den Tapas-Abend ───── */

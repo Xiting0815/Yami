@@ -1,6 +1,6 @@
 import type { CustomIngredient, CustomRecipe, Recipe, SideRecipe } from '../types'
 import { registerCustomSides } from './beilagen'
-import { isVegetarian } from './catalog'
+import { CATALOG, isVegetarian } from './catalog'
 import { pieceSize, yieldStock, type RawRecipe } from './define'
 import { EXTRA_RECIPES } from './extra'
 import { recipesDe } from './recipes-de'
@@ -14,7 +14,8 @@ import { breakfasts } from './breakfasts'
 import { breakfastsWe } from './breakfasts-we'
 import { basicsDe } from './recipes-basic'
 import { nutritionOf } from './nutrition-calc'
-import { registerCustomIngredients } from './custom-registry'
+import { registerCustomIngredients, registerDessertYields, type DessertYield } from './custom-registry'
+import { batchCost } from './products'
 import { importDeviceSteps } from './recipe-fixes'
 import { NO_LEARNED, registerLearnedGrams, type LearnedGrams } from './learned-weights'
 import { DEVICE_STEPS } from './device-steps'
@@ -115,11 +116,22 @@ export const RECIPE_BY_ID: Record<string, Recipe> = Object.fromEntries([...RECIP
 
 const BUILTIN_DINNERS = RECIPES.length
 const BUILTIN_BREAKFASTS = BREAKFASTS.length
+const BUILTIN_BASICS = BASICS.length
 let lastCustom: CustomRecipe[] | null = null
 
-function buildCustom(c: CustomRecipe): Recipe {
-  const meal = c.meal
+/** So lange hält eine selbstgemachte Nachspeise im Kühlschrank */
+const DESSERT_SHELF = 3
+
+/** eigene Nachspeise wie die eingebauten (`backen('dessert', …)`): Mengen für ein Rezept, ergibt Portionen für den Vorrat */
+const rawDessert = (c: CustomRecipe, name: string): RawRecipe => ({
+  id: c.id, title: c.title, cuisine: c.cuisine, type: 'haupt', time: c.time, servings: 1, ingredients: c.ingredients, steps: c.steps,
+  basic: true, kind: 'dessert', yields: { name, amount: c.servings, unit: 'Portion', shelf: DESSERT_SHELF, store: 'im Kühlschrank' },
+})
+
+function buildCustom(c: CustomRecipe, yieldName: string): Recipe {
+  const meal = c.meal === 'breakfast' ? 'breakfast' : 'dinner'
   const rec = build(
+    c.meal === 'dessert' ? rawDessert(c, yieldName) :
     { id: c.id, title: c.title, cuisine: c.cuisine, type: c.type, time: c.time, servings: c.servings, ingredients: c.ingredients, steps: c.steps, breakfast: c.breakfast },
     meal,
   )
@@ -128,12 +140,12 @@ function buildCustom(c: CustomRecipe): Recipe {
   if (c.source) rec.source = c.source
   const device = importDeviceSteps(c)
   if (device) Object.assign(rec, { deviceSteps: device, classicSteps: c.steps, steps: device.map((d) => d.text) })
-  if (c.sideMarks?.length && meal === 'dinner') rec.sideMarks = c.sideMarks
+  if (c.sideMarks?.length && c.meal === 'dinner') rec.sideMarks = c.sideMarks
   return rec
 }
 
 /**
- * Eigene Rezepte in RECIPES / BREAKFASTS / RECIPE_BY_ID eintragen (die Objekte werden direkt verändert,
+ * Eigene Rezepte in RECIPES / BREAKFASTS / BASICS (Nachspeisen) / RECIPE_BY_ID eintragen (die Objekte werden direkt verändert,
  * damit alle Importeure sie sehen). Ersetzt die zuvor eingetragenen eigenen Rezepte.
  * Zutaten müssen vorher registriert sein (siehe `registerCustom`).
  */
@@ -143,12 +155,21 @@ export function registerCustomRecipes(list: CustomRecipe[]): void {
   for (const id of Object.keys(RECIPE_BY_ID)) if (id.startsWith('my-')) delete RECIPE_BY_ID[id]
   RECIPES.length = BUILTIN_DINNERS
   BREAKFASTS.length = BUILTIN_BREAKFASTS
+  BASICS.length = BUILTIN_BASICS
+  registerDessertYields([])
+  const yields: DessertYield[] = []
   for (const c of list) {
     if (RECIPE_BY_ID[c.id]) continue
-    const rec = buildCustom(c)
-    ;(rec.meal === 'breakfast' ? BREAKFASTS : RECIPES).push(rec)
+    const taken = (n: string) => !!CATALOG[n] || yields.some((y) => y.name === n)
+    let name = `${c.title} (selbstgemacht)`
+    for (let i = 2; taken(name); i++) name = `${c.title} (eigenes Rezept${i > 2 ? ` ${i - 1}` : ''})`
+    const rec = buildCustom(c, name)
+    if (c.meal === 'dessert')
+      yields.push({ name, portions: c.servings, price: Math.round(batchCost(rawDessert(c, name)) * 100) / 100, shelf: DESSERT_SHELF, kcal: rec.yields?.perPiece?.kcal ?? 0, protein: rec.yields?.perPiece?.protein ?? 0 })
+    ;(rec.basic ? BASICS : rec.meal === 'breakfast' ? BREAKFASTS : RECIPES).push(rec)
     RECIPE_BY_ID[rec.id] = rec
   }
+  registerDessertYields(yields)
 }
 
 /**

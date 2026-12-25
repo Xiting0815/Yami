@@ -142,7 +142,7 @@ interface Props {
   initial?: CustomRecipe
   /** aus dem Rezept-Import vorausgefüllt (neues Rezept, gespeichert wird erst auf Knopfdruck) */
   prefill?: ImportPrefill
-  defaultMeal: 'dinner' | 'breakfast'
+  defaultMeal: CustomRecipe['meal']
   onSave: (r: Omit<CustomRecipe, 'id' | 'created'> & { id?: string }, sides: SideChanges) => void
   onCreateIngredient: (c: CustomIngredient) => void
   /** bestätigtes Gewicht von 1 Einheit (g bzw. ml) – gilt danach für alle Rezepte */
@@ -154,9 +154,12 @@ interface Props {
   onClose: () => void
 }
 
+/** übliche Portionen, solange keine eingetragen sind */
+const SERVINGS: Record<CustomRecipe['meal'], number> = { dinner: 2, breakfast: 1, dessert: 4 }
+
 export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIngredient, onLearnWeight, learnedCats = [], ownSides = [], onClose }: Props) {
   const [title, setTitle] = useState(initial?.title ?? prefill?.title ?? '')
-  const [meal, setMeal] = useState<'dinner' | 'breakfast'>(initial?.meal ?? prefill?.meal ?? defaultMeal)
+  const [meal, setMeal] = useState<CustomRecipe['meal']>(initial?.meal ?? prefill?.meal ?? defaultMeal)
   const [cuisine, setCuisine] = useState<Cuisine>(initial?.cuisine ?? prefill?.cuisine ?? 'de')
   const [type, setType] = useState<DishType>(initial?.type ?? prefill?.type ?? 'haupt')
   const [bType, setBType] = useState<BreakfastType>(initial?.breakfast?.type ?? 'herzhaft')
@@ -165,7 +168,7 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
   const [container, setContainer] = useState(initial?.breakfast?.container ?? 'Glas')
   const [morning, setMorning] = useState(initial?.breakfast?.morning ?? '')
   const [time, setTime] = useState(String(initial?.time ?? prefill?.time ?? 30))
-  const [servings, setServings] = useState(String(initial?.servings ?? prefill?.servings ?? (defaultMeal === 'breakfast' ? 1 : 2)))
+  const [servings, setServings] = useState(String(initial?.servings ?? prefill?.servings ?? SERVINGS[defaultMeal]))
   const servingsTouched = useRef(!!initial || !!prefill)
   const source = initial?.source ?? prefill?.source
   const [paste, setPaste] = useState('')
@@ -323,7 +326,7 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
       title: title.trim(),
       meal,
       cuisine: meal === 'breakfast' ? 'de' : cuisine,
-      type: meal === 'breakfast' ? 'haupt' : type,
+      type: meal === 'dinner' ? type : 'haupt',
       time: Math.max(1, Math.round(Number(time) || 30)),
       servings: srv,
       ingredients,
@@ -379,7 +382,7 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
         <input id="ed-title" className="ed-input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="z. B. Omas Gulasch" maxLength={120} />
 
         <div className="ed-label">Mahlzeit</div>
-        <div className="segmented">
+        <div className="segmented six">
           <button
             className={meal === 'dinner' ? 'on' : ''} aria-pressed={meal === 'dinner'}
             onClick={() => {
@@ -398,9 +401,19 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
           >
             ☀️ Frühstück
           </button>
+          <button
+            className={meal === 'dessert' ? 'on' : ''} aria-pressed={meal === 'dessert'}
+            onClick={() => {
+              setMeal('dessert')
+              if (!servingsTouched.current) setServings('4')
+            }}
+          >
+            🍮 Nachspeise
+          </button>
         </div>
+        {meal === 'dessert' && <p className="muted small">Steht unter „🍮 Nachspeisen“ und kommt zusätzlich zum Abendessen. Die Zutaten landen auf der Einkaufsliste, sobald du sie für einen Tag einplanst.</p>}
 
-        {meal === 'dinner' ? (
+        {meal !== 'breakfast' ? (
           <>
             <div className="ed-label">Küche</div>
             <div className="ed-chips">
@@ -410,6 +423,7 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
                 </button>
               ))}
             </div>
+            {meal === 'dinner' && <>
             <div className="ed-label">Art</div>
             <div className="ed-chips">
               {(Object.keys(TYPE_LABEL) as DishType[]).map((t) => (
@@ -418,6 +432,7 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
                 </button>
               ))}
             </div>
+            </>}
           </>
         ) : (
           <>

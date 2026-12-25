@@ -10,6 +10,8 @@ export const CAT_DEFAULTS: Record<ShopCat, { kcal: number; protein: number; fibe
   saucen: { kcal: 150, protein: 3, fiber: 1, price: 1.99, shelf: 365, fatShare: 0.3 },
   backwaren: { kcal: 250, protein: 8, fiber: 4, price: 1.99, shelf: 5, fatShare: 0.15 },
   nudeln: { kcal: 350, protein: 11, fiber: 3, price: 1.29, shelf: 365, fatShare: 0.1 },
+  backen: { kcal: 350, protein: 2, fiber: 2, price: 1.29, shelf: 365, fatShare: 0.1 },
+  suesses: { kcal: 480, protein: 6, fiber: 3, price: 2.29, shelf: 180, fatShare: 0.45 },
   gewuerze: { kcal: 300, protein: 8, fiber: 10, price: 1.49, shelf: 365, fatShare: 0.2 },
   molkerei: { kcal: 150, protein: 8, fiber: 0, price: 1.49, shelf: 14, fatShare: 0.6 },
   fleisch: { kcal: 180, protein: 20, fiber: 0, price: 3.49, shelf: 4, fatShare: 0.7 },
@@ -62,5 +64,29 @@ export function registerCustomIngredients(list: CustomIngredient[]): void {
       if (c.unit === 'Stk' && c.gramsPerPiece) CONVERT[c.name] = { g: 1 / c.gramsPerPiece, kg: 1000 / c.gramsPerPiece }
     }
     registered.add(c.name)
+  }
+}
+
+/** Ergebnis einer eigenen Nachspeise im Vorrat, z. B. „Lotus-Dessert (selbstgemacht)“ */
+export interface DessertYield { name: string; portions: number; price: number; shelf: number; kcal: number; protein: number }
+let desserts: string[] = []
+
+/** Ergebnisse eigener Nachspeisen in Katalog, Produkte und Nährwerte eintragen (ersetzt die zuvor eingetragenen) */
+export function registerDessertYields(list: DessertYield[]): void {
+  if (!list.length && !desserts.length) return
+  version++
+  for (const n of desserts) {
+    delete CATALOG[n]
+    delete PRODUCTS[n]
+    delete NUTRI[n]
+    delete GRAMS[n]
+  }
+  desserts = list.map((y) => y.name)
+  for (const y of list) {
+    CATALOG[y.name] = 'backwaren' // wie die eingebauten Ergebnisse, wird nie gekauft
+    PRODUCTS[y.name] = { pack: y.portions, unit: 'Portion', price: y.price, shelf: y.shelf }
+    // Werte je Portion, die Portion zählt rechnerisch als 100 g
+    NUTRI[y.name] = [y.kcal, y.protein, 0, 0, 0]
+    GRAMS[y.name] = { Portion: 100 }
   }
 }

@@ -475,7 +475,7 @@ function validRow(x: unknown): Ingredient | null {
 function validRecipe(x: unknown): CustomRecipe | null {
   const c = x as Partial<CustomRecipe> | null
   if (!c || typeof c.id !== 'string' || !c.id.startsWith('my-') || typeof c.title !== 'string' || !c.title.trim()) return null
-  if (c.meal !== 'dinner' && c.meal !== 'breakfast') return null
+  if (c.meal !== 'dinner' && c.meal !== 'breakfast' && c.meal !== 'dessert') return null
   if (!c.cuisine || !(c.cuisine in CUISINE_LABEL) || !c.type || !(c.type in TYPE_LABEL)) return null
   if (!Array.isArray(c.ingredients) || !Array.isArray(c.steps)) return null
   const rows = c.ingredients.map(validRow)
@@ -504,7 +504,7 @@ function validRecipe(x: unknown): CustomRecipe | null {
     cuisine: c.cuisine as Cuisine,
     type: c.type as DishType,
     time: Number.isFinite(c.time) && c.time! > 0 ? Math.round(c.time!) : 30,
-    servings: Number.isFinite(c.servings) && c.servings! >= 1 ? Math.round(c.servings!) : c.meal === 'breakfast' ? 1 : 2,
+    servings: Number.isFinite(c.servings) && c.servings! >= 1 ? Math.round(c.servings!) : c.meal === 'breakfast' ? 1 : c.meal === 'dessert' ? 4 : 2,
     ingredients,
     steps: stepRows.filter((s): s is string => s !== null),
     image,

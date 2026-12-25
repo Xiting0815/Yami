@@ -705,7 +705,8 @@ export function syncRound(inp: RoundInput): RoundResult {
   const dropped = new Set<string>()
   // … ein geplantes eigenes Rezept, das hier noch nicht angekommen ist, und Rezepte aus einer neueren Gusto-Version bleiben für
   // die anderen stehen; alles andere Unbrauchbare wird entfernt
-  const mayArrive = (k: string, v: unknown) => kindOf(k) === 'recipe' || (kindOf(k) === 'plan' && String((v as { recipeId?: unknown }).recipeId).startsWith('my-'))
+  const mayArrive = (k: string, v: unknown) =>
+    kindOf(k) === 'recipe' || (kindOf(k) === 'plan' && String((v as { recipeId?: unknown }).recipeId).startsWith('my-')) || (kindOf(k) === 'bplan' && k.includes('|my-'))
   const kept: Items = {}
   if (changes.length) {
     const vals = extract(next)
@@ -806,7 +807,7 @@ export function syncRound(inp: RoundInput): RoundResult {
     byDoc.get(doc)![k] = it
   }
   // Rezepte aus dem Plan vor dem Plan (wer dazwischen liest, soll sie schon kennen), die übrigen mit ihren Fotos zuletzt
-  const planned = new Set(Object.values(next.plan).map((e) => `recipe:${e?.recipeId}`))
+  const planned = new Set([...Object.values(next.plan), ...Object.values(next.bakePlan).flat()].map((e) => `recipe:${e?.recipeId}`))
   const recipeDocs = [...new Set([...byDoc.keys(), ...remote.entries.keys()])].filter(isRecipeDoc)
   const myDocs = ['zutaten', ...recipeDocs.filter((n) => planned.has(n)), 'kitchen', 'prefs', `person:${me}`, ...recipeDocs.filter((n) => !planned.has(n))]
   const oldParts = (remote.entries.get(LEGACY) ?? []).map((e): Op => ({ op: 'remove', uid: e.uid }))

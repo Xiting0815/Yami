@@ -6,7 +6,7 @@ import { parseBackup, backupBody } from '../src/backup'
 import {
   type ImportApi, type ImportJob, type KV, MAX_MISSES, applyStatus, cleanStartUrl, cleanupJobs, extractLink, fieldInput, giveUp, importInput, isPending,
   MAX_IMAGES, importErrorText, limitImages, settleSaved, updateStoredJobs, visibleJobs, SAVED_SETTLE_MS,
-  jobLine, loadJobs, mapType, pollJob, prefillFromImport, saveJobs, scriptResponse, shareFieldValue, startAction, startImport, validServiceRecipe,
+  jobLine, loadJobs, mapMeal, mapType, pollJob, prefillFromImport, saveJobs, scriptResponse, shareFieldValue, startAction, startImport, validServiceRecipe,
 } from '../src/recipeImport'
 import { importedRecipes } from '../src/recipeImport'
 import { isImported } from '../src/types'
@@ -79,7 +79,9 @@ ok(pf.steps.length === 3 && pf.steps[2] === 'Hinweis: Sofort essen.' && pf.image
 ok(prefillFromImport({ ...r, notes: undefined }).steps.length === 2, 'ohne Hinweis keine Extra-Zeile')
 ok(!pf.kindNote, 'Hauptgericht: kein Art-Hinweis')
 ok(prefillFromImport({ ...r, kind: 'beilage', title: 'Kartoffelsalat' }).kindNote === 'Im Original eine Beilage – wird als Abendessen geplant. Bitte prüfen.', 'Beilage: deutlicher Hinweis im Editor')
-ok(['salat', 'dessert', 'backen'].every((k) => !!prefillFromImport({ ...r, kind: k }).kindNote), 'Salat/Dessert/Backen: Hinweis')
+ok(['salat', 'backen'].every((k) => !!prefillFromImport({ ...r, kind: k }).kindNote), 'Salat/Backen: Hinweis')
+ok(prefillFromImport({ ...r, kind: 'dessert' }).meal === 'dessert' && !prefillFromImport({ ...r, kind: 'dessert' }).kindNote, 'Dessert wird Nachspeise, ohne Hinweis')
+ok(mapMeal('haupt', 'Lotus Nachtisch mit Mascarpone und Quark') === 'dessert' && mapMeal('haupt', 'Roastbeef mit Yorkshire Pudding') === 'dinner' && mapMeal('fruehstueck', 'Chia-Pudding') === 'breakfast' && mapMeal('haupt', 'Schnitzel') === 'dinner', 'Nachspeise am Titel erkannt')
 ok(pf.source.kind === 'instagram' && pf.source.url === 'https://www.instagram.com/reel/abc/', 'Quelle mit Link und Art')
 const line = (t: string) => pf.lines.find((l) => l.raw.includes(t))
 ok(line('Spaghetti')?.match === 'Spaghetti' && line('Spaghetti')?.amount === 200 && line('Spaghetti')?.unit === 'g', 'Zuordnung: 200 g Spaghetti erkannt')

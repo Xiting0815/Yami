@@ -435,7 +435,7 @@ export const JOBS_KEY = KEY
 /** Vorbelegung des Rezept-Editors aus einem Import */
 export interface ImportPrefill {
   title: string
-  meal: 'dinner' | 'breakfast'
+  meal: CustomRecipe['meal']
   cuisine: Cuisine
   type: DishType
   time: number
@@ -454,7 +454,6 @@ export interface ImportPrefill {
 const KIND_NOTE: Record<string, string> = {
   beilage: 'eine Beilage',
   salat: 'ein Salat',
-  dessert: 'ein Dessert',
   backen: 'Gebäck',
   snack: 'ein Snack',
 }
@@ -477,10 +476,18 @@ export function mapType(kind: string, title: string): DishType {
   return 'haupt'
 }
 
+const DESSERT = /nachtisch|nachspeise|dessert|tiramis|panna ?cotta|mousse|grießbrei|milchreis|(?<!yorkshire[- ])pudding|crumble|eiscreme|parfait|rote grütze/i
+
+/** Art des Dienstes (dessert/fruehstueck/…) + Titel → Mahlzeit; die KI meldet Nachspeisen manchmal als Hauptgericht oder Snack */
+export function mapMeal(kind: string, title: string): CustomRecipe['meal'] {
+  if (kind === 'fruehstueck') return 'breakfast'
+  return kind === 'dessert' || ((kind === 'haupt' || kind === 'snack') && DESSERT.test(title)) ? 'dessert' : 'dinner'
+}
+
 const SOURCE_KINDS = Object.keys(SOURCE_LABEL) as SourceKind[]
 
 export function prefillFromImport(r: ServiceRecipe, household = 2): ImportPrefill {
-  const meal = r.kind === 'fruehstueck' ? 'breakfast' : 'dinner'
+  const meal = mapMeal(r.kind, r.title)
   const kind: SourceKind = SOURCE_KINDS.includes(r.source_kind as SourceKind) ? (r.source_kind as SourceKind) : r.source_url ? 'web' : 'text'
   // jede Zeile einzeln: der Dienst liefert schon eine Zutat je Zeile. Wird eine doch geteilt („Salz und Pfeffer“), gehören
   // alle Teile dahin, wo die Zeile hingehörte – `from` merkt sich, woher sie kommen
@@ -504,7 +511,7 @@ export function prefillFromImport(r: ServiceRecipe, household = 2): ImportPrefil
     ...(sides.length ? { sides } : {}),
     ...(r.image ? { image: r.image } : {}),
     source: r.source_url ? { kind, url: r.source_url } : { kind },
-    ...(KIND_NOTE[r.kind] ? { kindNote: `Im Original ${KIND_NOTE[r.kind]} – wird als Abendessen geplant. Bitte prüfen.` } : {}),
+    ...(KIND_NOTE[r.kind] && meal === 'dinner' ? { kindNote: `Im Original ${KIND_NOTE[r.kind]} – wird als Abendessen geplant. Bitte prüfen.` } : {}),
   }
 }
 

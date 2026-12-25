@@ -272,7 +272,7 @@ for (const [file, g] of Object.entries(EXTRA_INGREDIENT_GROUPS))
     if (!g.products[n] && !PRODUCTS[n]) { console.error(`${file}: "${n}" ohne Produkt`); errors++ }
     if (!g.nutrition[n]) { console.error(`${file}: "${n}" ohne Nährwerte`); errors++ }
   }
-// neue Gewürze: in derselben Datei im Katalog (unter Vorrat oder „Gewürze & Backzutaten“)
+// neue Gewürze: in derselben Datei im Katalog (unter Vorrat oder „Gewürze“)
 for (const g of [...Object.values(EXTRA_GROUPS), ...Object.values(EXTRA_INGREDIENT_GROUPS)])
   for (const n of g.spices ?? []) if (![...(g.catalog.vorrat ?? []), ...(g.catalog.gewuerze ?? [])].includes(n)) { console.error(`extra: Gewürz "${n}" muss in catalog.vorrat oder catalog.gewuerze derselben Datei stehen`); errors++ }
 // Austausch-Gruppen: alle Mitglieder mit Katalog + Produkt und derselben Vorratseinheit

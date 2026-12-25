@@ -14,6 +14,7 @@ export interface RecipeFix {
   title?: string
   cuisine?: Cuisine
   type?: DishType
+  meal?: CustomRecipe['meal']
   time?: number
   servings?: number
   sides?: { S?: string; G?: string }
@@ -649,6 +650,20 @@ export const RECIPE_FIXES: Record<string, RecipeFix> = {
       'S:Naan-Brot im Ofen nach Packungsangabe erwärmen.',
     ],
   },
+  'my-6nne1y21': {
+    was: '19p327zji8q4v', meal: 'dessert', servings: 6, time: 25,
+    ingredients: '250 g Mascarpone|250 g Speisequark|60 g Puderzucker|400 ml Sahne|2 Pck Vanillezucker|1.5 Pck Lotus Biscoff Kekse|150 g Lotus Biscoff Creme|100 ml Milch',
+    steps: [
+      'Mascarpone mit Speisequark und Puderzucker glatt verrühren.',
+      'Sahne mit Vanillezucker steif schlagen und unter die Mascarponecreme heben.',
+      'Lotus-Creme etwa 20 Sekunden in der Mikrowelle erwärmen, bis sie flüssig ist.',
+      'Einige Kekse für die Dekoration beiseitelegen. Die übrigen kurz in Milch tauchen und den Boden einer Auflaufform damit auslegen.',
+      'Kekse mit Mascarponecreme bedecken und flüssige Lotus-Creme darüber verteilen.',
+      'So weiterschichten, bis alles aufgebraucht ist. Mit Creme abschließen.',
+      'Mindestens 2 Stunden kalt stellen.',
+      'Die restlichen Kekse zerbröseln und vor dem Servieren darüberstreuen.',
+    ],
+  },
 }
 
 type Fixed = CustomIngredient & {
@@ -664,7 +679,10 @@ export const INGREDIENT_FIXES: Fixed[] = [
   ing('Italienische Kräuter', 'gewuerze', 'g', 280, 9, 'gemuese|g|'),
   ing('Paccheri', 'nudeln', 'g', 355, 12, 'backwaren|g|'),
   ing('Kokosöl', 'saucen', 'g', 890, 0, 'gemuese|g|'),
-  ing('Agavendicksaft', 'gewuerze', 'g', 310, 0, 'saucen|g|'),
+  ing('Lotus Biscoff Kekse', 'suesses', 'Pck', 480, 5, 'backwaren|Pck|'),
+  ing('Lotus Biscoff Creme', 'suesses', 'g', 580, 3, 'konserven|g|'),
+  ing('Kartoffelstärke', 'backen', 'g', 340, 0, 'gewuerze|g|'),
+  ing('Agavendicksaft', 'backen', 'g', 310, 0, 'saucen|g|'),
   ing('Seidentofu', 'molkerei', 'g', 55, 5, 'saucen|g|'),
   ing('Naan-Brot', 'backwaren', 'Stk', 290, 9, 'gemuese|Stk|100', 90),
   ing('Spitzkohl', 'gemuese', 'Stk', 25, 2, 'gemuese|Stk|100', 900),
@@ -718,6 +736,7 @@ export function fixedRecipe(r: CustomRecipe, f: RecipeFix): CustomRecipe {
     title: f.title ?? r.title,
     cuisine: f.cuisine ?? r.cuisine,
     type: f.type ?? r.type,
+    meal: f.meal ?? r.meal,
     time: f.time ?? r.time,
     servings: f.servings ?? r.servings,
     ...(r.breakfast && f.breakfast ? { breakfast: { ...r.breakfast, ...f.breakfast } } : {}),

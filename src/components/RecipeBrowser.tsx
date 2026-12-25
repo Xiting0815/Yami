@@ -32,7 +32,7 @@ interface Props {
   onMeal: (m: 'dinner' | 'breakfast') => void
   /** eigene Rezepte (ändert sich beim Anlegen/Löschen → Liste neu aufbauen) */
   custom: CustomRecipe[]
-  onNew: () => void
+  onNew: (meal?: 'dessert') => void
   /** „Aus Link/Text importieren“ (Rezept-Import) */
   onImport?: () => void
   /** gelernte Vorliebe für Backen & Desserts (sortiert die Liste, ❤️ bei deutlicher Vorliebe) */
@@ -47,14 +47,16 @@ interface Props {
 }
 
 /** Bereich der Rezeptliste (außer Frühstück/Abendessen) */
-type Area = 'bake' | 'bbq' | 'tapas' | 'salat' | 'imported'
+type Area = 'dessert' | 'bake' | 'bbq' | 'tapas' | 'salat' | 'imported'
 /** alle Ansichten des Rezepte-Tabs (für die Suche über alle Bereiche) */
 type View = Area | 'dinner' | 'breakfast' | 'wefr' | 'basics'
 const VIEW_LABEL: Record<View, [icon: string, name: string]> = {
-  dinner: ['🌙', 'Abendessen'], breakfast: ['☀️', 'Frühstück (Arbeit)'], wefr: ['☕', 'Wochenend-Frühstück'], bake: ['🍰', 'Backen'], bbq: ['🔥', 'BBQ'], tapas: ['🫒', 'Tapas'], salat: ['🥗', 'Salate'], imported: ['📥', 'Importiert'], basics: ['🫙', 'Grundrezepte'],
+  dessert: ['🍮', 'Nachspeisen'], dinner: ['🌙', 'Abendessen'], breakfast: ['☀️', 'Frühstück (Arbeit)'], wefr: ['☕', 'Wochenend-Frühstück'], bake: ['🍰', 'Backen'], bbq: ['🔥', 'BBQ'], tapas: ['🫒', 'Tapas'], salat: ['🥗', 'Salate'], imported: ['📥', 'Importiert'], basics: ['🫙', 'Grundrezepte'],
 }
 
-const BAKE_KINDS: BasicKind[] = ['dessert', 'kuchen', 'brot', 'gebaeck']
+const isDessert = (r: Recipe) => r.kind === 'dessert'
+const isBaked = (r: Recipe) => isBakery(r) && !isDessert(r)
+const BAKE_KINDS: BasicKind[] = ['kuchen', 'brot', 'gebaeck']
 const BBQ_GROUPS: BbqGroup[] = ['smoker', 'grill', 'dutch', 'burger', 'beilage', 'rub']
 const TAPAS_GROUPS: TapasGroup[] = ['fisch', 'fleisch', 'gemuese', 'ei', 'brot', 'sauce']
 const SALAT_GROUPS: SalatGroup[] = ['nudel', 'kartoffel', 'reis', 'bohnen', 'gemuese']
@@ -89,7 +91,9 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
   const [weekend, setWeekend] = useState(false)
   // Grundrezepte (Fonds, Anstellgut): eigene Ansicht, unabhängig von Frühstück/Abendessen und Filtern
   const [basics, setBasics] = useState(false)
-  // Backen & Desserts: eigene Ansicht (null = zu); 'alle' = Desserts, Kuchen und Brot
+  // Nachspeisen: eingebaute und eigene/importierte zusammen
+  const [dessert, setDessert] = useState(false)
+  // Backen: eigene Ansicht (null = zu); 'alle' = Kuchen, Brot und Plätzchen
   const [bake, setBake] = useState<BasicKind | 'alle' | null>(null)
   // BBQ-Sparte: eigene Ansicht (null = zu); 'alle' = alle Gruppen inkl. Rubs & Saucen
   const [bbq, setBbq] = useState<BbqGroup | 'alle' | null>(null)
@@ -98,9 +102,10 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
   const [salat, setSalat] = useState<SalatGroup | 'bbq' | 'alle' | null>(null)
   // Importiert: alle eigenen Rezepte mit Herkunft, egal welcher Art
   const [imported, setImported] = useState(false)
-  const area: Area | null = bake ? 'bake' : bbq ? 'bbq' : tapas ? 'tapas' : salat ? 'salat' : imported ? 'imported' : null
+  const area: Area | null = dessert ? 'dessert' : bake ? 'bake' : bbq ? 'bbq' : tapas ? 'tapas' : salat ? 'salat' : imported ? 'imported' : null
   /** einen Bereich öffnen (die anderen schließen); null = Frühstück/Abendessen */
   const openArea = (a: Area | null) => {
+    setDessert(a === 'dessert')
     setBake(a === 'bake' ? 'alle' : null)
     setBbq(a === 'bbq' ? 'alle' : null)
     setTapas(a === 'tapas' ? 'alle' : null)
@@ -120,8 +125,10 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
       ? salatSection(salat === 'alle' ? undefined : salat)
       : bbq
       ? bbqSection(bbq === 'alle' ? undefined : bbq)
+      : dessert
+      ? BASICS.filter(isDessert)
       : bake
-      ? BASICS.filter((r) => isBakery(r) && (bake === 'alle' || r.kind === bake))
+      ? BASICS.filter((r) => isBaked(r) && (bake === 'alle' || r.kind === bake))
       : basics
         ? BASICS.filter((r) => r.kind === 'grundrezept')
         : meal === 'breakfast'
@@ -148,7 +155,7 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
           : 0
     // Titel-Treffer vor Zutaten-Treffern; Tippfehler („Tortila“, „Spagetti“) über ähnlich geschriebene Titel/Zutaten
     return sortedHits(pool, dq, score, () => searchIngredients(dq, 6))
-  }, [dq, filters, perPortion, meal, mine, custom, basics, bake, bbq, tapas, salat, imported, area, pref, weekend])
+  }, [dq, filters, perPortion, meal, mine, custom, basics, dessert, bake, bbq, tapas, salat, imported, area, pref, weekend])
   const picked = tapasPick.map((id) => BASICS.find((r) => r.id === id)).filter((r): r is Recipe => !!r)
   const togglePick = (id: string) =>
     onTapasPick?.(tapasPick.includes(id) ? tapasPick.filter((x) => x !== id) : tapasPick.length >= TAPAS_MAX ? tapasPick : [...tapasPick, id])
@@ -162,7 +169,8 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
       { key: 'dinner', pool: RECIPES.filter((r) => matches(r, filters, perPortion.get(r.id))) },
       { key: 'breakfast', pool: BREAKFASTS },
       { key: 'wefr', pool: WEEKEND_BREAKFASTS },
-      { key: 'bake', pool: BASICS.filter(isBakery) },
+      { key: 'dessert', pool: BASICS.filter(isDessert) },
+      { key: 'bake', pool: BASICS.filter(isBaked) },
       { key: 'bbq', pool: bbqSection(undefined) },
       { key: 'tapas', pool: tapasSection(undefined) },
       { key: 'salat', pool: salatSection(undefined) },
@@ -237,6 +245,7 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
         <button className={bbq ? 'on' : ''} aria-pressed={!!bbq} onClick={() => openArea('bbq')}>🔥 BBQ</button>
         <button className={tapas ? 'on' : ''} aria-pressed={!!tapas} onClick={() => openArea('tapas')}>🫒 Tapas</button>
         <button className={salat ? 'on' : ''} aria-pressed={!!salat} onClick={() => openArea('salat')}>🥗 Salate</button>
+        <button className={dessert ? 'on' : ''} aria-pressed={dessert} onClick={() => openArea('dessert')}>🍮 Nachspeisen</button>
         <button className={`wide ${imported ? 'on' : ''}`} aria-pressed={imported} onClick={() => openArea('imported')}>📥 Importiert{importedCount ? ` (${importedCount})` : ''}</button>
       </div>
       {imported ? (
@@ -271,8 +280,19 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
             </button>
           ))}
         </div>
+      ) : dessert ? (
+        <div className="chips-row own-row">
+          <button className="chip own-new" onClick={() => onNew('dessert')}>
+            + Eigene Nachspeise
+          </button>
+          {onImport && (
+            <button className="chip own-new" onClick={onImport}>
+              📥 Aus Link/Text importieren
+            </button>
+          )}
+        </div>
       ) : bake ? (
-        <div className="chips-row own-row" role="group" aria-label="Backen & Desserts">
+        <div className="chips-row own-row" role="group" aria-label="Backen">
           {(['alle', ...BAKE_KINDS] as const).map((k) => (
             <button key={k} className={`chip ${bake === k ? 'on' : ''}`} aria-pressed={bake === k} onClick={() => setBake(k)}>
               {k === 'alle' ? 'Alle' : `${KIND_ICON[k]} ${KIND_LABEL[k]}`}
@@ -287,7 +307,7 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
             <button className={`chip ${weekend ? 'on' : ''}`} aria-pressed={weekend} onClick={() => { setWeekend(true); setMine(false) }}>☕ Wochenende</button>
           </>
         )}
-        <button className="chip own-new" onClick={onNew}>
+        <button className="chip own-new" onClick={() => onNew()}>
           + Eigenes Rezept
         </button>
         {onImport && (
@@ -337,6 +357,8 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
         <p className="muted small">
           {list.length} Rezepte · {isBbqSeason(todayIso()) ? 'Grillsaison. ' : ''}„Einplanen für“ einen Tag setzt die Zutaten auf die Einkaufsliste und ersetzt auf Wunsch das Abendessen. Große Stücke rechnen die ganze Ladung – Reste kommen vakuumiert in den Vorrat.
         </p>
+      ) : dessert ? (
+        <p className="muted small">{list.length} Nachspeisen · „Einplanen für“ einen Tag setzt die Zutaten auf die Einkaufsliste, das Abendessen bleibt. „Fertig“ legt die Portionen in den Vorrat.</p>
       ) : bake ? (
         <p className="muted small">{list.length} Rezepte · „Fertig gebacken“ legt alles in den Vorrat – dort tippst du „1 gegessen“.</p>
       ) : basics ? (

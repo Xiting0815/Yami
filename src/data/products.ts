@@ -484,7 +484,7 @@ for (const [n, c] of Object.entries(UNIT_CONVERT)) CONVERT[n] = { ...c, ...CONVE
 const GENERIC_UNITS: Record<string, Record<string, number>> = { kg: { g: 1000 }, l: { ml: 1000 }, EL: { g: 15, ml: 15 }, TL: { g: 5, ml: 5 } }
 
 /** Warenwert eines ganzen Rezepts (alle Zutaten mit Produkt, auch Mehl & Zucker) – Preis des selbstgebackenen Ergebnisses */
-function batchCost(r: RawRecipe): number {
+export function batchCost(r: RawRecipe): number {
   let sum = 0
   for (const i of r.ingredients) {
     if (i.amount == null) continue

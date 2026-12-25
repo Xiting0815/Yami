@@ -194,7 +194,7 @@ export function Sheets({ m }: { m: AppModel }) {
           key={editor.recipe?.id ?? editor.importId ?? 'new'}
           initial={editor.recipe}
           prefill={editor.prefill}
-          defaultMeal={ui.meal}
+          defaultMeal={editor.meal ?? ui.meal}
           onSave={(r, sides) => {
             const id = act.saveCustom(r, sides)
             // importiertes Rezept gespeichert → Auftrag ausblenden; endgültig weg erst nach dem Rückgängig-Fenster

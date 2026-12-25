@@ -30,7 +30,7 @@ export function RecipesTab({ m }: { m: AppModel }) {
       meal={ui.meal}
       onMeal={ui.setMeal}
       custom={state.customRecipes}
-      onNew={() => ui.setEditor({})}
+      onNew={(meal) => ui.setEditor({ meal })}
       onImport={() => ui.setImportOpen({ value: '' })}
       bakePref={bakePref}
       tapasPick={ui.tapasPick}

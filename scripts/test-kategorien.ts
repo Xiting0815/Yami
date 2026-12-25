@@ -1,12 +1,16 @@
-// Kategorien „Saucen & International“, „Nudeln, Reis & Mehl“, „Gewürze & Backzutaten“, „Fisch & Meeresfrüchte“:
+// Kategorien „Saucen & International“, „Nudeln, Reis & Mehl“, „Backzutaten“, „Gewürze“, „Süßes & Aufstriche“, „Fisch & Meeresfrüchte“:
 // Abschnitts-Vorschlag (Stichwort + gelernt), alte Laden-Reihenfolgen, Laden/Sichern, Grundzutaten unabhängig vom Abschnitt.
 //   npx vite-node scripts/test-kategorien.ts
 import { CATALOG, NON_VEG } from '../src/data/catalog'
 import { PRODUCTS } from '../src/data/products'
-import { RECIPE_BY_ID, registerCustom } from '../src/data/recipes'
+import { BASICS, RECIPES, RECIPE_BY_ID, bakeFor, registerCustom } from '../src/data/recipes'
+import { eatOne } from '../src/bake'
+import { moveMeal } from '../src/app/actions/recipes'
+import { importedRecipes } from '../src/recipeImport'
+import { tripsOf } from '../src/tripState'
 import { guessCategory, guessHint, keywordCategory, learnedCategory, type Learned } from '../src/categoryGuess'
 import { canStore } from '../src/kitchen/storage'
-import { isTracked } from '../src/kitchen'
+import { cookBasic, isTracked } from '../src/kitchen'
 import { shopOrderOf, shopSection } from '../src/shopSection'
 import { isQtyStaple, isSpice, isStaple, stapleShopSection } from '../src/staples'
 import { sanitize } from '../src/store'
@@ -17,18 +21,18 @@ const ok = (c: boolean, m: string) => { console.log(`${c ? '✓' : '✗'} ${m}`)
 
 // ───── Abschnitte ─────
 ok(SHOP_ORDER.map((c) => SHOP_LABEL[c]).join(' → ') ===
-  'Obst & Gemüse → Konserven → Saucen & International → Backwaren → Nudeln, Reis & Mehl → Gewürze & Backzutaten → Butter & Käse → Wurst & Fleisch → Fisch & Meeresfrüchte → Tiefkühl → Vorrat prüfen',
+  'Obst & Gemüse → Konserven → Saucen & International → Backwaren → Nudeln, Reis & Mehl → Backzutaten → Gewürze → Süßes & Aufstriche → Butter & Käse → Wurst & Fleisch → Fisch & Meeresfrüchte → Tiefkühl → Vorrat prüfen',
   'Ladenreihenfolge mit den neuen Abschnitten, „Vorrat prüfen“ zuletzt')
 ok(SHOP_ORDER.every((c) => !!SHOP_LABEL[c] && !!SHOP_ICON[c]) && new Set(Object.values(SHOP_ICON)).size === SHOP_ORDER.length, 'jeder Abschnitt hat Text und eigenes Symbol')
 ok((['nudeln', 'fisch', 'saucen', 'gewuerze'] as ShopCat[]).every((c) => INGREDIENT_CATS.includes(c)), 'neue Abschnitte sind für neue Zutaten wählbar (auch „Nudeln, Reis & Mehl“)')
-ok(shopSection('Spaghetti', 'nudeln') === 'nudeln' && shopSection('Garnelen', 'fisch') === 'fisch' && shopSection('Zucker', 'gewuerze') === 'gewuerze' && shopSection('Spaghetti', 'molkerei') === 'nudeln', 'Abschnitt: echte Kategorie gilt, Namens-Rückfall für alte Einträge bleibt')
+ok(shopSection('Spaghetti', 'nudeln') === 'nudeln' && shopSection('Garnelen', 'fisch') === 'fisch' && shopSection('Zucker', 'gewuerze') === 'backen' && shopSection('Kartoffelstärke', 'gewuerze') === 'backen' && shopSection('Zimt gemahlen', 'gewuerze') === 'gewuerze' && shopSection('Spaghetti', 'molkerei') === 'nudeln', 'Abschnitt: echte Kategorie gilt, Namens-Rückfall für alte Einträge bleibt')
 
 // ───── gespeicherte Laden-Reihenfolge von vorher ─────
 const old = ['gemuese', 'konserven', 'backwaren', 'nudeln', 'molkerei', 'fleisch', 'tk', 'vorrat']
 ok(shopOrderOf(old).join() === SHOP_ORDER.join(), `alte Standard-Reihenfolge → neue an ihren Plätzen: ${shopOrderOf(old).join()}`)
 const own = shopOrderOf(['tk', 'fleisch', 'molkerei', 'nudeln', 'backwaren', 'konserven', 'gemuese'])
-ok(own.join() === 'tk,fleisch,fisch,molkerei,nudeln,gewuerze,backwaren,konserven,saucen,gemuese,vorrat', `eigene Reihenfolge: neue direkt hinter ihrem Vorgänger (${own.join()})`)
-ok(shopOrderOf(['fisch', 'gemuese']).join() === 'fisch,tk,gemuese,konserven,saucen,backwaren,nudeln,gewuerze,molkerei,fleisch,vorrat', 'Abschnitt ohne vorhandenen Vorgänger kommt vor seinen Nachfolger')
+ok(own.join() === 'tk,fleisch,fisch,molkerei,nudeln,backen,gewuerze,suesses,backwaren,konserven,saucen,gemuese,vorrat', `eigene Reihenfolge: neue direkt hinter ihrem Vorgänger (${own.join()})`)
+ok(shopOrderOf(['fisch', 'gemuese']).join() === 'fisch,tk,gemuese,konserven,saucen,backwaren,nudeln,backen,gewuerze,suesses,molkerei,fleisch,vorrat', 'Abschnitt ohne vorhandenen Vorgänger kommt vor seinen Nachfolger')
 ok(shopOrderOf(['vorrat', 'xyz', 'tk', 'tk']).at(-1) === 'vorrat' && shopOrderOf(['vorrat', 'xyz', 'tk']).length === SHOP_ORDER.length, 'Vorrat zuletzt, Unbekanntes und Doppeltes fällt weg, nichts fehlt')
 
 // ───── Laden & Sichern ─────
@@ -54,12 +58,44 @@ registerCustom([ci('Trüffelöl', 'vorrat')], [])
 ok(isStaple('Trüffelöl') && isQtyStaple('Trüffelöl') && !isTracked('Trüffelöl'), 'eigene Zutat unter „Vorrat prüfen“: weiter Grundzutat')
 registerCustom([], [])
 
+// ───── eigene Nachspeise ─────
+{
+  const D = '2026-12-26'
+  const lotus: CustomRecipe = {
+    id: 'my-lotus', title: 'Lotus-Creme', meal: 'dessert', cuisine: 'de', type: 'haupt', time: 20, servings: 6, created: '2026-12-25', source: { kind: 'web' },
+    ingredients: [{ name: 'Mascarpone', amount: 250, unit: 'g' }, { name: 'Lotus Kekse', amount: 1, unit: 'Pck' }], steps: ['Schichten.'],
+  }
+  const kekse = { ...ci('Lotus Kekse', 'suesses'), unit: 'Pck' }
+  const st = sanitize({ customIngredients: [kekse], customRecipes: [lotus], bakePlan: { [D]: [{ recipeId: 'my-lotus', amount: 1 }] } })
+  const r = RECIPE_BY_ID['my-lotus']
+  const NAME = 'Lotus-Creme (selbstgemacht)'
+  ok(st.customRecipes[0]?.meal === 'dessert' && r.kind === 'dessert' && BASICS.includes(r) && !RECIPES.includes(r), 'Nachspeise: bei den Nachspeisen, kein Abendessen')
+  ok(st.bakePlan[D]?.length === 1 && r.yields?.amount === 6 && bakeFor(NAME) === r && PRODUCTS[NAME]?.pack === 6 && PRODUCTS[NAME].price > 2, 'einplanbar, ergibt 6 Portionen für den Vorrat')
+  const cooked = cookBasic(st.pantry, r, 1, D)
+  const eaten = eatOne(cooked.pantry, cooked.lot!.id, D)
+  ok(cooked.lot?.amount === 6 && eaten.pantry.find((l) => l.name === NAME)?.amount === 5 && eaten.snack?.recipeId === 'my-lotus', 'Fertig → 6 Portionen im Vorrat, „1 Portion gegessen“ zählt fürs Lernen')
+  ok(importedRecipes(st.customRecipes).includes(r), 'steht auch unter „Importiert“')
+  const buy = tripsOf(st, '2026-12-25').flatMap((t) => t.buy).find((b) => b.name === 'Lotus Kekse')
+  ok(buy?.cat === 'suesses', `Zutaten auf der Einkaufsliste unter „Süßes & Aufstriche“ (${buy?.cat})`)
+  // vom Abendessen zur Nachspeise: offener Eintrag zieht um, Gekochtes bleibt
+  const base = { plan: { [D]: { recipeId: 'my-lotus', servings: 2 }, '2026-12-20': { recipeId: 'my-lotus', servings: 2, status: 'cooked' as const } }, breakfast: {}, breakfastPicks: {}, bakePlan: {} }
+  const moved = moveMeal(base, 'my-lotus', 'dinner', 'dessert')
+  ok(!moved.plan[D] && !!moved.plan['2026-12-20'] && moved.bakePlan[D]?.[0].recipeId === 'my-lotus', 'Abendessen → Nachspeise: Planung zieht um')
+  const back = moveMeal(moved, 'my-lotus', 'dessert', 'dinner')
+  ok(back.plan[D]?.recipeId === 'my-lotus' && !back.bakePlan[D], 'und zurück')
+  // zweites Rezept mit dem Namen eines eingebauten Ergebnisses
+  registerCustom([], [{ ...lotus, id: 'my-tira', title: 'Tiramisu', ingredients: [lotus.ingredients[0]] }])
+  ok(bakeFor('Tiramisu (selbstgemacht)')?.id === 'tiramisu' && bakeFor('Tiramisu (eigenes Rezept)')?.id === 'my-tira', 'gleicher Name wie eingebaut: getrennt im Vorrat')
+  registerCustom([], [])
+  ok(!CATALOG[NAME] && !RECIPE_BY_ID['my-tira'] && !BASICS.some((b) => b.custom), 'abgemeldet: nichts bleibt zurück')
+}
+
 // ───── Grundzutaten unabhängig vom Abschnitt ─────
 // Katalog umsortiert (Dez. 2026): Vorrats-Verhalten bleibt, nur der Abschnitt wechselt
 const cat = (n: string) => CATALOG[n]
 ok(cat('Sojasauce') === 'saucen' && isQtyStaple('Sojasauce') && !isTracked('Sojasauce') && stapleShopSection('Sojasauce') === 'saucen', 'Sojasauce unter „Saucen“: Grundzutat mit Menge, gekauft unter „Saucen & International“')
 ok(cat('Pfeffer') === 'gewuerze' && isSpice('Pfeffer') && !isQtyStaple('Pfeffer') && stapleShopSection('Paprikapulver edelsüß') === 'gewuerze', 'Pfeffer/Paprikapulver unter „Gewürze“: bleiben Gewürz (da/alle)')
-ok(cat('Weizenmehl') === 'nudeln' && isQtyStaple('Weizenmehl') && cat('Zucker') === 'gewuerze' && isQtyStaple('Zucker') && stapleShopSection('Zucker') === 'gewuerze', 'Mehl (Nudeln, Reis & Mehl) und Zucker (Gewürze & Backzutaten): Grundzutat mit Menge')
+ok(cat('Weizenmehl') === 'nudeln' && isQtyStaple('Weizenmehl') && cat('Zucker') === 'backen' && isQtyStaple('Zucker') && stapleShopSection('Zucker') === 'backen', 'Mehl (Nudeln, Reis & Mehl) und Zucker (Backzutaten): Grundzutat mit Menge')
 ok(cat('Gemüsebrühe Würfel') === 'saucen' && isQtyStaple('Gemüsebrühe Würfel') && stapleShopSection('Gemüsebrühe Würfel') === 'saucen', 'Brühe unter „Saucen“: Grundzutat, gekauft dort')
 ok(cat('Fischfond') === 'saucen' && !isStaple('Fischfond') && isTracked('Fischfond'), 'Fond im Glas unter „Saucen“: wie vorher normale Zutat mit Menge (keine Grundzutat)')
 ok(!isStaple('Spaghetti') && cat('Spaghetti') === 'nudeln' && cat('Gnocchi') === 'molkerei' && cat('Hefe frisch') === 'molkerei' && cat('Walnusskerne') === 'konserven', 'Trockenpasta → Nudeln; frische Pasta und Hefe im Kühlregal; Nüsse bei Konserven')
@@ -86,8 +122,10 @@ const want: [string, ShopCat][] = [
   ['Pesto rosso', 'saucen'], ['Dijon-Senf', 'saucen'], ['Ketchup', 'saucen'], ['Mayonnaise', 'saucen'], ['Garnelenpaste', 'saucen'],
   ['Udon-Nudeln', 'nudeln'], ['Pasta', 'nudeln'], ['Spaghetti integrale', 'nudeln'], ['Ramen', 'nudeln'], ['Basmatireis', 'nudeln'],
   ['Reis', 'nudeln'], ['Dinkelmehl Type 630', 'nudeln'], ['Couscous', 'nudeln'], ['Bulgur', 'nudeln'], ['Grieß', 'nudeln'], ['Polenta', 'nudeln'],
-  ['Kurkuma gemahlen', 'gewuerze'], ['Knoblauchpulver', 'gewuerze'], ['Garam Masala', 'gewuerze'], ['Trockenhefe', 'gewuerze'],
-  ['Backpulver', 'gewuerze'], ['Rohrzucker', 'gewuerze'], ['Vanilleschote', 'gewuerze'], ['Natron', 'gewuerze'], ['Speisestärke', 'gewuerze'],
+  ['Kurkuma gemahlen', 'gewuerze'], ['Knoblauchpulver', 'gewuerze'], ['Garam Masala', 'gewuerze'], ['Trockenhefe', 'backen'],
+  ['Backpulver', 'backen'], ['Rohrzucker', 'backen'], ['Vanilleschote', 'backen'], ['Natron', 'backen'], ['Speisestärke', 'backen'],
+  ['Schokoraspel', 'suesses'], ['Lotus Biscoff Kekse', 'suesses'], ['Butterkekse', 'suesses'], ['Erdbeermarmelade', 'suesses'], ['Kakaopulver', 'backen'], ['Vanillepuddingpulver', 'backen'], ['Löffelbiskuits', 'suesses'],
+  ['Gemahlene Mandeln', 'backen'], ['Zuckerschoten', 'gemuese'], ['Schokoladeneis TK', 'tk'],
   ['Senfkörner', 'gewuerze'], ['Kardamom', 'gewuerze'], ['Currypulver', 'gewuerze'],
   ['Garnelen TK', 'tk'], ['Thunfisch in Öl', 'konserven'], ['Gewürzgurken', 'konserven'], ['Fischfond', 'konserven'],
   ['Zuckerschoten', 'gemuese'], ['Austernpilze', 'gemuese'], ['Lachsschinken', 'fleisch'], ['Petersilie gehackt', 'gemuese'],

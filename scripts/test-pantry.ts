@@ -328,7 +328,7 @@ ok(!en.slice(0, 3).some((x) => x.r.title.includes('Rahmspinat') && !uses(x)), 'B
   const pizza = RECIPE_BY_ID['pizza-margherita']
   const need = needsOf(pizza, 2).find((x) => x.name === 'Hefe frisch')!.amount
   ok(interchangeable('Hefe frisch', 'Trockenhefe') && substitutesFor('Hefe frisch').includes('Trockenhefe') && subFactor('Hefe frisch', 'Trockenhefe') === 3 && subFactor('Trockenhefe', 'Hefe frisch') === 1 / 3, 'Austausch-Gruppe Hefe: 1 g Trockenhefe ≙ 3 g frische Hefe')
-  ok(PRODUCTS['Trockenhefe'].shelf >= 300 && PRODUCTS['Hefe frisch'].shelf <= 21 && CATALOG['Trockenhefe'] === 'gewuerze' && CATALOG['Hefe frisch'] === 'molkerei' && !!NUTRI['Trockenhefe'], 'Trockenhefe: lange haltbar (ca. 1 Jahr, Backzutaten-Regal), frische 3 Wochen (Kühlregal)')
+  ok(PRODUCTS['Trockenhefe'].shelf >= 300 && PRODUCTS['Hefe frisch'].shelf <= 21 && CATALOG['Trockenhefe'] === 'backen' && CATALOG['Hefe frisch'] === 'molkerei' && !!NUTRI['Trockenhefe'], 'Trockenhefe: lange haltbar (ca. 1 Jahr, Backzutaten-Regal), frische 3 Wochen (Kühlregal)')
   const dry = () => [lot('Trockenhefe', 7, 'g', 300)]
   ok(Math.abs(pantryCovering(dry(), 'Hefe frisch') - 21) < 1e-9, 'pantryCovering: 7 g Trockenhefe decken 21 g frische Hefe')
   const pz: WeekPlan = { [days[2]]: { recipeId: 'pizza-margherita', servings: 2 } }

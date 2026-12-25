@@ -18,6 +18,7 @@ Der Import-Dienst liest Rezepte aus Instagram & Co. Dabei fehlen oft Mengen und 
 - Zutaten aus dem Katalog nehmen, statt neue anzulegen. Keine Markennamen, kein „Gemüse der Wahl“, kein Nudelwasser.
 - Portionen nur ändern, wenn sie offensichtlich nicht zur Menge passen.
 - Beilagen mit `S:`/`G:` markieren, damit sie tauschbar sind.
+- Nachspeisen, die als Abendessen importiert wurden: `meal: 'dessert'` setzen, `servings` = Portionen der ganzen Form.
 - Geräte nach `docs/geraete/regeln.md`. Sachliche Sprache, keine Kalorien- oder Diät-Wörter.
 - Rezepte nie löschen. Mögliche Doppelte nur melden.
 - Keine Namen, Links oder persönlichen Daten ins Repo.

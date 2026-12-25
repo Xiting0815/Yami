@@ -10,7 +10,7 @@ export type DishType = 'haupt' | 'pasta' | 'eintopf' | 'suppe' | 'auflauf' | 'br
  * Sojasauce unter „Saucen & International“ oder Pfeffer unter „Gewürze & Backzutaten“ bleiben also Grundzutat bzw. Gewürz.
  */
 export type ShopCat =
-  | 'gemuese' | 'konserven' | 'saucen' | 'backwaren' | 'nudeln' | 'gewuerze' | 'molkerei' | 'fleisch' | 'fisch' | 'tk' | 'vorrat'
+  | 'gemuese' | 'konserven' | 'saucen' | 'backwaren' | 'nudeln' | 'backen' | 'gewuerze' | 'suesses' | 'molkerei' | 'fleisch' | 'fisch' | 'tk' | 'vorrat'
 /** Einkaufslisten-Abschnitt (seit „Nudeln, Reis & Mehl“ eine echte Kategorie ist, dasselbe wie ShopCat) */
 export type ShopSection = ShopCat
 
@@ -21,7 +21,7 @@ export type ShopSection = ShopCat
  * Pro Haushalt überschreibbar: `AppState.shopOrder` (geteilt, siehe `shopOrderOf` in src/shopSection.ts).
  */
 export const SHOP_ORDER: ShopSection[] = [
-  'gemuese', 'konserven', 'saucen', 'backwaren', 'nudeln', 'gewuerze', 'molkerei', 'fleisch', 'fisch', 'tk', 'vorrat',
+  'gemuese', 'konserven', 'saucen', 'backwaren', 'nudeln', 'backen', 'gewuerze', 'suesses', 'molkerei', 'fleisch', 'fisch', 'tk', 'vorrat',
 ]
 
 export const SHOP_LABEL: Record<ShopSection, string> = {
@@ -30,7 +30,9 @@ export const SHOP_LABEL: Record<ShopSection, string> = {
   saucen: 'Saucen & International',
   backwaren: 'Backwaren',
   nudeln: 'Nudeln, Reis & Mehl',
-  gewuerze: 'Gewürze & Backzutaten',
+  backen: 'Backzutaten',
+  gewuerze: 'Gewürze',
+  suesses: 'Süßes & Aufstriche',
   molkerei: 'Butter & Käse',
   fleisch: 'Wurst & Fleisch',
   fisch: 'Fisch & Meeresfrüchte',
@@ -44,7 +46,9 @@ export const SHOP_ICON: Record<ShopSection, string> = {
   saucen: '🥢',
   backwaren: '🥖',
   nudeln: '🍝',
+  backen: '🧁',
   gewuerze: '🌶️',
+  suesses: '🍫',
   molkerei: '🧀',
   fleisch: '🥩',
   fisch: '🦐',
@@ -95,7 +99,7 @@ export interface Nutrition {
 export type BasicKind = 'grundrezept' | 'dessert' | 'kuchen' | 'brot' | 'gebaeck' | 'bbq' | 'tapas' | 'salat' | 'fruehstueck'
 
 export const KIND_LABEL: Record<BasicKind, string> = {
-  grundrezept: 'Grundrezepte', dessert: 'Desserts', kuchen: 'Kuchen', brot: 'Brot & Brötchen', gebaeck: 'Plätzchen & Cookies', bbq: 'BBQ & Grillen',
+  grundrezept: 'Grundrezepte', dessert: 'Nachspeise', kuchen: 'Kuchen', brot: 'Brot & Brötchen', gebaeck: 'Plätzchen & Cookies', bbq: 'BBQ & Grillen',
   tapas: 'Tapas', salat: 'Salate & Beilagen', fruehstueck: 'Wochenend-Frühstück',
 }
 export const KIND_ICON: Record<BasicKind, string> = { grundrezept: '🫙', dessert: '🍮', kuchen: '🍰', brot: '🍞', gebaeck: '🍪', bbq: '🔥', tapas: '🫒', salat: '🥗', fruehstueck: '☕' }
@@ -368,7 +372,8 @@ export interface DeviceStep {
 export interface CustomRecipe {
   id: string
   title: string
-  meal: 'dinner' | 'breakfast'
+  /** dessert = Nachspeise: kein Abendessen, steht bei den eingebauten Nachspeisen und wird über den Backplan eingeplant */
+  meal: 'dinner' | 'breakfast' | 'dessert'
   cuisine: Cuisine
   type: DishType
   time: number

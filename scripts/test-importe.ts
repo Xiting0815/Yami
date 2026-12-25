@@ -45,7 +45,7 @@ for (const id of ids) {
   const lost = names.filter((n) => !c.ingredients.some((i) => i.name === n))
   if (lost.length) err(`unbekannte Zutat: ${lost.join(', ')}`)
   for (const i of c.ingredients) if (i.amount != null && !unitWorks(i.name, i.unit)) err(`Einheit: ${i.amount} ${i.unit} ${i.name}`)
-  if (!r.deviceSteps || !Object.keys(FIX_DEVICES[id] ?? {}).length) err('ohne Geräte-Schritte')
+  if (f.meal !== 'dessert' && (!r.deviceSteps || !Object.keys(FIX_DEVICES[id] ?? {}).length)) err('ohne Geräte-Schritte')
   for (const k of Object.keys(FIX_DEVICES[id] ?? {})) if (Number(k) >= c.steps.length) err(`Gerät für Schritt ${k}, den es nicht gibt`)
   for (const x of deviceTextFindings({ [id]: r.deviceSteps ?? [] })) err(`Schritt ${x.step}: ${x.msg}`)
   r.deviceSteps?.forEach((d, k) => d.settings?.forEach((z) => {

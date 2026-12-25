@@ -20,7 +20,7 @@ const groups: Record<ShopCat, string[]> = {
     'Zwiebel rot', 'Maronen vorgegart',
   ],
   konserven: [
-    'Chiasamen', 'Leinsamen geschrotet', 'Erdnussmus', 'Haselnusskerne', 'Kidneybohnen',
+    'Chiasamen', 'Leinsamen geschrotet', 'Haselnusskerne', 'Kidneybohnen',
     'Apfelmus', 'Bambussprossen', 'Bier hell', 'Borlotti-Bohnen', 'Cannellini-Bohnen',
     'Corned Beef', 'Dunkelbier', 'Erdnüsse geröstet', 'Gehackte Tomaten', 'Geschälte Tomaten', 'Getrocknete Tomaten in Öl',
     'Gewürzgurke', 'Kapern', 'Kartoffelknödel halb und halb', 'Kichererbsen', 'Kürbiskerne', 'Mais', 'Mandeln', 'Oliven schwarz', 'Passierte Tomaten',
@@ -28,9 +28,8 @@ const groups: Record<ShopCat, string[]> = {
     'Sauerkraut', 'Sesam',
     'Steinpilze getrocknet', 'Thunfisch in Olivenöl', 'Tomatenmark',
     'Walnusskerne', 'Metaxa', 'Weinbrand', 'Weiße Bohnen', 'Weißwein', 'Wodka',
-    'Zuckerrübensirup',
   ],
-  // Abschnitte seit Dez. 2026 (Saucen & International, Nudeln/Reis/Mehl, Gewürze & Backzutaten, Fisch & Meeresfrüchte).
+  // Abschnitte seit Dez. 2026 (Saucen & International, Nudeln/Reis/Mehl, Gewürze, Backzutaten, Süßes & Aufstriche, Fisch & Meeresfrüchte).
   // Grundzutat/Gewürz hängt nicht am Abschnitt, sondern an QTY_STAPLES/SPICES weiter unten.
   saucen: [
     'Austernsauce', 'Currypaste grün', 'Currypaste Massaman', 'Currypaste rot', 'Fischsauce', 'Garnelenpaste', 'Gochujang',
@@ -46,18 +45,23 @@ const groups: Record<ShopCat, string[]> = {
     'Fettuccine', 'Fusilli', 'Lasagneplatten', 'Linguine', 'Mie-Nudeln', 'Nudeln', 'Orecchiette', 'Penne', 'Reisbandnudeln',
     'Rigatoni', 'Spaghetti', 'Suppennudeln', 'Tagliatelle', 'Ziti', 'Weizenmehl',
   ],
+  backen: [
+    'Trockenhefe', 'Backkakao', 'Palmzucker', 'Kokosraspeln', 'Rosinen', 'Backpulver', 'Puderzucker', 'Speisestärke', 'Vanillezucker', 'Zucker',
+  ],
   gewuerze: [
-    'Safranfäden', 'Trockenhefe', 'Backkakao', 'Palmzucker', 'Kokosraspeln', 'Rosinen', 'Zimt gemahlen', 'Backpulver',
+    'Safranfäden', 'Zimt gemahlen', 
     'Kreuzkümmel', 'Chili getrocknet', 'Chiliflocken', 'Currypulver', 'Kümmel', 'Kümmel gemahlen', 'Lorbeerblatt', 'Majoran',
     'Muskatnuss', 'Nelke', 'Oregano getrocknet', 'Paprikapulver edelsüß', 'Paprikapulver rosenscharf', 'Pfeffer',
-    'Pfeffer schwarz grob', 'Pfeffer weiß', 'Pfefferkörner', 'Puderzucker', 'Salz', 'Speisestärke', 'Sternanis', 'Vanillezucker',
-    'Wacholderbeere', 'Zimtstange', 'Zucker',
+    'Pfeffer schwarz grob', 'Pfeffer weiß', 'Pfefferkörner', 'Salz', 'Sternanis', 
+    'Wacholderbeere', 'Zimtstange', 
   ],
+  // Schokolade, Kekse und süße Aufstriche
+  suesses: ['Printen', 'Zuckerrübensirup', 'Erdnussmus'],
   fisch: [
     'Doradenfilet', 'Kabeljaufilet', 'Lachsfilet', 'Matjesfilet', 'Miesmuscheln', 'Nordseekrabben', 'Zanderfilet', 'Rollmops',
     'Scholle küchenfertig', 'Seelachsfilet', 'Venusmuscheln',
   ],
-  backwaren: ['Burger-Brötchen', 'Laugenbrezel', 'Pitabrot', 'Vollkornbrot', 'Vollkorn-Knäckebrot', 'Vollkorn-Tortilla','Brötchen vom Vortag', 'Ciabatta', 'Printen', 'Toastbrot', 'Toskanisches Brot', 'Weißbrot'],
+  backwaren: ['Burger-Brötchen', 'Laugenbrezel', 'Pitabrot', 'Vollkornbrot', 'Vollkorn-Knäckebrot', 'Vollkorn-Tortilla','Brötchen vom Vortag', 'Ciabatta', 'Toastbrot', 'Toskanisches Brot', 'Weißbrot'],
   molkerei: [
     'Cheddar', 'Skyr', 'Camembert', 'Magerquark', 'Hüttenkäse', 'Eiklar', 'Hummus',
     'Bergkäse', 'Butter', 'Butterschmalz', 'Ei', 'Tzatziki', 'Eigelb',
@@ -102,7 +106,7 @@ const groups: Record<ShopCat, string[]> = {
  * – Gewürze: nur Status „da“ / „alle“, ohne Mengen (`SPICES`)
  *
  * Entscheidung (Dez. 2026): Grundzutat sein ist vom Einkaufs-Abschnitt entkoppelt. Früher hieß „Kategorie 'vorrat'“ automatisch
- * Grundzutat; seit es „Saucen & International“, „Nudeln, Reis & Mehl“ und „Gewürze & Backzutaten“ gibt, dürfen Sojasauce, Mehl oder
+ * Grundzutat; seit es „Saucen & International“, „Nudeln, Reis & Mehl“ und „Gewürze“ gibt, dürfen Sojasauce, Mehl oder
  * Pfeffer dort einsortiert werden, ohne ihr Vorrats-Verhalten zu verlieren. Maßgeblich sind diese beiden Mengen plus – für
  * Zusatzdateien und eigene Zutaten – alles, was (noch) unter 'vorrat' steht. Abfragen immer über `isStaple` / `isQtyStaple` /
  * `isSpice` in src/staples.ts, nie über `CATALOG[n] === 'vorrat'`.
