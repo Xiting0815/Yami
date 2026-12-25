@@ -22,6 +22,7 @@ const OWN = [
   ...own('saucen', 'g', 'Miso Paste|Erdnussbutter|Helle Sojasauce|Dunkle Sojasauce|Süsse Chilisauce|Crispy Chiliöl|Teriyaki Sauce|Sriracha|Hoisinsoße|Sambal Oelek|Süß-Sauer-Soße|Knoblauchpaste|Ingwerpaste|Gelbe Currypaste|Mango Chutney'),
   ...own('gewuerze', 'g', 'MSG|Piment|Pizzagewürz|Kartoffelstärke|Café de Paris Gewürz|Garam Masala'), ...own('konserven', 'g', 'Tomatensoße mit Kräutern'),
   ...own('molkerei', 'ml', 'Kochsahne'), ...own('molkerei', 'Pck', 'Petrella Kräuterkäse'), ...own('tk', 'Pck', 'Bibigo Soup Dumplings'), ...own('vorrat', 'ml', 'Sprudelwasser'),
+  ...own('backen', 'g', 'Vanillepaste'), ...own('backen', 'Pck', 'Sahnesteif'), ...own('backen', 'Stk', 'Weiße Kuvertüre'), ...own('suesses', 'Glas', 'Spekulatiuscreme'), ...own('gemuese', 'g', 'Erdbeeren'),
   ...INGREDIENT_FIXES.map(({ was: _w, ...c }) => c),
 ]
 const LEARNED = { 'Sojasprossen': { Stk: 100 } }

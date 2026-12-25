@@ -101,6 +101,13 @@ export const FIX_DEVICES: Record<string, Record<number, Spec>> = {
     3: 'b8 5', 4: 'b5 5', 5: 'b4 15 Deckel drauf', 7: 'b2 5', 8: reis('Jasminreis', 525),
     9: ['Naan-Brot im Airfryer bei 180 °C etwa 3 Minuten erwärmen, am besten nacheinander.', 'af 180 3'],
   },
+  'my-zjjolnmu': { 0: reis('Langkornreis', 225), 3: 'b8 2', 4: 'b4 3', 5: 'b6 3', 6: 'b5 2', 7: 'b4 9', 8: 'b2 2' },
+  'my-7cuxadef': { 3: 'b6 3', 4: 'b8 5 je Portion, Abzug höher', 5: 'b9 3', 6: 'b7', 7: 'b7 1', 8: 'b6' },
+  'my-kj67c4u3': {
+    0: ['Am besten schon am Vortag: den Wasserbehälter des CombiSteamers füllen, Langkornreis waschen, mit 225 ml Wasser in einer flachen Schale auf den gelochten Garbehälter stellen und dämpfen. Im Kühlschrank auskühlen lassen.', 'st 100 22 Ebene 2'],
+    3: 'b9 2 Abzug Power', 4: 'b7 1', 5: 'b7', 6: 'b8 2', 7: 'b8 2', 8: 'b8 4', 9: 'b8',
+  },
+  'my-5ldauyo8': { 4: 'bSchmelzen' },
 }
 
 const OVEN: Record<string, [DeviceSetting['device'], string]> = {
