@@ -19,6 +19,12 @@
   "license": "CC BY-SA 4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Spaghetti_aglio_e_olio_KB.jpg"
  },
+ "agnello-scottadito": {
+  "author": "Gemini",
+  "file": "img/agnello-scottadito.webp",
+  "license": "KI",
+  "source": ""
+ },
  "al-pomodoro": {
   "author": "Andy Li",
   "commonsTitle": "File:Spaghetti al pomodoro - Pomodoro, Worthing 2026-06-26.jpg",
@@ -70,6 +76,12 @@
   "file": "img/amatriciana.webp",
   "license": "CC BY-SA 4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Bucatini_amatriciana_Roma_2019.jpg"
+ },
+ "arista-toscana": {
+  "author": "Gemini",
+  "file": "img/arista-toscana.webp",
+  "license": "KI",
+  "source": ""
  },
  "arrabbiata": {
   "author": "Petar Milošević",
@@ -172,6 +184,12 @@
   "license": "CC BY-SA 3.0",
   "source": "https://commons.wikimedia.org/wiki/File:Mi_Goreng_GM.jpg"
  },
+ "bananenbrot-scheiben": {
+  "author": "Gemini",
+  "file": "img/bananenbrot-scheiben.webp",
+  "license": "KI",
+  "source": ""
+ },
  "bauernbrot-hefe": {
   "author": "Gemini",
   "file": "img/bauernbrot-hefe.webp",
@@ -215,6 +233,12 @@
   "license": "KI",
   "source": ""
  },
+ "berliner-eisbein": {
+  "author": "Gemini",
+  "file": "img/berliner-eisbein.webp",
+  "license": "KI",
+  "source": ""
+ },
  "bibimbap": {
   "author": "Andy Li",
   "commonsTitle": "File:Bokkeum Bibimbap and Little Piggy Bao Bun by Bao Bun Brighton.jpg",
@@ -255,6 +279,12 @@
   "license": "CC BY-SA 2.0",
   "source": "https://commons.wikimedia.org/wiki/File:Kartoffel-Blumenkohl-Auflauf_mit_Schinken_(5800362613).jpg"
  },
+ "boerek-schnecken": {
+  "author": "Gemini",
+  "file": "img/boerek-schnecken.webp",
+  "license": "KI",
+  "source": ""
+ },
  "bohneneintopf": {
   "author": "Amin Majidi",
   "commonsTitle": "File:Ghormeh Sabzi.JPG",
@@ -268,6 +298,12 @@
   "license": "KI",
   "source": ""
  },
+ "bollito-misto": {
+  "author": "Gemini",
+  "file": "img/bollito-misto.webp",
+  "license": "KI",
+  "source": ""
+ },
  "boquerones-en-vinagre": {
   "author": "Gemini",
   "file": "img/boquerones-en-vinagre.webp",
@@ -277,6 +313,18 @@
  "boscaiola": {
   "author": "Gemini",
   "file": "img/boscaiola.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "brasato-barolo": {
+  "author": "Gemini",
+  "file": "img/brasato-barolo.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "brathering-bratkartoffeln": {
+  "author": "Gemini",
+  "file": "img/brathering-bratkartoffeln.webp",
   "license": "KI",
   "source": ""
  },
@@ -730,6 +778,12 @@
   "license": "CC BY-SA 4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Warm_Double_Chocolate_Chip_Cookie.jpg"
  },
+ "egg-fried-rice-glas": {
+  "author": "Gemini",
+  "file": "img/egg-fried-rice-glas.webp",
+  "license": "KI",
+  "source": ""
+ },
  "eiermuffins-schinken": {
   "author": "Gemini",
   "file": "img/eiermuffins-schinken.webp",
@@ -970,6 +1024,12 @@
   "license": "CC BY-SA 2.0",
   "source": "https://commons.wikimedia.org/wiki/File:Flickr_-_cyclonebill_-_Gnocchi_med_gorgonzola_og_valn%C3%B8dder.jpg"
  },
+ "gnocchi-romana": {
+  "author": "Gemini",
+  "file": "img/gnocchi-romana.webp",
+  "license": "KI",
+  "source": ""
+ },
  "gnocchi-salbei": {
   "author": "Paoletta S.",
   "commonsTitle": "File:Gnocchi di ricotta burro e salvia.jpg",
@@ -984,6 +1044,12 @@
   "license": "CC BY 3.0",
   "source": "https://commons.wikimedia.org/wiki/File:Gnocchi_alla_sorrentina.jpg"
  },
+ "granola-joghurt-beeren": {
+  "author": "Gemini",
+  "file": "img/granola-joghurt-beeren.webp",
+  "license": "KI",
+  "source": ""
+ },
  "graupeneintopf": {
   "author": "© 1971markus",
   "commonsTitle": "File:Graupensuppe.jpg",
@@ -997,6 +1063,12 @@
   "file": "img/gricia.webp",
   "license": "CC BY 2.0",
   "source": "https://commons.wikimedia.org/wiki/File:Pasta_alla_Gricia.jpg"
+ },
+ "griessbrei-beeren": {
+  "author": "Gemini",
+  "file": "img/griessbrei-beeren.webp",
+  "license": "KI",
+  "source": ""
  },
  "grill-baked-potatoes": {
   "author": "Gemini",
@@ -1103,6 +1175,12 @@
   "file": "img/himmel-und-erde.webp",
   "license": "CC BY 3.0",
   "source": "https://commons.wikimedia.org/wiki/File:2016-01-03_Himmel_und_Erde_anagoria.JPG"
+ },
+ "hirschgulasch-semmelknoedel": {
+  "author": "Gemini",
+  "file": "img/hirschgulasch-semmelknoedel.webp",
+  "license": "KI",
+  "source": ""
  },
  "hochzeitssuppe": {
   "author": "Ra Boe",
@@ -1246,6 +1324,12 @@
   "license": "KI",
   "source": ""
  },
+ "kalbsrahmgulasch": {
+  "author": "Gemini",
+  "file": "img/kalbsrahmgulasch.webp",
+  "license": "KI",
+  "source": ""
+ },
  "kartoffel-hack-auflauf": {
   "author": "Kotivalo",
   "commonsTitle": "File:Jauheliha-perunasoselaatikko.jpg",
@@ -1256,6 +1340,12 @@
  "kartoffel-lauch-gratin": {
   "author": "Gemini",
   "file": "img/kartoffel-lauch-gratin.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "kartoffel-speck-muffins": {
+  "author": "Gemini",
+  "file": "img/kartoffel-speck-muffins.webp",
   "license": "KI",
   "source": ""
  },
@@ -1298,6 +1388,12 @@
   "file": "img/kartoffelsuppe.webp",
   "license": "CC0",
   "source": "https://commons.wikimedia.org/wiki/File:Cauliflower_and_potato_soup_-_T_@_Hove_2023-10-22.jpg"
+ },
+ "kasseler-im-brotteig": {
+  "author": "Gemini",
+  "file": "img/kasseler-im-brotteig.webp",
+  "license": "KI",
+  "source": ""
  },
  "kassler-sauerkraut": {
   "author": "4028mdk09",
@@ -1508,6 +1604,12 @@
   "license": "KI",
   "source": ""
  },
+ "maiale-al-latte": {
+  "author": "Gemini",
+  "file": "img/maiale-al-latte.webp",
+  "license": "KI",
+  "source": ""
+ },
  "marmitako": {
   "author": "Gemini",
   "file": "img/marmitako.webp",
@@ -1575,6 +1677,12 @@
  "milchbroetchen": {
   "author": "Gemini",
   "file": "img/milchbroetchen.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "milchreis-pflaumen": {
+  "author": "Gemini",
+  "file": "img/milchreis-pflaumen.webp",
   "license": "KI",
   "source": ""
  },
@@ -1731,6 +1839,12 @@
  "oklahoma-onion-burger": {
   "author": "Gemini",
   "file": "img/oklahoma-onion-burger.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "orata-forno": {
+  "author": "Gemini",
+  "file": "img/orata-forno.webp",
   "license": "KI",
   "source": ""
  },
@@ -2073,6 +2187,12 @@
   "license": "CC BY-SA 4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Cacciatore_Set_Meal_in_Matsuya_Imaike.jpg"
  },
+ "pollo-diavola": {
+  "author": "Gemini",
+  "file": "img/pollo-diavola.webp",
+  "license": "KI",
+  "source": ""
+ },
  "pollo-en-pepitoria": {
   "author": "Gemini",
   "file": "img/pollo-en-pepitoria.webp",
@@ -2092,6 +2212,12 @@
   "file": "img/polpette-sugo.webp",
   "license": "CC0",
   "source": "https://commons.wikimedia.org/wiki/File:Polpette_Al_Sugo_-_Nanninella.jpg"
+ },
+ "polpettone-ripieno": {
+  "author": "Gemini",
+  "file": "img/polpettone-ripieno.webp",
+  "license": "KI",
+  "source": ""
  },
  "pork-belly-burnt-ends": {
   "author": "Gemini",
@@ -2202,6 +2328,12 @@
   "license": "KI",
   "source": ""
  },
+ "quiche-lorraine": {
+  "author": "Gemini",
+  "file": "img/quiche-lorraine.webp",
+  "license": "KI",
+  "source": ""
+ },
  "ragout-fin": {
   "author": "Benreis",
   "commonsTitle": "File:Würzfleisch Zur Noll Jena.JPG",
@@ -2267,6 +2399,12 @@
   "license": "KI",
   "source": ""
  },
+ "rinderbraten-biersosse": {
+  "author": "Gemini",
+  "file": "img/rinderbraten-biersosse.webp",
+  "license": "KI",
+  "source": ""
+ },
  "rinderfilet-rotweinjus": {
   "author": "Gemini",
   "file": "img/rinderfilet-rotweinjus.webp",
@@ -2319,6 +2457,12 @@
   "file": "img/risotto-milanese.webp",
   "license": "CC0",
   "source": "https://commons.wikimedia.org/wiki/File:Risotto_de_gambas,_restaurant_Danieli_(Vienne,_Autriche).jpg"
+ },
+ "risotto-radicchio-salsiccia": {
+  "author": "Gemini",
+  "file": "img/risotto-radicchio-salsiccia.webp",
+  "license": "KI",
+  "source": ""
  },
  "risotto-zucca": {
   "author": "Luca Nebuloni from Milan, Italy",
@@ -2489,6 +2633,12 @@
   "file": "img/scholle-finkenwerder.webp",
   "license": "CC BY 4.0",
   "source": "https://commons.wikimedia.org/wiki/File:2017-05-01_Scholle_Finkenwerder_Art.JPG"
+ },
+ "schwarzwurzeln-kalbsschnitzel": {
+  "author": "Gemini",
+  "file": "img/schwarzwurzeln-kalbsschnitzel.webp",
+  "license": "KI",
+  "source": ""
  },
  "schweinebraten": {
   "author": "Benreis",
@@ -2890,6 +3040,12 @@
   "license": "KI",
   "source": ""
  },
+ "thueringer-rostbraetel": {
+  "author": "Gemini",
+  "file": "img/thueringer-rostbraetel.webp",
+  "license": "KI",
+  "source": ""
+ },
  "tiramisu": {
   "author": "Anna.Massini",
   "commonsTitle": "File:Dolce Tiramisù monoporzione.jpg",
@@ -2969,6 +3125,12 @@
   "license": "KI",
   "source": ""
  },
+ "vitello-tonnato": {
+  "author": "Gemini",
+  "file": "img/vitello-tonnato.webp",
+  "license": "KI",
+  "source": ""
+ },
  "vongole": {
   "author": "Flickr user: [2], retouched by AM",
   "commonsTitle": "File:Spaghetti alle vongole.jpg",
@@ -2998,6 +3160,12 @@
  "weisskohleintopf": {
   "author": "Gemini",
   "file": "img/weisskohleintopf.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "weisswurst-brezn": {
+  "author": "Gemini",
+  "file": "img/weisswurst-brezn.webp",
   "license": "KI",
   "source": ""
  },
