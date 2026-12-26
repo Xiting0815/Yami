@@ -6,6 +6,7 @@ import { EXTRA_RECIPES } from './extra'
 import { recipesDe } from './recipes-de'
 import { recipesIt } from './recipes-it'
 import { recipesAs } from './recipes-as'
+import { recipesAs2 } from './recipes-as2'
 import { recipesGr } from './recipes-gr'
 import { recipesUs } from './recipes-us'
 import { recipesEs } from './recipes-es'
@@ -26,7 +27,7 @@ import imageMap from './images.json'
 const images = imageMap as unknown as Record<string, { file: string } | null | undefined>
 
 /** Abendessen (Rohdaten) */
-export const RAW_RECIPES = [...recipesDe, ...recipesIt, ...recipesAs, ...recipesGr, ...recipesUs, ...recipesEs, ...recipesEs2]
+export const RAW_RECIPES = [...recipesDe, ...recipesIt, ...recipesAs, ...recipesAs2, ...recipesGr, ...recipesUs, ...recipesEs, ...recipesEs2]
 /** Frühstücke (Rohdaten) */
 export const RAW_BREAKFASTS = breakfasts
 /** Wochenend-Frühstücke (Rohdaten, Sa/So frisch zubereitet – nicht in der Mo–Fr-Prep-Auswahl) */

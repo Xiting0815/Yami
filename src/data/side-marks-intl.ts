@@ -55,6 +55,10 @@ export const INTL_SIDE_MARKS: Record<string, SideMark[]> = {
   ],
   'bulgogi': [reis('Sushireis', 2)],
   'katsu-curry': [reis('Sushireis', 0)],
+  'tonjiru': [reis('Sushireis', 0)],
+  'kimchi-jjigae': [reis('Sushireis', 0)],
+  'schwein-suess-sauer': [reis('Jasminreis', 0)],
+  'rind-zwiebeln-wok': [reis('Jasminreis', 0)],
 
   // ───────────── Griechisch ─────────────
   'bifteki-feta': [
