@@ -108,6 +108,22 @@ export const FIX_DEVICES: Record<string, Record<number, Spec>> = {
     3: 'b9 2 Abzug Power', 4: 'b7 1', 5: 'b7', 6: 'b8 2', 7: 'b8 2', 8: 'b8 4', 9: 'b8',
   },
   'my-5ldauyo8': { 4: 'bSchmelzen' },
+  'my-p7d61m6n': { 1: 'b8 6', 2: 'b7 4', 3: 'b9 - aufkochen; b4 10', 4: 'b2 3' },
+  'my-fpfg4kgs': {
+    0: ['Den Wasserbehälter des CombiSteamers füllen. Kartoffeln schälen, klein schneiden, salzen und auf dem gelochten Garbehälter 25 Minuten weich dämpfen.', 'st 100 25'],
+    1: ['Zwiebel und Knoblauch fein würfeln, Mozzarella reiben. Den Combair auf 180 °C Ober-/Unterhitze vorheizen.', 'ou 180 - vorheizen'],
+    2: 'b8 6', 3: 'b5 3',
+    4: ['Kartoffeln mit 100 g Butter und 250 ml warmer Milch stampfen. Mit Salz, Pfeffer und Muskat abschmecken.', ''],
+    5: 'b4 1 Mehl anschwitzen; b4 5 köcheln',
+    7: ['Den Auflauf im Combair auf Ebene 2 20 Minuten backen, bis der Käse goldbraun ist.', 'ou 180 20 Ebene 2'],
+  },
+  'my-bt2g10os': { 0: reis('Jasminreis', 340), 4: 'b9 4 Wok', 5: 'b9 1', 6: 'b5 1', 7: 'b9 2' },
+  'my-rkswno94': {
+    0: ['Den Combair auf 180 °C Ober-/Unterhitze vorheizen. Zwei Zwiebeln und die Paprika in Streifen, Champignons in Scheiben schneiden. Knoblauch hacken, Gewürzgurken fein schneiden.', 'ou 180 - vorheizen'],
+    1: 'b9 2', 2: 'b6 3 Speck; b8 5 Gemüse', 3: 'b6 1', 5: 'b3 3',
+    6: ['Die Soße samt Gemüse über das Fleisch geben und im Combair auf Ebene 2 25 Minuten backen, bis das Fleisch ganz durchgegart ist.', 'ou 180 25 Ebene 2'],
+    8: 'b6 10 je Portion, einmal wenden',
+  },
 }
 
 const OVEN: Record<string, [DeviceSetting['device'], string]> = {

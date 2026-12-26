@@ -19,7 +19,7 @@ const ok = (c: boolean, m: string) => { if (!c) fails++; console.log(`${c ? '✓
 const own = (cat: CustomIngredient['cat'], unit: string, names: string): CustomIngredient[] => names.split('|').map((name) => ({ name, cat, unit, kcal: 100, protein: 3, ...(unit === 'Stk' ? { gramsPerPiece: 100 } : {}) }))
 const OWN = [
   ...own('nudeln', 'g', 'Ramen|Udon-Nudeln|Cavatappi'), ...own('gemuese', 'Stk', 'Spitzpaprika'), ...own('gemuese', 'Bund', 'Suppengrün'),
-  ...own('saucen', 'g', 'Miso Paste|Erdnussbutter|Helle Sojasauce|Dunkle Sojasauce|Süsse Chilisauce|Crispy Chiliöl|Teriyaki Sauce|Sriracha|Hoisinsoße|Sambal Oelek|Süß-Sauer-Soße|Knoblauchpaste|Ingwerpaste|Gelbe Currypaste|Mango Chutney'),
+  ...own('saucen', 'g', 'Miso Paste|Erdnussbutter|Helle Sojasauce|Dunkle Sojasauce|Süsse Chilisauce|Crispy Chiliöl|Teriyaki Sauce|Sriracha|Hoisinsoße|Sambal Oelek|Süß-Sauer-Soße|Knoblauchpaste|Ingwerpaste|Gelbe Currypaste|Mango Chutney|Shacha-Sauce'),
   ...own('gewuerze', 'g', 'MSG|Piment|Pizzagewürz|Kartoffelstärke|Café de Paris Gewürz|Garam Masala'), ...own('konserven', 'g', 'Tomatensoße mit Kräutern'),
   ...own('molkerei', 'ml', 'Kochsahne'), ...own('molkerei', 'Pck', 'Petrella Kräuterkäse'), ...own('tk', 'Pck', 'Bibigo Soup Dumplings'), ...own('vorrat', 'ml', 'Sprudelwasser'),
   ...own('backen', 'g', 'Vanillepaste'), ...own('backen', 'Pck', 'Sahnesteif'), ...own('backen', 'Stk', 'Weiße Kuvertüre'), ...own('suesses', 'Glas', 'Spekulatiuscreme'), ...own('gemuese', 'g', 'Erdbeeren'),
