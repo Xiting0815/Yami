@@ -30,7 +30,7 @@ Die App heißt **Gusto** (früher „Yami“). Repo, URL (/Yami/) und interne Sc
 ## Wo was steht
 
 - `docs/offen.md`: offene Aufgaben. Zu Beginn lesen.
-- `docs/importe.md`, `docs/fotos.md`: Abläufe für Importe und Fotos.
+- `docs/importe.md`, `docs/fotos.md`: Abläufe für Importe (auch die tägliche Aufgabe um 21:40 Uhr) und Fotos.
 - `docs/speicher.md`: Speicher auf dem Handy, Umzug der Fotos.
 - `docs/geraete/regeln.md`: Regeln für Geräte-Schritte; je Gerät eine eigene Datei daneben (V-ZUG CombiSteamer und Combair, BORA und Airfryer, Famag, Witt, Traeger, Grill und Dutch Oven, Paella und Plancha).
 - `docs/backen-regeln.md`, `docs/bbq-regeln.md`, `docs/spanien-regeln.md`: Regeln für neue Rezepte dieser Gruppen. `docs/haltbarkeit.md`: Haltbarkeit frischer Produkte.
