@@ -11,7 +11,7 @@ import type { ExtraIngredients } from './extra/types'
  *
  * Neue Zutaten NUR unten in `es2Zutaten` – zentral eingetragen über src/data/extra/index.ts. Gemeinsame Spanien-Zutaten
  * (Chorizo, Serrano-Schinken, Weiße Bohnen getrocknet, Sherry fino …): src/data/extra/zutaten-es.ts – nicht neu anlegen.
- * Regeln: docs/spanien-regeln.md. Neue Fotos: Zeilen in scripts/fotos-neu-es2.md („| id | Bildbeschreibung |“).
+ * Regeln: docs/spanien-regeln.md. Neue Fotos: docs/fotos.md.
  */
 export const recipesEs2 = [
   r('fabada-asturiana', 'Fabada asturiana (asturischer Bohneneintopf mit Chorizo und Blutwurst)', 'es', 'eintopf', 200,

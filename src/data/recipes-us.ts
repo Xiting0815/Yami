@@ -8,7 +8,7 @@ import type { ExtraIngredients } from './extra/types'
  *
  * Geräte-Schritte: src/data/device-steps/us.ts. Neue Zutaten NUR unten in `usZutaten` (Kategorie, Produkt, Nährwerte,
  * Gewicht, ggf. Gewürz) – sie werden zentral eingetragen (src/data/extra/index.ts), catalog.ts/products.ts/nutrition.ts
- * bleiben unberührt. Neue Fotos: Zeile in scripts/fotos-neu-beilagen-us.md.
+ * bleiben unberührt. Neue Fotos: docs/fotos.md.
  *
  * Resteessen: Zutat „Pulled Pork“ bzw. „Pulled Beef“ (kaufbar, bbq-smoker.ts) – liegt vakuumiertes „Pulled Pork (vakuumiert)“
  * bzw. „Brisket (vakuumiert)“ im Vorrat, nimmt Yami das zuerst und zieht solche Gerichte im Stapel nach vorn (Vorrat-Priorisierung).

@@ -3,7 +3,7 @@
 // docs/spanien-regeln.md (spanischer Titel mit deutscher Erklärung, Bezugsquellen).
 // Anlegen mit `backen('dessert' | 'kuchen' | 'gebaeck', id, titel, { cuisine: 'es', time, yields }, zutaten, schritte)`;
 // Tarta de Santiago ist ein Kuchen (`'kuchen'`, Ergebnis in Stk), Churros Gebäck oder Dessert (Portion).
-// Gemeinsame Spanien-Zutaten: src/data/extra/zutaten-es.ts. Neue Fotos: Zeilen in scripts/fotos-neu-desserts-es.md.
+// Gemeinsame Spanien-Zutaten: src/data/extra/zutaten-es.ts. Neue Fotos: docs/fotos.md.
 import { backen, prod } from '../define'
 import { bora, vzug } from '../device-helpers'
 import type { DeviceSetting } from '../../types'

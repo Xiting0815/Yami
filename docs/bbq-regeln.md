@@ -94,8 +94,8 @@ bbq('spareribs-321', 'St. Louis Spareribs 3-2-1', {
   `spices` für Gewürze). Kaufland-taugliche Produkte (kein Andouille → Cabanossi; Buttermilch, Maismehl/Polenta für Cornbread).
 - Deutsch, Imperativ, ein bis zwei Sätze pro Schritt, konkret (Rost, Brenner, Deckel, Kerntemperatur). Amerikanische Begriffe
   einmal erklären („Bark“, „Stall“, „Texas Crutch“, „probe tender“). Keine Emojis, keine Werbesprache.
-- Fotos: `imageQueries[id]` (englisch), neue IDs zusätzlich in `scripts/fotos-fehlen.txt` (eine ID je Zeile) und als Zeile
-  `| id | Bildbeschreibung |` in `scripts/gemini-fehlen.md`.
+- Fotos: `imageQueries[id]` (englisch), neue IDs zusätzlich mit Bildbeschreibung in
+  `scripts/gemini-pakete.md` (Ablauf: `docs/fotos.md`).
 
 ## 6. Prüfen
 

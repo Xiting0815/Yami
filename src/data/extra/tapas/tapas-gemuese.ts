@@ -11,7 +11,7 @@ import type { ExtraGroup } from '../types'
  * Anlegen mit `tapa(id, 'Spanischer Titel (deutsche Erklärung)', { group, time, serve, ahead? }, zutaten, schritte)`.
  * Saucen nur über die kaufbaren Grundnamen ('Alioli', 'Salsa brava', 'Romesco', 'Mojo rojo', 'Mojo verde') – das
  * Selbstgemachte aus tapas/saucen.ts nimmt Yami automatisch zuerst. Mengen: EIN Teller für 2 Personen als eine von ca. 5 Tapas.
- * Regeln: docs/spanien-regeln.md. Neue Fotos: Zeilen in scripts/fotos-neu-tapas-gemuese-saucen-desserts.md.
+ * Regeln: docs/spanien-regeln.md. Neue Fotos: docs/fotos.md.
  */
 
 /** Airfryer-Einstellung (Heißluft, Temperatur, Minuten) */

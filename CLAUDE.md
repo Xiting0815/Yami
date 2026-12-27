@@ -16,15 +16,36 @@ Die App heißt **Gusto** (früher „Yami“). Repo, URL (/Yami/) und interne Sc
 ## Projekt
 
 - Vite + React + TypeScript, kein UI-Framework, Styles in `src/styles.css`, Zustand lokal in `localStorage` (`src/store.ts`).
-- Vor jedem Commit: `npx tsc -b`, `npm run check-data`, `npx vite-node scripts/test-*.ts` (kitchen, breakfast, leftovers, learning, season, backup, cook, review, custom, ha, pantry, staples, scenario, devices, done, basic, backen, sync, bakeplan, trips, bbq, spanien, search, weekplan, wefruehstueck, avoid, bfsuggest, import, undo, kategorien, beilagen, beilagen-lernen, speicher, importe), `npx vite build`.
+- Vor jedem Commit: `npx tsc -b`, `npm run check-data`, alle `scripts/test-*.ts` einzeln mit `npx vite-node`, `npx vite build`.
 - Lernen: `src/learning.ts` (Signale: Wischen, gekocht, Bewertung; Muster nach Küche/Art/Hauptzutat/Zeit). Neue Funktionen dort anbinden, wenn sie etwas über Vorlieben verraten.
-- Ein Push auf `main` veröffentlicht automatisch auf GitHub Pages (https://xiting0815.github.io/Yami/) – nur geprüften Stand pushen.
+- Ein Push auf `main` veröffentlicht automatisch auf GitHub Pages (https://xiting0815.github.io/Yami/) – nur geprüften Stand pushen. Kein Force-Push, Pull Request nur auf Wunsch.
+- Das Repo ist öffentlich: keine Namen, Zugangsdaten oder persönlichen Daten hineinschreiben.
 - Rezepte/Zutaten: jede Zutat braucht Kategorie (`catalog.ts`), Produkt mit Packung/Preis/Haltbarkeit (`products.ts`) und Nährwerte (`nutrition.ts` – nur intern, z. B. Frühstücks-Sättigung; nie anzeigen).
 - Importierte Rezepte nachbearbeiten (Mengen, Schritte, Geräte): `src/data/recipe-fixes.ts` + `recipe-fixes-devices.ts`, Ablauf in `docs/importe.md`.
+- Fotos: `docs/fotos.md`. Neues festes Rezept → Fototext in `scripts/gemini-pakete.md`, prüfen mit `npx vite-node scripts/fotos-offen.ts`.
 - Nachspeisen: eigene/importierte Rezepte mit `meal: 'dessert'` werden wie die eingebauten (`kind: 'dessert'`, `BASICS`) gebaut – nie Abendessen, Planung über den Backplan. Einkaufsabschnitte „Backzutaten“ (`backen`) und „Süßes & Aufstriche“ (`suesses`).
 - Haushalts-Abgleich (`src/sync.ts`): ein Dokument je eigenem Rezept (`recipe:<Id>`), eigene Zutaten in `zutaten`. Gelesenes wird vor dem Schreiben gespeichert – Uploads reißen auf dem Handy ab.
 - Logo: `src/components/Logo.tsx` = `public/icon.svg` (Kochtopf in Terrakotta mit Kraut-Blatt); PNG-Icons in `public/` sind daraus gerendert.
 
-## Geplante Erweiterungen (vom Nutzer bestätigt)
+## Wo was steht
 
-Erledigt: lernende Vorschläge (ohne Favoriten/„nie wieder“ – vom Nutzer so gewählt) · Saison · eigene Rezepte · Wochenrückblick · Kochmodus · Datensicherung · Home Assistant (Einkaufsliste Google Tasks todo.einkaufen, Abendessen im Google-Kalender calendar.familie 18:30–19:30, Erinnerungen calendar.yami_erinnerungen + Automation „Yami: Erinnerung aufs Handy“; nur WebSocket-API, Token bleibt lokal). Entfernt (Nutzer-Entscheidung „Gusto“): Kalorienziel/Profil, Tagesbilanz, Eiweißziel, Wiegen & Fortschritt, Wiege-Erinnerung.
+- `docs/offen.md`: offene Aufgaben. Zu Beginn lesen.
+- `docs/importe.md`, `docs/fotos.md`: Abläufe für Importe und Fotos.
+- `docs/geraete/regeln.md`: Regeln für Geräte-Schritte; je Gerät eine eigene Datei daneben (V-ZUG CombiSteamer und Combair, BORA und Airfryer, Famag, Witt, Traeger, Grill und Dutch Oven, Paella und Plancha).
+- `docs/backen-regeln.md`, `docs/bbq-regeln.md`, `docs/spanien-regeln.md`: Regeln für neue Rezepte dieser Gruppen. `docs/haltbarkeit.md`: Haltbarkeit frischer Produkte.
+- `docs/superpowers/`: Entwürfe und Pläne (Wochenvorschlag, Frühstück vorschlagen, Rezept-Import, Beilagen-Tausch) mit den Entscheidungen des Nutzers.
+- `import-service/README.md`: Import-Dienst (Gusto → Home Assistant → Dienst auf dem HP → lokale KI auf dem Mac), Einrichtung und Fehlerhilfe.
+- Kopfkommentare der Dateien in `src/` erklären die Logik, z. B. `sideLearning.ts` (Beilagen), `weekSuggest.ts`, `avoid.ts` („Esse ich nicht“).
+
+## Wissen aktuell halten (vom Nutzer gewünscht)
+
+Jeder Chat soll mit aktuellem und vollständigem Wissen starten. Vor dem Abschluss einer Arbeit:
+
+- Neue Wünsche und Entscheidungen des Nutzers, geänderte Abläufe und Stolperfallen hier eintragen, im selben Commit wie die Arbeit. Überholtes ersetzen, nicht danebenstellen.
+- Diese Datei knapp halten. Einzelheiten gehören nach `docs/`, hier steht der Verweis.
+- `docs/offen.md` anpassen: Erledigtes raus, Angefangenes rein.
+- Nichts eintragen, was im Code oder in Git nachzulesen ist (Testlisten, Anzahlen).
+
+## Stand der Funktionen (vom Nutzer bestätigt)
+
+Erledigt: lernende Vorschläge (ohne Favoriten/„nie wieder“ – vom Nutzer so gewählt) · Saison · eigene Rezepte · Wochenrückblick · Kochmodus · Datensicherung · Wochenvorschlag und Frühstück vorschlagen · „Esse ich nicht“ · Backplan · Haushalts-Abgleich · Rezept-Import per Teilen · Beilagen tauschen, Salat und Dressing · Home Assistant (Einkaufsliste Google Tasks todo.einkaufen, Abendessen im Google-Kalender calendar.familie 18:30–19:30, Erinnerungen calendar.yami_erinnerungen + Automation „Yami: Erinnerung aufs Handy“; nur WebSocket-API, Token bleibt lokal). Entfernt (Nutzer-Entscheidung „Gusto“): Kalorienziel/Profil, Tagesbilanz, Eiweißziel, Wiegen & Fortschritt, Wiege-Erinnerung.

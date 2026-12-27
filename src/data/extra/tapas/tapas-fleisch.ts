@@ -8,7 +8,7 @@ import type { ExtraGroup } from '../types'
  * Anlegen mit `tapa(id, 'Spanischer Titel (deutsche Erklärung)', { group: 'fleisch', time, serve, ahead? }, zutaten, schritte)`.
  * Gemeinsame Spanien-Zutaten (Chorizo, Serrano-Schinken, Manchego, Sidra …): src/data/extra/zutaten-es.ts – nicht neu anlegen.
  * Mengen: EIN Teller für 2 Personen als eine von ca. 5 Tapas, ca. 120–200 kcal je Person. Marinaden gehören in `ahead`
- * (Ablaufplan „Vorher“). Regeln: docs/spanien-regeln.md. Neue Fotos: Zeilen in scripts/fotos-neu-tapas-fleisch.md.
+ * (Ablaufplan „Vorher“). Regeln: docs/spanien-regeln.md. Neue Fotos: docs/fotos.md.
  */
 export const tapasFleisch: ExtraGroup = {
   recipes: [

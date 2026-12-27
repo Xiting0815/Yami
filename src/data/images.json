@@ -2726,6 +2726,13 @@
   "license": "KI",
   "source": ""
  },
+ "shoyu-ramen": {
+  "author": "Guilhem Vellut",
+  "commonsTitle": "File:Shoyu Ramen.jpg",
+  "file": "img/shoyu-ramen.webp",
+  "license": "CC BY 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Shoyu_Ramen.jpg"
+ },
  "shrimp-and-grits": {
   "author": "Gemini",
   "file": "img/shrimp-and-grits.webp",

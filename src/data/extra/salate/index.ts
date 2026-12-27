@@ -16,7 +16,7 @@
  * Die BBQ-Beilagen (src/data/extra/bbq/beilagen.ts) erscheinen im Bereich „🥗 Salate & Beilagen“ automatisch mit.
  *
  * Jede Datei exportiert ein `ExtraGroup` (src/data/extra/types.ts) mit Rezepten, NEUEN Zutaten, deviceSteps und imageQueries.
- * Gemeinsame Spanien-Zutaten: src/data/extra/zutaten-es.ts (nicht neu anlegen). Neue Fotos: scripts/fotos-neu-<datei>.md.
+ * Gemeinsame Spanien-Zutaten: src/data/extra/zutaten-es.ts (nicht neu anlegen). Neue Fotos: docs/fotos.md.
  * Regeln: docs/spanien-regeln.md · Prüfen: npm run check-data, npx vite-node scripts/test-spanien.ts
  */
 import type { ExtraGroup } from '../types'

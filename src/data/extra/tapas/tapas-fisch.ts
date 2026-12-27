@@ -9,7 +9,7 @@ import type { ExtraGroup } from '../types'
  * Mengen: EIN Teller für 2 Personen als eine von ca. 5 Tapas (TAPAS_STD), ca. 120–200 kcal je Person (Yami skaliert
  * je nach Anzahl der Tapas des Abends). Regeln: docs/spanien-regeln.md · Geräte: docs/geraete/paella-plancha.md
  * (Plancha: `plancha('bora' | 'gasgrill', 'Vorheizen' | 'Braten', { level, temp?, minutes })`).
- * Neue Fotos: Zeilen in scripts/fotos-neu-tapas-fisch.md.
+ * Neue Fotos: docs/fotos.md.
  */
 export const tapasFisch: ExtraGroup = {
   recipes: [

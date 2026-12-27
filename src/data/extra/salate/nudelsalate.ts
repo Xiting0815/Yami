@@ -9,7 +9,7 @@ import type { ExtraGroup } from '../types'
  * Anlegen mit `salat(id, titel, { group: 'nudel', cuisine, time, portions, name: '… (selbstgemacht)', shelf }, zutaten, schritte)`.
  * Mengen für `portions` Beilagen-Portionen (Grillabend/Gäste: 4–8). Ergebnis kommt bei „Fertig“ in den Vorrat (Kühlschrank).
  * Haltbarkeit: mit Mayo/Ei/Fleischwurst 2 Tage, mit Essig-Öl-Dressing 3 Tage. Regeln: docs/spanien-regeln.md (Abschnitt Salate).
- * Neue Fotos: Zeilen in scripts/fotos-neu-nudelsalate.md.
+ * Neue Fotos: docs/fotos.md.
  */
 export const nudelsalate: ExtraGroup = {
   recipes: [

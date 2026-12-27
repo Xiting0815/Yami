@@ -22,7 +22,7 @@
  * convert/spices/substitutes/nonVeg), deviceSteps (BORA, Plancha `plancha()`, Paellapfanne `paella()`, Gasgrill, CombiSteamer …
  * aus src/data/device-helpers.ts) und imageQueries (englischer Suchbegriff). Gemeinsame Spanien-Zutaten (Chorizo, Serrano-
  * Schinken, Manchego, Oliven grün, Piquillo-Paprika, Pimientos de Padrón, Pulpo gekocht, Sherry …) stehen in
- * src/data/extra/zutaten-es.ts und werden NICHT neu angelegt. Neue Fotos: je Gruppe scripts/fotos-neu-<datei>.md („| id | Bildbeschreibung |“).
+ * src/data/extra/zutaten-es.ts und werden NICHT neu angelegt. Neue Fotos: docs/fotos.md.
  *
  * Regeln: docs/spanien-regeln.md · Geräte: docs/geraete/paella-plancha.md · Prüfen: npm run check-data,
  * npx vite-node scripts/test-spanien.ts

@@ -24,8 +24,8 @@
  *   nonVeg        – nicht-vegetarische Zutaten außerhalb „fleisch“ (Ergebnisse aus Fleisch-Rezepten erkennt Yami selbst)
  *   deviceSteps   – Geräte-Schritte je Rezept-ID (Pflicht für smoker/grill/dutch/burger; Bausteine `traeger()`, `gasgrill()`,
  *                   `dutch()`, `vakuum()`, `bora()`, `vzug()` aus src/data/device-helpers.ts)
- *   imageQueries  – englischer Suchbegriff fürs Foto je Rezept-ID; neue IDs zusätzlich in scripts/fotos-fehlen.txt und
- *                   scripts/gemini-fehlen.md (Zeile „| id | Bildbeschreibung |“) eintragen
+ *   imageQueries  – englischer Suchbegriff fürs Foto je Rezept-ID; neue IDs zusätzlich mit Bildbeschreibung in
+ *                   scripts/gemini-pakete.md eintragen (Ablauf: docs/fotos.md)
  *
  * Große Stücke (Pulled Pork, Ribs, Brisket, Burnt Ends): `leftover: { name: '… (vakuumiert)', amount, unit: 'g', portion: 250, shelf: 90 }`
  * → Katalog Tiefkühl, Produkt und Nährwerte entstehen automatisch. Damit Resteessen (Küche „Amerikanisch“, src/data/recipes-us.ts)

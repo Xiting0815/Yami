@@ -17,7 +17,7 @@ Plane deine Abendessen für die Woche, indem du durch Gerichte wischst, und beko
 - **Vorrat füllt sich automatisch:** Was du auf der Einkaufsliste abhakst, landet mit Menge und Haltbarkeit im Vorrat (Tab „Vorrat“). Dort kannst du auch selbst Zutaten eintragen, Mengen und Datum ändern.
 - **Kochen zieht ab:** Am Tag nach einem geplanten Gericht werden dessen Zutaten automatisch abgezogen (FIFO, angebrochene Packungen bekommen die kürzere Haltbarkeit, z. B. Sahne 4 Tage). Mit „Nicht gekocht“ kommen sie zurück.
 - **Einkaufsliste nach Packungen:** Vorhandenes wird abgezogen und auf übliche Packungsgrößen aufgerundet („1 Becher (200 ml)“). Jeder Artikel hat einen geschätzten Preis, oben steht die Summe. Was übrig bleibt, zeigt die Detailansicht ⓘ.
-- **Smarte Reihenfolge beim Wischen:** Zuerst kommen Gerichte, die Vorrat und Reste verbrauchen (Verderbliches zählt stärker) und wenig Zukauf brauchen. Gerichte der letzten 3 Wochen, gleiche Gerichtart oder Küche in derselben Woche rutschen nach hinten. Vegetarische Gerichte machen nur ca. 15 % aus (≈ 1 pro Woche, Einstellung `VEG_SHARE` in `src/kitchen.ts`).
+- **Smarte Reihenfolge beim Wischen:** Zuerst kommen Gerichte, die Vorrat und Reste verbrauchen (Verderbliches zählt stärker) und wenig Zukauf brauchen. Gerichte der letzten 3 Wochen, gleiche Gerichtart oder Küche in derselben Woche rutschen nach hinten. Vegetarische Gerichte machen nur ca. 15 % aus (≈ 1 pro Woche, Einstellung `VEG_SHARE` in `src/kitchen/insight.ts`).
 - **Preise anpassen:** Die Preise sind grobe Discounter-Schätzungen (Stand 2026, `src/data/products.ts`). In der Einkaufsliste unter ⓘ → „anpassen“ kannst du Packungsgröße und Preis korrigieren. Filter „💶 Günstig“ zeigt Gerichte bis 2,50 € pro Portion.
 
 ### Frühstück & Meal-Prep
@@ -42,7 +42,7 @@ Plane deine Abendessen für die Woche, indem du durch Gerichte wischst, und beko
 - Ältere Signale verblassen (Halbwertszeit 60 Tage). Das Gelernte zählt „mittel“ – etwa so viel wie Vorrat und Preis; Abwechslung und Resteverwertung bleiben wichtig.
 - Sichtbar auf den Karten („❤️ magst du“, „👍 Eintopf magst du“) und in den Einstellungen unter „Das habe ich gelernt“ (mit Zurücksetzen). Logik in `src/learning.ts`.
 
-Alle Daten bleiben lokal im Browser (kein Konto, kein Server). Die App ist eine PWA und lässt sich auf den Homescreen legen und offline nutzen.
+Die Daten liegen lokal im Browser. Wer Home Assistant verbindet, gleicht darüber Einkaufsliste, Kalender und den Plan im Haushalt ab. Die App ist eine PWA und lässt sich auf den Homescreen legen und offline nutzen.
 
 ## Entwickeln
 
@@ -57,19 +57,9 @@ npx vite-node scripts/test-leftovers.ts # Logiktests Reste/Vorrat/Frische
 npx vite-node scripts/test-learning.ts  # Logiktests lernende Vorlieben
 ```
 
-## Veröffentlichen (kostenlos)
+## Veröffentlichen
 
-Der Ordner `dist/` ist eine statische Website und lässt sich überall hosten.
-
-**Variante A – Netlify Drop (am einfachsten, 2 Minuten)**
-1. `npm install && npm run build`
-2. Auf https://app.netlify.com/drop den Ordner `dist` ins Browserfenster ziehen.
-3. Die angezeigte Adresse auf dem Handy öffnen → „Zum Home-Bildschirm“ (iPhone: Teilen-Menü in Safari; Android: Menü in Chrome).
-
-**Variante B – GitHub Pages**
-1. In den Repo-Einstellungen unter *Settings → Pages* als Quelle „GitHub Actions“ wählen.
-2. Eine Datei `.github/workflows/pages.yml` mit dem Standard-Workflow „Static HTML“ anlegen, der `npm ci && npm run build` ausführt und `dist` hochlädt (GitHub schlägt unter *Actions → New workflow* passende Vorlagen vor).
-3. Nach dem Push ist die App unter `https://<benutzer>.github.io/<repo>/` erreichbar. Die App nutzt relative Pfade und läuft daher auch in einem Unterordner.
+Jeder Push auf `main` baut die App und veröffentlicht sie auf GitHub Pages: https://xiting0815.github.io/Yami/ (`.github/workflows/pages.yml`). Auf dem Handy die Adresse öffnen → „Zum Home-Bildschirm“ (iPhone: Teilen-Menü in Safari; Android: Menü in Chrome).
 
 ## Rezepte erweitern
 
@@ -87,7 +77,7 @@ Neue Zutaten müssen in `src/data/catalog.ts` einer Einkaufslisten-Kategorie zug
 
 ## Fotos
 
-Die Fotos stammen von **Wikimedia Commons** und stehen unter freien Lizenzen (CC0, CC BY, CC BY-SA). Urheber und Lizenz stehen in der Rezeptansicht unter dem Rezept und in `src/data/images.json`.
+Die Fotos stammen von **Wikimedia Commons** (freie Lizenzen: CC0, CC BY, CC BY-SA) oder sind mit Gemini erzeugt (in der App als „KI-generiert“ gekennzeichnet). Ablauf und fehlende Fotos: `docs/fotos.md`. Urheber und Lizenz stehen in der Rezeptansicht unter dem Rezept und in `src/data/images.json`.
 
 ```bash
 npx vite-node scripts/dump-recipes.ts > /tmp/recipes.json

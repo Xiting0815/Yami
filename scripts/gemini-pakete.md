@@ -1,6 +1,6 @@
 # Gemini – Fotos in Paketen à 4
 
-Noch 41 Fotos (Paket 1 bis 7 sind erledigt). Pro Paket an Gemini schicken. Jedes Bild unter dem fett gedruckten Namen im Ordner yami-ki speichern.
+Noch 45 Fotos (Paket 1 bis 7 sind erledigt, Shoyu-Ramen hat ein Foto von Wikimedia Commons). Pro Paket an Gemini schicken. Jedes Bild unter dem fett gedruckten Namen im Ordner yami-ki speichern. Ablauf: `docs/fotos.md`.
 
 ## Paket 8
 
@@ -60,7 +60,7 @@ Erstelle für jedes der folgenden 3 Gerichte ein eigenes, realistisches Food-Fot
 Erstelle für jedes der folgenden 4 Gerichte ein eigenes, realistisches Food-Foto im Querformat 4:3, natürliches Licht, appetitlich angerichtet, ohne Text im Bild:
 
 1. **miso-ramen** – Sapporo miso ramen with ground pork, corn, cabbage, bean sprouts, half a soft-boiled egg and a piece of melting butter in a dark bowl
-2. **shoyu-ramen** – Tokyo shoyu ramen, clear brown broth, thin noodles, two slices of chashu pork belly, marinated soft egg, bamboo shoots, nori sheet, spring onion
+2. **gemischter-salat** – Mixed German side salad in a white bowl, butterhead lettuce, tomato pieces, cucumber slices, red bell pepper pieces and thin red onion rings, light oil and vinegar dressing
 3. **curry-udon** – Japanese curry udon, thick white noodles in glossy brown curry soup with thin beef slices, carrot and spring onion
 4. **tonjiru** – Japanese tonjiru, hearty miso soup with pork belly, potato, carrot, white radish, shiitake and tofu, a bowl of rice beside it
 
@@ -97,3 +97,12 @@ Erstelle für jedes der folgenden 2 Gerichte ein eigenes, realistisches Food-Fot
 
 1. **rind-zwiebeln-wok** – Stir-fried beef slices with browned onion wedges and spring onion in dark glossy sauce, white rice beside it
 2. **sauer-scharf-suppe** – Hot and sour soup, thick brown soup with pork strips, tofu strips, wood ear mushrooms, bamboo shoots, carrot, egg ribbons and spring onion in a bowl
+
+## Paket 19
+
+Erstelle für jedes der folgenden 4 Gerichte ein eigenes, realistisches Food-Foto im Querformat 4:3, natürliches Licht, appetitlich angerichtet, ohne Text im Bild:
+
+1. **kopfsalat-zwiebeln** – German butterhead lettuce salad in a glass bowl, torn soft green leaves with finely diced onion, creamy white sour cream dressing
+2. **gurkensalat-zwiebeln** – German cucumber salad in a white bowl, very thin cucumber slices with finely diced onion and chopped dill in creamy white sour cream dressing
+3. **feldsalat** – Lamb's lettuce salad in a shallow bowl, whole dark green rosettes with finely diced onion, light oil and vinegar dressing
+4. **rucola-tomaten** – Arugula salad with halved cherry tomatoes on a plate, drizzled with balsamic dressing

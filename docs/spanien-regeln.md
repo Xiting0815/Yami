@@ -18,8 +18,7 @@ substitutes.ts, Index-Dateien, Tests, `src/data/extra/zutaten-es.ts`).
 Vorbilder (je Datei ein vollständiges Rezept): `paella-valenciana`, `fabada-asturiana`, `gambas-al-ajillo`, `pinchos-morunos`,
 `tortilla-de-patatas`, `alioli`, `nudelsalat-klassisch`, `ensaladilla-rusa`, `crema-catalana`. Formate: Kopfkommentare in
 `src/data/extra/tapas/index.ts`, `src/data/extra/salate/index.ts`, `recipes-es.ts`, `recipes-es2.ts`. Geräte:
-`docs/geraete/paella-plancha.md`, `docs/geraete/regeln.md`. Neue Fotos: je Gruppe `scripts/fotos-neu-<datei>.md`
-(„| id | Bildbeschreibung |“, die Vorlage-Zeile steht schon drin). Prüfen: `npm run check-data`, `npx vite-node scripts/test-spanien.ts`.
+`docs/geraete/paella-plancha.md`, `docs/geraete/regeln.md`. Neue Fotos: docs/fotos.md. Prüfen: `npm run check-data`, `npx vite-node scripts/test-spanien.ts`.
 
 ## 1. Was wohin
 

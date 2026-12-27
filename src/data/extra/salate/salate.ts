@@ -9,7 +9,7 @@ import type { ExtraGroup } from '../types'
  * Anlegen mit `salat(id, titel, { group: 'kartoffel' | 'reis' | 'bohnen' | 'gemuese', cuisine, time, portions,
  * name: '… (selbstgemacht)', shelf }, zutaten, schritte)`. Die BBQ-Beilagen (src/data/extra/bbq/beilagen.ts)
  * erscheinen in diesem Bereich automatisch mit – dort Vorhandenes nicht doppelt anlegen (Southern Potato Salad, Coleslaw …).
- * Regeln: docs/spanien-regeln.md (Abschnitt Salate). Neue Fotos: Zeilen in scripts/fotos-neu-salate.md.
+ * Regeln: docs/spanien-regeln.md (Abschnitt Salate). Neue Fotos: docs/fotos.md.
  */
 export const salate: ExtraGroup = {
   recipes: [

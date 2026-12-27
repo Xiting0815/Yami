@@ -14,7 +14,7 @@ import type { ExtraIngredients } from './extra/types'
  * (src/data/extra/index.ts). Gemeinsame Spanien-Zutaten (Paellareis, Chorizo, Riesengarnelen mit Kopf TK,
  * Tintenfischringe TK, Tintenfischtinte, Ñoras getrocknet …): src/data/extra/zutaten-es.ts – nicht neu anlegen.
  * Regeln: docs/spanien-regeln.md (Paella-Regeln!) · Geräte: docs/geraete/paella-plancha.md.
- * Neue Fotos: Zeilen in scripts/fotos-neu-es.md („| id | Bildbeschreibung |“).
+ * Neue Fotos: docs/fotos.md.
  */
 export const recipesEs = [
   r('paella-valenciana', 'Paella valenciana (Paella mit Hähnchen und Bohnen)', 'es', 'haupt', 75,

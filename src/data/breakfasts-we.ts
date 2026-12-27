@@ -3,7 +3,7 @@ import { fruehstueck as f } from './define'
 /**
  * Wochenend-Frühstück: Samstag/Sonntag zu Hause, frisch zubereitet und gern aufwendiger – ausgewogen süß und herzhaft.
  * Zutaten für 2 Personen (eine Rezeptmenge = 2 Portionen). Nicht in der Mo–Fr-Prep-Auswahl (das sind src/data/breakfasts.ts).
- * Geräte-Schritte: src/data/device-steps/bfwe.ts. Neue Zutaten: src/data/extra/zutaten-we.ts. Fotos: scripts/fotos-neu-we.md.
+ * Geräte-Schritte: src/data/device-steps/bfwe.ts. Neue Zutaten: src/data/extra/zutaten-we.ts. Fotos: docs/fotos.md.
  */
 export const breakfastsWe = [
   // ───────────── Herzhaft ─────────────
