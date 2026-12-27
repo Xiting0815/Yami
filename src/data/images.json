@@ -3319,6 +3319,12 @@
   "license": "KI",
   "source": ""
  },
+ "wefr-bougatsa": {
+  "author": "Gemini",
+  "file": "img/wefr-bougatsa.webp",
+  "license": "KI",
+  "source": ""
+ },
  "wefr-dutch-baby": {
   "author": "Gemini",
   "file": "img/wefr-dutch-baby.webp",
@@ -3343,6 +3349,12 @@
   "license": "KI",
   "source": ""
  },
+ "wefr-maritozzi": {
+  "author": "Gemini",
+  "file": "img/wefr-maritozzi.webp",
+  "license": "KI",
+  "source": ""
+ },
  "wefr-migas": {
   "author": "Gemini",
   "file": "img/wefr-migas.webp",
@@ -3358,6 +3370,12 @@
  "wefr-pancakes": {
   "author": "Gemini",
   "file": "img/wefr-pancakes.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "wefr-quarkkeulchen": {
+  "author": "Gemini",
+  "file": "img/wefr-quarkkeulchen.webp",
   "license": "KI",
   "source": ""
  },
