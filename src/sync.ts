@@ -741,7 +741,7 @@ export function syncRound(inp: RoundInput): RoundResult {
     }
     // nichts davon übernommen → Stand unverändert lassen (neue Objekte würden sofort den nächsten Abgleich auslösen)
     if (changes.every((c) => dropped.has(c.k))) {
-      next = state
+      next = refilled ? build(state, new Set(['recipe'])) : state
       restore.clear()
     }
     if (restore.size) next = build(next, restore)

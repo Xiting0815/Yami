@@ -856,6 +856,14 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
     l = await sync(h, l)
     ok(find(l, 'my-u1')?.title === 'Neu' && find(l, 'my-u1')?.image === img(4), '… und kommt danach vollständig an')
 
+    // im gemeinsamen Plan steht ein Rezept, das hier noch nicht angekommen ist: das Foto kommt trotzdem zurück
+    const kitchen = h.items.find((i) => i.summary === `${PREFIX}kitchen`)!
+    const plan = JSON.parse(kitchen.description)
+    plan.items['plan:2026-11-25'] = { t: clock, by: 'Lisa', v: { recipeId: 'my-fehlt', servings: 2 } }
+    kitchen.description = JSON.stringify(plan)
+    m = await sync(h, lose(m, ['my-u2']))
+    ok(find(m, 'my-u2')?.image === img(2), 'Foto kommt auch zurück, wenn sonst nichts übernommen wird')
+
     h.items = []
     m = await sync(h, lose(m, ['my-u2']))
     l = await sync(h, l)
