@@ -143,7 +143,8 @@ interface Props {
   /** aus dem Rezept-Import vorausgefüllt (neues Rezept, gespeichert wird erst auf Knopfdruck) */
   prefill?: ImportPrefill
   defaultMeal: CustomRecipe['meal']
-  onSave: (r: Omit<CustomRecipe, 'id' | 'created'> & { id?: string }, sides: SideChanges) => void
+  /** `samePhoto` = am Foto nichts geändert (es kann beim Öffnen gefehlt haben) */
+  onSave: (r: Omit<CustomRecipe, 'id' | 'created'> & { id?: string }, sides: SideChanges, samePhoto: boolean) => void
   onCreateIngredient: (c: CustomIngredient) => void
   /** bestätigtes Gewicht von 1 Einheit (g bzw. ml) – gilt danach für alle Rezepte */
   onLearnWeight: (name: string, unit: string, grams: number) => void
@@ -185,6 +186,7 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
   const [imgError, setImgError] = useState('')
 
   // Vorschaubild aus dem Import wie ein eigenes Foto verkleinern (Platz im Speicher); klappt das nicht, bleibt es, wie es ist
+  const [startImage] = useState(initial?.image)
   const prefillImage = !initial ? prefill?.image : undefined
   useEffect(() => {
     if (!prefillImage) return
@@ -344,7 +346,7 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
               morning: morning.trim(),
             }
           : undefined,
-    }, changes)
+    }, changes, image === startImage)
   }
 
   async function onPhoto(file: File | undefined) {

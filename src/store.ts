@@ -920,18 +920,29 @@ export function useAppState() {
   useEffect(() => {
     // klappt es nicht (Speicher voll), läuft die App weiter und meldet es oben (StorageBanner)
     save(state)
-    // neue Fotos auslagern, danach ohne sie sichern
-    void photos.store(state.customRecipes.flatMap((r) => (r.image ? [r.image] : []))).then((moved) => moved && save(latest.current))
+    void movePhotos()
   }, [state])
-  // Fotospeicher kam beim Start zu spät: Fotos jetzt nachreichen
-  useEffect(() => {
-    void photosReady.then((ok) => {
-      if (ok)
-        setState((s) => {
-          const customRecipes = photos.unpack(s.customRecipes)
-          return customRecipes === s.customRecipes ? s : { ...s, customRecipes }
-        })
+  const showPhotos = () =>
+    setState((s) => {
+      const customRecipes = photos.unpack(s.customRecipes)
+      return customRecipes === s.customRecipes ? s : { ...s, customRecipes }
     })
+  // neue Fotos auslagern, danach ohne sie sichern; war der Fotospeicher erst jetzt lesbar, fehlende Fotos nachreichen
+  const movePhotos = async () => {
+    if (!(await photos.store(latest.current.customRecipes.flatMap((r) => (r.image ? [r.image] : []))))) return
+    save(latest.current)
+    showPhotos()
+  }
+  useEffect(() => {
+    void photosReady.then((ok) => ok && showPhotos())
+    const onVis = () => {
+      if (document.hidden) return
+      photos.retry()
+      void movePhotos()
+    }
+    document.addEventListener('visibilitychange', onVis)
+    return () => document.removeEventListener('visibilitychange', onVis)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   return [state, setState] as const
 }

@@ -102,7 +102,7 @@ import { listTodo } from './haSync'
 import { HaError } from './homeassistant'
 import { hashText } from './hash'
 import { RECIPE_BY_ID } from './data/recipes'
-import type { BakeEntry } from './types'
+import type { BakeEntry, CustomRecipe } from './types'
 import { cookDue, uid } from './kitchen'
 import { unionAvoid } from './avoid'
 import { type PortionFeedback, portionFactor } from './learning'
@@ -672,23 +672,30 @@ export function syncRound(inp: RoundInput): RoundResult {
     )
     theirs = mergeItems(theirs, own, now)
   }
-  // Foto auf diesem Gerät verloren (src/photoStore.ts): aus dem Haushalt holen, nie als „Foto entfernt“ hinausschicken
-  const lost = state.customRecipes.filter((r) => r.photo && !r.image).map((r) => `recipe:${r.id}`)
-  const yielding = new Set<string>()
+  // Foto auf diesem Gerät gerade nicht lesbar (src/photoStore.ts): aus dem Haushalt holen, nie als „Foto entfernt“ hinausschicken
+  const yielding: string[] = []
+  /** weder dort neuer noch dasselbe Foto dort: Rezept bleibt hier, wie es ist, und ruht im Abgleich, bis das Foto wieder da ist */
+  const held = new Map<string, CustomRecipe>()
   let refilled = false
-  for (const k of lost) {
-    const [r, b] = [theirs[k], sync.base[k]]
-    if (!r) continue
-    const image = r.d ? undefined : (r.v as { image?: string }).image
-    if (b && r.t === b.t && image) {
-      // dort nichts Neues: nur das Foto ergänzen, eine Änderung am Text bleibt eine eigene Änderung
+  for (const r of state.customRecipes) {
+    if (!r.photo || r.image) continue
+    const k = `recipe:${r.id}`
+    const [th, b] = [theirs[k], sync.base[k]]
+    const image = th && !th.d ? (th.v as { image?: string }).image : undefined
+    if (th && (th.d || !b || th.t > b.t)) yielding.push(k)
+    else if (image && hashText(image) === r.photo) {
       localVals[k] = { ...(localVals[k] as object), image }
       refilled = true
-    } else yielding.add(k)
+    } else {
+      held.set(k, r)
+      delete localVals[k]
+    }
   }
-  const local = stampLocal(localVals, sync.base, now, me, first ? (remoteHasData ? 0 : 1) : undefined)
+  const base0 = held.size ? Object.fromEntries(Object.entries(sync.base).filter(([k]) => !held.has(k))) : sync.base
+  const local = stampLocal(localVals, base0, now, me, first ? (remoteHasData ? 0 : 1) : undefined)
   for (const k of yielding) local[k] = { ...local[k], t: Math.min(sync.base[k]?.t ?? 0, theirs[k].t - 1) }
   const merged: Items = mergeItems(local, theirs, now)
+  for (const k of held.keys()) delete merged[k]
   if (!first) keepCooked(merged, local, theirs, sync.base)
   for (const k of Object.keys(merged)) if (merged[k].d && merged[k].t < now - TOMB_MS) delete merged[k]
 
@@ -704,7 +711,11 @@ export function syncRound(inp: RoundInput): RoundResult {
     changes.push({ k, l, m })
   }
   const live = (items: Items) => Object.fromEntries(Object.entries(items).filter(([, it]) => !it.d).map(([k, it]) => [k, it.v]))
-  const build = (from: AppState, ks: Set<string>) => sanitize(JSON.parse(JSON.stringify(rebuild(from, live(merged), ks))))
+  const build = (from: AppState, ks: Set<string>) => {
+    const b = rebuild(from, live(merged), ks)
+    if (held.size) b.customRecipes = byOrder(from.customRecipes, (r) => r.id, new Map([...b.customRecipes, ...held.values()].map((r) => [r.id, r])))
+    return sanitize(JSON.parse(JSON.stringify(b)))
+  }
   let next: AppState = state
   if (kinds.size) next = build(state, kinds)
   // Werte von außen, die die Prüfung verwirft (kaputt, unbekanntes Rezept …): ignorieren, eigenen Wert behalten
@@ -784,12 +795,13 @@ export function syncRound(inp: RoundInput): RoundResult {
       next = { ...next, plan: r.plan, pantry: r.pantry }
       const vals = extract(next)
       const restamped = stampLocal(vals, tmpBase, now, me)
-      for (const [k, it] of Object.entries(restamped)) merged[k] = it
+      for (const [k, it] of Object.entries(restamped)) if (!held.has(k)) merged[k] = it
     }
   }
 
   // neuer Abgleich-Stand: Metadaten aus dem Ergebnis, Prüfsumme aus dem tatsächlich übernommenen Wert
   const base = baseFrom(merged)
+  for (const k of held.keys()) if (sync.base[k]) base[k] = sync.base[k]
   const keep = sync.notices.filter((n) => n.at > now - NOTICE_MS)
   const newSync: SyncLocal = {
     ...sync,
@@ -820,14 +832,15 @@ export function syncRound(inp: RoundInput): RoundResult {
   const oldHalf = remote.partial.has(LEGACY)
   const oldAt = oldHalf ? halfWritten(inp.todos, LEGACY)?.at : remote.at.get(LEGACY)
   // altes Sammel-Dokument: schreibt es gerade ein Gerät mit älterer Gusto-Version, abwarten
-  const dropOld = !first && oldParts.length > 0 && now - (oldAt ?? 0) >= HALF_STALE_MS
+  const dropOld = !first && !held.size && oldParts.length > 0 && now - (oldAt ?? 0) >= HALF_STALE_MS
   // unvollständig = für niemanden lesbar → gleich weg, das macht die Liste klein und das Schreiben schnell
   if (dropOld && oldHalf) ops.push(...oldParts)
   for (const name of myDocs) {
     const half = remote.partial.has(name) ? halfWritten(inp.todos, name) : undefined
     // halb geschrieben: schreibt gerade ein anderes Gerät, abwarten – dauert es zu lange, ist der Upload abgerissen und bliebe
     // sonst für immer liegen. Dann den eigenen Stand schreiben (Einträge der anderen kommen bei deren nächstem Abgleich dazu).
-    if (remote.partial.has(name) && (first || lost.includes(name))) continue
+    if (remote.partial.has(name) && first) continue
+    if (held.has(name)) continue
     const running = !!half && now - half.at < HALF_STALE_MS
     const items = byDoc.get(name) ?? {}
     const r = remote.docs.get(name)

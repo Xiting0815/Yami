@@ -59,15 +59,15 @@ export function recipeActions({ state, setState, cal, ui, flash, snapshot }: Act
   const { today } = cal
 
   /** Eigenes Rezept anlegen oder ändern, samt Beilagen für andere Gerichte; ergibt die Id des gespeicherten Rezepts */
-  function saveCustom(r: Omit<CustomRecipe, 'id' | 'created'> & { id?: string }, sides: SideChanges = { save: [], drop: [] }): string {
+  function saveCustom(r: Omit<CustomRecipe, 'id' | 'created'> & { id?: string }, sides: SideChanges = { save: [], drop: [] }, samePhoto = false): string {
     const snap = snapshot()
     const old = state.customRecipes.find((c) => c.id === r.id)
-    const rec: CustomRecipe = { ...r, id: old?.id ?? `my-${uid()}`, created: old?.created ?? today, ...(old?.photo && !r.image ? { photo: old.photo } : {}) }
+    const rec: CustomRecipe = { ...r, id: old?.id ?? `my-${uid()}`, created: old?.created ?? today }
     setState((s) => {
       const moved = old ? moveMeal(s, rec.id, old.meal, rec.meal) : {}
       return {
       ...s,
-      customRecipes: old ? s.customRecipes.map((c) => (c.id === rec.id ? rec : c)) : [...s.customRecipes, rec],
+      customRecipes: old ? s.customRecipes.map((c) => (c.id !== rec.id ? c : samePhoto ? { ...rec, image: c.image, ...(c.photo ? { photo: c.photo } : {}) } : rec)) : [...s.customRecipes, rec],
       ...moved,
       ...(sides.save.length || sides.drop.length ? withSides({ ...s, ...moved }, sides) : {}),
       }

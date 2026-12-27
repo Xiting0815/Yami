@@ -6,7 +6,7 @@
  * nachweislich in IndexedDB liegt (geschrieben, zurückgelesen, verglichen). Bis dahin oder ohne IndexedDB bleibt es im Text.
  *
  * Fehlt ein Foto beim Laden, behält das Rezept den Verweis `photo` statt `image`. Der Abgleich holt es dann aus dem Haushalt
- * und schickt nie einen Stand ohne Foto als Änderung hinaus (`syncRound`).
+ * oder lässt das Rezept ruhen, schickt aber nie einen Stand ohne Foto als Änderung hinaus (`syncRound`).
  */
 import { hashText } from './hash'
 
@@ -16,7 +16,8 @@ const UNUSED_MS = 7 * 86400_000
 const START_WAIT_MS = 4000
 const MAX_FAILS = 3
 
-export interface PhotoRow { key: string; data: string; t: number }
+/** `unused` = seit wann (ms) der gespeicherte Stand nicht mehr darauf verweist */
+export interface PhotoRow { key: string; data: string; unused?: number }
 export interface PhotoDb {
   all(): Promise<PhotoRow[]>
   /** alle in einem Schritt: ganz oder gar nicht */
@@ -49,9 +50,24 @@ export class PhotoStore {
     this.data.set(key, data)
   }
 
-  /** Fotos ablegen und prüfen; ergibt, ob seit dem Aufruf etwas neu sicher liegt */
+  /** nach mehreren Fehlschlägen wieder versuchen (App kommt in den Vordergrund) */
+  retry() {
+    this.fails = 0
+  }
+
+  /** Fotos ablegen und prüfen; ergibt, ob sich etwas getan hat (neu abgelegt oder Fotospeicher erst jetzt lesbar) */
   async store(images: string[]): Promise<boolean> {
-    if (!this.ready || this.fails >= MAX_FAILS) return false
+    if (this.fails >= MAX_FAILS) return false
+    if (!this.ready) {
+      try {
+        await this.open()
+      } catch {
+        this.fails++
+        return false
+      }
+      await this.store(images)
+      return true
+    }
     const fresh = [...new Set(images)].filter((d) => !this.keys.has(d) && !this.pending.has(d))
     if (!fresh.length) return false
     const job = this.write(fresh)
@@ -63,7 +79,7 @@ export class PhotoStore {
 
   private async write(images: string[]): Promise<boolean> {
     try {
-      const rows = images.map((data) => ({ key: hashText(data), data, t: Date.now() }))
+      const rows = images.map((data) => ({ key: hashText(data), data }))
       await this.db.put(rows)
       let all = true
       for (const r of rows) {
@@ -99,9 +115,18 @@ export class PhotoStore {
     return changed ? out : list
   }
 
-  /** Fotos entfernen, auf die der gespeicherte Stand nicht mehr verweist */
+  /** Fotos entfernen, auf die der gespeicherte Stand seit einer Woche nicht mehr verweist (vorher geht „Rückgängig“, auch in anderen Fenstern) */
   async clean(used: Set<string>, now = Date.now()): Promise<void> {
-    const old = (await this.db.all()).filter((r) => !used.has(r.key) && now - r.t > UNUSED_MS).map((r) => r.key)
+    const rows = await this.db.all()
+    const mark: PhotoRow[] = []
+    const old: string[] = []
+    for (const r of rows) {
+      if (used.has(r.key)) {
+        if (r.unused != null) mark.push({ key: r.key, data: r.data })
+      } else if (r.unused == null) mark.push({ ...r, unused: now })
+      else if (now - r.unused > UNUSED_MS) old.push(r.key)
+    }
+    if (mark.length) await this.db.put(mark)
     if (!old.length) return
     for (const k of old) {
       const d = this.data.get(k)

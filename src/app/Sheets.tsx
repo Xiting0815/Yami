@@ -195,8 +195,8 @@ export function Sheets({ m }: { m: AppModel }) {
           initial={editor.recipe}
           prefill={editor.prefill}
           defaultMeal={editor.meal ?? ui.meal}
-          onSave={(r, sides) => {
-            const id = act.saveCustom(r, sides)
+          onSave={(r, sides, samePhoto) => {
+            const id = act.saveCustom(r, sides, samePhoto)
             // importiertes Rezept gespeichert → Auftrag ausblenden; endgültig weg erst nach dem Rückgängig-Fenster
             // (Abbrechen lässt ihn stehen, „Ansehen“ geht dann weiter)
             if (editor.importId) m.imp.markSaved(editor.importId, id)

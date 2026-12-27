@@ -4,7 +4,7 @@ import { RECIPES, RECIPE_BY_ID, registerCustom } from '../src/data/recipes'
 import { type AppState, newHa, sanitize } from '../src/store'
 import { type HaApi, type RemoteTodo } from '../src/haSync'
 import { HaError } from '../src/homeassistant'
-import { CHUNK, PREFIX, applyRound, encodeDoc, extract, familySync, hashOf, leaseDecision, parseRemote, plannedBy, syncRound, syncStatusText } from '../src/sync'
+import { CHUNK, PREFIX, applyRound, encodeDoc, extract, familySync, hashOf, hashText, leaseDecision, parseRemote, plannedBy, syncRound, syncStatusText } from '../src/sync'
 import { haRound } from '../src/haRun'
 import { settleDue } from '../src/app/upkeep'
 import { cookDue, allNeedsOf, entryRecipe } from '../src/kitchen'
@@ -794,7 +794,7 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
     const withImg = { ...rec(1), image: img }
     let m = await sync(h, dev('Marc', { onboarding: 'done', customRecipes: [withImg] }))
     let l = await sync(h, dev('Lisa', { onboarding: 'done' }))
-    const loseIt = (s: AppState) => ({ ...s, customRecipes: s.customRecipes.map(({ image: _i, ...r }) => ({ ...r, photo: 'abc123' })) }) as AppState
+    const loseIt = (s: AppState) => ({ ...s, customRecipes: s.customRecipes.map(({ image: _i, ...r }) => ({ ...r, photo: hashText(img) })) }) as AppState
     const remoteImg = () => (parseRemote(h.items).docs.get('recipe:my-u1')?.['recipe:my-u1']?.v as CustomRecipe | undefined)?.image
 
     const calls = h.calls
@@ -815,13 +815,52 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
     h.items = doc.filter((i) => !i.summary.includes('recipe:'))
     h.items.push({ uid: 'halb', summary: `${PREFIX}recipe:my-u1#0`, status: 'needs_action', description: 'abc|0/2|{"v":1' })
     m = await sync(h, loseIt(m))
-    ok(h.items.find((i) => i.uid === 'halb')?.description === 'abc|0/2|{"v":1' && m.customRecipes[0].photo === 'abc123', 'Haushalt gerade unlesbar: nichts überschreiben, Verweis bleibt')
-    ok(!JSON.stringify(h.items).includes('abc123'), 'der Verweis verlässt das Gerät nie')
+    ok(h.items.find((i) => i.uid === 'halb')?.description === 'abc|0/2|{"v":1' && m.customRecipes[0].photo === hashText(img), 'Haushalt gerade unlesbar: nichts überschreiben, Verweis bleibt')
+    ok(!JSON.stringify(h.items).includes(`"${hashText(img)}`), 'der Verweis verlässt das Gerät nie')
     h.items = doc
 
     l = await sync(h, { ...l, customRecipes: [] })
     m = await sync(h, m)
     ok(!m.customRecipes.length, 'inzwischen gelöscht: bleibt gelöscht')
+  }
+  {
+    // mehrere Rezepte ohne lesbares Foto: was nicht sicher zu ergänzen ist, ruht und geht nirgends verloren
+    const h = new FakeHa()
+    const img = (i: number) => 'data:image/webp;base64,' + String(i).repeat(500)
+    const pic = (i: number) => ({ ...rec(i), image: img(i) })
+    const lose = (s: AppState, ids: string[]) => ({ ...s, customRecipes: s.customRecipes.map((r) => (ids.includes(r.id) && r.image ? { ...r, image: undefined, photo: hashText(r.image) } : r)) }) as AppState
+    const back = (s: AppState) => ({ ...s, customRecipes: s.customRecipes.map((r) => { const i = r.photo && [1, 2, 3, 4].find((n) => hashText(img(n)) === r.photo); if (!i) return r; const { photo: _p, ...x } = r; return { ...x, image: img(i) } }) }) as AppState
+    const find = (s: AppState, id: string) => s.customRecipes.find((r) => r.id === id)
+    let m = await sync(h, dev('Marc', { onboarding: 'done', customRecipes: [pic(1), pic(2)] }))
+    let l = await sync(h, dev('Lisa', { onboarding: 'done' }))
+
+    const whole = h.items.find((i) => i.summary === `${PREFIX}recipe:my-u2`)!
+    h.items = h.items.map((i) => (i === whole ? { ...i, summary: `${PREFIX}recipe:my-u2#0`, description: 'abc|0/2|{"v":1' } : i))
+    m = await sync(h, lose(m, ['my-u1', 'my-u2']))
+    ok(find(m, 'my-u1')?.image === img(1) && find(m, 'my-u2')?.photo === hashText(img(2)), 'eins kommt zurück, das halb geschriebene behält den Verweis')
+    h.items = h.items.map((i) => (i.summary.endsWith('my-u2#0') ? whole : i))
+    m = await sync(h, m)
+    l = await sync(h, l)
+    ok(find(m, 'my-u2')?.image === img(2) && find(l, 'my-u2')?.image === img(2), 'wieder lesbar: beide haben beide Fotos')
+
+    m = await sync(h, lose({ ...m, customRecipes: [...m.customRecipes, pic(3)], plan: { '2026-11-20': { recipeId: 'my-u3', servings: 2 } } }, ['my-u3']))
+    ok(!h.items.some((i) => i.summary.includes('my-u3')) && find(m, 'my-u3')?.photo === hashText(img(3)), 'neues Rezept, Foto nicht lesbar: noch nicht hochladen')
+    ok(m.plan['2026-11-20']?.recipeId === 'my-u3', '… und es bleibt im Plan')
+    m = await sync(h, back(m))
+    l = await sync(h, l)
+    ok(find(l, 'my-u3')?.image === img(3), 'Foto wieder da: Lisa bekommt Rezept mit Foto')
+
+    m = await sync(h, lose({ ...m, customRecipes: m.customRecipes.map((r) => (r.id === 'my-u1' ? { ...r, title: 'Neu', image: img(4) } : r)) }, ['my-u1']))
+    ok(find(m, 'my-u1')?.title === 'Neu' && find(m, 'my-u1')?.photo === hashText(img(4)), 'ausgetauschtes Foto nicht lesbar: eigene Fassung bleibt')
+    m = await sync(h, back(m))
+    l = await sync(h, l)
+    ok(find(l, 'my-u1')?.title === 'Neu' && find(l, 'my-u1')?.image === img(4), '… und kommt danach vollständig an')
+
+    h.items = []
+    m = await sync(h, lose(m, ['my-u2']))
+    l = await sync(h, l)
+    m = await sync(h, m)
+    ok(find(l, 'my-u2')?.image === img(2) && find(m, 'my-u2')?.image === img(2), 'Abgleich-Liste geleert: Lisas Foto bleibt und kommt zurück')
   }
   registerCustom([], [], {}, [])
 }

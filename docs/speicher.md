@@ -12,7 +12,7 @@ Verworfen: Fotos nur stärker verkleinern (hilft nur eine Weile), native App (vi
 
 - `src/photoStore.ts`: Fotos liegen in IndexedDB (`gusto`/`fotos`), im gespeicherten Rezept steht nur der Verweis `photo`. In der laufenden App bleibt `image`; Abgleich, Sicherung und Rückgängig sind unverändert.
 - Ein Foto verlässt `localStorage` erst, wenn es in IndexedDB geschrieben, zurückgelesen und verglichen ist.
-- Fehlt ein Foto, bleibt der Verweis stehen, und der Abgleich holt es aus dem Haushalt. Nie einen Stand ohne Foto hochladen, nur weil es hier fehlt (`syncRound`, `lost`).
+- Fehlt ein Foto, bleibt der Verweis stehen, und der Abgleich holt es aus dem Haushalt. Geht das nicht sicher, ruht das Rezept im Abgleich, bis das Foto wieder da ist. Nie einen Stand ohne Foto hochladen, nur weil es hier fehlt (`syncRound`, `held`).
 - **Nie auf eine Version vor diesem Umbau zurückgehen:** Sie kennt `photo` nicht und würde Rezepte ohne Foto an den Haushalt schicken.
 - Tests: `scripts/test-fotospeicher.ts`, `scripts/test-sync.ts`, im Browser `scripts/e2e-fotospeicher.cjs`.
 

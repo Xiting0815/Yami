@@ -1,4 +1,5 @@
 import { exportBackup } from '../../backup'
+import { photos } from '../../photoStore'
 import type { AppState, HaSettings } from '../../store'
 import { settleDue } from '../upkeep'
 import type { ActionContext } from './context'
@@ -19,13 +20,17 @@ export function profileActions({ state, setState, cal, ui, flash, snapshot }: Ac
     exportBackup({ ...state, lastBackup: today })
       .then((saved) => {
         if (!saved) return
+        // Fotospeicher gerade nicht lesbar: die Datei ist da, zählt aber nicht als vollständige Sicherung
+        const missing = state.customRecipes.filter((r) => r.photo && !r.image).length
+        if (missing) return flash(`Sicherung ohne ${missing} ${missing === 1 ? 'Foto' : 'Fotos'} erstellt. Schließ Gusto, öffne es wieder und sichere noch einmal.`)
         setState((s) => ({ ...s, lastBackup: today }))
         flash('Sicherung erstellt ✓')
       })
       .catch(() => flash('Sicherung fehlgeschlagen – bitte nochmal versuchen'))
   }
 
-  function importData(s: AppState) {
+  function importData(file: AppState) {
+    const s = { ...file, customRecipes: photos.unpack(file.customRecipes) }
     const snap = snapshot()
     // wie beim Start: vergangene Gerichte gelten als gekocht
     const d = settleDue(s, today)
