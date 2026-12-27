@@ -368,7 +368,7 @@ export function planActions({ state, setState, cal, ui, flash, dropUndo, snapsho
     })
   }
 
-  /** Hinweis „Lisa hat Montag geändert …“: Rückgängig setzt den alten Eintrag wieder (gilt dann als eigene, neuere Änderung) */
+  /** Hinweis „Kim hat Montag geändert …“: Rückgängig setzt den alten Eintrag wieder (gilt dann als eigene, neuere Änderung) */
   function undoSyncNotice(id: string) {
     const n = state.sync?.notices.find((x) => x.id === id)
     setState((s) => {

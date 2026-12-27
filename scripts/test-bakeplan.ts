@@ -179,54 +179,54 @@ async function sync(s: AppState, today = TODAY): Promise<AppState> {
   const { res } = await familySync(hass.api(), 'todo.yami_sync', s, s.ha!.me!, new Date(clock), today)
   return applyRound(s, res).state
 }
-let marc = dev('Marc', { bakePlan: addBake({}, '2026-11-21', BIENEN, 1) })
-marc = await sync(marc)
-let lisa = dev('Lisa')
-lisa = await sync(lisa)
-ok(bakesOn(lisa.bakePlan, '2026-11-21')[0]?.recipeId === BIENEN, 'Lisa sieht Marcs eingeplanten Bienenstich')
-ok(!('bakeHints' in extract(marc)) && Object.keys(extract(marc)).some((k) => k.startsWith('bplan:')), 'Backplan geteilt (bplan:…), Vorschlags-Signale bleiben persönlich')
+let toni = dev('Toni', { bakePlan: addBake({}, '2026-11-21', BIENEN, 1) })
+toni = await sync(toni)
+let kim = dev('Kim')
+kim = await sync(kim)
+ok(bakesOn(kim.bakePlan, '2026-11-21')[0]?.recipeId === BIENEN, 'Kim sieht Tonis eingeplanten Bienenstich')
+ok(!('bakeHints' in extract(toni)) && Object.keys(extract(toni)).some((k) => k.startsWith('bplan:')), 'Backplan geteilt (bplan:…), Vorschlags-Signale bleiben persönlich')
 // beide planen dasselbe Backen am selben Tag (offline) → ein Eintrag
-marc = { ...marc, bakePlan: addBake(marc.bakePlan, '2026-11-22', BROETCHEN, 1) }
-lisa = { ...lisa, bakePlan: addBake(lisa.bakePlan, '2026-11-22', BROETCHEN, 1) }
-marc = await sync(marc)
-lisa = await sync(lisa)
-marc = await sync(marc)
-ok(bakesOn(marc.bakePlan, '2026-11-22').length === 1 && bakesOn(lisa.bakePlan, '2026-11-22').length === 1, 'beide planen dasselbe: nur ein Eintrag, nichts doppelt')
+toni = { ...toni, bakePlan: addBake(toni.bakePlan, '2026-11-22', BROETCHEN, 1) }
+kim = { ...kim, bakePlan: addBake(kim.bakePlan, '2026-11-22', BROETCHEN, 1) }
+toni = await sync(toni)
+kim = await sync(kim)
+toni = await sync(toni)
+ok(bakesOn(toni.bakePlan, '2026-11-22').length === 1 && bakesOn(kim.bakePlan, '2026-11-22').length === 1, 'beide planen dasselbe: nur ein Eintrag, nichts doppelt')
 // verschiedene Backwaren am selben Tag: beide bleiben
-marc = { ...marc, bakePlan: addBake(marc.bakePlan, '2026-11-21', 'ciabatta', 1) }
+toni = { ...toni, bakePlan: addBake(toni.bakePlan, '2026-11-21', 'ciabatta', 1) }
 const other = Object.keys(RECIPE_BY_ID).find((id) => RECIPE_BY_ID[id].kind === 'gebaeck')!
-lisa = { ...lisa, bakePlan: addBake(lisa.bakePlan, '2026-11-21', other, 1) }
-marc = await sync(marc)
-lisa = await sync(lisa)
-marc = await sync(marc)
-ok(bakesOn(marc.bakePlan, '2026-11-21').length === 3 && bakesOn(lisa.bakePlan, '2026-11-21').length === 3, 'verschiedene Backwaren am selben Tag (Marc + Lisa): alle bleiben')
-// Marc beantwortet „Gebacken?“ mit Ja → Lisa wird nicht mehr gefragt, Vorrat einmal
+kim = { ...kim, bakePlan: addBake(kim.bakePlan, '2026-11-21', other, 1) }
+toni = await sync(toni)
+kim = await sync(kim)
+toni = await sync(toni)
+ok(bakesOn(toni.bakePlan, '2026-11-21').length === 3 && bakesOn(kim.bakePlan, '2026-11-21').length === 3, 'verschiedene Backwaren am selben Tag (Toni + Kim): alle bleiben')
+// Toni beantwortet „Gebacken?“ mit Ja → Kim wird nicht mehr gefragt, Vorrat einmal
 const day = '2026-11-21'
-marc = { ...marc, pantry: [...marc.pantry, ...lots] }
-marc = await sync(marc)
-lisa = await sync(lisa)
-ok(pendingBakes(lisa.bakePlan, '2026-11-22').some((p) => p.entry.recipeId === BIENEN), 'Lisa würde am Folgetag gefragt')
-const r = settleBaked(marc, day, BIENEN)!
-marc = { ...marc, ...r }
-marc = await sync(marc, '2026-11-22')
-lisa = await sync(lisa, '2026-11-22')
-ok(!pendingBakes(lisa.bakePlan, '2026-11-22').some((p) => p.entry.recipeId === BIENEN) && bakesOn(lisa.bakePlan, day).find((e) => e.recipeId === BIENEN)?.status === 'baked', 'Marc: „Ja“ → Lisa wird nicht mehr gefragt')
-ok(lisa.pantry.filter((l) => l.name === bien.yields!.name).length === 1 && marc.pantry.filter((l) => l.name === bien.yields!.name).length === 1, 'Vorrat: Bienenstich genau einmal bei beiden')
-ok(settleBaked(lisa, day, BIENEN) === null, 'Lisa kann nicht noch einmal abziehen')
-ok(lisa.baked.length === 0 && marc.baked.length === 1, 'Gebackenes ist ein persönliches Lernsignal (Marc)')
+toni = { ...toni, pantry: [...toni.pantry, ...lots] }
+toni = await sync(toni)
+kim = await sync(kim)
+ok(pendingBakes(kim.bakePlan, '2026-11-22').some((p) => p.entry.recipeId === BIENEN), 'Kim würde am Folgetag gefragt')
+const r = settleBaked(toni, day, BIENEN)!
+toni = { ...toni, ...r }
+toni = await sync(toni, '2026-11-22')
+kim = await sync(kim, '2026-11-22')
+ok(!pendingBakes(kim.bakePlan, '2026-11-22').some((p) => p.entry.recipeId === BIENEN) && bakesOn(kim.bakePlan, day).find((e) => e.recipeId === BIENEN)?.status === 'baked', 'Toni: „Ja“ → Kim wird nicht mehr gefragt')
+ok(kim.pantry.filter((l) => l.name === bien.yields!.name).length === 1 && toni.pantry.filter((l) => l.name === bien.yields!.name).length === 1, 'Vorrat: Bienenstich genau einmal bei beiden')
+ok(settleBaked(kim, day, BIENEN) === null, 'Kim kann nicht noch einmal abziehen')
+ok(kim.baked.length === 0 && toni.baked.length === 1, 'Gebackenes ist ein persönliches Lernsignal (Toni)')
 // Verschieben und Entfernen wandern mit (Grabstein)
-marc = { ...marc, bakePlan: moveBake(marc.bakePlan, '2026-11-22', BROETCHEN, '2026-11-28') }
-marc = await sync(marc, '2026-11-22')
-lisa = await sync(lisa, '2026-11-22')
-ok(bakesOn(lisa.bakePlan, '2026-11-22').length === 0 && bakesOn(lisa.bakePlan, '2026-11-28')[0]?.recipeId === BROETCHEN, 'Verschieben kommt bei Lisa an')
-lisa = { ...lisa, bakePlan: removeBake(lisa.bakePlan, '2026-11-28', BROETCHEN) }
-lisa = await sync(lisa, '2026-11-22')
-marc = await sync(marc, '2026-11-22')
-marc = await sync(marc, '2026-11-22')
-ok(bakesOn(marc.bakePlan, '2026-11-28').length === 0, 'Entfernen (Grabstein) kommt bei Marc an und kehrt nicht zurück')
+toni = { ...toni, bakePlan: moveBake(toni.bakePlan, '2026-11-22', BROETCHEN, '2026-11-28') }
+toni = await sync(toni, '2026-11-22')
+kim = await sync(kim, '2026-11-22')
+ok(bakesOn(kim.bakePlan, '2026-11-22').length === 0 && bakesOn(kim.bakePlan, '2026-11-28')[0]?.recipeId === BROETCHEN, 'Verschieben kommt bei Kim an')
+kim = { ...kim, bakePlan: removeBake(kim.bakePlan, '2026-11-28', BROETCHEN) }
+kim = await sync(kim, '2026-11-22')
+toni = await sync(toni, '2026-11-22')
+toni = await sync(toni, '2026-11-22')
+ok(bakesOn(toni.bakePlan, '2026-11-28').length === 0, 'Entfernen (Grabstein) kommt bei Toni an und kehrt nicht zurück')
 // Einkaufsliste bei beiden gleich
 const needs = (s: AppState) => planWeek(s.plan, week, s.pantry, {}, TODAY, {}, formatAmount, {}, 11, {}, addBake({}, '2026-11-21', BIENEN, 1)).buy.map((b) => b.name).sort().join()
-ok(needs(marc) === needs(lisa), 'gleicher Stand → gleiche Einkaufsliste')
+ok(needs(toni) === needs(kim), 'gleicher Stand → gleiche Einkaufsliste')
 
 // ───── „Nein, nicht gemacht“: Eintrag bleibt als „nicht gemacht“ (Lernsignal −1), wird nicht mehr nachgefragt/reserviert ─────
 {

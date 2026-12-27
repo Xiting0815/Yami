@@ -42,6 +42,7 @@ interface Props {
   /** Familien-Abgleich (Status, Haupt-Gerät) */
   familyStatus?: string
   haMain?: { person: string; mine: boolean }
+  haPeople?: string[]
   /** gelernte Vorlieben der anderen Personen im Haushalt */
   learnedOthers?: { name: string; learned: LearnedSummary }[]
   /** gleich zum Home-Assistant-Abschnitt springen */
@@ -51,7 +52,7 @@ interface Props {
 }
 
 /** Einstellungen: Gelerntes, Wochenrückblick, Datensicherung, Home Assistant & Familie */
-export function SettingsSheet({ onClose, onReview, learned, portionNote, satietyNote, forgotten = {}, wishes = [], prepWeekday = 0, onResetLearning, lastBackup, appearance = 'system', onAppearance, onExport, onImport, ha, onHaChange, onHaSyncNow, haSyncing, familyStatus, haMain, learnedOthers = [], focusHa, avoid }: Props) {
+export function SettingsSheet({ onClose, onReview, learned, portionNote, satietyNote, forgotten = {}, wishes = [], prepWeekday = 0, onResetLearning, lastBackup, appearance = 'system', onAppearance, onExport, onImport, ha, onHaChange, onHaSyncNow, haSyncing, familyStatus, haMain, haPeople, learnedOthers = [], focusHa, avoid }: Props) {
   const fileInput = useRef<HTMLInputElement>(null)
   const [used] = useState(() => measureStorage())
   const [backupError, setBackupError] = useState<string | null>(null)
@@ -169,7 +170,7 @@ export function SettingsSheet({ onClose, onReview, learned, portionNote, satiety
           </div>
         </section>
 
-        <HaSection ha={ha} onChange={onHaChange} onSyncNow={onHaSyncNow} syncing={haSyncing} familyStatus={familyStatus} main={haMain} />
+        <HaSection ha={ha} onChange={onHaChange} onSyncNow={onHaSyncNow} syncing={haSyncing} familyStatus={familyStatus} main={haMain} people={haPeople} />
       </div>
       <div className="sheet-footer">
         <button className="btn primary wide" onClick={onClose}>Fertig</button>

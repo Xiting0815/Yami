@@ -1,5 +1,5 @@
 /**
- * Familien-Abgleich über Home Assistant (zwei oder mehr Handys, z. B. Marc + Lisa).
+ * Familien-Abgleich über Home Assistant (zwei oder mehr Handys, z. B. Toni + Kim).
  *
  * TRANSPORT
  *   Eine HA-To-do-Liste (Standard `todo.yami_sync`, „Local To-do“). Jedes „Dokument“ ist ein Eintrag:
@@ -88,8 +88,8 @@
  *   Zuordnungen items/done/events }. Ablauf eines Laufs (src/haRun.ts): Haushaltsdaten lesen + zusammenführen →
  *   Stab prüfen → frei/abgelaufen: übernehmen (Zuordnungen erben) und im nächsten Lauf nach Bestätigung schreiben;
  *   eigener Stab: Einkaufsliste + Kalender mit dem GERADE ZUSAMMENGEFÜHRTEN Stand abgleichen, Zuordnungen zurück in
- *   `main`. Hält ein anderes Gerät den Stab, übernimmt es das (es gleicht ja gerade selbst ab). Was Lisa plant, kommt
- *   so sofort von ihrem Gerät in HA – spätestens, wenn Marc die App öffnet; doppelte Einträge entstehen nicht, weil
+ *   `main`. Hält ein anderes Gerät den Stab, übernimmt es das (es gleicht ja gerade selbst ab). Was Kim plant, kommt
+ *   so sofort von ihrem Gerät in HA – spätestens, wenn Toni die App öffnet; doppelte Einträge entstehen nicht, weil
  *   beide dieselben Zuordnungen benutzen. In Google Tasks abgehakt → der Stab-Halter markiert gekauft → wandert zu allen.
  *   (Frühere Felder wie profile/weighIns waren nie geteilt – ältere Geräte schicken sie nicht in die Dokumente.)
  *   ERINNERUNGEN: Meal-Prep, Auftauen sind persönlich – jedes Gerät legt sie für SEINE Person an
@@ -845,7 +845,7 @@ export function syncRound(inp: RoundInput): RoundResult {
     const items = byDoc.get(name) ?? {}
     const r = remote.docs.get(name)
     if (r && hashOf(r) === hashOf(items) && !remote.broken.has(name)) continue
-    // leere Dokumente nicht anlegen – außer dem eigenen Personen-Dokument (zeigt den anderen: „mit Lisa“)
+    // leere Dokumente nicht anlegen – außer dem eigenen Personen-Dokument (zeigt den anderen: „mit Kim“)
     if (!r && !Object.keys(items).length && !remote.entries.has(name) && name !== `person:${me}`) continue
     // gelöschtes Rezept, dessen Grabstein abgelaufen ist → Eintrag entfernen
     if (isRecipeDoc(name) && !Object.keys(items).length) {
@@ -972,8 +972,8 @@ export interface LeaseDecision {
 
 /**
  * Schreibstab (Dokument `main`): Wer gerade abgleicht und den Stab hält (oder ihn frei vorfindet), pflegt Google Tasks
- * und Kalender – mit den gemeinsamen Zuordnungen aus dem Dokument. So landet, was Lisa plant, sofort (oder spätestens,
- * wenn Marc die App öffnet) in HA, und nie schreiben zwei Geräte gleichzeitig. Gleichzeitiges Übernehmen: alle lesen
+ * und Kalender – mit den gemeinsamen Zuordnungen aus dem Dokument. So landet, was Kim plant, sofort (oder spätestens,
+ * wenn Toni die App öffnet) in HA, und nie schreiben zwei Geräte gleichzeitig. Gleichzeitiges Übernehmen: alle lesen
  * danach dasselbe Dokument (größtes t, dann Gerät) → genau einer gewinnt; geschrieben wird erst nach dieser Bestätigung.
  */
 export function leaseDecision(remote: RemoteState, device: string, now: number): LeaseDecision {
@@ -989,7 +989,7 @@ export async function writeMain(api: HaApi, entity: string, doc: MainDoc, todos?
   await runOps(api, entity, planWrite(existing, list, [{ summary: PREFIX + 'main', description: JSON.stringify(doc) }]))
 }
 
-/** „Synchronisiert vor 1 Min. · mit Lisa“ */
+/** „Synchronisiert vor 1 Min. · mit Kim“ */
 export function syncStatusText(s: SyncLocal | undefined, me: string | undefined, now: number): string {
   if (!s?.pulledAt) return 'Noch nicht abgeglichen'
   const min = Math.floor((now - s.pulledAt) / 60_000)

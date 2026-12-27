@@ -97,7 +97,7 @@ ok(Object.keys(s2.plan).length === 1 && s2.plan['2026-11-16'] !== undefined, 'un
     app: 'yami', version: 1,
     state: {
       ...state,
-      profile: { sex: 'm', age: 40, heightCm: 180, weightKg: 92, activity: 1.3, deficit: 500, lunchKcal: 600, goalWeight: 85 },
+      profile: { sex: 'w', age: 30, heightCm: 170, weightKg: 70, activity: 1.3, deficit: 500, lunchKcal: 600, goalWeight: 85 },
       adjustDecidedAt: 3, profileCreated: '2026-10-01',
       snacks: [{ date: '2026-11-10', name: 'Bienenstich (selbstgebacken)', kcal: 320, protein: 6, recipeId: 'bienenstich' }],
       onboarding: 'done',

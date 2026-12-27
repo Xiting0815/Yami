@@ -284,8 +284,8 @@ ok(portionNote(1) === undefined && portionNote(1.1) === 'ihr braucht eher etwas 
   const seen = lastSeenMap({ [addDaysIso(today, -15)]: { recipeId: g.id, servings: 2 } }, today)
   ok(sc(r0, seen) < sc(rLove, seen) - 5, `vor 15 Tagen geplant: Start → noch Ruhe, 🔁-Lieblingsgericht (${rLove.repeat} Tage) → wieder dabei`)
   // Haushalt: die Person mit dem längsten Abstand zählt
-  const hh = householdRest(buildModel(base), [{ name: 'Lisa', model: buildModel({ ...base, rejects: rj }) }], g, today)
-  ok(hh.repeat === rOften.repeat && hh.rejectedAgo === 0, 'Familie: Lisas häufiges Wegwischen verlängert den gemeinsamen Ruheabstand')
+  const hh = householdRest(buildModel(base), [{ name: 'Kim', model: buildModel({ ...base, rejects: rj }) }], g, today)
+  ok(hh.repeat === rOften.repeat && hh.rejectedAgo === 0, 'Familie: Kims häufiges Wegwischen verlängert den gemeinsamen Ruheabstand')
 }
 
 // ───── Süße Hauptgerichte: starten leicht hinten, Lernen übersteuert ─────

@@ -348,23 +348,23 @@ const full = sanitize({ onboarding: 'done', sideLog: [e('2026-12-01', GANS, 'sae
     }
     return applyRound(s, res).state
   }
-  let marc = round(full, 'Marc')
-  let lisa = round(sanitize({ onboarding: 'done' }), 'Lisa')
-  eq(lisa.sideLog, full.sideLog, 'Lisa bekommt die Wahlen des Haushalts')
+  let toni = round(full, 'Toni')
+  let kim = round(sanitize({ onboarding: 'done' }), 'Kim')
+  eq(kim.sideLog, full.sideLog, 'Kim bekommt die Wahlen des Haushalts')
   ok([...parseRemote(todos).docs.get('prefs')!.constructor === Object ? Object.keys(parseRemote(todos).docs.get('prefs')!) : []].some((k) => k === `side:2026-12-01|saettigung|${GANS.id}`), 'eindeutiger Schlüssel im gemeinsamen Dokument')
-  // Lisa stellt dasselbe Abendessen um, Marc wählt für ein anderes
-  lisa = { ...lisa, sideLog: logSides(lisa.sideLog, GANS, '2026-12-01', {}, ['saettigung'], now) }
-  marc = { ...marc, sideLog: logSides(marc.sideLog, ENTE, '2026-12-02', KN, ['saettigung'], now + 1) }
-  lisa = round(lisa, 'Lisa')
-  marc = round(marc, 'Marc')
-  lisa = round(lisa, 'Lisa')
-  eq(marc.sideLog, lisa.sideLog, 'beide Änderungen zusammengeführt')
-  eq([marc.sideLog.length, preferredChoice(GANS, marc.sideLog, DEZ), preferredChoice(ENTE, lisa.sideLog, DEZ)], [3, {}, KN], 'Vorauswahl auf beiden Geräten gleich')
+  // Kim stellt dasselbe Abendessen um, Toni wählt für ein anderes
+  kim = { ...kim, sideLog: logSides(kim.sideLog, GANS, '2026-12-01', {}, ['saettigung'], now) }
+  toni = { ...toni, sideLog: logSides(toni.sideLog, ENTE, '2026-12-02', KN, ['saettigung'], now + 1) }
+  kim = round(kim, 'Kim')
+  toni = round(toni, 'Toni')
+  kim = round(kim, 'Kim')
+  eq(toni.sideLog, kim.sideLog, 'beide Änderungen zusammengeführt')
+  eq([toni.sideLog.length, preferredChoice(GANS, toni.sideLog, DEZ), preferredChoice(ENTE, kim.sideLog, DEZ)], [3, {}, KN], 'Vorauswahl auf beiden Geräten gleich')
   // Rückgängig bzw. Zurücksetzen wandert mit
-  marc = round({ ...marc, sideLog: [] }, 'Marc')
-  lisa = round(lisa, 'Lisa')
-  marc = round(marc, 'Marc')
-  eq([lisa.sideLog, marc.sideLog], [[], []], 'Löschung wandert mit und kommt nicht zurück')
+  toni = round({ ...toni, sideLog: [] }, 'Toni')
+  kim = round(kim, 'Kim')
+  toni = round(toni, 'Toni')
+  eq([kim.sideLog, toni.sideLog], [[], []], 'Löschung wandert mit und kommt nicht zurück')
 }
 
 // ───── 12) Gekocht und gleichzeitig geändert ─────
@@ -383,34 +383,34 @@ const full = sanitize({ onboarding: 'done', sideLog: [e('2026-12-01', GANS, 'sae
   }
   const start = () => {
     todos = []
-    const marc = round(sanitize({ onboarding: 'done', plan: { [today]: { recipeId: GANS.id, servings: 2 } }, pantry: [lot('Kartoffelklöße fertig', 8, 'Pck'), lot('Brötchen vom Vortag', 10, 'Stk')] }), 'Marc')
-    return { marc, lisa: round(sanitize({ onboarding: 'done' }), 'Lisa') }
+    const toni = round(sanitize({ onboarding: 'done', plan: { [today]: { recipeId: GANS.id, servings: 2 } }, pantry: [lot('Kartoffelklöße fertig', 8, 'Pck'), lot('Brötchen vom Vortag', 10, 'Stk')] }), 'Toni')
+    return { toni, kim: round(sanitize({ onboarding: 'done' }), 'Kim') }
   }
   const cook = (s: AppState) => ({ ...s, ...cookNow(s.plan, s.pantry, today, { recipeId: GANS.id, servings: 2 }) })
   const view = (s: AppState) => [s.plan[today]?.status, s.plan[today]?.consumed?.length, Math.round(s.pantry.find((l) => l.name === 'Kartoffelklöße fertig')!.amount * 100) / 100]
-  for (const zuerst of ['Marc', 'Lisa'] as const) for (const change of [KN, { servings: 3 }]) {
-    let { marc, lisa } = start()
-    marc = cook(marc)
-    lisa = { ...lisa, plan: { ...lisa.plan, [today]: { ...lisa.plan[today]!, ...change } } }
-    if (zuerst === 'Marc') { marc = round(marc, 'Marc'); lisa = round(lisa, 'Lisa'); marc = round(marc, 'Marc') }
-    else { lisa = round(lisa, 'Lisa'); marc = round(marc, 'Marc'); lisa = round(lisa, 'Lisa') }
-    eq([view(marc), view(lisa)], [['cooked', 1, 7], ['cooked', 1, 7]], `Marc kocht, Lisa ändert ${'sides' in change ? 'die Beilage' : 'die Portionen'}, ${zuerst} gleicht zuerst ab: bleibt gekocht`)
-    const later = cookDue(lisa.plan, lisa.pantry, '2026-12-15')
+  for (const zuerst of ['Toni', 'Kim'] as const) for (const change of [KN, { servings: 3 }]) {
+    let { toni, kim } = start()
+    toni = cook(toni)
+    kim = { ...kim, plan: { ...kim.plan, [today]: { ...kim.plan[today]!, ...change } } }
+    if (zuerst === 'Toni') { toni = round(toni, 'Toni'); kim = round(kim, 'Kim'); toni = round(toni, 'Toni') }
+    else { kim = round(kim, 'Kim'); toni = round(toni, 'Toni'); kim = round(kim, 'Kim') }
+    eq([view(toni), view(kim)], [['cooked', 1, 7], ['cooked', 1, 7]], `Toni kocht, Kim ändert ${'sides' in change ? 'die Beilage' : 'die Portionen'}, ${zuerst} gleicht zuerst ab: bleibt gekocht`)
+    const later = cookDue(kim.plan, kim.pantry, '2026-12-15')
     ok(!later.changed, '… und wird am nächsten Tag nicht noch einmal abgezogen')
     // stabil, kein Hin und Her
-    const text = JSON.stringify([marc.plan, lisa.plan])
-    marc = round(marc, 'Marc'); lisa = round(lisa, 'Lisa')
-    ok(JSON.stringify([marc.plan, lisa.plan]) === text, '… und bleibt so')
+    const text = JSON.stringify([toni.plan, kim.plan])
+    toni = round(toni, 'Toni'); kim = round(kim, 'Kim')
+    ok(JSON.stringify([toni.plan, kim.plan]) === text, '… und bleibt so')
   }
   // zurückgenommen, nachdem „gekocht“ überall bekannt war
   for (const status of ['skipped', undefined] as const) {
-    let { marc, lisa } = start()
-    marc = round(cook(marc), 'Marc')
-    lisa = round(lisa, 'Lisa')
-    lisa = { ...lisa, pantry: uncook(lisa.plan[today]!, lisa.pantry), plan: { ...lisa.plan, [today]: { ...lisa.plan[today]!, status, consumed: undefined } } }
-    lisa = round(lisa, 'Lisa')
-    marc = round(marc, 'Marc')
-    eq(view(marc), [status, undefined, 8], `${status ? '„nicht gekocht“' : 'Rückgängig'} gewinnt`)
+    let { toni, kim } = start()
+    toni = round(cook(toni), 'Toni')
+    kim = round(kim, 'Kim')
+    kim = { ...kim, pantry: uncook(kim.plan[today]!, kim.pantry), plan: { ...kim.plan, [today]: { ...kim.plan[today]!, status, consumed: undefined } } }
+    kim = round(kim, 'Kim')
+    toni = round(toni, 'Toni')
+    eq(view(toni), [status, undefined, 8], `${status ? '„nicht gekocht“' : 'Rückgängig'} gewinnt`)
   }
 }
 

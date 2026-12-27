@@ -603,6 +603,7 @@ export function Sheets({ m }: { m: AppModel }) {
           }}
           focusHa={ui.profileFocus === 'ha'}
           familyStatus={sharingActive(state.ha) ? syncStatusText(state.sync, state.ha.me, Date.now()) : undefined}
+          haPeople={Object.keys(state.sync?.peers ?? {})}
           haMain={state.sync?.main ? { person: state.sync.main.person, mine: state.sync.main.device === state.ha?.device } : undefined}
           portionNote={portionNote(plan.portion)}
           satietyNote={satietyNote(bf.satiety)}

@@ -26,5 +26,4 @@ Bildbeschreibung in `scripts/gemini-pakete.md` ergänzen: Pakete zu 4 Gerichten,
 ## Alte Dateien
 
 - `scripts/gemini-prompts-*.md`: Texte früherer Fotos, brauchbar, wenn ein Bild neu erzeugt werden soll. Enthält auch Rezepte, die es nicht mehr gibt.
-- Zweig `fruehstueck-fotos` (November 2026): andere Git-Historie, nicht zusammenführen. Er enthält Fotos entfernter Rezepte.
-- Zweig `gemini-fotos`: vollständig in `main`.
+- Fotos entfernter Rezepte (z. B. `mapo-tofu`, `jiaozi`, `nerano`): in der Git-Historie, Stand `a0700b8`. Die alten Foto-Zweige sind gelöscht.

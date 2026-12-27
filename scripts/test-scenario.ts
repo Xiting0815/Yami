@@ -55,7 +55,7 @@ let state: AppState = sanitize({
   plan: {}, breakfast, breakfastPicks: { [WK1]: BF }, prepDays: { [WK1]: MON }, pantry: pantry0,
   spices: { Pfeffer: 'da', Muskatnuss: 'alle' }, onboarding: 'done', defaultServings: 2,
   // älterer Stand mit Kalorienprofil: lädt, das Profil fällt weg
-  profile: { sex: 'm', age: 40, heightCm: 180, weightKg: 92, activity: 1.3, deficit: 500, lunchKcal: 600 },
+  profile: { sex: 'w', age: 30, heightCm: 170, weightKg: 70, activity: 1.3, deficit: 500, lunchKcal: 600 },
 })
 ok(!('profile' in state), 'altes Kalorienprofil wird beim Laden verworfen')
 ok(state.pantry.length === pantry0.length && state.breakfast[days1[3]]?.recipeId === 'brot-box', 'Stand übersteht sanitize (Vorrat, Frühstück)')

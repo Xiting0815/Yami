@@ -1,4 +1,4 @@
-// Tests: Familien-Abgleich über eine HA-To-do-Liste – zwei simulierte Geräte (Marc, Lisa) mit Attrappen-HA
+// Tests: Familien-Abgleich über eine HA-To-do-Liste – zwei simulierte Geräte (Toni, Kim) mit Attrappen-HA
 //   npx vite-node scripts/test-sync.ts
 import { RECIPES, RECIPE_BY_ID, registerCustom } from '../src/data/recipes'
 import { type AppState, newHa, sanitize } from '../src/store'
@@ -89,105 +89,105 @@ async function sync(hass: FakeHa, s: AppState, today = TODAY): Promise<AppState>
 
 // ───── 1) Erstes Gerät, dann Beitritt ─────
 const hass = new FakeHa()
-let marc = dev('Marc', {
+let toni = dev('Toni', {
   plan: { '2026-11-16': { recipeId: A.id, servings: 2 }, '2026-11-19': { recipeId: B.id, servings: 2 } },
   pantry: [{ id: 'l1', name: 'Zwiebel', amount: 5, unit: 'Stk', expires: '2026-12-30' }, { id: 'l2', name: 'Ei', amount: 10, unit: 'Stk', expires: '2026-12-30' }],
   onboarding: 'done',
 })
-marc = await sync(hass, marc)
-ok(hass.items.some((i) => i.summary === PREFIX + 'kitchen'), 'Marc: Küchen-Dokument angelegt')
-ok(marc.sync?.joined === true && Object.keys(marc.sync.base).length > 0, 'Marc: Abgleich-Stand gespeichert')
-let lisa = dev('Lisa', { plan: { '2026-11-19': { recipeId: C.id, servings: 2 } }, onboardingListSeen: false })
-ok(!lisa.onboarding, 'Lisa frisch: Start-Checkliste läuft')
-lisa = await sync(hass, lisa)
-ok(lisa.plan['2026-11-16']?.recipeId === A.id && lisa.pantry.length === 2, 'Lisa: übernimmt Plan und Vorrat des Haushalts')
-ok(lisa.plan['2026-11-19']?.recipeId === B.id, 'Lisa: beim Beitritt gewinnt der Haushalt (ihr alter Do-Eintrag überschreibt nichts)')
-ok(lisa.onboarding === 'done', 'Lisa: Beitritt → keine Start-Checkliste')
-ok(lisa.sync!.notices.length === 0, 'Beitritt: keine Hinweise-Flut')
-marc = await sync(hass, marc)
-ok(marc.plan['2026-11-19']?.recipeId === B.id, 'Marc: Do bleibt sein Gericht')
-ok(syncStatusText(marc.sync, 'Marc', clock + 61_000).includes('mit Lisa') && syncStatusText(marc.sync, 'Marc', clock + 61_000).includes('vor 1 Min.'), `Status: ${syncStatusText(marc.sync, 'Marc', clock + 61_000)}`)
+toni = await sync(hass, toni)
+ok(hass.items.some((i) => i.summary === PREFIX + 'kitchen'), 'Toni: Küchen-Dokument angelegt')
+ok(toni.sync?.joined === true && Object.keys(toni.sync.base).length > 0, 'Toni: Abgleich-Stand gespeichert')
+let kim = dev('Kim', { plan: { '2026-11-19': { recipeId: C.id, servings: 2 } }, onboardingListSeen: false })
+ok(!kim.onboarding, 'Kim frisch: Start-Checkliste läuft')
+kim = await sync(hass, kim)
+ok(kim.plan['2026-11-16']?.recipeId === A.id && kim.pantry.length === 2, 'Kim: übernimmt Plan und Vorrat des Haushalts')
+ok(kim.plan['2026-11-19']?.recipeId === B.id, 'Kim: beim Beitritt gewinnt der Haushalt (ihr alter Do-Eintrag überschreibt nichts)')
+ok(kim.onboarding === 'done', 'Kim: Beitritt → keine Start-Checkliste')
+ok(kim.sync!.notices.length === 0, 'Beitritt: keine Hinweise-Flut')
+toni = await sync(hass, toni)
+ok(toni.plan['2026-11-19']?.recipeId === B.id, 'Toni: Do bleibt sein Gericht')
+ok(syncStatusText(toni.sync, 'Toni', clock + 61_000).includes('mit Kim') && syncStatusText(toni.sync, 'Toni', clock + 61_000).includes('vor 1 Min.'), `Status: ${syncStatusText(toni.sync, 'Toni', clock + 61_000)}`)
 
-// ───── 2) Lisa plant Dienstag → Marc sieht „von Lisa“ ─────
-lisa = { ...lisa, plan: { ...lisa.plan, '2026-11-17': { recipeId: C.id, servings: 2 } } }
-lisa = await sync(hass, lisa)
-marc = await sync(hass, marc)
-ok(marc.plan['2026-11-17']?.recipeId === C.id, 'Marc: sieht Lisas Dienstag')
-ok(plannedBy(marc, '2026-11-17') === 'Lisa' && plannedBy(marc, '2026-11-16') === undefined, 'Marc: Dienstag „von Lisa“, eigener Montag ohne Marker')
-ok(plannedBy(lisa, '2026-11-17') === undefined, 'Lisa: ihr eigener Eintrag ohne Marker')
-ok(marc.sync!.notices.some((n) => n.text === `Lisa hat Dienstag geplant: ${C.title}`), 'Marc: Hinweis „Lisa hat Dienstag geplant“')
+// ───── 2) Kim plant Dienstag → Toni sieht „von Kim“ ─────
+kim = { ...kim, plan: { ...kim.plan, '2026-11-17': { recipeId: C.id, servings: 2 } } }
+kim = await sync(hass, kim)
+toni = await sync(hass, toni)
+ok(toni.plan['2026-11-17']?.recipeId === C.id, 'Toni: sieht Kims Dienstag')
+ok(plannedBy(toni, '2026-11-17') === 'Kim' && plannedBy(toni, '2026-11-16') === undefined, 'Toni: Dienstag „von Kim“, eigener Montag ohne Marker')
+ok(plannedBy(kim, '2026-11-17') === undefined, 'Kim: ihr eigener Eintrag ohne Marker')
+ok(toni.sync!.notices.some((n) => n.text === `Kim hat Dienstag geplant: ${C.title}`), 'Toni: Hinweis „Kim hat Dienstag geplant“')
 
 // ───── 3) Gleichzeitig geändert → letzte Änderung gewinnt + Hinweis mit Rückgängig ─────
-marc = { ...marc, plan: { ...marc.plan, '2026-11-16': { recipeId: B.id, servings: 2 } } }
+toni = { ...toni, plan: { ...toni.plan, '2026-11-16': { recipeId: B.id, servings: 2 } } }
 tick()
-lisa = { ...lisa, plan: { ...lisa.plan, '2026-11-16': { recipeId: D.id, servings: 2 } } }
-marc = await sync(hass, marc) // Marc zuerst (älter gestempelt? nein: Stempel beim Abgleich) …
+kim = { ...kim, plan: { ...kim.plan, '2026-11-16': { recipeId: D.id, servings: 2 } } }
+toni = await sync(hass, toni) // Toni zuerst (älter gestempelt? nein: Stempel beim Abgleich) …
 tick(5000)
-lisa = await sync(hass, lisa) // … Lisa danach → ihre Änderung ist die spätere
-marc = await sync(hass, marc)
-ok(marc.plan['2026-11-16']?.recipeId === D.id && lisa.plan['2026-11-16']?.recipeId === D.id, 'Konflikt: beide haben Lisas spätere Änderung')
-const note = marc.sync!.notices.find((n) => n.text.startsWith('Lisa hat Montag geändert'))
-ok(!!note && note.text === `Lisa hat Montag geändert: ${B.title} → ${D.title}` && (note.undo?.value as { recipeId: string }).recipeId === B.id, `Marc: Hinweis „${note?.text}“ mit Rückgängig`)
-// Rückgängig = Marc setzt seinen Wert wieder → gewinnt
-marc = { ...marc, plan: { ...marc.plan, '2026-11-16': note!.undo!.value as AppState['plan'][string] } }
-marc = await sync(hass, marc)
-lisa = await sync(hass, lisa)
-ok(lisa.plan['2026-11-16']?.recipeId === B.id, 'Rückgängig: Marcs Gericht wieder bei beiden')
-ok(lisa.sync!.notices.some((n) => n.text.startsWith('Marc hat Montag geändert')), 'Lisa: bekommt ihrerseits den Hinweis')
+kim = await sync(hass, kim) // … Kim danach → ihre Änderung ist die spätere
+toni = await sync(hass, toni)
+ok(toni.plan['2026-11-16']?.recipeId === D.id && kim.plan['2026-11-16']?.recipeId === D.id, 'Konflikt: beide haben Kims spätere Änderung')
+const note = toni.sync!.notices.find((n) => n.text.startsWith('Kim hat Montag geändert'))
+ok(!!note && note.text === `Kim hat Montag geändert: ${B.title} → ${D.title}` && (note.undo?.value as { recipeId: string }).recipeId === B.id, `Toni: Hinweis „${note?.text}“ mit Rückgängig`)
+// Rückgängig = Toni setzt seinen Wert wieder → gewinnt
+toni = { ...toni, plan: { ...toni.plan, '2026-11-16': note!.undo!.value as AppState['plan'][string] } }
+toni = await sync(hass, toni)
+kim = await sync(hass, kim)
+ok(kim.plan['2026-11-16']?.recipeId === B.id, 'Rückgängig: Tonis Gericht wieder bei beiden')
+ok(kim.sync!.notices.some((n) => n.text.startsWith('Toni hat Montag geändert')), 'Kim: bekommt ihrerseits den Hinweis')
 
 // ───── 4) Löschen wandert mit (Grabstein) ─────
-const { ['2026-11-19']: _gone, ...rest } = marc.plan
-marc = { ...marc, plan: rest }
-marc = await sync(hass, marc)
-lisa = await sync(hass, lisa)
-ok(!lisa.plan['2026-11-19'], 'Grabstein: Marc leert Donnerstag → bei Lisa auch leer')
-ok(marc.sync!.base['plan:2026-11-19']?.d === 1, 'Grabstein im Abgleich-Stand')
-lisa = await sync(hass, lisa)
-ok(!lisa.plan['2026-11-19'], 'Grabstein: kommt nicht zurück')
+const { ['2026-11-19']: _gone, ...rest } = toni.plan
+toni = { ...toni, plan: rest }
+toni = await sync(hass, toni)
+kim = await sync(hass, kim)
+ok(!kim.plan['2026-11-19'], 'Grabstein: Toni leert Donnerstag → bei Kim auch leer')
+ok(toni.sync!.base['plan:2026-11-19']?.d === 1, 'Grabstein im Abgleich-Stand')
+kim = await sync(hass, kim)
+ok(!kim.plan['2026-11-19'], 'Grabstein: kommt nicht zurück')
 // nach 31 Tagen vergessen
 {
   const saved = clock
   clock += 31 * 86400_000
-  marc = await sync(hass, marc)
-  ok(!marc.sync!.base['plan:2026-11-19'], 'Grabstein nach 30 Tagen vergessen')
+  toni = await sync(hass, toni)
+  ok(!toni.sync!.base['plan:2026-11-19'], 'Grabstein nach 30 Tagen vergessen')
   clock = saved + 10_000
 }
 
 // ───── 5) Vorrat: beide nehmen etwas (verschiedene Posten) ─────
-marc = { ...marc, pantry: marc.pantry.map((l) => (l.id === 'l1' ? { ...l, amount: 4 } : l)) }
-lisa = { ...lisa, pantry: lisa.pantry.map((l) => (l.id === 'l2' ? { ...l, amount: 7 } : l)) }
-marc = await sync(hass, marc)
-lisa = await sync(hass, lisa)
-marc = await sync(hass, marc)
+toni = { ...toni, pantry: toni.pantry.map((l) => (l.id === 'l1' ? { ...l, amount: 4 } : l)) }
+kim = { ...kim, pantry: kim.pantry.map((l) => (l.id === 'l2' ? { ...l, amount: 7 } : l)) }
+toni = await sync(hass, toni)
+kim = await sync(hass, kim)
+toni = await sync(hass, toni)
 const amt = (s: AppState, id: string) => s.pantry.find((l) => l.id === id)?.amount
-ok(amt(marc, 'l1') === 4 && amt(marc, 'l2') === 7 && amt(lisa, 'l1') === 4 && amt(lisa, 'l2') === 7, 'Vorrat: Entnahmen an verschiedenen Posten kommen beide an')
+ok(amt(toni, 'l1') === 4 && amt(toni, 'l2') === 7 && amt(kim, 'l1') === 4 && amt(kim, 'l2') === 7, 'Vorrat: Entnahmen an verschiedenen Posten kommen beide an')
 // gleicher Posten: letzte Änderung gewinnt (bekannte Grenze)
-marc = { ...marc, pantry: marc.pantry.map((l) => (l.id === 'l2' ? { ...l, amount: 6 } : l)) }
-lisa = { ...lisa, pantry: lisa.pantry.map((l) => (l.id === 'l2' ? { ...l, amount: 5 } : l)) }
-marc = await sync(hass, marc)
-lisa = await sync(hass, lisa)
-marc = await sync(hass, marc)
-ok(amt(marc, 'l2') === 5 && amt(lisa, 'l2') === 5, 'Vorrat: gleicher Posten → letzte Änderung gewinnt (beide gleich)')
+toni = { ...toni, pantry: toni.pantry.map((l) => (l.id === 'l2' ? { ...l, amount: 6 } : l)) }
+kim = { ...kim, pantry: kim.pantry.map((l) => (l.id === 'l2' ? { ...l, amount: 5 } : l)) }
+toni = await sync(hass, toni)
+kim = await sync(hass, kim)
+toni = await sync(hass, toni)
+ok(amt(toni, 'l2') === 5 && amt(kim, 'l2') === 5, 'Vorrat: gleicher Posten → letzte Änderung gewinnt (beide gleich)')
 // Posten verbraucht/entfernt
-lisa = { ...lisa, pantry: lisa.pantry.filter((l) => l.id !== 'l1') }
-lisa = await sync(hass, lisa)
-marc = await sync(hass, marc)
-ok(!marc.pantry.some((l) => l.id === 'l1'), 'Vorrat: entfernter Posten verschwindet auch bei Marc')
+kim = { ...kim, pantry: kim.pantry.filter((l) => l.id !== 'l1') }
+kim = await sync(hass, kim)
+toni = await sync(hass, toni)
+ok(!toni.pantry.some((l) => l.id === 'l1'), 'Vorrat: entfernter Posten verschwindet auch bei Toni')
 
 // ───── 6) Einkaufsliste: beide haken ab ─────
 const W = '2026-11-16'
-marc = { ...marc, checked: { [W]: ['Zwiebel'] } }
-lisa = { ...lisa, checked: { [W]: ['Tomate'] }, custom: { [W]: [{ id: 'c1', name: 'Klopapier', cat: 'vorrat' }] } }
-marc = await sync(hass, marc)
-lisa = await sync(hass, lisa)
-marc = await sync(hass, marc)
-ok([...marc.checked[W]].sort().join() === 'Tomate,Zwiebel' && [...lisa.checked[W]].sort().join() === 'Tomate,Zwiebel', 'Einkauf: Häkchen beider Geräte bei beiden')
-ok(marc.custom[W]?.[0]?.name === 'Klopapier', 'Einkauf: eigener Artikel von Lisa bei Marc')
-ok(marc.sync!.notices.some((n) => n.text === 'Lisa hat 1 Artikel auf der Einkaufsliste abgehakt'), 'Hinweis: Lisa hat abgehakt')
-marc = { ...marc, checked: { [W]: ['Zwiebel'] } }
-marc = await sync(hass, marc)
-lisa = await sync(hass, lisa)
-ok(lisa.checked[W]?.join() === 'Zwiebel', 'Einkauf: Häkchen wieder entfernt → auch bei Lisa')
+toni = { ...toni, checked: { [W]: ['Zwiebel'] } }
+kim = { ...kim, checked: { [W]: ['Tomate'] }, custom: { [W]: [{ id: 'c1', name: 'Klopapier', cat: 'vorrat' }] } }
+toni = await sync(hass, toni)
+kim = await sync(hass, kim)
+toni = await sync(hass, toni)
+ok([...toni.checked[W]].sort().join() === 'Tomate,Zwiebel' && [...kim.checked[W]].sort().join() === 'Tomate,Zwiebel', 'Einkauf: Häkchen beider Geräte bei beiden')
+ok(toni.custom[W]?.[0]?.name === 'Klopapier', 'Einkauf: eigener Artikel von Kim bei Toni')
+ok(toni.sync!.notices.some((n) => n.text === 'Kim hat 1 Artikel auf der Einkaufsliste abgehakt'), 'Hinweis: Kim hat abgehakt')
+toni = { ...toni, checked: { [W]: ['Zwiebel'] } }
+toni = await sync(hass, toni)
+kim = await sync(hass, kim)
+ok(kim.checked[W]?.join() === 'Zwiebel', 'Einkauf: Häkchen wieder entfernt → auch bei Kim')
 
 // ───── 7) Gekocht nur einmal abgezogen ─────
 {
@@ -196,11 +196,11 @@ ok(lisa.checked[W]?.join() === 'Zwiebel', 'Einkauf: Häkchen wieder entfernt →
   const next = '2026-11-21'
   const lots = allNeedsOf(r, 2).map((n, i) => ({ id: 'k' + i, name: n.name, amount: n.amount * 3, unit: 'x', expires: '2027-06-01' }))
   const h2 = new FakeHa()
-  let m = dev('Marc', { plan: { [day]: { recipeId: r.id, servings: 2 } }, pantry: lots, onboarding: 'done' })
+  let m = dev('Toni', { plan: { [day]: { recipeId: r.id, servings: 2 } }, pantry: lots, onboarding: 'done' })
   m = await sync(h2, m, day)
-  let l = dev('Lisa')
+  let l = dev('Kim')
   l = await sync(h2, l, day)
-  ok(l.pantry.length === lots.length, 'Kochen: Lisa hat denselben Vorrat')
+  ok(l.pantry.length === lots.length, 'Kochen: Kim hat denselben Vorrat')
   // lokaler Tageswechsel: mit Familien-Abgleich zieht useUpkeep Abendessen NICHT ab
   const local = settleDue(m, next)
   ok(local.plan[day]?.status === undefined && local.pantry === m.pantry, 'Kochen: lokaler Tageswechsel zieht mit Familien-Abgleich nicht ab')
@@ -208,24 +208,24 @@ ok(lisa.checked[W]?.join() === 'Zwiebel', 'Einkauf: Häkchen wieder entfernt →
   ok(solo.plan[day]?.status === 'cooked', 'Kochen: ohne Familien-Abgleich wie bisher sofort abgezogen')
   const expected = cookDue({ [day]: { recipeId: r.id, servings: 2 } }, lots, next).pantry
   const sum = (s: { pantry: { amount: number }[] }) => Math.round(s.pantry.reduce((a, x) => a + x.amount, 0) * 1000) / 1000
-  // nacheinander: Marc zieht ab, Lisa liest „gekocht“
+  // nacheinander: Toni zieht ab, Kim liest „gekocht“
   m = await sync(h2, m, next)
-  ok(m.plan[day]?.status === 'cooked' && sum(m) === sum({ pantry: expected }), 'Kochen: Marc zieht beim Abgleich einmal ab')
+  ok(m.plan[day]?.status === 'cooked' && sum(m) === sum({ pantry: expected }), 'Kochen: Toni zieht beim Abgleich einmal ab')
   l = await sync(h2, l, next)
-  ok(l.plan[day]?.status === 'cooked' && sum(l) === sum({ pantry: expected }), 'Kochen: Lisa übernimmt „gekocht“ und zieht NICHT noch einmal ab')
+  ok(l.plan[day]?.status === 'cooked' && sum(l) === sum({ pantry: expected }), 'Kochen: Kim übernimmt „gekocht“ und zieht NICHT noch einmal ab')
   m = await sync(h2, m, next)
   ok(sum(m) === sum({ pantry: expected }), 'Kochen: nach erneutem Abgleich weiter nur einmal abgezogen')
 
   // gleichzeitig: beide lesen denselben Stand, bevor einer schreibt
   const h3 = new FakeHa()
-  let m3 = dev('Marc', { plan: { [day]: { recipeId: r.id, servings: 2 } }, pantry: lots, onboarding: 'done' })
+  let m3 = dev('Toni', { plan: { [day]: { recipeId: r.id, servings: 2 } }, pantry: lots, onboarding: 'done' })
   m3 = await sync(h3, m3, day)
-  let l3 = await sync(h3, dev('Lisa'), day)
+  let l3 = await sync(h3, dev('Kim'), day)
   tick()
   const todos = (await h3.api().command<{ items: RemoteTodo[] }>({ type: 'todo/item/list' })).items
-  const rm = syncRound({ state: m3, todos, now: clock, today: next, me: 'Marc' })
-  const rl = syncRound({ state: l3, todos, now: clock + 3, today: next, me: 'Lisa' })
-  // Marc schreibt zuerst, dann Lisa (auf die alten uids – beide aktualisieren denselben Eintrag)
+  const rm = syncRound({ state: m3, todos, now: clock, today: next, me: 'Toni' })
+  const rl = syncRound({ state: l3, todos, now: clock + 3, today: next, me: 'Kim' })
+  // Toni schreibt zuerst, dann Kim (auf die alten uids – beide aktualisieren denselben Eintrag)
   const { runOps } = await import('../src/sync')
   await runOps(h3.api(), 'todo.yami_sync', rm.ops)
   await runOps(h3.api(), 'todo.yami_sync', rl.ops)
@@ -235,7 +235,7 @@ ok(lisa.checked[W]?.join() === 'Zwiebel', 'Einkauf: Häkchen wieder entfernt →
   l3 = await sync(h3, l3, next)
   ok(sum(m3) === sum({ pantry: expected }) && sum(l3) === sum({ pantry: expected }), 'Kochen gleichzeitig: beide rechnen vom selben Stand → trotzdem nur einmal abgezogen')
   ok(hashOf(m3.pantry) === hashOf(l3.pantry) && m3.plan[day]?.status === 'cooked', 'Kochen gleichzeitig: beide Geräte gleich')
-  // „Fertig gekocht“ auf Lisas Gerät (heute) → Marc zieht morgen nicht nochmal ab
+  // „Fertig gekocht“ auf Kims Gerät (heute) → Toni zieht morgen nicht nochmal ab
   const today2 = '2026-11-22'
   const lotsB = allNeedsOf(B, 2).map((n, i) => ({ id: 'b' + i, name: n.name, amount: n.amount * 2, unit: 'x', expires: '2027-06-01' }))
   l3 = { ...l3, pantry: [...l3.pantry, ...lotsB] }
@@ -248,20 +248,20 @@ ok(lisa.checked[W]?.join() === 'Zwiebel', 'Einkauf: Häkchen wieder entfernt →
   l3 = await sync(h3, l3, today2)
   m3 = await sync(h3, m3, '2026-11-23')
   l3 = await sync(h3, l3, '2026-11-23')
-  ok(sum(m3) === after && sum(l3) === after, 'Fertig gekocht bei Lisa → Marc zieht am nächsten Tag nicht nochmal ab')
+  ok(sum(m3) === after && sum(l3) === after, 'Fertig gekocht bei Kim → Toni zieht am nächsten Tag nicht nochmal ab')
 }
 
 // ───── 8) Bewertungen pro Person, gemeinsame Vorliebe ─────
-marc = { ...marc, ratings: { ...marc.ratings, '2026-11-16': 'up' }, rejects: [...marc.rejects, { id: C.id, date: TODAY }] }
-lisa = { ...lisa, ratings: { ...lisa.ratings, '2026-11-16': 'down' }, portionFeedback: { '2026-11-14': -1, '2026-11-15': -1 } }
-marc = await sync(hass, marc)
-lisa = await sync(hass, lisa)
-marc = await sync(hass, marc)
-ok(marc.ratings['2026-11-16'] === 'up' && marc.sync!.household.Lisa?.ratings['2026-11-16'] === 'down', 'Bewertung: Marcs eigene bleibt, Lisas steht unter Lisa')
-ok(lisa.ratings['2026-11-16'] === 'down' && lisa.sync!.household.Marc?.ratings['2026-11-16'] === 'up', 'Bewertung: bei Lisa umgekehrt')
-ok(lisa.sync!.household.Marc?.rejects.some((r) => r.id === C.id) && !lisa.rejects.some((r) => r.id === C.id), 'Weggewischt: pro Person')
-ok(hass.items.some((i) => i.summary === PREFIX + 'person:Lisa') && hass.items.some((i) => i.summary === PREFIX + 'person:Marc'), 'Personen-Dokumente für Marc und Lisa')
-ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedback], TODAY) > 1, 'Portionen: Lisas „zu wenig“ zählt für den gemeinsamen Faktor')
+toni = { ...toni, ratings: { ...toni.ratings, '2026-11-16': 'up' }, rejects: [...toni.rejects, { id: C.id, date: TODAY }] }
+kim = { ...kim, ratings: { ...kim.ratings, '2026-11-16': 'down' }, portionFeedback: { '2026-11-14': -1, '2026-11-15': -1 } }
+toni = await sync(hass, toni)
+kim = await sync(hass, kim)
+toni = await sync(hass, toni)
+ok(toni.ratings['2026-11-16'] === 'up' && toni.sync!.household.Kim?.ratings['2026-11-16'] === 'down', 'Bewertung: Tonis eigene bleibt, Kims steht unter Kim')
+ok(kim.ratings['2026-11-16'] === 'down' && kim.sync!.household.Toni?.ratings['2026-11-16'] === 'up', 'Bewertung: bei Kim umgekehrt')
+ok(kim.sync!.household.Toni?.rejects.some((r) => r.id === C.id) && !kim.rejects.some((r) => r.id === C.id), 'Weggewischt: pro Person')
+ok(hass.items.some((i) => i.summary === PREFIX + 'person:Kim') && hass.items.some((i) => i.summary === PREFIX + 'person:Toni'), 'Personen-Dokumente für Toni und Kim')
+ok(portionFactor([toni.portionFeedback, toni.sync!.household.Kim.portionFeedback], TODAY) > 1, 'Portionen: Kims „zu wenig“ zählt für den gemeinsamen Faktor')
 {
   const R = dinners[10]
   const base = { plan: {}, breakfast: {}, breakfastPicks: {}, today: TODAY }
@@ -272,60 +272,60 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
   const mm = buildModel({ ...base, plan, rejects: [], ratings: like })
   const ll = buildModel({ ...base, plan, rejects: [], ratings: like })
   const lh = buildModel({ ...base, plan, rejects: [], ratings: hate })
-  const both = householdPreference(mm, [{ name: 'Lisa', model: ll }], R)
+  const both = householdPreference(mm, [{ name: 'Kim', model: ll }], R)
   ok(both.reason === '❤️ mögt ihr beide', `gemeinsam: „${both.reason}“`)
-  const mixed = householdPreference(mm, [{ name: 'Lisa', model: lh }], R)
+  const mixed = householdPreference(mm, [{ name: 'Kim', model: lh }], R)
   const solo = householdPreference(mm, [], R)
-  ok(mixed.score < solo.score - 2 && mixed.reason === undefined, `gemeinsam: Lisa mag es nicht → deutlich weiter hinten (${solo.score.toFixed(1)} → ${mixed.score.toFixed(1)}), keine Begründung`)
+  ok(mixed.score < solo.score - 2 && mixed.reason === undefined, `gemeinsam: Kim mag es nicht → deutlich weiter hinten (${solo.score.toFixed(1)} → ${mixed.score.toFixed(1)}), keine Begründung`)
   const neutral = buildModel({ ...base, plan: {}, rejects: [], ratings: {} })
-  const lisaLikes = householdPreference(neutral, [{ name: 'Lisa', model: ll }], R)
-  ok(lisaLikes.reason === '👍 Lisa mag das' && lisaLikes.score > 0, 'gemeinsam: „👍 Lisa mag das“')
+  const kimLikes = householdPreference(neutral, [{ name: 'Kim', model: ll }], R)
+  ok(kimLikes.reason === '👍 Kim mag das' && kimLikes.score > 0, 'gemeinsam: „👍 Kim mag das“')
 }
 
 // ───── 9) Große Daten: in Teile zerlegt ─────
 {
   const img = 'data:image/jpeg;base64,' + 'A'.repeat(250_000)
   const rec = { id: 'my-test', title: 'Omas Rouladen', meal: 'dinner', cuisine: 'de', type: 'haupt', time: 90, servings: 2, ingredients: [{ name: 'Zwiebel', amount: 2, unit: 'Stk' }], steps: ['kochen'], image: img, created: TODAY }
-  marc = sanitize({ ...marc, customRecipes: [rec] })
-  ok(marc.customRecipes.length === 1, 'eigenes Rezept mit großem Foto angelegt')
-  marc = await sync(hass, marc)
+  toni = sanitize({ ...toni, customRecipes: [rec] })
+  ok(toni.customRecipes.length === 1, 'eigenes Rezept mit großem Foto angelegt')
+  toni = await sync(hass, toni)
   const parts = hass.items.filter((i) => i.summary.startsWith(PREFIX + 'recipe:my-test#'))
   ok(parts.length >= 3 && parts.every((p) => p.description.length <= CHUNK + 40), `Rezept in ${parts.length} Teile zerlegt (je ≤ ~90 KB)`)
-  lisa = await sync(hass, lisa)
-  ok(lisa.customRecipes[0]?.image === img, 'Lisa: Rezept mit Foto vollständig angekommen')
-  lisa = { ...lisa, plan: { ...lisa.plan, '2026-11-24': { recipeId: 'my-test', servings: 2 } } }
-  lisa = await sync(hass, lisa)
-  marc = await sync(hass, marc)
-  ok(marc.plan['2026-11-24']?.recipeId === 'my-test', 'eigenes Rezept geplant → bei Marc')
+  kim = await sync(hass, kim)
+  ok(kim.customRecipes[0]?.image === img, 'Kim: Rezept mit Foto vollständig angekommen')
+  kim = { ...kim, plan: { ...kim.plan, '2026-11-24': { recipeId: 'my-test', servings: 2 } } }
+  kim = await sync(hass, kim)
+  toni = await sync(hass, toni)
+  ok(toni.plan['2026-11-24']?.recipeId === 'my-test', 'eigenes Rezept geplant → bei Toni')
   // halb geschrieben (ein Teil fehlt / anderer Stand) → überspringen, nichts löschen
   const saved = hass.items.map((i) => ({ ...i }))
   hass.items = hass.items.filter((i) => i.summary !== PREFIX + 'recipe:my-test#1')
   const r = parseRemote(hass.items)
   ok(r.partial.has('recipe:my-test') && !r.docs.has('recipe:my-test'), 'unvollständige Teile erkannt')
-  lisa = await sync(hass, lisa)
-  ok(lisa.customRecipes.length === 1, 'unvollständige Teile: Lisas Rezepte bleiben')
+  kim = await sync(hass, kim)
+  ok(kim.customRecipes.length === 1, 'unvollständige Teile: Kims Rezepte bleiben')
   ok(!hass.items.some((i) => i.summary.startsWith(PREFIX + 'recipe:my-test#1')), 'unvollständige Teile: nicht überschrieben')
   hass.items = saved
   // kleiner geworden → wieder ein Eintrag, Teile entfernt
-  marc = { ...marc, customRecipes: marc.customRecipes.map((x) => ({ ...x, image: undefined })) }
-  marc = await sync(hass, marc)
+  toni = { ...toni, customRecipes: toni.customRecipes.map((x) => ({ ...x, image: undefined })) }
+  toni = await sync(hass, toni)
   ok(hass.items.filter((i) => i.summary.startsWith(PREFIX + 'recipe:my-test')).length === 1, 'kleiner geworden: Teile durch einen Eintrag ersetzt')
 }
 
 // ───── 10) Offline, später zusammenführen ─────
 {
   hass.offline = true
-  lisa = { ...lisa, plan: { ...lisa.plan, '2026-11-25': { recipeId: A.id, servings: 3 } } }
+  kim = { ...kim, plan: { ...kim.plan, '2026-11-25': { recipeId: A.id, servings: 3 } } }
   let threw = false
-  try { await sync(hass, lisa) } catch (e) { threw = e instanceof HaError && e.kind === 'network' }
+  try { await sync(hass, kim) } catch (e) { threw = e instanceof HaError && e.kind === 'network' }
   ok(threw, 'offline: Abgleich meldet Netzwerkfehler, lokaler Stand bleibt')
-  ok(lisa.plan['2026-11-25']?.servings === 3, 'offline: Lisas Eintrag bleibt lokal')
+  ok(kim.plan['2026-11-25']?.servings === 3, 'offline: Kims Eintrag bleibt lokal')
   hass.offline = false
-  marc = { ...marc, plan: { ...marc.plan, '2026-11-26': { recipeId: B.id, servings: 2 } } }
-  marc = await sync(hass, marc)
-  lisa = await sync(hass, lisa)
-  marc = await sync(hass, marc)
-  ok(marc.plan['2026-11-25']?.servings === 3 && lisa.plan['2026-11-26']?.recipeId === B.id, 'wieder online: beide Änderungen bei beiden')
+  toni = { ...toni, plan: { ...toni.plan, '2026-11-26': { recipeId: B.id, servings: 2 } } }
+  toni = await sync(hass, toni)
+  kim = await sync(hass, kim)
+  toni = await sync(hass, toni)
+  ok(toni.plan['2026-11-25']?.servings === 3 && kim.plan['2026-11-26']?.recipeId === B.id, 'wieder online: beide Änderungen bei beiden')
 }
 
 // ───── 11) Alter Stand, Sicherung ─────
@@ -334,40 +334,40 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
   ok(old.ha!.syncList === 'todo.yami_sync' && /^[a-z0-9]{6,32}$/.test(old.ha!.device) && !old.ha!.share && !old.sync, 'alter Stand: Sync-Liste Standard, Gerätekennung erzeugt, Teilen aus')
   const again = sanitize(JSON.parse(JSON.stringify(old)))
   ok(again.ha!.device === old.ha!.device, 'Gerätekennung bleibt beim Neuladen')
-  const s2 = sanitize(JSON.parse(JSON.stringify(marc)))
-  ok(hashOf(extract(s2)) === hashOf(extract(marc)) && Object.keys(s2.sync!.base).length === Object.keys(marc.sync!.base).length, 'gespeicherter Abgleich-Stand übersteht Neuladen')
-  const body = backupBody(marc)
+  const s2 = sanitize(JSON.parse(JSON.stringify(toni)))
+  ok(hashOf(extract(s2)) === hashOf(extract(toni)) && Object.keys(s2.sync!.base).length === Object.keys(toni.sync!.base).length, 'gespeicherter Abgleich-Stand übersteht Neuladen')
+  const body = backupBody(toni)
   ok(!(body.state.ha as { token: string }).token && !('device' in (body.state.ha as object)), 'Sicherung: ohne Token und ohne Gerätekennung')
   const back = parseBackup(JSON.stringify(body))
-  ok(back.plan['2026-11-16']?.recipeId === marc.plan['2026-11-16']?.recipeId && back.ha!.share === true, 'Sicherung: lädt wieder')
-  const kaputt = sanitize({ sync: { base: { x: 5, 'plan:2026-11-16': { t: 'x' } }, notices: [null, 4], household: { Lisa: { ratings: { a: 'up', '2026-11-01': 'meh' } } } } })
-  ok(!!kaputt.sync && Object.keys(kaputt.sync.base).length === 0 && kaputt.sync.notices.length === 0 && Object.keys(kaputt.sync.household.Lisa.ratings).length === 0, 'kaputter Abgleich-Stand: wird bereinigt, kein Absturz')
+  ok(back.plan['2026-11-16']?.recipeId === toni.plan['2026-11-16']?.recipeId && back.ha!.share === true, 'Sicherung: lädt wieder')
+  const kaputt = sanitize({ sync: { base: { x: 5, 'plan:2026-11-16': { t: 'x' } }, notices: [null, 4], household: { Kim: { ratings: { a: 'up', '2026-11-01': 'meh' } } } } })
+  ok(!!kaputt.sync && Object.keys(kaputt.sync.base).length === 0 && kaputt.sync.notices.length === 0 && Object.keys(kaputt.sync.household.Kim.ratings).length === 0, 'kaputter Abgleich-Stand: wird bereinigt, kein Absturz')
 }
 
 // ───── 12) Kaputte Daten von außen ─────
 {
-  const before = hashOf(extract(marc))
+  const before = hashOf(extract(toni))
   const kitchen = hass.items.find((i) => i.summary === PREFIX + 'kitchen')!
   const good = kitchen.description
   kitchen.description = '{kaputt'
-  marc = await sync(hass, marc)
-  ok(hashOf(extract(marc)) === before && marc.plan['2026-11-16'], 'kaputtes JSON: Marcs Daten bleiben vollständig')
+  toni = await sync(hass, toni)
+  ok(hashOf(extract(toni)) === before && toni.plan['2026-11-16'], 'kaputtes JSON: Tonis Daten bleiben vollständig')
   ok(JSON.parse(hass.items.find((i) => i.summary === PREFIX + 'kitchen')!.description).items['plan:2026-11-16'], 'kaputtes JSON: mit eigenem Stand repariert')
   kitchen.description = good
   // falsche Typen in Einträgen
   const bad = JSON.parse(hass.items.find((i) => i.summary === PREFIX + 'kitchen')!.description)
-  bad.items['plan:2026-11-30'] = { t: clock + 99_999, by: 'Lisa', v: { recipeId: 'gibt-es-nicht', servings: 2 } }
-  bad.items['lot:zz'] = { t: clock + 99_999, by: 'Lisa', v: { name: 'Ei', amount: 'viel', unit: 'Stk', expires: 'morgen' } }
+  bad.items['plan:2026-11-30'] = { t: clock + 99_999, by: 'Kim', v: { recipeId: 'gibt-es-nicht', servings: 2 } }
+  bad.items['lot:zz'] = { t: clock + 99_999, by: 'Kim', v: { name: 'Ei', amount: 'viel', unit: 'Stk', expires: 'morgen' } }
   bad.items['plan:2026-11-16'] = { t: 'gestern', by: 5, v: null }
   bad.items['quatsch'] = 7
-  bad.items['rating:2026-11-16'] = { t: clock + 99_999, by: 'Lisa', v: 'down' }
+  bad.items['rating:2026-11-16'] = { t: clock + 99_999, by: 'Kim', v: 'down' }
   hass.items.find((i) => i.summary === PREFIX + 'kitchen')!.description = JSON.stringify(bad)
-  const mPlan16 = marc.plan['2026-11-16']?.recipeId
-  marc = await sync(hass, marc)
-  ok(!marc.plan['2026-11-30'] && !marc.pantry.some((l) => l.id === 'zz'), 'falsche Einträge: unbekanntes Rezept / kaputter Posten verworfen')
-  ok(marc.plan['2026-11-16']?.recipeId === mPlan16, 'falsche Einträge: kaputte Metadaten ändern nichts')
-  ok(dishValue(marc.ratings, '2026-11-16', marc.plan['2026-11-16']?.recipeId) === 'up', 'falsche Einträge: Bewertung im falschen Dokument wird ignoriert')
-  marc = await sync(hass, marc)
+  const mPlan16 = toni.plan['2026-11-16']?.recipeId
+  toni = await sync(hass, toni)
+  ok(!toni.plan['2026-11-30'] && !toni.pantry.some((l) => l.id === 'zz'), 'falsche Einträge: unbekanntes Rezept / kaputter Posten verworfen')
+  ok(toni.plan['2026-11-16']?.recipeId === mPlan16, 'falsche Einträge: kaputte Metadaten ändern nichts')
+  ok(dishValue(toni.ratings, '2026-11-16', toni.plan['2026-11-16']?.recipeId) === 'up', 'falsche Einträge: Bewertung im falschen Dokument wird ignoriert')
+  toni = await sync(hass, toni)
   ok(!JSON.parse(hass.items.find((i) => i.summary === PREFIX + 'kitchen')!.description).items['plan:2026-11-30']?.v, 'verworfener Eintrag wird beim nächsten Abgleich gelöscht')
   // gar keine Yami-Daten / fremde Einträge in der Liste
   const r = parseRemote([{ uid: 'q', summary: 'Milch', status: 'needs_action', description: null }, { uid: 'w', summary: PREFIX + 'person:X', status: 'completed', description: '[]' }])
@@ -375,13 +375,13 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
   // doppelte Einträge mit gleichem Titel (beide Geräte haben gleichzeitig angelegt) → zusammengeführt
   const k = hass.items.find((i) => i.summary === PREFIX + 'kitchen')!
   const extra = JSON.parse(k.description)
-  extra.items['plan:2026-11-27'] = { t: clock + 1, by: 'Lisa', v: { recipeId: C.id, servings: 2 }, o: 'Lisa' }
+  extra.items['plan:2026-11-27'] = { t: clock + 1, by: 'Kim', v: { recipeId: C.id, servings: 2 }, o: 'Kim' }
   hass.items.push({ uid: 'dup', summary: PREFIX + 'kitchen', status: 'needs_action', description: JSON.stringify(extra) })
-  marc = await sync(hass, marc)
-  ok(marc.plan['2026-11-27']?.recipeId === C.id && hass.items.filter((i) => i.summary === PREFIX + 'kitchen').length === 1, 'doppelte Dokumente: zusammengeführt, Duplikat entfernt')
+  toni = await sync(hass, toni)
+  ok(toni.plan['2026-11-27']?.recipeId === C.id && hass.items.filter((i) => i.summary === PREFIX + 'kitchen').length === 1, 'doppelte Dokumente: zusammengeführt, Duplikat entfernt')
 }
 
-// ───── 13) Schreibstab: Lisa plant Mittwoch → Google Tasks + Kalender genau einmal ─────
+// ───── 13) Schreibstab: Kim plant Mittwoch → Google Tasks + Kalender genau einmal ─────
 {
   const h5 = new FakeHa()
   const api = h5.api()
@@ -389,8 +389,8 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
   let t = Date.parse(day0 + 'T09:00:00')
   const devices: Record<string, AppState> = {
     // Einkäufe Mo („Heute noch“) und Mi freigegeben → gehen an Google Tasks (Entwürfe nicht, siehe test-trips)
-    Marc: dev('Marc', { onboarding: 'done', plan: { '2026-11-17': { recipeId: A.id, servings: 2 } }, trips: { '2026-11-16': { released: 1 }, '2026-11-18': { released: 1 } } }),
-    Lisa: dev('Lisa'),
+    Toni: dev('Toni', { onboarding: 'done', plan: { '2026-11-17': { recipeId: A.id, servings: 2 } }, trips: { '2026-11-16': { released: 1 }, '2026-11-18': { released: 1 } } }),
+    Kim: dev('Kim'),
   }
   const run = async (who: string, plus = 1000) => {
     t += plus
@@ -402,36 +402,36 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
     }
     return r!
   }
-  const r1 = await run('Marc')
-  ok(r1.wrote && h5.events['calendar.familie']?.length === 1, 'Stab: Marc übernimmt und pflegt Kalender (Dienstag)')
+  const r1 = await run('Toni')
+  ok(r1.wrote && h5.events['calendar.familie']?.length === 1, 'Stab: Toni übernimmt und pflegt Kalender (Dienstag)')
   const shop = () => (h5.lists['todo.einkaufen'] ?? []).filter((i) => i.status === 'needs_action')
-  const marcItems = shop().length
-  ok(marcItems > 0, `Stab: Marcs Einkaufsliste in Google Tasks (${marcItems} Artikel)`)
-  await run('Lisa')
-  ok(devices.Lisa.plan['2026-11-17']?.recipeId === A.id, 'Lisa: hat Marcs Dienstag')
-  // Lisa plant Mittwoch (Marc hält den Stab noch → Lisa schreibt nicht)
-  devices.Lisa = { ...devices.Lisa, plan: { ...devices.Lisa.plan, '2026-11-18': { recipeId: C.id, servings: 2 } } }
-  const rl = await run('Lisa', 10_000)
-  ok(!rl.wrote, 'Stab bei Marc: Lisas Gerät schreibt nicht gleichzeitig in Google Tasks/Kalender')
-  // Marc öffnet die App → zieht Lisas Mittwoch und pflegt Liste + Kalender im selben Lauf
-  const rm = await run('Marc', 10_000)
+  const toniItems = shop().length
+  ok(toniItems > 0, `Stab: Tonis Einkaufsliste in Google Tasks (${toniItems} Artikel)`)
+  await run('Kim')
+  ok(devices.Kim.plan['2026-11-17']?.recipeId === A.id, 'Kim: hat Tonis Dienstag')
+  // Kim plant Mittwoch (Toni hält den Stab noch → Kim schreibt nicht)
+  devices.Kim = { ...devices.Kim, plan: { ...devices.Kim.plan, '2026-11-18': { recipeId: C.id, servings: 2 } } }
+  const rl = await run('Kim', 10_000)
+  ok(!rl.wrote, 'Stab bei Toni: Kims Gerät schreibt nicht gleichzeitig in Google Tasks/Kalender')
+  // Toni öffnet die App → zieht Kims Mittwoch und pflegt Liste + Kalender im selben Lauf
+  const rm = await run('Toni', 10_000)
   const wed = (h5.events['calendar.familie'] ?? []).filter((e) => e.start.startsWith('2026-11-18'))
-  ok(rm.wrote && wed.length === 1 && wed[0].summary === `🍽️ ${C.title}`, `Marc öffnet: Mittwoch „${C.title}“ genau einmal im Kalender`)
+  ok(rm.wrote && wed.length === 1 && wed[0].summary === `🍽️ ${C.title}`, `Toni öffnet: Mittwoch „${C.title}“ genau einmal im Kalender`)
   const need = new Set(allNeedsOf(C, 2).map((n) => n.name))
-  ok(shop().some((i) => [...need].some((n) => i.summary.startsWith(n))) && shop().length > marcItems, `Marc öffnet: Zutaten für Mittwoch in Google Tasks (${shop().length} Artikel)`)
-  // Stab läuft ab (Marc 10 Min. weg) → Lisa plant Donnerstag und schreibt selbst, mit den geerbten Zuordnungen
-  devices.Lisa = { ...devices.Lisa, plan: { ...devices.Lisa.plan, '2026-11-19': { recipeId: D.id, servings: 2 } } }
-  const rl2 = await run('Lisa', 10 * 60_000)
-  ok(rl2.wrote && (h5.events['calendar.familie'] ?? []).filter((e) => e.start.startsWith('2026-11-19')).length === 1, 'Stab abgelaufen: Lisa übernimmt, Donnerstag sofort im Kalender')
-  ok(JSON.stringify(devices.Lisa.ha!.items) !== '{}' && Object.keys(devices.Lisa.ha!.events).some((k) => k === 'dinner:2026-11-18'), 'Lisa erbt die Zuordnungen (Liste + Kalender)')
+  ok(shop().some((i) => [...need].some((n) => i.summary.startsWith(n))) && shop().length > toniItems, `Toni öffnet: Zutaten für Mittwoch in Google Tasks (${shop().length} Artikel)`)
+  // Stab läuft ab (Toni 10 Min. weg) → Kim plant Donnerstag und schreibt selbst, mit den geerbten Zuordnungen
+  devices.Kim = { ...devices.Kim, plan: { ...devices.Kim.plan, '2026-11-19': { recipeId: D.id, servings: 2 } } }
+  const rl2 = await run('Kim', 10 * 60_000)
+  ok(rl2.wrote && (h5.events['calendar.familie'] ?? []).filter((e) => e.start.startsWith('2026-11-19')).length === 1, 'Stab abgelaufen: Kim übernimmt, Donnerstag sofort im Kalender')
+  ok(JSON.stringify(devices.Kim.ha!.items) !== '{}' && Object.keys(devices.Kim.ha!.events).some((k) => k === 'dinner:2026-11-18'), 'Kim erbt die Zuordnungen (Liste + Kalender)')
   // viele weitere Läufe auf beiden Geräten → keine Duplikate
   for (let i = 0; i < 4; i++) {
-    await run('Marc', 20_000)
-    await run('Lisa', 20_000)
+    await run('Toni', 20_000)
+    await run('Kim', 20_000)
   }
-  await run('Marc', 10 * 60_000)
-  await run('Lisa', 10 * 60_000)
-  await run('Marc', 10_000)
+  await run('Toni', 10 * 60_000)
+  await run('Kim', 10 * 60_000)
+  await run('Toni', 10_000)
   const evs = h5.events['calendar.familie'] ?? []
   const perDay = new Map<string, number>()
   for (const e of evs) perDay.set(e.start.slice(0, 10), (perDay.get(e.start.slice(0, 10)) ?? 0) + 1)
@@ -452,16 +452,16 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
     // ein fremder Schreiber (alter Stand) hat trotzdem Termine ersetzt → der Stab-Halter repariert beim nächsten Lauf
     const wedEv = cal().find((e) => e.start.startsWith('2026-11-18'))!
     h5.events['calendar.familie'] = [...cal().filter((e) => e !== wedEv), { uid: 'foreign', summary: `🍽️ ${B.title}`, start: '2026-11-18T18:30:00' }]
-    await run('Marc', 10 * 60_000)
-    await run('Lisa', 10_000)
+    await run('Toni', 10 * 60_000)
+    await run('Kim', 10_000)
     const wed2 = cal().filter((e) => e.start.startsWith('2026-11-18'))
     ok(wed2.length === 1 && wed2[0].summary === wedEv.summary && wed2[0].uid !== 'foreign', `Stab-Halter repariert den Kalender ohne lokale Änderung (Mittwoch wieder „${C.title}“)`)
   }
   // beide übernehmen gleichzeitig → genau einer schreibt
   const h6 = new FakeHa()
   const api6 = h6.api()
-  let a6 = dev('Marc', { onboarding: 'done', plan: { '2026-11-18': { recipeId: B.id, servings: 2 } } })
-  let b6 = dev('Lisa')
+  let a6 = dev('Toni', { onboarding: 'done', plan: { '2026-11-18': { recipeId: B.id, servings: 2 } } })
+  let b6 = dev('Kim')
   const now6 = Date.parse('2026-11-16T09:00:00')
   const step = async (s: AppState, t6: number) => {
     let cur = s
@@ -475,7 +475,7 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
   ok([x.r.wrote, y.r.wrote].filter(Boolean).length === 1, 'gleichzeitig übernommen: genau ein Gerät schreibt')
   ok((h6.events['calendar.familie'] ?? []).length === 1, 'gleichzeitig: Termin genau einmal')
   // leaseDecision direkt
-  const rem = parseRemote([{ uid: 'm', summary: PREFIX + 'main', status: 'needs_action', description: JSON.stringify({ device: 'x', person: 'Lisa', t: 1, until: 100 }) }])
+  const rem = parseRemote([{ uid: 'm', summary: PREFIX + 'main', status: 'needs_action', description: JSON.stringify({ device: 'x', person: 'Kim', t: 1, until: 100 }) }])
   ok(leaseDecision(rem, 'y', 50).holder === false && leaseDecision(rem, 'y', 50).claim === false, 'Stab gültig: anderes Gerät wartet')
   ok(leaseDecision(rem, 'y', 101).claim === true && leaseDecision(rem, 'x', 60).holder === true && leaseDecision(rem, 'x', 60).renew, 'Stab abgelaufen → übernehmen; eigener Stab → verlängern')
 }
@@ -486,9 +486,9 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
   const api = h7.api()
   let t = Date.parse('2026-11-16T09:00:00') // Montag
   const devs: Record<string, AppState> = {
-    // Marc: bereitet heute (Mo) sein Frühstück vor → „Meal-Prep heute“ 18:00 (persönlich); Ei läuft morgen ab → „Läuft morgen ab“ (geteilt)
-    Marc: dev('Marc', { onboarding: 'done', breakfastPicks: { '2026-11-16': ['oats-apfel-zimt', 'eiermuffins-schinken'] }, prepDays: { '2026-11-16': '2026-11-16' }, pantry: [{ id: 'ex1', name: 'Ei', amount: 4, unit: 'Stk', expires: '2026-11-17' }] }),
-    Lisa: dev('Lisa'),
+    // Toni: bereitet heute (Mo) sein Frühstück vor → „Meal-Prep heute“ 18:00 (persönlich); Ei läuft morgen ab → „Läuft morgen ab“ (geteilt)
+    Toni: dev('Toni', { onboarding: 'done', breakfastPicks: { '2026-11-16': ['oats-apfel-zimt', 'eiermuffins-schinken'] }, prepDays: { '2026-11-16': '2026-11-16' }, pantry: [{ id: 'ex1', name: 'Ei', amount: 4, unit: 'Stk', expires: '2026-11-17' }] }),
+    Kim: dev('Kim'),
   }
   const run = async (who: string, plus = 1000) => {
     t += plus
@@ -499,70 +499,70 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
     }
   }
   const rem = () => h7.events['calendar.yami_erinnerungen'] ?? []
-  await run('Marc')
-  await run('Lisa', 10 * 60_000) // Stab abgelaufen → Lisa hält ihn jetzt
-  ok(devs.Lisa.sync?.main?.person === 'Lisa', 'Erinnerungen: Lisa hält den Schreibstab')
-  await run('Marc', 30_000) // Marc gleicht ab, ohne Stab
+  await run('Toni')
+  await run('Kim', 10 * 60_000) // Stab abgelaufen → Kim hält ihn jetzt
+  ok(devs.Kim.sync?.main?.person === 'Kim', 'Erinnerungen: Kim hält den Schreibstab')
+  await run('Toni', 30_000) // Toni gleicht ab, ohne Stab
   const weigh = rem().filter((e) => e.summary.includes('Meal-Prep'))
   const exp = rem().filter((e) => e.summary.includes('Läuft morgen ab'))
-  ok(weigh.length === 1, 'Erinnerungen: Marcs „Meal-Prep heute“ genau einmal (auch ohne Stab angelegt)')
+  ok(weigh.length === 1, 'Erinnerungen: Tonis „Meal-Prep heute“ genau einmal (auch ohne Stab angelegt)')
   ok(exp.length === 1, 'Erinnerungen: „Läuft morgen ab“ (geteilter Vorrat) genau einmal')
-  ok(Object.keys(devs.Lisa.ha!.events).every((k) => !k.startsWith('rem:Marc:')) && Object.keys(devs.Marc.ha!.events).some((k) => k.startsWith('rem:Marc:prep:')), 'Erinnerungen: Marcs Zuordnung nur bei Marc (nicht im Stab, nicht bei Lisa)')
-  ok(!Object.keys(devs.Lisa.ha!.events).some((k) => k.startsWith('rem:Lisa:')), 'Erinnerungen: Lisa ohne Profil/Frühstück legt keine persönlichen an')
+  ok(Object.keys(devs.Kim.ha!.events).every((k) => !k.startsWith('rem:Toni:')) && Object.keys(devs.Toni.ha!.events).some((k) => k.startsWith('rem:Toni:prep:')), 'Erinnerungen: Tonis Zuordnung nur bei Toni (nicht im Stab, nicht bei Kim)')
+  ok(!Object.keys(devs.Kim.ha!.events).some((k) => k.startsWith('rem:Kim:')), 'Erinnerungen: Kim ohne Profil/Frühstück legt keine persönlichen an')
   for (let i = 0; i < 4; i++) {
-    await run('Lisa', 20_000)
-    await run('Marc', 20_000)
+    await run('Kim', 20_000)
+    await run('Toni', 20_000)
   }
-  ok(rem().filter((e) => e.uid === weigh[0].uid).length === 1 && rem().filter((e) => e.summary.includes('Meal-Prep')).length === 1, 'Lisa mit Stab entfernt oder ersetzt Marcs Erinnerung nie')
+  ok(rem().filter((e) => e.uid === weigh[0].uid).length === 1 && rem().filter((e) => e.summary.includes('Meal-Prep')).length === 1, 'Kim mit Stab entfernt oder ersetzt Tonis Erinnerung nie')
   ok(rem().length === 2, `keine doppelten Erinnerungen (${rem().length})`)
   // Stab wechselt mehrfach – Ablauf-Erinnerung bleibt einmalig (Zuordnung im Stab)
-  await run('Marc', 10 * 60_000)
-  await run('Lisa', 10 * 60_000)
-  await run('Marc', 10 * 60_000)
+  await run('Toni', 10 * 60_000)
+  await run('Kim', 10 * 60_000)
+  await run('Toni', 10 * 60_000)
   ok(rem().filter((e) => e.summary.includes('Läuft morgen ab')).length === 1 && rem().filter((e) => e.summary.includes('Meal-Prep')).length === 1, 'Stabwechsel: weiterhin jede Erinnerung genau einmal')
 }
 
-// ───── 13c) Einkäufe: Freigabe, „Habe ich“, Einkaufstag wandern mit (Marc gibt frei, Lisa prüft gleichzeitig) ─────
+// ───── 13c) Einkäufe: Freigabe, „Habe ich“, Einkaufstag wandern mit (Toni gibt frei, Kim prüft gleichzeitig) ─────
 {
-  marc = await sync(hass, marc)
-  lisa = await sync(hass, lisa)
-  marc = { ...marc, trips: { ...marc.trips, '2026-11-21': { ...marc.trips['2026-11-21'], released: clock, sent: ['Zwiebel'] } }, shopDay: 5 }
-  lisa = { ...lisa, trips: { ...lisa.trips, '2026-11-21': { ...lisa.trips['2026-11-21'], answers: { Knoblauch: 'have' } } } }
-  marc = await sync(hass, marc)
-  lisa = await sync(hass, lisa)
-  marc = await sync(hass, marc)
+  toni = await sync(hass, toni)
+  kim = await sync(hass, kim)
+  toni = { ...toni, trips: { ...toni.trips, '2026-11-21': { ...toni.trips['2026-11-21'], released: clock, sent: ['Zwiebel'] } }, shopDay: 5 }
+  kim = { ...kim, trips: { ...kim.trips, '2026-11-21': { ...kim.trips['2026-11-21'], answers: { Knoblauch: 'have' } } } }
+  toni = await sync(hass, toni)
+  kim = await sync(hass, kim)
+  toni = await sync(hass, toni)
   const both = (s: AppState) => !!s.trips['2026-11-21']?.released && s.trips['2026-11-21'].answers?.Knoblauch === 'have' && s.shopDay === 5
-  ok(both(marc) && both(lisa), 'Einkauf: Marcs Freigabe + Lisas „Habe ich“ + Einkaufstag auf beiden Geräten')
-  ok(lisa.sync!.notices.some((n) => /Marc hat den Einkauf Sa 21\.11\. freigegeben/.test(n.text)), 'Lisa sieht: „Marc hat den Einkauf Sa 21.11. freigegeben“')
+  ok(both(toni) && both(kim), 'Einkauf: Tonis Freigabe + Kims „Habe ich“ + Einkaufstag auf beiden Geräten')
+  ok(kim.sync!.notices.some((n) => /Toni hat den Einkauf Sa 21\.11\. freigegeben/.test(n.text)), 'Kim sieht: „Toni hat den Einkauf Sa 21.11. freigegeben“')
   // Freigabe zurückgenommen → auf beiden Geräten Entwurf, Antworten bleiben
-  lisa = { ...lisa, trips: { '2026-11-21': { answers: lisa.trips['2026-11-21'].answers } } }
-  lisa = await sync(hass, lisa)
-  marc = await sync(hass, marc)
-  ok(!marc.trips['2026-11-21']?.released && marc.trips['2026-11-21']?.answers?.Knoblauch === 'have', 'Freigabe zurückgenommen: Marc wieder Entwurf, „Habe ich“ bleibt')
+  kim = { ...kim, trips: { '2026-11-21': { answers: kim.trips['2026-11-21'].answers } } }
+  kim = await sync(hass, kim)
+  toni = await sync(hass, toni)
+  ok(!toni.trips['2026-11-21']?.released && toni.trips['2026-11-21']?.answers?.Knoblauch === 'have', 'Freigabe zurückgenommen: Toni wieder Entwurf, „Habe ich“ bleibt')
   // abgehakt auf einem Einkauf (Schlüssel trip:<Tag>) wandert wie bisher
-  marc = { ...marc, bought: { ...marc.bought, 'trip:2026-11-21': { Zwiebel: { lotId: 'zz', amount: 10, at: '2026-11-21' } } } }
-  marc = await sync(hass, marc)
-  lisa = await sync(hass, lisa)
-  ok(lisa.bought['trip:2026-11-21']?.Zwiebel?.at === '2026-11-21', 'gekauft auf Einkauf Sa 21.11. (mit Abhak-Tag) bei Lisa')
+  toni = { ...toni, bought: { ...toni.bought, 'trip:2026-11-21': { Zwiebel: { lotId: 'zz', amount: 10, at: '2026-11-21' } } } }
+  toni = await sync(hass, toni)
+  kim = await sync(hass, kim)
+  ok(kim.bought['trip:2026-11-21']?.Zwiebel?.at === '2026-11-21', 'gekauft auf Einkauf Sa 21.11. (mit Abhak-Tag) bei Kim')
 }
 
 // ───── 14) Ruhe: ohne Änderungen wird nichts geschrieben ─────
 {
-  marc = await sync(hass, marc)
-  lisa = await sync(hass, lisa)
-  marc = await sync(hass, marc)
+  toni = await sync(hass, toni)
+  kim = await sync(hass, kim)
+  toni = await sync(hass, toni)
   const before = hass.calls
-  marc = await sync(hass, marc)
-  lisa = await sync(hass, lisa)
+  toni = await sync(hass, toni)
+  kim = await sync(hass, kim)
   ok(hass.calls === before, `ohne Änderungen: keine Schreibzugriffe (${hass.calls - before})`)
-  ok(hashOf(extract(marc)) === hashOf(extract(lisa)) || (() => { const a = extract(marc), b = extract(lisa); const diff = Object.keys({ ...a, ...b }).filter((k) => !k.startsWith('rating') && !k.startsWith('reject') && !k.startsWith('pf') && !k.startsWith('bake') && hashOf(a[k]) !== hashOf(b[k])); console.log('  Unterschiede:', diff.slice(0, 5)); return diff.length === 0 })(), 'beide Geräte haben dieselben geteilten Daten')
+  ok(hashOf(extract(toni)) === hashOf(extract(kim)) || (() => { const a = extract(toni), b = extract(kim); const diff = Object.keys({ ...a, ...b }).filter((k) => !k.startsWith('rating') && !k.startsWith('reject') && !k.startsWith('pf') && !k.startsWith('bake') && hashOf(a[k]) !== hashOf(b[k])); console.log('  Unterschiede:', diff.slice(0, 5)); return diff.length === 0 })(), 'beide Geräte haben dieselben geteilten Daten')
 }
 
 // ───── 15) Während des Abgleichs lokal geändert → nicht überschreiben ─────
 {
   const todos = (await hass.api().command<{ items: RemoteTodo[] }>({ type: 'todo/item/list' })).items
-  const res = syncRound({ state: marc, todos, now: tick(), today: TODAY, me: 'Marc' })
-  const edited = { ...marc, plan: { ...marc.plan, '2026-11-28': { recipeId: D.id, servings: 2 } } }
+  const res = syncRound({ state: toni, todos, now: tick(), today: TODAY, me: 'Toni' })
+  const edited = { ...toni, plan: { ...toni.plan, '2026-11-28': { recipeId: D.id, servings: 2 } } }
   const ap = applyRound(edited, res)
   ok(ap.stale && ap.state.plan['2026-11-28']?.recipeId === D.id, 'Änderung während des Abgleichs bleibt erhalten (neuer Abgleich folgt)')
 }
@@ -571,55 +571,55 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
 {
   const h = new FakeHa()
   const key = '2026-11-15:linsen-ei-salat'
-  let phone = dev('Marc', { onboarding: 'done', bfRatings: { [key]: 'up' }, bfSatiety: { [key]: -1 }, bfPreps: [{ week: '2026-11-16', recipeId: 'linsen-ei-salat', date: '2026-11-15', portions: 4, lotId: 'jar1', days: ['2026-11-16'], consumed: [] }] })
+  let phone = dev('Toni', { onboarding: 'done', bfRatings: { [key]: 'up' }, bfSatiety: { [key]: -1 }, bfPreps: [{ week: '2026-11-16', recipeId: 'linsen-ei-salat', date: '2026-11-15', portions: 4, lotId: 'jar1', days: ['2026-11-16'], consumed: [] }] })
   phone = await sync(h, phone)
-  const doc = h.items.find((i) => i.summary === PREFIX + 'person:Marc')
+  const doc = h.items.find((i) => i.summary === PREFIX + 'person:Toni')
   ok(!!doc && doc.description.includes(`bfr:${key}`) && doc.description.includes(`bfs:${key}`), 'Frühstück: Bewertung & Sättigung im eigenen Personen-Dokument')
   ok(!h.items.some((i) => i.summary === PREFIX + 'kitchen' && (i.description.includes('bfr:') || i.description.includes('bfPreps'))), 'Frühstück: nichts davon im geteilten Küchen-Dokument')
-  let mac = dev('Marc', { onboarding: 'done' })
+  let mac = dev('Toni', { onboarding: 'done' })
   mac = await sync(h, mac)
   ok(mac.bfRatings[key] === 'up' && mac.bfSatiety[key] === -1, 'Frühstück: zweites Gerät derselben Person übernimmt Bewertung & Sättigung')
   ok(mac.bfPreps.length === 0, 'Frühstück: Vorbereitungen bleiben persönlich auf dem Gerät')
-  let wife = dev('Lisa', { onboarding: 'done' })
+  let wife = dev('Kim', { onboarding: 'done' })
   wife = await sync(h, wife)
-  ok(Object.keys(wife.bfRatings).length === 0 && Object.keys(wife.ratings).length === 0, 'Frühstück: Lisa bekommt keine Frühstücks-Bewertung als eigene/Haushalts-Bewertung')
+  ok(Object.keys(wife.bfRatings).length === 0 && Object.keys(wife.ratings).length === 0, 'Frühstück: Kim bekommt keine Frühstücks-Bewertung als eigene/Haushalts-Bewertung')
 }
 
 // ───── Wochenvorschlag: Wünsche und Tausch → Personen-Dokument, nie `kitchen` ─────
 {
   const h = new FakeHa()
   const wish = { week: '2026-11-14', wish: { cuisines: ['it' as const, 'us' as const], kinds: ['pasta' as const] }, off: { cuisines: ['de' as const], kinds: [] } }
-  let phone = dev('Marc', { onboarding: 'done', wishLog: [wish], swaps: [{ day: '2026-11-17', id: RECIPES[0].id }] })
+  let phone = dev('Toni', { onboarding: 'done', wishLog: [wish], swaps: [{ day: '2026-11-17', id: RECIPES[0].id }] })
   const keys = Object.keys(extract(phone))
   ok(keys.includes('wish:2026-11-14') && keys.some((k) => k.startsWith('swap:2026-11-17|')), 'Wochenvorschlag: Wunsch/Tausch werden extrahiert')
   phone = await sync(h, phone)
-  const doc = h.items.find((i) => i.summary === PREFIX + 'person:Marc')
+  const doc = h.items.find((i) => i.summary === PREFIX + 'person:Toni')
   const kitchen = h.items.filter((i) => i.summary.startsWith(PREFIX + 'kitchen'))
   ok(!!doc && doc.description.includes('wish:2026-11-14') && doc.description.includes('swap:2026-11-17|'), 'Wochenvorschlag: Wunsch/Tausch stehen im Personen-Dokument')
   ok(kitchen.every((i) => !i.description.includes('wish:') && !i.description.includes('swap:')), 'Wochenvorschlag: nichts davon im Haushalts-Dokument kitchen')
-  let mac = dev('Marc', { onboarding: 'done' })
+  let mac = dev('Toni', { onboarding: 'done' })
   mac = await sync(h, mac)
   ok(mac.wishLog.length === 1 && mac.wishLog[0].wish.cuisines.join() === 'it,us' && mac.wishLog[0].off?.cuisines.join() === 'de' && mac.swaps.length === 1, 'Wochenvorschlag: zweites Gerät derselben Person übernimmt Wünsche & Tausch')
-  let wife = dev('Lisa', { onboarding: 'done' })
+  let wife = dev('Kim', { onboarding: 'done' })
   wife = await sync(h, wife)
-  ok(wife.wishLog.length === 0 && wife.swaps.length === 0 && wife.sync!.household.Marc?.wishLog.length === 1, 'Wochenvorschlag: bei Lisa nur unter Marc im Haushalt, nicht als eigene')
+  ok(wife.wishLog.length === 0 && wife.swaps.length === 0 && wife.sync!.household.Toni?.wishLog.length === 1, 'Wochenvorschlag: bei Kim nur unter Toni im Haushalt, nicht als eigene')
 }
 
 // ───── Frühstück vorschlagen: Wünsche und Tausch → Personen-Dokument, nie `kitchen` ─────
 {
   const h = new FakeHa()
-  let phone = dev('Marc', { onboarding: 'done', bfWishLog: [{ week: '2026-11-14', on: ['ei'], off: ['suess'] }], bfSwaps: [{ day: '2026-11-15', id: 'oats-beeren' }] })
+  let phone = dev('Toni', { onboarding: 'done', bfWishLog: [{ week: '2026-11-14', on: ['ei'], off: ['suess'] }], bfSwaps: [{ day: '2026-11-15', id: 'oats-beeren' }] })
   phone = await sync(h, phone)
-  const doc = h.items.find((i) => i.summary === PREFIX + 'person:Marc')
+  const doc = h.items.find((i) => i.summary === PREFIX + 'person:Toni')
   const kitchen = h.items.filter((i) => i.summary.startsWith(PREFIX + 'kitchen'))
   ok(!!doc && doc.description.includes('bwish:2026-11-14') && doc.description.includes('bswap:2026-11-15|oats-beeren'), 'Frühstück vorschlagen: Wunsch/Tausch im Personen-Dokument')
   ok(kitchen.every((i) => !i.description.includes('bwish:') && !i.description.includes('bswap:')), 'Frühstück vorschlagen: nichts davon im Haushalts-Dokument kitchen')
-  let mac = dev('Marc', { onboarding: 'done' })
+  let mac = dev('Toni', { onboarding: 'done' })
   mac = await sync(h, mac)
   ok(mac.bfWishLog.length === 1 && mac.bfWishLog[0].on.join() === 'ei' && mac.bfWishLog[0].off.join() === 'suess' && mac.bfSwaps.length === 1, 'Frühstück vorschlagen: zweites Gerät derselben Person übernimmt Wünsche & Tausch')
-  let wife = dev('Lisa', { onboarding: 'done' })
+  let wife = dev('Kim', { onboarding: 'done' })
   wife = await sync(h, wife)
-  ok(wife.bfWishLog.length === 0 && wife.bfSwaps.length === 0 && wife.sync!.household.Marc?.bfWishLog.length === 1, 'Frühstück vorschlagen: bei Lisa nur unter Marc im Haushalt, nicht als eigene')
+  ok(wife.bfWishLog.length === 0 && wife.bfSwaps.length === 0 && wife.sync!.household.Toni?.bfWishLog.length === 1, 'Frühstück vorschlagen: bei Kim nur unter Toni im Haushalt, nicht als eigene')
 }
 
 // ───── Gelernte Gewichte („1 Stk Drachenfrucht ≈ 350 g“) → Dokument `zutaten`, gelten für alle Geräte ─────
@@ -631,21 +631,21 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
     ingredients: [{ name: 'Drachenfrucht', amount: 2, unit: 'Stk' }], steps: ['Schneiden.'],
   }
   const need = () => allNeedsOf(RECIPE_BY_ID['my-gew'], 2).find((n) => n.name === 'Drachenfrucht')?.amount
-  let m = dev('Marc', { onboarding: 'done', customIngredients: [drachen], customRecipes: [rezept], learnedPieceGrams: { Drachenfrucht: { Stk: 350 } } })
+  let m = dev('Toni', { onboarding: 'done', customIngredients: [drachen], customRecipes: [rezept], learnedPieceGrams: { Drachenfrucht: { Stk: 350 } } })
   m = await sync(h, m)
   ok(!!h.items.find((i) => i.summary === PREFIX + 'zutaten')?.description.includes('pw:Stk|Drachenfrucht'), 'Gewicht: steht im Dokument zutaten')
-  let l = dev('Lisa', { onboarding: 'done' })
+  let l = dev('Kim', { onboarding: 'done' })
   l = await sync(h, l)
-  ok(l.learnedPieceGrams.Drachenfrucht?.Stk === 350 && need() === 700, 'Gewicht: kommt bei Lisa an, Einkauf rechnet 2 Stk → 700 g')
+  ok(l.learnedPieceGrams.Drachenfrucht?.Stk === 350 && need() === 700, 'Gewicht: kommt bei Kim an, Einkauf rechnet 2 Stk → 700 g')
   l = await sync(h, { ...l, learnedPieceGrams: { Drachenfrucht: { Stk: 400, Pck: 800 } } })
   m = await sync(h, m)
-  ok(m.learnedPieceGrams.Drachenfrucht.Stk === 400 && m.learnedPieceGrams.Drachenfrucht.Pck === 800 && need() === 800, 'Gewicht: Lisas spätere Änderung gilt auch bei Marc')
+  ok(m.learnedPieceGrams.Drachenfrucht.Stk === 400 && m.learnedPieceGrams.Drachenfrucht.Pck === 800 && need() === 800, 'Gewicht: Kims spätere Änderung gilt auch bei Toni')
   m = await sync(h, { ...m, learnedPieceGrams: {} })
   l = await sync(h, l)
-  ok(Object.keys(l.learnedPieceGrams).length === 0 && need() === undefined, 'Gewicht: entfernt → auch bei Lisa weg und abgemeldet')
+  ok(Object.keys(l.learnedPieceGrams).length === 0 && need() === undefined, 'Gewicht: entfernt → auch bei Kim weg und abgemeldet')
   const doc = h.items.find((i) => i.summary === PREFIX + 'zutaten')!
   const body = JSON.parse(doc.description)
-  body.items['pw:Stk|Drachenfrucht'] = { t: clock + 500, by: 'Marc', v: 99999 }
+  body.items['pw:Stk|Drachenfrucht'] = { t: clock + 500, by: 'Toni', v: 99999 }
   doc.description = JSON.stringify(body)
   l = await sync(h, l)
   ok(Object.keys(l.learnedPieceGrams).length === 0, 'Gewicht: unsinniger Wert von außen wird verworfen')
@@ -663,14 +663,14 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
   }
   const h = new FakeHa()
   // das Rezept kennen beide schon, eingeteilt wird die Beilage erst jetzt
-  let m = await sync(h, dev('Marc', { onboarding: 'done', customRecipes: [{ ...recipe, sideMarks: undefined }] }))
-  let l = await sync(h, dev('Lisa', { onboarding: 'done' }))
+  let m = await sync(h, dev('Toni', { onboarding: 'done', customRecipes: [{ ...recipe, sideMarks: undefined }] }))
+  let l = await sync(h, dev('Kim', { onboarding: 'done' }))
   const isRecipes = (i: Todo) => i.summary.startsWith(PREFIX + 'recipe:') || i.summary === PREFIX + 'zutaten'
   const old = h.items.filter(isRecipes).map((i) => ({ ...i }))
-  const order = syncRound({ state: dev('Marc', { customRecipes: [recipe], plan: { [DAY]: { recipeId: 'my-s1', servings: 2 } } }), todos: [], now: clock, today: TODAY, me: 'Marc' }).ops.map((o) => (o.op === 'add' ? o.summary : ''))
+  const order = syncRound({ state: dev('Toni', { customRecipes: [recipe], plan: { [DAY]: { recipeId: 'my-s1', servings: 2 } } }), todos: [], now: clock, today: TODAY, me: 'Toni' }).ops.map((o) => (o.op === 'add' ? o.summary : ''))
   ok(order.indexOf(PREFIX + 'recipe:my-s1') >= 0 && order.indexOf(PREFIX + 'recipe:my-s1') < order.indexOf(PREFIX + 'kitchen'), 'Rezepte werden vor dem Plan geschrieben')
   m = await sync(h, { ...m, customSides: [side], customRecipes: [recipe], plan: { [DAY]: { recipeId: GANS, servings: 2, sides: { saettigung: side.id } }, '2026-11-21': { recipeId: 'my-s1', servings: 2, sides: { saettigung: side.id } } } })
-  // Lisa liest einen neuen Plan, aber noch die alten Rezepte
+  // Kim liest einen neuen Plan, aber noch die alten Rezepte
   const fresh = h.items.filter(isRecipes).map((i) => ({ ...i }))
   h.items = [...h.items.filter((i) => !isRecipes(i)), ...old]
   l = await sync(h, l)
@@ -681,11 +681,11 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
   ok(l.customSides[0]?.title === 'Omas Knödel' && entryRecipe(l.plan[DAY]!).ingredients.some((i) => i.name === 'Ei'), 'Beilage kommt nach: Wahl gilt')
   ok(l.customRecipes[0]?.sideMarks?.[0].label === 'Zwiebel' && l.plan['2026-11-21']?.sides?.saettigung === side.id, 'Einteilung im eigenen Rezept kommt an')
   m = await sync(h, m)
-  ok(m.plan[DAY]?.sides?.saettigung === side.id && m.plan['2026-11-21']?.sides?.saettigung === side.id && m.customSides.length === 1, 'bei Marc geht dabei nichts verloren')
-  // Lisa löscht die Beilage
+  ok(m.plan[DAY]?.sides?.saettigung === side.id && m.plan['2026-11-21']?.sides?.saettigung === side.id && m.customSides.length === 1, 'bei Toni geht dabei nichts verloren')
+  // Kim löscht die Beilage
   l = await sync(h, { ...l, ...withSides(l, { save: [], drop: [side.id] }) })
   m = await sync(h, m)
-  ok(!m.customSides.length && !m.plan[DAY]?.sides && m.customRecipes[0].sideMarks?.length === 1, 'gelöscht: auch bei Marc weg, Gericht mit Original-Beilage')
+  ok(!m.customSides.length && !m.plan[DAY]?.sides && m.customRecipes[0].sideMarks?.length === 1, 'gelöscht: auch bei Toni weg, Gericht mit Original-Beilage')
   registerCustom([], [], {}, [])
 }
 
@@ -708,22 +708,22 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
   }
   {
     const h = new FakeHa()
-    let m = await cut(h, dev('Marc', { customRecipes: recs, onboarding: 'done' }), 5)
+    let m = await cut(h, dev('Toni', { customRecipes: recs, onboarding: 'done' }), 5)
     const there = docs(h)
-    let l = await sync(h, dev('Lisa', { onboarding: 'done' }))
-    ok(there > 0 && there < 5 && l.customRecipes.length === there, `Lisa sieht die ${there} fertigen Rezepte trotz abgerissenem Upload`)
+    let l = await sync(h, dev('Kim', { onboarding: 'done' }))
+    ok(there > 0 && there < 5 && l.customRecipes.length === there, `Kim sieht die ${there} fertigen Rezepte trotz abgerissenem Upload`)
     m = await sync(h, m)
     l = await sync(h, l)
     ok(l.customRecipes.length === 5 && m.customRecipes.length === 5, 'danach haben beide alle 5')
     const before = h.calls
     m = await sync(h, { ...m, customRecipes: m.customRecipes.map((r) => (r.id === 'my-u1' ? { ...r, title: 'Neu benannt' } : r)) })
     ok(h.calls - before === 1, 'ein Rezept geändert → genau ein Schreibschritt')
-    // Lisa hat viel hochzuladen und schließt die App dabei: Marcs Änderung ist trotzdem gespeichert
+    // Kim hat viel hochzuladen und schließt die App dabei: Tonis Änderung ist trotzdem gespeichert
     l = await cut(h, { ...l, customRecipes: [...l.customRecipes, rec(6), rec(7), rec(8), rec(9)] }, 1)
     ok(l.customRecipes.find((r) => r.id === 'my-u1')?.title === 'Neu benannt', 'App beim Hochladen geschlossen: Gelesenes bleibt')
     l = await sync(h, l)
     m = await sync(h, m)
-    ok(m.customRecipes.length === 9, 'Lisas neue Rezepte kommen bei Marc an')
+    ok(m.customRecipes.length === 9, 'Kims neue Rezepte kommen bei Toni an')
     m = await sync(h, { ...m, customRecipes: m.customRecipes.filter((r) => r.id !== 'my-u2') })
     l = await sync(h, l)
     ok(l.customRecipes.length === 8 && !l.customRecipes.some((r) => r.id === 'my-u2'), 'Löschen wandert mit')
@@ -742,27 +742,27 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
   }
   {
     const h = new FakeHa()
-    let l = await sync(h, dev('Lisa', { onboarding: 'done', customRecipes: [rec(6)] }))
-    legacy(h, recs, 'Marc')
+    let l = await sync(h, dev('Kim', { onboarding: 'done', customRecipes: [rec(6)] }))
+    legacy(h, recs, 'Toni')
     l = await sync(h, l)
     ok(l.customRecipes.length === 6 && l.learnedPieceGrams.Zwiebel?.Stk === 77 && old(h) > 0, 'altes Dokument: gelesen, frisch geschrieben bleibt es noch stehen')
     tick(6 * 60_000)
     l = await sync(h, l)
     ok(old(h) === 0 && docs(h) === 6, 'altes Dokument: nach 5 Minuten entfernt, jedes Rezept steht einzeln')
-    const m = await sync(h, dev('Marc', { onboarding: 'done' }))
+    const m = await sync(h, dev('Toni', { onboarding: 'done' }))
     ok(m.customRecipes.length === 6 && m.learnedPieceGrams.Zwiebel?.Stk === 77, 'neues Gerät bekommt alles aus den einzelnen Dokumenten')
   }
   {
-    // genau der Fall vom 25.12.: Lisa hat 1 eigenes, Marc 5; das alte Dokument ist halb
+    // genau der Fall vom 25.12.: Kim hat 1 eigenes, Toni 5; das alte Dokument ist halb
     const h = new FakeHa()
-    let l = await sync(h, dev('Lisa', { onboarding: 'done', customRecipes: [rec(6)] }))
-    let m = await sync(h, dev('Marc', { onboarding: 'done' }))
+    let l = await sync(h, dev('Kim', { onboarding: 'done', customRecipes: [rec(6)] }))
+    let m = await sync(h, dev('Toni', { onboarding: 'done' }))
     m = { ...m, customRecipes: [...m.customRecipes, ...recs] }
-    legacy(h, recs, 'Lisa', 2)
+    legacy(h, recs, 'Kim', 2)
     l = await sync(h, l)
     ok(old(h) === 2, 'halbes altes Dokument: frischer Upload wird abgewartet')
     tick(6 * 60_000)
-    await sync(h, dev('Lisa'))
+    await sync(h, dev('Kim'))
     ok(old(h) === 2, 'ein neu beitretendes Gerät räumt nicht auf')
     l = await sync(h, l)
     ok(old(h) === 0, 'halbes altes Dokument: danach entfernt')
@@ -771,10 +771,10 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
     ok(m.customRecipes.length === 6 && l.customRecipes.length === 6, 'beide haben alle 6 Rezepte')
   }
   {
-    // Marc plant ein eigenes Rezept, das bei Lisa noch nicht angekommen ist: ihr Abgleich löscht es nicht aus dem Plan
+    // Toni plant ein eigenes Rezept, das bei Kim noch nicht angekommen ist: ihr Abgleich löscht es nicht aus dem Plan
     const h = new FakeHa()
-    let l = await sync(h, dev('Lisa', { onboarding: 'done' }))
-    let m = await sync(h, dev('Marc', { onboarding: 'done' }))
+    let l = await sync(h, dev('Kim', { onboarding: 'done' }))
+    let m = await sync(h, dev('Toni', { onboarding: 'done' }))
     m = await sync(h, { ...m, customRecipes: [rec(1)], plan: { '2026-11-21': { recipeId: 'my-u1', servings: 2 } } })
     const hidden = h.items.filter((i) => i.summary.startsWith(PREFIX + 'recipe:'))
     h.items = h.items.filter((i) => !hidden.includes(i))
@@ -792,8 +792,8 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
     const h = new FakeHa()
     const img = 'data:image/webp;base64,' + 'Q'.repeat(500)
     const withImg = { ...rec(1), image: img }
-    let m = await sync(h, dev('Marc', { onboarding: 'done', customRecipes: [withImg] }))
-    let l = await sync(h, dev('Lisa', { onboarding: 'done' }))
+    let m = await sync(h, dev('Toni', { onboarding: 'done', customRecipes: [withImg] }))
+    let l = await sync(h, dev('Kim', { onboarding: 'done' }))
     const loseIt = (s: AppState) => ({ ...s, customRecipes: s.customRecipes.map(({ image: _i, ...r }) => ({ ...r, photo: hashText(img) })) }) as AppState
     const remoteImg = () => (parseRemote(h.items).docs.get('recipe:my-u1')?.['recipe:my-u1']?.v as CustomRecipe | undefined)?.image
 
@@ -807,9 +807,9 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
     ok(m.customRecipes[0].image === img && m.customRecipes[0].title === 'Anders' && remoteImg() === img, 'eigene Textänderung bleibt, Foto kommt dazu')
 
     l = await sync(h, l)
-    l = await sync(h, { ...l, customRecipes: l.customRecipes.map((r) => ({ ...r, title: 'Von Lisa' })) })
+    l = await sync(h, { ...l, customRecipes: l.customRecipes.map((r) => ({ ...r, title: 'Von Kim' })) })
     m = await sync(h, loseIt(m))
-    ok(m.customRecipes[0].title === 'Von Lisa' && m.customRecipes[0].image === img, 'inzwischen von Lisa geändert: ihre Fassung gilt')
+    ok(m.customRecipes[0].title === 'Von Kim' && m.customRecipes[0].image === img, 'inzwischen von Kim geändert: ihre Fassung gilt')
 
     const doc = h.items
     h.items = doc.filter((i) => !i.summary.includes('recipe:'))
@@ -831,8 +831,8 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
     const lose = (s: AppState, ids: string[]) => ({ ...s, customRecipes: s.customRecipes.map((r) => (ids.includes(r.id) && r.image ? { ...r, image: undefined, photo: hashText(r.image) } : r)) }) as AppState
     const back = (s: AppState) => ({ ...s, customRecipes: s.customRecipes.map((r) => { const i = r.photo && [1, 2, 3, 4].find((n) => hashText(img(n)) === r.photo); if (!i) return r; const { photo: _p, ...x } = r; return { ...x, image: img(i) } }) }) as AppState
     const find = (s: AppState, id: string) => s.customRecipes.find((r) => r.id === id)
-    let m = await sync(h, dev('Marc', { onboarding: 'done', customRecipes: [pic(1), pic(2)] }))
-    let l = await sync(h, dev('Lisa', { onboarding: 'done' }))
+    let m = await sync(h, dev('Toni', { onboarding: 'done', customRecipes: [pic(1), pic(2)] }))
+    let l = await sync(h, dev('Kim', { onboarding: 'done' }))
 
     const whole = h.items.find((i) => i.summary === `${PREFIX}recipe:my-u2`)!
     h.items = h.items.map((i) => (i === whole ? { ...i, summary: `${PREFIX}recipe:my-u2#0`, description: 'abc|0/2|{"v":1' } : i))
@@ -848,7 +848,7 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
     ok(m.plan['2026-11-20']?.recipeId === 'my-u3', '… und es bleibt im Plan')
     m = await sync(h, back(m))
     l = await sync(h, l)
-    ok(find(l, 'my-u3')?.image === img(3), 'Foto wieder da: Lisa bekommt Rezept mit Foto')
+    ok(find(l, 'my-u3')?.image === img(3), 'Foto wieder da: Kim bekommt Rezept mit Foto')
 
     m = await sync(h, lose({ ...m, customRecipes: m.customRecipes.map((r) => (r.id === 'my-u1' ? { ...r, title: 'Neu', image: img(4) } : r)) }, ['my-u1']))
     ok(find(m, 'my-u1')?.title === 'Neu' && find(m, 'my-u1')?.photo === hashText(img(4)), 'ausgetauschtes Foto nicht lesbar: eigene Fassung bleibt')
@@ -859,7 +859,7 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
     // im gemeinsamen Plan steht ein Rezept, das hier noch nicht angekommen ist: das Foto kommt trotzdem zurück
     const kitchen = h.items.find((i) => i.summary === `${PREFIX}kitchen`)!
     const plan = JSON.parse(kitchen.description)
-    plan.items['plan:2026-11-25'] = { t: clock, by: 'Lisa', v: { recipeId: 'my-fehlt', servings: 2 } }
+    plan.items['plan:2026-11-25'] = { t: clock, by: 'Kim', v: { recipeId: 'my-fehlt', servings: 2 } }
     kitchen.description = JSON.stringify(plan)
     m = await sync(h, lose(m, ['my-u2']))
     ok(find(m, 'my-u2')?.image === img(2), 'Foto kommt auch zurück, wenn sonst nichts übernommen wird')
@@ -868,7 +868,7 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
     m = await sync(h, lose(m, ['my-u2']))
     l = await sync(h, l)
     m = await sync(h, m)
-    ok(find(l, 'my-u2')?.image === img(2) && find(m, 'my-u2')?.image === img(2), 'Abgleich-Liste geleert: Lisas Foto bleibt und kommt zurück')
+    ok(find(l, 'my-u2')?.image === img(2) && find(m, 'my-u2')?.image === img(2), 'Abgleich-Liste geleert: Kims Foto bleibt und kommt zurück')
   }
   registerCustom([], [], {}, [])
 }

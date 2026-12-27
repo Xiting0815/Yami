@@ -5,12 +5,14 @@
 Plane deine Abendessen für die Woche, indem du durch Gerichte wischst, und bekomme am Ende eine sortierte Einkaufsliste.
 
 - **Wischen:** rechts = nehmen, links = nächstes Gericht. Tippen öffnet das Rezept.
-- **Filter:** Deutsch / Italienisch / Asiatisch, Hauptgericht / Pasta / Eintopf / Suppe / Auflauf, vegetarisch, max. Zeit.
+- **Filter:** Deutsch / Italienisch / Asiatisch / Griechisch / USA / Spanisch, Hauptgericht / Pasta / Eintopf / Suppe / Auflauf, vegetarisch, max. Zeit.
 - **Woche:** Portionen pro Tag anpassen (Standard 2), Gerichte tauschen oder entfernen.
 - **Einkaufsliste:** gleiche Zutaten werden zusammengerechnet und in Ladenreihenfolge sortiert:
   1. Gemüse, Obst & Kräuter → 2. Konserven & Trockenware → 3. Backwaren → 4. Käse, Nudeln & Molkerei → 5. Fleisch & Fisch → 6. Tiefkühl → 7. Vorrat prüfen (Salz, Öl, Gewürze, Brühe …)
   Abhaken im Laden, eigene Artikel ergänzen.
-- **Rezepte:** ca. 200 Gerichte (≈ 90 deutsch, 70 italienisch, 40 asiatisch) mit Zutaten und Zubereitung, durchsuchbar.
+- **Rezepte:** über 300 Abendessen (deutsch, italienisch, asiatisch, spanisch, amerikanisch, griechisch) mit Zutaten und Zubereitung, durchsuchbar. Dazu Brot, Kuchen, Gebäck, Nachspeisen, BBQ, Tapas, Salate und Grundrezepte.
+- **Eigene Rezepte:** selbst eintippen oder per „Teilen“ aus Instagram, TikTok, YouTube und von Webseiten importieren (eigener Dienst mit lokaler KI, `import-service/README.md`).
+- **Backplan, Kochmodus und Geräte-Schritte:** Backen und Grundrezepte einplanen, Schritt für Schritt kochen, mit Einstellungen für die Geräte im Haushalt (`docs/geraete/`).
 
 ### Vorrat, Resteverwertung & Preise
 
@@ -22,7 +24,7 @@ Plane deine Abendessen für die Woche, indem du durch Gerichte wischst, und beko
 
 ### Frühstück & Meal-Prep
 
-- **27 Meal-Prep-Frühstücke** (süß & kalt, herzhaft, warm aus der Mikrowelle), mit viel Eiweiß und Ballaststoffen – machen bis mittags satt. Mengen jeweils für 1 Portion (`src/data/breakfasts.ts`).
+- **45 Meal-Prep-Frühstücke** (süß & kalt, herzhaft, warm aus der Mikrowelle), mit viel Eiweiß und Ballaststoffen – machen bis mittags satt. Mengen jeweils für 1 Portion (`src/data/breakfasts.ts`). Fürs Wochenende gibt es eigene Frühstücke (`breakfasts-we.ts`).
 - **Wählen:** Unter „Wischen“ auf „☀️ Frühstück“ umschalten und 1–2 Frühstücke für Mo–Fr wählen. Beim zweiten kommen automatisch Kombinationen nach vorne, die die ganze Woche abdecken.
 - **Haltbarkeit:** Das kürzer haltbare Frühstück kommt Mo–Mi, das länger haltbare Do–Fr. Was nicht so lange hält, aber einfrierbar ist, wird zum Einfrieren eingeplant (mit Hinweis, wann es in den Kühlschrank muss).
 - **Prep-Liste für Sonntag:** Zutaten hochgerechnet, Ofengerichte zuerst, Schritte zum Abhaken und was morgens/auf der Arbeit zu tun ist.
@@ -42,7 +44,7 @@ Plane deine Abendessen für die Woche, indem du durch Gerichte wischst, und beko
 - Ältere Signale verblassen (Halbwertszeit 60 Tage). Das Gelernte zählt „mittel“ – etwa so viel wie Vorrat und Preis; Abwechslung und Resteverwertung bleiben wichtig.
 - Sichtbar auf den Karten („❤️ magst du“, „👍 Eintopf magst du“) und in den Einstellungen unter „Das habe ich gelernt“ (mit Zurücksetzen). Logik in `src/learning.ts`.
 
-Die Daten liegen lokal im Browser. Wer Home Assistant verbindet, gleicht darüber Einkaufsliste, Kalender und den Plan im Haushalt ab. Die App ist eine PWA und lässt sich auf den Homescreen legen und offline nutzen.
+Die Daten liegen lokal im Browser (`docs/speicher.md`). Wer Home Assistant verbindet, gleicht darüber Einkaufsliste, Kalender und den Plan im Haushalt ab. Die App ist eine PWA und lässt sich auf den Homescreen legen und offline nutzen.
 
 ## Entwickeln
 
@@ -51,10 +53,7 @@ npm install
 npm run dev          # http://localhost:5173
 npm run build        # Produktions-Build nach dist/
 npm run check-data   # prüft Rezeptdatenbank, Produkte & Einheiten
-npx vite-node scripts/test-kitchen.ts   # Logiktests Vorrat/Einkauf/Empfehlungen
-npx vite-node scripts/test-breakfast.ts # Logiktests Frühstück/Meal-Prep
-npx vite-node scripts/test-leftovers.ts # Logiktests Reste/Vorrat/Frische
-npx vite-node scripts/test-learning.ts  # Logiktests lernende Vorlieben
+npx vite-node scripts/test-kitchen.ts   # ein Logiktest; alle: scripts/test-*.ts einzeln starten
 ```
 
 ## Veröffentlichen
@@ -63,10 +62,10 @@ Jeder Push auf `main` baut die App und veröffentlicht sie auf GitHub Pages: htt
 
 ## Rezepte erweitern
 
-Rezepte stehen in `src/data/recipes-de.ts`, `recipes-it.ts` und `recipes-as.ts`, jeweils für **2 Portionen**:
+Rezepte stehen in `src/data/recipes-*.ts` (je Küche eine Datei), Backen, BBQ, Tapas und Salate in `src/data/extra/`. Regeln dazu: `CLAUDE.md` und `docs/`. Abendessen jeweils für **2 Portionen**:
 
 ```ts
-r('id', 'Titel', 'de' | 'it' | 'as', 'haupt' | 'pasta' | 'eintopf' | 'suppe' | 'auflauf', minuten,
+r('id', 'Titel', 'de' | 'it' | 'as' | 'gr' | 'us' | 'es', 'haupt' | 'pasta' | 'eintopf' | 'suppe' | 'auflauf', minuten,
   '400 g Kartoffeln festkochend | 2 Stk Zwiebel | Salz',
   ['Schritt 1', 'Schritt 2', 'Schritt 3'],
   'Suchbegriff für das Foto')

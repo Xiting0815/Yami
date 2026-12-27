@@ -9,13 +9,13 @@ interface Props {
   /** gleich jetzt abgleichen */
   onSyncNow: () => void
   syncing: boolean
-  /** Familien-Abgleich: „Synchronisiert vor 1 Min. · mit Lisa“ */
+  /** Familien-Abgleich: „Synchronisiert vor 1 Min. · mit Kim“ */
   familyStatus?: string
   /** Haupt-Gerät laut Sync-Liste (pflegt Einkaufsliste/Kalender in HA) */
   main?: { person: string; mine: boolean }
+  /** andere Personen im Haushalt, die der Abgleich schon kennt */
+  people?: string[]
 }
-
-const PEOPLE = ['Marc', 'Lisa']
 
 function when(iso?: string): string {
   if (!iso) return 'noch nie'
@@ -26,7 +26,9 @@ function when(iso?: string): string {
   return same ? `heute, ${t} Uhr` : `${d.toLocaleDateString('de-DE')}, ${t} Uhr`
 }
 
-export function HaSection({ ha, onChange, onSyncNow, syncing, familyStatus, main }: Props) {
+export function HaSection({ ha, onChange, onSyncNow, syncing, familyStatus, main, people = [] }: Props) {
+  /** bekannte Namen: dieses Gerät und der Haushalt */
+  const names = [...new Set([ha?.me, ha?.otherShare?.person, ...people].filter((n): n is string => !!n))].sort((a, b) => a.localeCompare(b, 'de'))
   const [url, setUrl] = useState(ha?.url ?? '')
   const [token, setToken] = useState(ha?.token ?? '')
   const [show, setShow] = useState(false)
@@ -40,8 +42,8 @@ export function HaSection({ ha, onChange, onSyncNow, syncing, familyStatus, main
   })
   const [syncList, setSyncList] = useState(ha?.syncList ?? SYNC_LIST_DEFAULT)
   const [notify, setNotify] = useState(ha?.notify ?? '')
-  const [otherName, setOtherName] = useState(ha?.me && !PEOPLE.includes(ha.me) ? ha.me : '')
-  const [otherOpen, setOtherOpen] = useState(!!ha?.me && !PEOPLE.includes(ha.me))
+  const [otherName, setOtherName] = useState('')
+  const [otherOpen, setOtherOpen] = useState(false)
   const connected = !!ha?.token && !!ha.url
 
   async function test() {
@@ -160,13 +162,13 @@ export function HaSection({ ha, onChange, onSyncNow, syncing, familyStatus, main
           {ha.share && (
             <>
               <p className="small"><b>Wer bist du?</b>{!ha.me && <span className="bf-note"> Bitte wählen – erst dann wird geteilt.</span>}</p>
-              <div className="seg2 ha-who" role="radiogroup" aria-label="Wer bist du?">
-                {PEOPLE.map((p) => (
-                  <button key={p} role="radio" aria-checked={ha.me === p} className={ha.me === p ? 'on' : ''} onClick={() => { setOtherOpen(false); onChange({ ...ha, me: p }) }}>{p}</button>
+              {names.length > 0 && <div className="seg2 ha-who" role="radiogroup" aria-label="Wer bist du?">
+                {names.map((p) => (
+                  <button key={p} role="radio" aria-checked={!otherOpen && ha.me === p} className={!otherOpen && ha.me === p ? 'on' : ''} onClick={() => { setOtherOpen(false); onChange({ ...ha, me: p }) }}>{p}</button>
                 ))}
                 <button role="radio" aria-checked={otherOpen} className={otherOpen ? 'on' : ''} onClick={() => setOtherOpen(true)}>Andere …</button>
-              </div>
-              {otherOpen && (
+              </div>}
+              {(otherOpen || !names.length) && (
                 <div className="ha-fields">
                   <label>
                     Dein Name
@@ -174,9 +176,16 @@ export function HaSection({ ha, onChange, onSyncNow, syncing, familyStatus, main
                       value={otherName}
                       maxLength={30}
                       onChange={(e) => setOtherName(e.target.value)}
-                      onBlur={(e) => e.target.value.trim() && onChange({ ...ha, me: e.target.value.trim() })}
+                      onBlur={(e) => {
+                        const me = e.target.value.trim()
+                        if (!me) return
+                        setOtherOpen(false)
+                        setOtherName('')
+                        onChange({ ...ha, me })
+                      }}
                     />
                   </label>
+                  <p className="muted small">Nutzt du Gusto schon auf einem anderen Gerät? Dann nimm genau denselben Namen.</p>
                 </div>
               )}
               {ha.me && familyStatus && <p className="small ha-family-status" role="status">{familyStatus}</p>}

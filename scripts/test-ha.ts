@@ -597,21 +597,21 @@ const plan = (o: Record<string, [string, number]>) => Object.fromEntries(Object.
   // Sync-Liste vorhanden, aber ohne Schreibstab (oder eigener alter Stab) → wie bisher
   const own = new FakeHa()
   const st0 = mkState()
-  own.syncTodos = [{ uid: 'm', summary: 'yami:v1:main', status: 'needs_action', description: JSON.stringify({ device: st0.ha!.device, person: 'Marc', t: Date.parse('2026-11-20T10:00:00'), until: Date.parse('2026-11-20T10:05:00') }) }]
+  own.syncTodos = [{ uid: 'm', summary: 'yami:v1:main', status: 'needs_action', description: JSON.stringify({ device: st0.ha!.device, person: 'Toni', t: Date.parse('2026-11-20T10:00:00'), until: Date.parse('2026-11-20T10:05:00') }) }]
   ok((await runOnce(own, st0)).r.wrote, 'eigener früherer Schreibstab: Gerät schreibt weiter')
   // anderes Gerät teilt → dieses schreibt weder Google Tasks noch Abendessen-Kalender
   const fam = new FakeHa()
   fam.syncTodos = [
     { uid: 'k', summary: 'yami:v1:kitchen', status: 'needs_action', description: '{"items":{}}' },
-    { uid: 'm', summary: 'yami:v1:main', status: 'needs_action', description: JSON.stringify({ device: 'otherdevice1', person: 'Marc', t: Date.parse('2026-11-24T11:58:00'), until: Date.parse('2026-11-24T12:03:00') }) },
+    { uid: 'm', summary: 'yami:v1:main', status: 'needs_action', description: JSON.stringify({ device: 'otherdevice1', person: 'Toni', t: Date.parse('2026-11-24T11:58:00'), until: Date.parse('2026-11-24T12:03:00') }) },
   ]
   fam.events.push({ uid: 'chili', summary: '🍽️ Chili con Carne', start: '2026-11-24T18:30:00' })
   const b = await runOnce(fam, mkState())
   ok(!b.r.wrote && fam.todos.length === 0 && fam.events.filter((e) => e.summary.startsWith('🍽️')).map((e) => e.uid).join() === 'chili', 'zweites Gerät ohne „Familie teilen“: kein Google Tasks, Kalender unberührt')
   ok(!fam.calls.some((c) => c.domain === 'todo') && !fam.cmds.some((c) => c.type === 'calendar/event/delete'), 'zweites Gerät: keine Schreibzugriffe auf Einkaufsliste/Kalender')
   ok(!fam.events.some((e) => e.summary.startsWith('⚠️')), 'zweites Gerät: kein „Heute fehlt …“ aus altem Plan aufs Handy')
-  ok(b.s.ha!.otherShare?.person === 'Marc', 'zweites Gerät: Hinweis „anderes Gerät teilt“ gespeichert')
-  ok(sanitize(JSON.parse(JSON.stringify(b.s))).ha?.otherShare?.person === 'Marc', 'Hinweis übersteht Neuladen')
+  ok(b.s.ha!.otherShare?.person === 'Toni', 'zweites Gerät: Hinweis „anderes Gerät teilt“ gespeichert')
+  ok(sanitize(JSON.parse(JSON.stringify(b.s))).ha?.otherShare?.person === 'Toni', 'Hinweis übersteht Neuladen')
   // persönliche Erinnerung (Meal-Prep heute) darf es weiter anlegen
   const withPrep = { ...mkState(), breakfastPicks: { '2026-11-21': ['oats-apfel-zimt', 'eiermuffins-schinken'] }, prepDays: { '2026-11-21': '2026-11-24' } }
   const fam2 = new FakeHa()
@@ -784,7 +784,7 @@ const plan = (o: Record<string, [string, number]>) => Object.fromEntries(Object.
   const ice = rs.find((r) => r.key === 'rem:ice:2026-12-02')
   ok(!!ice && ice.start === '2026-12-02 20:00:00' && ice.summary === '❄️ Auftauen: Hackfleisch gemischt' && /Gefrierfach in den Kühlschrank/.test(ice.description), 'Auftau-Erinnerung am Vorabend 20:00 im Erinnerungskalender')
   ok(!plannedReminders({ breakfastPicks: {}, pantry: [], thaw }, new Date('2026-12-02T21:00:00')).some((r) => r.key.startsWith('rem:ice')), 'Auftauen: 20:00 vorbei → nicht mehr anlegen')
-  const sp = splitReminders(rs, 'Marc')
+  const sp = splitReminders(rs, 'Toni')
   ok(sp.shared.some((r) => r.key === 'rem:ice:2026-12-02') && !sp.personal.some((r) => r.key.includes('ice')) && isSharedReminder('rem:ice:2026-12-02'), 'Auftauen aus dem Vorrat: geteilt (Schreibstab), nicht doppelt je Person')
 }
 

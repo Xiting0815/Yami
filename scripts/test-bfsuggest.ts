@@ -241,7 +241,7 @@ const ids = (s: BfSuggestion) => [...s.work.map((w) => w.recipeId), ...s.weekend
   ok(many.bfWishLog.length === 26 && many.bfSwaps.length === 60, 'höchstens 26 Wochen bzw. 60 Tausche')
   const ex = extract(s)
   ok(JSON.stringify(ex[`bwish:${SA}`]) === JSON.stringify({ on: ['ei'], off: ['suess'] }) && ex[`bswap:${SO}|oats-beeren`] === 1, 'Abgleich: bwish:<Woche> und bswap:<Tag>|<Id>')
-  ok(docOf(`bwish:${SA}`, 'Marc') === 'person:Marc' && docOf(`bswap:${SO}|oats-beeren`, 'Marc') === 'person:Marc', 'Abgleich: im Personen-Dokument, nicht im Haushalt')
+  ok(docOf(`bwish:${SA}`, 'Toni') === 'person:Toni' && docOf(`bswap:${SO}|oats-beeren`, 'Toni') === 'person:Toni', 'Abgleich: im Personen-Dokument, nicht im Haushalt')
   const p = personFrom(ex)
   ok(p.bfWishLog.length === 1 && p.bfWishLog[0].on.join() === 'ei' && p.bfWishLog[0].off.join() === 'suess' && p.bfSwaps.length === 1, 'Personen-Dokument lesen: Wünsche und Tausch zurück')
 }
@@ -255,7 +255,7 @@ const ids = (s: BfSuggestion) => [...s.work.map((w) => w.recipeId), ...s.weekend
   ok(JSON.stringify(r0.state.breakfastPicks[SA]) === JSON.stringify(sug.work.map((w) => w.recipeId)) && r0.work.length === 2, 'Übernehmen: Arbeitsfrühstücke gewählt')
   ok(Object.keys(r0.state.breakfast).length > 0 && Object.keys(r0.state.breakfast).length === Object.keys(assignBreakfasts(sug.work.map((w) => w.recipeId), days, SO).days).length && r0.state.prepDays[SA] === SO, 'Übernehmen: Mo–Fr verteilt, Prep-Tag gemerkt')
   ok(r0.weekend.length === 2 && sug.weekend.every((w) => wefrOn(r0.state.bakePlan, w.day)?.recipe.id === w.recipeId), 'Übernehmen: Sa und So im Backplan')
-  // parallel (z. B. Lisa): Picks und Samstag schon belegt
+  // parallel (z. B. Kim): Picks und Samstag schon belegt
   const other = BREAKFASTS.map((r) => r.id).filter((id) => !sug.work.some((w) => w.recipeId === id)).slice(0, 2)
   const mine = WEEKEND_BREAKFASTS.find((r) => r.id !== sug.weekend[0].recipeId && r.id !== sug.weekend[1].recipeId)!
   const par = { ...s0, breakfastPicks: { [SA]: other }, bakePlan: { [SA]: [{ recipeId: mine.id, amount: 1 }] } }

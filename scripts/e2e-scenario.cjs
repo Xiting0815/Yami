@@ -26,7 +26,7 @@ const initial = {
   spices: { Pfeffer: 'da', Muskatnuss: 'alle' },
   onboarding: 'done', onboardingListSeen: true, defaultServings: 2, lastBackup: '2026-11-15',
   // älterer Stand mit Kalorienprofil & Messung: lädt ohne Fehler, die Felder fallen weg
-  profile: { sex: 'm', age: 40, heightCm: 180, weightKg: 92, activity: 1.3, deficit: 500, lunchKcal: 600 },
+  profile: { sex: 'w', age: 30, heightCm: 170, weightKg: 70, activity: 1.3, deficit: 500, lunchKcal: 600 },
   weighIns: [{ date: '2026-11-16', weight: 92 }],
 }
 

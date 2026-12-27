@@ -46,7 +46,7 @@ interface Props {
   ratingSlot?: ReactNode
   /** Familie teilen: wer (andere Person) das Gericht des Tages ausgesucht hat */
   planBy?: (day: string) => string | undefined
-  /** Hinweise zu Änderungen der anderen („Lisa hat Montag geändert …“) */
+  /** Hinweise zu Änderungen der anderen („Kim hat Montag geändert …“) */
   syncSlot?: ReactNode
   /** eingeplantes Backen: Zeile „🍰 Backen: …“ unter dem Abendessen */
   bakes?: BakePlan

@@ -491,7 +491,7 @@ export function learnedPrepCount(picks: Record<string, string[]>, today: string)
 /**
  * Vorschlag übernehmen (rein, im `setState`-Updater aufgerufen, also gegen den aktuellen Stand): schreibt nur, was
  * noch frei ist. Arbeitsfrühstücke kommen zu den schon gewählten dazu (höchstens zwei, Prep-Tag und Verteilung bleiben,
- * wenn schon etwas gewählt ist); Sa/So nur ohne vorhandenes Wochenend-Frühstück. Parallel gesetztes (z. B. von Lisa
+ * wenn schon etwas gewählt ist); Sa/So nur ohne vorhandenes Wochenend-Frühstück. Parallel gesetztes (z. B. von Kim
  * oder aus einem zweiten Fenster) bleibt unverändert.
  */
 export function applyBfSuggestion(

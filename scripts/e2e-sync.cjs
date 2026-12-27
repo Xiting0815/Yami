@@ -1,4 +1,4 @@
-// Playwright: „Familie teilen“ mit zwei Handys (Marc: eingerichtet, Lisa: frisch installiert) gegen ein
+// Playwright: „Familie teilen“ mit zwei Handys (Toni: eingerichtet, Kim: frisch installiert) gegen ein
 // nachgebautes Home Assistant (WebSocket-Attrappe im Browser, Daten in Node geteilt).
 // Start: npx vite build && npx vite preview --port 4173 --strictPort, dann: NODE_PATH=$(npm root -g) node scripts/e2e-sync.cjs
 const { chromium } = require('playwright')
@@ -90,11 +90,11 @@ const FAKE_WS = () => {
   window.__haPush = (m) => socks.forEach((s) => s.readyState === 1 && s.emit(m))
 }
 
-const marcState = {
+const toniState = {
   plan: { '2026-11-16': { recipeId: 'haehnchen-rahm-bandnudeln', servings: 2 } },
   pantry: [{ id: 'p1', name: 'Bandnudeln', amount: 500, unit: 'g', expires: '2027-09-01' }],
   onboarding: 'done', onboardingListSeen: true, defaultServings: 2, lastBackup: '2026-11-15',
-  ha: { url: 'https://haus.ui.nabu.casa', token: 'marc-token', enabled: true, share: true, me: 'Marc', todo: 'todo.einkaufen', calendar: 'calendar.familie', reminders: 'calendar.yami_erinnerungen', syncList: 'todo.yami_sync', items: {}, events: {} },
+  ha: { url: 'https://haus.ui.nabu.casa', token: 'toni-token', enabled: true, share: true, me: 'Toni', todo: 'todo.einkaufen', calendar: 'calendar.familie', reminders: 'calendar.yami_erinnerungen', syncList: 'todo.yami_sync', items: {}, events: {} },
 }
 
 ;(async () => {
@@ -118,90 +118,98 @@ const marcState = {
   const tab = (page, label) => page.locator('.tabbar button', { hasText: label }).click()
   const until = async (fn, ms = 8000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await fn()) return true; await new Promise((r) => setTimeout(r, 200)) } return false }
 
-  // ── Marc: eingerichtet, Familie teilen an ──
-  const marc = await phone('Marc', marcState)
-  ok(await until(async () => list('todo.yami_sync').some((i) => i.summary === 'yami:v1:kitchen')), 'Marc: Haushaltsdaten in todo.yami_sync')
-  ok(await until(async () => (ha.events['calendar.familie'] ?? []).length === 1), 'Marc: Montag im Familienkalender')
+  /** „Wer bist du?“: bekannten Namen antippen oder eintippen */
+  const chooseName = async (page, name) => {
+    const known = page.getByRole('radio', { name, exact: true })
+    if (await known.count()) return known.click()
+    await page.getByLabel('Dein Name').fill(name)
+    await page.getByLabel('Dein Name').blur()
+  }
 
-  // ── Lisa: frisch installiert → Checkliste mit „mit jemandem zusammen“ ──
-  const lisa = await phone('Lisa', null)
-  const share = lisa.getByRole('button', { name: /Ich nutze Gusto mit jemandem zusammen/ })
-  ok(await share.isVisible(), 'Lisa (frisch): Link „Ich nutze Gusto mit jemandem zusammen → mit Home Assistant verbinden“')
-  await lisa.screenshot({ path: `${SHOT}/sync-1-lisa-frisch.png` })
+  // ── Toni: eingerichtet, Familie teilen an ──
+  const toni = await phone('Toni', toniState)
+  ok(await until(async () => list('todo.yami_sync').some((i) => i.summary === 'yami:v1:kitchen')), 'Toni: Haushaltsdaten in todo.yami_sync')
+  ok(await until(async () => (ha.events['calendar.familie'] ?? []).length === 1), 'Toni: Montag im Familienkalender')
+
+  // ── Kim: frisch installiert → Checkliste mit „mit jemandem zusammen“ ──
+  const kim = await phone('Kim', null)
+  const share = kim.getByRole('button', { name: /Ich nutze Gusto mit jemandem zusammen/ })
+  ok(await share.isVisible(), 'Kim (frisch): Link „Ich nutze Gusto mit jemandem zusammen → mit Home Assistant verbinden“')
+  await kim.screenshot({ path: `${SHOT}/sync-1-kim-frisch.png` })
   await share.click()
-  await lisa.waitForSelector('#ha')
-  await lisa.getByLabel('Adresse (Nabu-Casa-URL)').fill('https://haus.ui.nabu.casa')
-  await lisa.getByLabel('Zugriffs-Token').fill('lisa-token')
-  await lisa.getByRole('button', { name: 'Verbinden & testen' }).click()
-  ok(await until(async () => (await lisa.locator('#ha').innerText()).includes('Verbunden')), 'Lisa: mit eigenem Token verbunden')
-  await lisa.getByText('Familie teilen ist aus').click()
-  ok(await lisa.getByText('Bitte wählen – erst dann wird geteilt.').isVisible(), 'Lisa: „Wer bist du?“ wird abgefragt')
-  await lisa.getByRole('radio', { name: 'Lisa' }).click()
-  ok(await until(async () => (await st(lisa)).plan?.['2026-11-16']?.recipeId === 'haehnchen-rahm-bandnudeln'), 'Lisa: bekommt Marcs Plan')
-  ok(await until(async () => (await lisa.locator('#ha').innerText()).includes('mit Marc')), 'Lisa: Status „Synchronisiert … · mit Marc“')
-  const s0 = await st(lisa)
-  ok(s0.onboarding === 'done' && !('profile' in s0), 'Lisa: Beitritt → Checkliste erledigt, kein Profil')
-  ok(!(await lisa.getByText(/Kalorie|kcal/).count()), 'Lisa: Einstellungen ohne Kalorien')
-  await lisa.locator('#ha').scrollIntoViewIfNeeded()
-  await lisa.screenshot({ path: `${SHOT}/sync-2-lisa-ha.png` })
-  await lisa.locator('.sheet-footer .btn.primary', { hasText: 'Fertig' }).click()
-  ok(!('profile' in (await st(lisa))), 'Lisa: Einstellungen schließen legt nichts Kalorienbezogenes an')
-  ok(!(await lisa.locator('.start-card').count()), 'Lisa: Woche ohne Start-Checkliste')
+  await kim.waitForSelector('#ha')
+  await kim.getByLabel('Adresse (Nabu-Casa-URL)').fill('https://haus.ui.nabu.casa')
+  await kim.getByLabel('Zugriffs-Token').fill('kim-token')
+  await kim.getByRole('button', { name: 'Verbinden & testen' }).click()
+  ok(await until(async () => (await kim.locator('#ha').innerText()).includes('Verbunden')), 'Kim: mit eigenem Token verbunden')
+  await kim.getByText('Familie teilen ist aus').click()
+  ok(await kim.getByText('Bitte wählen – erst dann wird geteilt.').isVisible(), 'Kim: „Wer bist du?“ wird abgefragt')
+  await chooseName(kim, 'Kim')
+  ok(await until(async () => (await st(kim)).plan?.['2026-11-16']?.recipeId === 'haehnchen-rahm-bandnudeln'), 'Kim: bekommt Tonis Plan')
+  ok(await until(async () => (await kim.locator('#ha').innerText()).includes('mit Toni')), 'Kim: Status „Synchronisiert … · mit Toni“')
+  const s0 = await st(kim)
+  ok(s0.onboarding === 'done' && !('profile' in s0), 'Kim: Beitritt → Checkliste erledigt, kein Profil')
+  ok(!(await kim.getByText(/Kalorie|kcal/).count()), 'Kim: Einstellungen ohne Kalorien')
+  await kim.locator('#ha').scrollIntoViewIfNeeded()
+  await kim.screenshot({ path: `${SHOT}/sync-2-kim-ha.png` })
+  await kim.locator('.sheet-footer .btn.primary', { hasText: 'Fertig' }).click()
+  ok(!('profile' in (await st(kim))), 'Kim: Einstellungen schließen legt nichts Kalorienbezogenes an')
+  ok(!(await kim.locator('.start-card').count()), 'Kim: Woche ohne Start-Checkliste')
 
-  // ── Lisa plant Dienstag ──
-  await lisa.locator('li.day', { hasText: '17.11.' }).locator('.day-empty').click()
-  await lisa.waitForSelector('.swipe-screen h2')
-  const title = (await lisa.locator('.swipe-screen h2').first().textContent()).trim()
-  await lisa.getByRole('button', { name: 'Nehmen' }).click()
-  await lisa.waitForTimeout(300)
-  await tab(lisa, 'Woche')
-  ok((await st(lisa)).plan['2026-11-17'], `Lisa: Dienstag geplant (${title})`)
+  // ── Kim plant Dienstag ──
+  await kim.locator('li.day', { hasText: '17.11.' }).locator('.day-empty').click()
+  await kim.waitForSelector('.swipe-screen h2')
+  const title = (await kim.locator('.swipe-screen h2').first().textContent()).trim()
+  await kim.getByRole('button', { name: 'Nehmen' }).click()
+  await kim.waitForTimeout(300)
+  await tab(kim, 'Woche')
+  ok((await st(kim)).plan['2026-11-17'], `Kim: Dienstag geplant (${title})`)
 
-  // ── Marc sieht es (live über das Abo) ──
-  ok(await until(async () => (await st(marc)).plan?.['2026-11-17']), 'Marc: Lisas Dienstag kommt an')
-  await marc.waitForTimeout(400)
-  const marcWeek = await marc.locator('main').innerText()
-  ok(/von Lisa/.test(marcWeek), 'Marc: Dienstag mit „von Lisa“')
-  ok(marcWeek.includes(`Lisa hat Dienstag geplant: ${title}`), 'Marc: Hinweis „Lisa hat Dienstag geplant …“')
+  // ── Toni sieht es (live über das Abo) ──
+  ok(await until(async () => (await st(toni)).plan?.['2026-11-17']), 'Toni: Kims Dienstag kommt an')
+  await toni.waitForTimeout(400)
+  const toniWeek = await toni.locator('main').innerText()
+  ok(/von Kim/.test(toniWeek), 'Toni: Dienstag mit „von Kim“')
+  ok(toniWeek.includes(`Kim hat Dienstag geplant: ${title}`), 'Toni: Hinweis „Kim hat Dienstag geplant …“')
   ok(await until(async () => (ha.events['calendar.familie'] ?? []).filter((e) => e.start.startsWith('2026-11-17')).length === 1), 'Dienstag genau einmal im Familienkalender')
-  await marc.screenshot({ path: `${SHOT}/sync-3-marc-woche.png` })
+  await toni.screenshot({ path: `${SHOT}/sync-3-toni-woche.png` })
 
   // ── beide haken ab ──
-  await tab(marc, 'Liste')
-  await tab(lisa, 'Liste')
-  await marc.waitForTimeout(300)
-  // Einkäufe gehen erst nach „Freigeben“ an Google Tasks (Entwurf → freigegeben, geteilt mit Lisa)
+  await tab(toni, 'Liste')
+  await tab(kim, 'Liste')
+  await toni.waitForTimeout(300)
+  // Einkäufe gehen erst nach „Freigeben“ an Google Tasks (Entwurf → freigegeben, geteilt mit Kim)
   ok(list('todo.einkaufen').filter((i) => i.status === 'needs_action').length === 0, 'Google Tasks: Entwurf noch nicht gesendet')
-  await marc.locator('.trip-title').getByRole('button', { name: 'Freigeben' }).click()
+  await toni.locator('.trip-title').getByRole('button', { name: 'Freigeben' }).click()
   ok(await until(async () => list('todo.einkaufen').length >= 3), `Google Tasks: nach Freigabe ${list('todo.einkaufen').length} Artikel`)
-  ok(await until(async () => /Freigegeben/.test(await lisa.locator('.trip-title').innerText())), 'Lisa sieht „Freigegeben“')
-  const boxes = marc.locator('main li input[type=checkbox]')
+  ok(await until(async () => /Freigegeben/.test(await kim.locator('.trip-title').innerText())), 'Kim sieht „Freigegeben“')
+  const boxes = toni.locator('main li input[type=checkbox]')
   const n = await boxes.count()
   ok(n >= 3, `Liste: ${n} Artikel`)
   const name = async (page, i) => (await page.locator('main li').nth(i).locator('.item-name').innerText()).split('\n')[0]
-  const first = await name(marc, 0)
-  await marc.locator('main li').nth(0).locator('.check').click()
-  const second = await name(lisa, 1)
-  await lisa.locator('main li').nth(1).locator('.check').click()
+  const first = await name(toni, 0)
+  await toni.locator('main li').nth(0).locator('.check').click()
+  const second = await name(kim, 1)
+  await kim.locator('main li').nth(1).locator('.check').click()
   const checked = async (page, nm) => page.locator('main li.done', { hasText: nm }).count()
-  ok(await until(async () => (await checked(lisa, first)) > 0), `Lisa sieht Marcs Häkchen (${first})`)
-  ok(await until(async () => (await checked(marc, second)) > 0), `Marc sieht Lisas Häkchen (${second})`)
+  ok(await until(async () => (await checked(kim, first)) > 0), `Kim sieht Tonis Häkchen (${first})`)
+  ok(await until(async () => (await checked(toni, second)) > 0), `Toni sieht Kims Häkchen (${second})`)
   ok(await until(async () => list('todo.einkaufen').filter((i) => i.status === 'completed').length >= 2), 'Google Tasks: beide Artikel erledigt')
   const tasks = list('todo.einkaufen').map((i) => i.summary.split(' – ')[0])
   ok(tasks.length === new Set(tasks).size, `Google Tasks: keine doppelten Artikel (${tasks.length})`)
-  await tab(marc, 'Woche')
-  await marc.waitForTimeout(300)
-  await marc.screenshot({ path: `${SHOT}/sync-4-marc-woche-nach-liste.png` })
-  await marc.locator('.topbar button').last().click().catch(() => {})
-  await marc.waitForTimeout(300)
-  if (await marc.locator('#ha').count()) {
-    await marc.locator('#ha-family').scrollIntoViewIfNeeded()
-    await marc.screenshot({ path: `${SHOT}/sync-5-marc-ha.png` })
+  await tab(toni, 'Woche')
+  await toni.waitForTimeout(300)
+  await toni.screenshot({ path: `${SHOT}/sync-4-toni-woche-nach-liste.png` })
+  await toni.locator('.topbar button').last().click().catch(() => {})
+  await toni.waitForTimeout(300)
+  if (await toni.locator('#ha').count()) {
+    await toni.locator('#ha-family').scrollIntoViewIfNeeded()
+    await toni.screenshot({ path: `${SHOT}/sync-5-toni-ha.png` })
   }
-  // ── Marcs MacBook: alter Plan, „Familie teilen“ AUS → darf Kalender/Google Tasks nicht überschreiben ──
+  // ── Tonis MacBook: alter Plan, „Familie teilen“ AUS → darf Kalender/Google Tasks nicht überschreiben ──
   const calBefore = JSON.stringify(ha.events['calendar.familie'])
   const tasksBefore = JSON.stringify(list('todo.einkaufen'))
-  const macState = { ...marcState, plan: { '2026-11-16': { recipeId: 'chili-con-carne', servings: 2 }, '2026-11-17': { recipeId: 'chili-con-carne', servings: 2 } }, trips: { '2026-11-16': { released: 1 } }, ha: { ...marcState.ha, token: 'mac-token', share: false, me: undefined } }
+  const macState = { ...toniState, plan: { '2026-11-16': { recipeId: 'chili-con-carne', servings: 2 }, '2026-11-17': { recipeId: 'chili-con-carne', servings: 2 } }, trips: { '2026-11-16': { released: 1 } }, ha: { ...toniState.ha, token: 'mac-token', share: false, me: undefined } }
   const mac = await phone('MacBook', macState)
   const warn = mac.locator('.share-warn')
   ok(await until(async () => (await warn.count()) > 0), 'MacBook: Karte „Auf einem anderen Gerät ist ‚Familie teilen‘ aktiv“')
@@ -212,7 +220,7 @@ const marcState = {
   await warn.getByRole('button', { name: 'Einschalten' }).click()
   await mac.waitForSelector('#ha')
   ok(await mac.getByText('Bitte wählen – erst dann wird geteilt.').isVisible(), 'MacBook: Einschalten → „Wer bist du?“')
-  await mac.getByRole('radio', { name: 'Marc' }).click()
+  await chooseName(mac, 'Toni')
   ok(await until(async () => (await st(mac)).plan?.['2026-11-16']?.recipeId === 'haehnchen-rahm-bandnudeln'), 'MacBook: übernimmt den Haushaltsplan (alter Plan überschreibt nichts)')
   ok(await until(async () => !(await st(mac)).ha.otherShare), 'MacBook: Hinweis verschwindet')
   const mon = (ha.events['calendar.familie'] ?? []).filter((e) => e.start.startsWith('2026-11-16'))

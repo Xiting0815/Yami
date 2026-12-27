@@ -22,7 +22,7 @@
 2. Woche hat schon Picks oder Sa/So geplant → nur Fehlendes vorschlagen; Knopf weg, wenn alles belegt.
 3. Gemiedene Zutat (Lachs, Eier auf der Liste) → kein betroffenes Frühstück.
 4. Später Einstieg (Prep-Tag schon vorbei, `prepLate`) → Prep heute, Texte passen.
-5. Familie: Lisa wählt parallel → Übernehmen überschreibt nichts.
+5. Familie: Kim wählt parallel → Übernehmen überschreibt nichts.
 
 ---
 

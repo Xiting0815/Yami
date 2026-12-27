@@ -30,7 +30,7 @@
 2. Mehr gewählte Küchen als freie Tage (z. B. 4 Küchen, 2 Tage) → 2 verschiedene gewählte Küchen, Hinweis „nicht alle Küchen untergebracht“.
 3. Widersprüchliche Chips (nur „🐟 Fisch“ + „🌱 Veggie“) → Gusto mischt beides, kein Absturz, kein leerer Tag.
 4. Woche komplett geplant oder nur Tapas-/Grillabende frei → Knopf nicht sichtbar bzw. Hinweis „Keine freien Abende“.
-5. Während die Vorschau offen ist, plant Lisa einen Tag (Familien-Abgleich) → „Übernehmen“ überschreibt diesen Tag nicht.
+5. Während die Vorschau offen ist, plant Kim einen Tag (Familien-Abgleich) → „Übernehmen“ überschreibt diesen Tag nicht.
 
 ---
 

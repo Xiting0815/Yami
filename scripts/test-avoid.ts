@@ -123,15 +123,15 @@ registerCustom([], [])
   ok(ex['avoid:Lachs'] === 1 && ex['avoid:Pilze'] === 1 && ex['avoidno:Scholle'] === 1, 'Personen-Dokument: avoid:<Zutat>, avoidno:<Zutat>')
   const p = personFrom({ 'avoid:Pilze': 1, 'avoid:Lachs': 1, 'avoidno:Scholle': 1, 'rating:2026-12-01:gulasch': 'up' })
   ok(p.avoid.join() === 'Pilze,Lachs' && p.avoidAsked.join() === 'Scholle', 'Personen-Dokument lesen')
-  const ha = { url: 'http://ha', token: 't', enabled: true, share: true, me: 'Marc' } as never
-  const lisa = { ...personFrom({ 'avoid:Garnelen': 1 }) }
-  const union = householdAvoid({ avoid: ['Lachs'], ha, sync: { base: {}, household: { Lisa: lisa }, notices: [], peers: {} } })
+  const ha = { url: 'http://ha', token: 't', enabled: true, share: true, me: 'Toni' } as never
+  const kim = { ...personFrom({ 'avoid:Garnelen': 1 }) }
+  const union = householdAvoid({ avoid: ['Lachs'], ha, sync: { base: {}, household: { Kim: kim }, notices: [], peers: {} } })
   ok(union.join() === 'Lachs,Garnelen', `Familie: Vereinigung der Listen (${union.join(', ')})`)
-  ok(householdAvoid({ avoid: ['Lachs'], ha: undefined, sync: { base: {}, household: { Lisa: lisa }, notices: [], peers: {} } }).join() === 'Lachs', 'ohne Familien-Abgleich: nur die eigene Liste')
+  ok(householdAvoid({ avoid: ['Lachs'], ha: undefined, sync: { base: {}, household: { Kim: kim }, notices: [], peers: {} } }).join() === 'Lachs', 'ohne Familien-Abgleich: nur die eigene Liste')
   ok(unionAvoid(['Lachs'], [['lachs'], undefined]).length === 1, 'Vereinigung ohne Doppelte')
   setActiveAvoid(union)
   const kor = RECIPES.find((r) => isAvoided(r, ['Garnelen']))
-  ok(!!kor && isAvoided(kor), `Haushalt: Lisas Zutat gilt beim Planen (${kor?.title})`)
+  ok(!!kor && isAvoided(kor), `Haushalt: Kims Zutat gilt beim Planen (${kor?.title})`)
   setActiveAvoid(AVOID_DEFAULT)
 }
 

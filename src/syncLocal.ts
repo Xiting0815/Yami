@@ -12,7 +12,7 @@ import { SIDE_SLOTS, type SideSlot } from './types'
 export interface ItemMeta {
   t: number
   by: string
-  /** nur Plan: wer das Gericht dieses Tages gewählt hat („von Lisa“) */
+  /** nur Plan: wer das Gericht dieses Tages gewählt hat („von Kim“) */
   o?: string
 }
 
@@ -157,7 +157,7 @@ export function sanitizeSideLog(x: unknown): SideLogEntry[] {
   return [...byKey.values()].sort((a, b) => sideLogTime(a) - sideLogTime(b) || sideLogKey(a).localeCompare(sideLogKey(b))).slice(-SIDE_LOG_MAX)
 }
 
-/** Hinweis „Lisa hat Montag geändert: Gulasch → Lasagne · Rückgängig“ */
+/** Hinweis „Kim hat Montag geändert: Gulasch → Lasagne · Rückgängig“ */
 export interface SyncNotice {
   id: string
   /** Zeitpunkt (ms) */
