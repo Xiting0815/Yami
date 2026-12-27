@@ -12,10 +12,14 @@ Verworfen: Fotos nur stärker verkleinern (hilft nur eine Weile), native App (vi
 
 - `src/photoStore.ts`: Fotos liegen in IndexedDB (`gusto`/`fotos`), im gespeicherten Rezept steht nur der Verweis `photo`. In der laufenden App bleibt `image`; Abgleich, Sicherung und Rückgängig sind unverändert.
 - Ein Foto verlässt `localStorage` erst, wenn es in IndexedDB geschrieben, zurückgelesen und verglichen ist.
-- Fehlt ein Foto, bleibt der Verweis stehen, und der Abgleich holt es aus dem Haushalt. Geht das nicht sicher, ruht das Rezept im Abgleich, bis das Foto wieder da ist. Nie einen Stand ohne Foto hochladen, nur weil es hier fehlt (`syncRound`, `held`).
-- **Nie auf eine Version vor diesem Umbau zurückgehen:** Sie kennt `photo` nicht und würde Rezepte ohne Foto an den Haushalt schicken.
+- Fehlt ein Foto, bleibt der Verweis stehen, und der Abgleich holt es aus dem Haushalt. Nie einen Stand ohne Foto hochladen, nur weil es hier fehlt.
 - Tests: `scripts/test-fotospeicher.ts`, `scripts/test-sync.ts`, im Browser `scripts/e2e-fotospeicher.cjs`.
 
-## Schritt 2: beim Abgleich (offen)
+## Schritt 2: beim Abgleich
 
-Fotos in eine eigene Home-Assistant-Liste, im Rezept nur der Verweis. Heute lädt jeder Abgleich alle Fotos (rund 2,6 MB). Erst umstellen, wenn beide Handys Schritt 1 haben, und so, dass ein älterer Stand keine Fotos löscht.
+- Rezepte stehen in `todo.yami_sync` als `rezept:<Id>` mit dem Verweis `photo` (Prüfsumme). Die Fotos stehen in `todo.yami_fotos` als `yami:v1:foto:<Prüfsumme>` (`src/photoSync.ts`). Mit den echten Daten gerechnet: 0,22 statt 2,6 Mio. Zeichen je Abgleich.
+- Die Fotoliste wird nur gelesen, wenn auf dem Gerät ein Foto fehlt, wenn viele hochzuladen sind und einmal in der Woche zur Kontrolle.
+- **`todo.yami_fotos` in Home Assistant nicht löschen oder umbenennen.** Fehlt sie, laufen Plan, Vorrat und Rezepttexte weiter, die App zeigt einen Fehler. Wird sie neu angelegt (Lokale To-do-Liste „Yami Fotos“), laden die Handys ihre Fotos wieder hoch.
+- Fotos gelöschter Rezepte bleiben in der Liste. Falls sie einmal zu groß wird: Einträge entfernen, deren Prüfsumme in keinem Rezept als `photo` steht.
+- Umstieg: Geräte mit älterer Version schreiben noch `recipe:<Id>` samt Foto. Das wird weiter gelesen und einen Tag nach dem Umzug entfernt, wenn Rezept und Foto sicher in der neuen Form liegen. Ein Gerät mit alter Version sieht Rezept-Änderungen der anderen erst nach dem Aktualisieren.
+- **Nie auf eine Version vor diesem Umbau zurückgehen** (vor 27.12.2026): Sie findet die Rezepte im Haushalt nicht und kennt `photo` nicht.

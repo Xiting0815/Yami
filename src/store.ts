@@ -454,6 +454,8 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/
 /** Schlüssel `Tag:Rezept-Id` (Bewertung/Portion eines Abendessens) */
 const DISH_KEY = /^\d{4}-\d{2}-\d{2}:.+/
 const MAX_IMAGE = 300_000
+/** Foto eines eigenen Rezepts als Daten-URL, wie es gespeichert und abgeglichen wird */
+export const isPhotoData = (x: unknown): x is string => typeof x === 'string' && x.startsWith('data:image/') && x.length <= MAX_IMAGE
 
 function validIngredient(x: unknown): x is CustomIngredient {
   const c = x as Partial<CustomIngredient> | null
@@ -496,7 +498,7 @@ function validRecipe(x: unknown): CustomRecipe | null {
           morning: b && typeof b.morning === 'string' ? b.morning : '',
         }
       : undefined
-  const image = typeof c.image === 'string' && c.image.startsWith('data:image/') && c.image.length <= MAX_IMAGE ? c.image : undefined
+  const image = isPhotoData(c.image) ? c.image : undefined
   const source = validSource(c.source)
   return {
     id: c.id,

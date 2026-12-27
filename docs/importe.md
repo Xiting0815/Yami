@@ -4,7 +4,7 @@ Der Import-Dienst liest Rezepte aus Instagram & Co. Dabei fehlen oft Mengen und 
 
 ## Ablauf
 
-1. `ha_get_todo` mit `todo.yami_sync` lesen (nur lesen). Das Ergebnis landet in einer Datei.
+1. `ha_get_todo` mit `todo.yami_sync` lesen (nur lesen). Das Ergebnis landet in einer Datei. Die Rezepte stehen dort einzeln als `rezept:<Id>` (ältere als `recipe:<Id>`), das Skript liest beides. Die Fotoliste `todo.yami_fotos` wird nicht gebraucht.
 2. `npx vite-node scripts/importe-offen.ts <Datei>` zeigt nur Importe ohne Eintrag in `RECIPE_FIXES`. „0 offen“ → fertig, nichts ändern. „NICHT LESBAR“ → nichts ändern, beim nächsten Mal erneut.
 3. Je offenem Rezept einen Eintrag in `src/data/recipe-fixes.ts` (mit der angezeigten Prüfsumme als `was`) und in `src/data/recipe-fixes-devices.ts` anlegen.
 4. Prüfen: `npx vite-node scripts/test-importe.ts`, danach alle Prüfungen aus `CLAUDE.md`. Neue eigene Zutaten in der Liste `OWN` des Tests ergänzen.

@@ -6,7 +6,7 @@
  * nachweislich in IndexedDB liegt (geschrieben, zurückgelesen, verglichen). Bis dahin oder ohne IndexedDB bleibt es im Text.
  *
  * Fehlt ein Foto beim Laden, behält das Rezept den Verweis `photo` statt `image`. Der Abgleich holt es dann aus dem Haushalt
- * oder lässt das Rezept ruhen, schickt aber nie einen Stand ohne Foto als Änderung hinaus (`syncRound`).
+ * (photoSync.ts); für ihn ist ein Rezept mit Foto und eins mit Verweis dasselbe, es entsteht also keine Änderung.
  */
 import { hashText } from './hash'
 

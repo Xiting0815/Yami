@@ -6,6 +6,7 @@ import { type HaApi, type RemoteTodo } from '../src/haSync'
 import { HaError } from '../src/homeassistant'
 import { CHUNK, PREFIX, applyRound, encodeDoc, extract, familySync, hashOf, hashText, leaseDecision, parseRemote, plannedBy, syncRound, syncStatusText } from '../src/sync'
 import { haRound } from '../src/haRun'
+import { PHOTO_LIST, pushFewPhotos, readPhotos, syncPhotos } from '../src/photoSync'
 import { settleDue } from '../src/app/upkeep'
 import { cookDue, allNeedsOf, entryRecipe } from '../src/kitchen'
 import { withSides } from '../src/app/actions/recipes'
@@ -22,6 +23,10 @@ class FakeHa {
   lists: Record<string, Todo[]> = {}
   events: Record<string, { uid: string; summary: string; start: string }[]> = {}
   next = 1
+  /** gelesene Listen (wie oft) */
+  reads: Record<string, number> = {}
+  /** gibt es in HA nicht */
+  missing = new Set<string>()
   offline = false
   calls = 0
   get items(): Todo[] { return (this.lists['todo.yami_sync'] ??= []) }
@@ -32,6 +37,10 @@ class FakeHa {
     return {
       async command<T>(msg: Record<string, unknown>): Promise<T> {
         if (self.offline) throw new HaError('network', 'offline')
+        if (msg.type === 'todo/item/list') {
+          if (self.missing.has(String(msg.entity_id))) throw new HaError('failed', 'Entity not found')
+          self.reads[String(msg.entity_id)] = (self.reads[String(msg.entity_id)] ?? 0) + 1
+        }
         if (msg.type === 'todo/item/list') return { items: list(msg.entity_id).map((i) => ({ ...i })) } as T
         if (msg.type === 'calendar/event/delete') {
           const cal = (self.events[String(msg.entity_id)] ??= [])
@@ -45,6 +54,7 @@ class FakeHa {
         if (self.offline) throw new HaError('network', 'offline')
         self.calls++
         const entity = String(target?.entity_id ?? 'todo.yami_sync')
+        if (self.missing.has(entity)) throw new HaError('failed', 'Entity not found')
         if (domain === 'calendar' && service === 'create_event') {
           ;(self.events[entity] ??= []).push({ uid: 'e' + self.next++, summary: String(data.summary), start: String(data.start_date_time).replace(' ', 'T') })
           return null
@@ -83,8 +93,13 @@ const TODAY = '2026-11-15'
 
 async function sync(hass: FakeHa, s: AppState, today = TODAY): Promise<AppState> {
   tick()
-  const { res } = await familySync(hass.api(), 'todo.yami_sync', s, s.ha!.me!, new Date(clock), today)
-  return applyRound(s, res).state
+  let cur = s
+  const p = { api: hass.api(), getState: () => cur, setState: (fn: (x: AppState) => AppState) => { cur = fn(cur) }, now: clock }
+  await pushFewPhotos(p)
+  const { res } = await familySync(hass.api(), 'todo.yami_sync', cur, s.ha!.me!, new Date(clock), today)
+  cur = applyRound(cur, res).state
+  await syncPhotos(p)
+  return cur
 }
 
 // ───── 1) Erstes Gerät, dann Beitritt ─────
@@ -289,27 +304,30 @@ ok(portionFactor([toni.portionFeedback, toni.sync!.household.Kim.portionFeedback
   toni = sanitize({ ...toni, customRecipes: [rec] })
   ok(toni.customRecipes.length === 1, 'eigenes Rezept mit großem Foto angelegt')
   toni = await sync(hass, toni)
-  const parts = hass.items.filter((i) => i.summary.startsWith(PREFIX + 'recipe:my-test#'))
-  ok(parts.length >= 3 && parts.every((p) => p.description.length <= CHUNK + 40), `Rezept in ${parts.length} Teile zerlegt (je ≤ ~90 KB)`)
+  const fotos = () => hass.lists[PHOTO_LIST] ?? []
+  ok(fotos().length >= 3 && fotos().every((p) => p.description.length <= CHUNK + 40), `Foto in ${fotos().length} Teile zerlegt (je ≤ ~90 KB)`)
+  ok(hass.items.find((i) => i.summary === PREFIX + 'rezept:my-test')!.description.length < 1000 && !JSON.stringify(hass.items).includes('data:image'), 'im Rezept steht nur der Verweis')
   kim = await sync(hass, kim)
   ok(kim.customRecipes[0]?.image === img, 'Kim: Rezept mit Foto vollständig angekommen')
   kim = { ...kim, plan: { ...kim.plan, '2026-11-24': { recipeId: 'my-test', servings: 2 } } }
   kim = await sync(hass, kim)
   toni = await sync(hass, toni)
   ok(toni.plan['2026-11-24']?.recipeId === 'my-test', 'eigenes Rezept geplant → bei Toni')
-  // halb geschrieben (ein Teil fehlt / anderer Stand) → überspringen, nichts löschen
-  const saved = hass.items.map((i) => ({ ...i }))
-  hass.items = hass.items.filter((i) => i.summary !== PREFIX + 'recipe:my-test#1')
-  const r = parseRemote(hass.items)
-  ok(r.partial.has('recipe:my-test') && !r.docs.has('recipe:my-test'), 'unvollständige Teile erkannt')
+  // halb geschrieben (ein Teil fehlt) → überspringen, nichts löschen, nur das Fehlende nachliefern
+  const uids = fotos().map((i) => i.uid)
+  hass.lists[PHOTO_LIST] = fotos().filter((i) => !i.summary.endsWith('#1'))
+  ok(!readPhotos(fotos()).size, 'unvollständige Teile erkannt')
+  const calls = hass.calls
+  toni = await sync(hass, { ...toni, sync: { ...toni.sync!, photosUp: [] } })
+  ok(readPhotos(fotos()).get(hashText(img)) === img && hass.calls === calls + 1 && uids.filter((u) => fotos().some((i) => i.uid === u)).length === uids.length - 1, 'abgerissener Upload: nur der fehlende Teil kommt dazu')
+  const half = [...encodeDoc('rezept:my-halb', 'x'.repeat(CHUNK + 5))].slice(1).map((p) => ({ ...p, uid: 'halb', status: 'needs_action' as const }))
+  hass.items = [...hass.items, ...half]
+  ok(parseRemote(hass.items).partial.has('rezept:my-halb'), 'unvollständiges Dokument erkannt')
+  hass.items = hass.items.filter((i) => i.uid !== 'halb')
+  // Foto entfernt: wandert mit
+  toni = await sync(hass, { ...toni, customRecipes: toni.customRecipes.map((x) => ({ ...x, image: undefined })) })
   kim = await sync(hass, kim)
-  ok(kim.customRecipes.length === 1, 'unvollständige Teile: Kims Rezepte bleiben')
-  ok(!hass.items.some((i) => i.summary.startsWith(PREFIX + 'recipe:my-test#1')), 'unvollständige Teile: nicht überschrieben')
-  hass.items = saved
-  // kleiner geworden → wieder ein Eintrag, Teile entfernt
-  toni = { ...toni, customRecipes: toni.customRecipes.map((x) => ({ ...x, image: undefined })) }
-  toni = await sync(hass, toni)
-  ok(hass.items.filter((i) => i.summary.startsWith(PREFIX + 'recipe:my-test')).length === 1, 'kleiner geworden: Teile durch einen Eintrag ersetzt')
+  ok(!kim.customRecipes[0].image && !kim.customRecipes[0].photo, 'Foto entfernt: auch bei Kim weg')
 }
 
 // ───── 10) Offline, später zusammenführen ─────
@@ -665,10 +683,10 @@ ok(portionFactor([toni.portionFeedback, toni.sync!.household.Kim.portionFeedback
   // das Rezept kennen beide schon, eingeteilt wird die Beilage erst jetzt
   let m = await sync(h, dev('Toni', { onboarding: 'done', customRecipes: [{ ...recipe, sideMarks: undefined }] }))
   let l = await sync(h, dev('Kim', { onboarding: 'done' }))
-  const isRecipes = (i: Todo) => i.summary.startsWith(PREFIX + 'recipe:') || i.summary === PREFIX + 'zutaten'
+  const isRecipes = (i: Todo) => i.summary.startsWith(PREFIX + 'rezept:') || i.summary === PREFIX + 'zutaten'
   const old = h.items.filter(isRecipes).map((i) => ({ ...i }))
   const order = syncRound({ state: dev('Toni', { customRecipes: [recipe], plan: { [DAY]: { recipeId: 'my-s1', servings: 2 } } }), todos: [], now: clock, today: TODAY, me: 'Toni' }).ops.map((o) => (o.op === 'add' ? o.summary : ''))
-  ok(order.indexOf(PREFIX + 'recipe:my-s1') >= 0 && order.indexOf(PREFIX + 'recipe:my-s1') < order.indexOf(PREFIX + 'kitchen'), 'Rezepte werden vor dem Plan geschrieben')
+  ok(order.indexOf(PREFIX + 'rezept:my-s1') >= 0 && order.indexOf(PREFIX + 'rezept:my-s1') < order.indexOf(PREFIX + 'kitchen'), 'Rezepte werden vor dem Plan geschrieben')
   m = await sync(h, { ...m, customSides: [side], customRecipes: [recipe], plan: { [DAY]: { recipeId: GANS, servings: 2, sides: { saettigung: side.id } }, '2026-11-21': { recipeId: 'my-s1', servings: 2, sides: { saettigung: side.id } } } })
   // Kim liest einen neuen Plan, aber noch die alten Rezepte
   const fresh = h.items.filter(isRecipes).map((i) => ({ ...i }))
@@ -694,7 +712,7 @@ ok(portionFactor([toni.portionFeedback, toni.sync!.household.Kim.portionFeedback
   registerCustom([], [], {}, [])
   const rec = (n: number): CustomRecipe => ({ id: `my-u${n}`, title: `Import ${n}`, meal: 'dinner', cuisine: 'de', type: 'haupt', time: 30, servings: 2, ingredients: [{ name: 'Zwiebel', amount: 1, unit: 'Stk' }], steps: ['Kochen.'], image: 'data:image/jpeg;base64,' + String(n).repeat(60_000), created: '2026-11-15' })
   const recs = [1, 2, 3, 4, 5].map(rec)
-  const docs = (h: FakeHa) => h.items.filter((i) => i.summary.startsWith(PREFIX + 'recipe:')).length
+  const docs = (h: FakeHa) => h.items.filter((i) => i.summary.startsWith(PREFIX + 'rezept:')).length
   const old = (h: FakeHa) => h.items.filter((i) => i.summary.startsWith(PREFIX + 'recipes')).length
   /** Abgleich, der nach `steps` Schreibschritten abreißt; `closed`: App dabei geschlossen, es zählt nur, was vorher übernommen war */
   const cut = async (h: FakeHa, s: AppState, steps: number) => {
@@ -733,7 +751,7 @@ ok(portionFactor([toni.portionFeedback, toni.sync!.household.Kim.portionFeedback
     ok(h.calls === quiet, 'danach ist Ruhe: niemand schreibt mehr')
     tick(31 * 86400_000)
     m = await sync(h, m)
-    ok(!h.items.some((i) => i.summary === PREFIX + 'recipe:my-u2') && docs(h) === 8, 'abgelaufener Grabstein: Eintrag entfernt')
+    ok(!h.items.some((i) => i.summary === PREFIX + 'rezept:my-u2') && docs(h) === 8, 'abgelaufener Grabstein: Eintrag entfernt')
   }
   // altes Sammel-Dokument bauen (wie Gusto bis Dez. 2026)
   const legacy = (h: FakeHa, list: CustomRecipe[], by: string, only = Infinity) => {
@@ -776,7 +794,7 @@ ok(portionFactor([toni.portionFeedback, toni.sync!.household.Kim.portionFeedback
     let l = await sync(h, dev('Kim', { onboarding: 'done' }))
     let m = await sync(h, dev('Toni', { onboarding: 'done' }))
     m = await sync(h, { ...m, customRecipes: [rec(1)], plan: { '2026-11-21': { recipeId: 'my-u1', servings: 2 } } })
-    const hidden = h.items.filter((i) => i.summary.startsWith(PREFIX + 'recipe:'))
+    const hidden = h.items.filter((i) => i.summary.startsWith(PREFIX + 'rezept:'))
     h.items = h.items.filter((i) => !hidden.includes(i))
     registerCustom([], [], {}, [])
     l = await sync(h, { ...l, plan: { ...l.plan, '2026-11-22': { recipeId: A.id, servings: 2 } } })
@@ -787,88 +805,194 @@ ok(portionFactor([toni.portionFeedback, toni.sync!.household.Kim.portionFeedback
     l = await sync(h, same)
     ok(l.plan['2026-11-21']?.recipeId === 'my-u1', 'Rezept kommt nach: Gericht steht im Plan')
   }
+  // ── Fotos in eigener Liste ──
+  const img = (i: number | string) => 'data:image/webp;base64,' + String(i).repeat(500)
+  const pic = (i: number) => ({ ...rec(i), image: img(i) })
+  const find = (s: AppState, id: string) => s.customRecipes.find((r) => r.id === id)
+  const lose = (s: AppState, ids?: string[]) => ({ ...s, customRecipes: s.customRecipes.map((r) => (r.image && (!ids || ids.includes(r.id)) ? { ...r, image: undefined, photo: hashText(r.image) } : r)) }) as AppState
+  const edit = (s: AppState, id: string, p: Partial<CustomRecipe>) => ({ ...s, customRecipes: s.customRecipes.map((r) => (r.id === id ? { ...r, ...p } : r)) })
+  const both = async (h: FakeHa, m: AppState, l: AppState): Promise<[AppState, AppState]> => { m = await sync(h, m); l = await sync(h, l); return [await sync(h, m), l] }
   {
-    // Foto auf einem Gerät verloren (nur noch der Verweis `photo`): kommt aus dem Haushalt zurück, geht nie als „entfernt“ hinaus
     const h = new FakeHa()
-    const img = 'data:image/webp;base64,' + 'Q'.repeat(500)
-    const withImg = { ...rec(1), image: img }
-    let m = await sync(h, dev('Toni', { onboarding: 'done', customRecipes: [withImg] }))
-    let l = await sync(h, dev('Kim', { onboarding: 'done' }))
-    const loseIt = (s: AppState) => ({ ...s, customRecipes: s.customRecipes.map(({ image: _i, ...r }) => ({ ...r, photo: hashText(img) })) }) as AppState
-    const remoteImg = () => (parseRemote(h.items).docs.get('recipe:my-u1')?.['recipe:my-u1']?.v as CustomRecipe | undefined)?.image
-
-    const calls = h.calls
-    m = await sync(h, loseIt(m))
-    ok(m.customRecipes[0].image === img && !m.customRecipes[0].photo, 'verlorenes Foto kommt aus dem Haushalt zurück')
-    ok(h.calls === calls, '… ohne dass etwas geschrieben wird')
-
-    m = loseIt(m)
-    m = await sync(h, { ...m, customRecipes: m.customRecipes.map((r) => ({ ...r, title: 'Anders' })) })
-    ok(m.customRecipes[0].image === img && m.customRecipes[0].title === 'Anders' && remoteImg() === img, 'eigene Textänderung bleibt, Foto kommt dazu')
-
-    l = await sync(h, l)
-    l = await sync(h, { ...l, customRecipes: l.customRecipes.map((r) => ({ ...r, title: 'Von Kim' })) })
-    m = await sync(h, loseIt(m))
-    ok(m.customRecipes[0].title === 'Von Kim' && m.customRecipes[0].image === img, 'inzwischen von Kim geändert: ihre Fassung gilt')
-
-    const doc = h.items
-    h.items = doc.filter((i) => !i.summary.includes('recipe:'))
-    h.items.push({ uid: 'halb', summary: `${PREFIX}recipe:my-u1#0`, status: 'needs_action', description: 'abc|0/2|{"v":1' })
-    m = await sync(h, loseIt(m))
-    ok(h.items.find((i) => i.uid === 'halb')?.description === 'abc|0/2|{"v":1' && m.customRecipes[0].photo === hashText(img), 'Haushalt gerade unlesbar: nichts überschreiben, Verweis bleibt')
-    ok(!JSON.stringify(h.items).includes(`"${hashText(img)}`), 'der Verweis verlässt das Gerät nie')
-    h.items = doc
-
-    l = await sync(h, { ...l, customRecipes: [] })
-    m = await sync(h, m)
-    ok(!m.customRecipes.length, 'inzwischen gelöscht: bleibt gelöscht')
-  }
-  {
-    // mehrere Rezepte ohne lesbares Foto: was nicht sicher zu ergänzen ist, ruht und geht nirgends verloren
-    const h = new FakeHa()
-    const img = (i: number) => 'data:image/webp;base64,' + String(i).repeat(500)
-    const pic = (i: number) => ({ ...rec(i), image: img(i) })
-    const lose = (s: AppState, ids: string[]) => ({ ...s, customRecipes: s.customRecipes.map((r) => (ids.includes(r.id) && r.image ? { ...r, image: undefined, photo: hashText(r.image) } : r)) }) as AppState
-    const back = (s: AppState) => ({ ...s, customRecipes: s.customRecipes.map((r) => { const i = r.photo && [1, 2, 3, 4].find((n) => hashText(img(n)) === r.photo); if (!i) return r; const { photo: _p, ...x } = r; return { ...x, image: img(i) } }) }) as AppState
-    const find = (s: AppState, id: string) => s.customRecipes.find((r) => r.id === id)
     let m = await sync(h, dev('Toni', { onboarding: 'done', customRecipes: [pic(1), pic(2)] }))
     let l = await sync(h, dev('Kim', { onboarding: 'done' }))
+    ok(find(l, 'my-u1')?.image === img(1) && find(l, 'my-u2')?.image === img(2) && !l.customRecipes.some((r) => r.photo), 'neues Gerät: Rezepte und Fotos kommen an')
+    ok(!JSON.stringify(h.items).includes('data:image'), 'kein Foto in der Abgleich-Liste')
+    ;[m, l] = await both(h, m, l)
+    const [reads, calls] = [h.reads[PHOTO_LIST], h.calls]
+    ;[m, l] = await both(h, edit(m, 'my-u1', { title: 'Neu' }), l)
+    ok(find(l, 'my-u1')?.title === 'Neu' && find(l, 'my-u1')?.image === img(1) && h.reads[PHOTO_LIST] === reads && h.calls === calls + 1, 'Text geändert: ein Schreibschritt, die Fotoliste bleibt zu')
 
-    const whole = h.items.find((i) => i.summary === `${PREFIX}recipe:my-u2`)!
-    h.items = h.items.map((i) => (i === whole ? { ...i, summary: `${PREFIX}recipe:my-u2#0`, description: 'abc|0/2|{"v":1' } : i))
-    m = await sync(h, lose(m, ['my-u1', 'my-u2']))
-    ok(find(m, 'my-u1')?.image === img(1) && find(m, 'my-u2')?.photo === hashText(img(2)), 'eins kommt zurück, das halb geschriebene behält den Verweis')
-    h.items = h.items.map((i) => (i.summary.endsWith('my-u2#0') ? whole : i))
-    m = await sync(h, m)
+    // neues Foto: geht vor dem Rezept hinaus, ohne die Liste zu lesen
+    m = await sync(h, edit(m, 'my-u1', { image: img(3) }))
+    ok(h.reads[PHOTO_LIST] === reads && readPhotos(h.lists[PHOTO_LIST]).has(hashText(img(3))), 'neues Foto: hochgeladen, ohne die Liste zu lesen')
     l = await sync(h, l)
-    ok(find(m, 'my-u2')?.image === img(2) && find(l, 'my-u2')?.image === img(2), 'wieder lesbar: beide haben beide Fotos')
+    ok(find(l, 'my-u1')?.image === img(3) && h.reads[PHOTO_LIST] === reads + 1, 'Kim liest die Liste einmal und hat das neue Foto')
 
-    m = await sync(h, lose({ ...m, customRecipes: [...m.customRecipes, pic(3)], plan: { '2026-11-20': { recipeId: 'my-u3', servings: 2 } } }, ['my-u3']))
-    ok(!h.items.some((i) => i.summary.includes('my-u3')) && find(m, 'my-u3')?.photo === hashText(img(3)), 'neues Rezept, Foto nicht lesbar: noch nicht hochladen')
-    ok(m.plan['2026-11-20']?.recipeId === 'my-u3', '… und es bleibt im Plan')
-    m = await sync(h, back(m))
+    // Foto hier verloren
+    let before = h.calls
+    m = await sync(h, lose(m))
+    ok(find(m, 'my-u1')?.image === img(3) && find(m, 'my-u2')?.image === img(2) && h.calls === before, 'verlorene Fotos kommen zurück, geschrieben wird nichts')
+    m = await sync(h, edit(lose(m), 'my-u1', { title: 'Anders' }))
     l = await sync(h, l)
-    ok(find(l, 'my-u3')?.image === img(3), 'Foto wieder da: Kim bekommt Rezept mit Foto')
+    ok(find(m, 'my-u1')?.image === img(3) && find(l, 'my-u1')?.title === 'Anders' && find(l, 'my-u1')?.image === img(3), 'Rezept ohne lesbares Foto geändert: bei Kim bleibt das Foto')
 
-    m = await sync(h, lose({ ...m, customRecipes: m.customRecipes.map((r) => (r.id === 'my-u1' ? { ...r, title: 'Neu', image: img(4) } : r)) }, ['my-u1']))
-    ok(find(m, 'my-u1')?.title === 'Neu' && find(m, 'my-u1')?.photo === hashText(img(4)), 'ausgetauschtes Foto nicht lesbar: eigene Fassung bleibt')
-    m = await sync(h, back(m))
-    l = await sync(h, l)
-    ok(find(l, 'my-u1')?.title === 'Neu' && find(l, 'my-u1')?.image === img(4), '… und kommt danach vollständig an')
-
-    // im gemeinsamen Plan steht ein Rezept, das hier noch nicht angekommen ist: das Foto kommt trotzdem zurück
-    const kitchen = h.items.find((i) => i.summary === `${PREFIX}kitchen`)!
-    const plan = JSON.parse(kitchen.description)
-    plan.items['plan:2026-11-25'] = { t: clock, by: 'Kim', v: { recipeId: 'my-fehlt', servings: 2 } }
-    kitchen.description = JSON.stringify(plan)
+    // Fotoliste geleert: Gerät ohne Foto sucht höchstens stündlich, die anderen laden bei der Kontrolle wieder hoch
+    h.lists[PHOTO_LIST] = []
     m = await sync(h, lose(m, ['my-u2']))
-    ok(find(m, 'my-u2')?.image === img(2), 'Foto kommt auch zurück, wenn sonst nichts übernommen wird')
+    before = h.reads[PHOTO_LIST]
+    m = await sync(h, m)
+    ok(find(m, 'my-u2')?.photo === hashText(img(2)) && h.reads[PHOTO_LIST] === before, 'Foto nirgends: Verweis bleibt, nicht bei jedem Lauf suchen')
+    for (let i = 0; i < 96; i++) { tick(15 * 60_000); m = await sync(h, m) }
+    ok(h.reads[PHOTO_LIST] - before <= 3, `Foto nirgends: an einem Tag nur ${h.reads[PHOTO_LIST] - before}-mal gesucht`)
+    tick(8 * 86400_000)
+    l = await sync(h, l)
+    m = await sync(h, m)
+    ok(find(m, 'my-u2')?.image === img(2) && find(l, 'my-u2')?.image === img(2), 'wöchentliche Kontrolle: Kim lädt wieder hoch, Toni hat das Foto')
 
+    // Abgleich-Liste geleert
     h.items = []
-    m = await sync(h, lose(m, ['my-u2']))
-    l = await sync(h, l)
-    m = await sync(h, m)
-    ok(find(l, 'my-u2')?.image === img(2) && find(m, 'my-u2')?.image === img(2), 'Abgleich-Liste geleert: Kims Foto bleibt und kommt zurück')
+    ;[m, l] = await both(h, lose(m, ['my-u2']), l)
+    ok(m.customRecipes.length === 2 && l.customRecipes.length === 2 && find(m, 'my-u2')?.image === img(2) && find(l, 'my-u2')?.image === img(2), 'Abgleich-Liste geleert: nichts geht verloren')
+
+    l = await sync(h, { ...l, customRecipes: [] })
+    m = await sync(h, lose(m))
+    ok(!m.customRecipes.length, 'gelöscht bleibt gelöscht, auch wenn hier das Foto fehlt')
+  }
+  {
+    // Fotoliste fehlt in HA: alles andere läuft, der Fehler wird genannt
+    const h = new FakeHa()
+    h.missing.add(PHOTO_LIST)
+    const m = await sync(h, dev('Toni', { onboarding: 'done', customRecipes: [pic(1)], pantry: [{ id: 'l1', name: 'Ei', amount: 2, unit: 'Stk', expires: '2026-12-30' }] }))
+    const l = await sync(h, dev('Kim', { onboarding: 'done' }))
+    ok(l.pantry.length === 1 && find(l, 'my-u1')?.photo === hashText(img(1)), 'ohne Fotoliste: Rezept und Vorrat kommen an')
+    let cur = m
+    const err = await syncPhotos({ api: h.api(), getState: () => cur, setState: (fn) => { cur = fn(cur) }, now: tick() })
+    ok(!!err?.includes(PHOTO_LIST), `Fehlertext nennt die Liste: ${err}`)
+    h.missing.clear()
+    await sync(h, m)
+    ok(find(await sync(h, l), 'my-u1')?.image === img(1), 'Liste angelegt: Foto kommt nach')
+  }
+  {
+    // Upload der Fotos reißt ab: Geschafftes zählt, nichts doppelt
+    const h = new FakeHa()
+    let cur = await sync(h, dev('Toni', { onboarding: 'done' }))
+    cur = { ...cur, customRecipes: [1, 2, 3, 4, 5].map(pic) }
+    const api = h.api()
+    let n = 0
+    const weak = { ...api, callService: async (...a: Parameters<HaApi['callService']>) => { if (++n > 3) throw new HaError('network', 'weg'); return api.callService(...a) } } as HaApi
+    const p = { getState: () => cur, setState: (fn: (x: AppState) => AppState) => { cur = fn(cur) } }
+    let thrown = false
+    await syncPhotos({ api: weak, ...p, now: tick() }).catch(() => { thrown = true })
+    ok(thrown && cur.sync!.photosUp!.length === 3, 'Foto-Upload abgerissen: drei sind gemerkt')
+    // Antwort von HA ging verloren: Eintrag ist da, das Gerät weiß es nicht
+    h.lists[PHOTO_LIST].push({ ...h.lists[PHOTO_LIST][0], uid: 'zz' })
+    cur = { ...cur, sync: { ...cur.sync!, photosUp: [] } }
+    cur = await sync(h, cur)
+    ok(h.lists[PHOTO_LIST].length === 5 && !h.lists[PHOTO_LIST].some((i) => i.uid === 'zz') && cur.sync!.photosUp!.length === 5, 'danach liegen alle fünf einmal in der Liste')
+  }
+  {
+    // ── Umstieg: Geräte schreiben noch Rezepte samt Foto in `recipe:<Id>` ──
+    /** Stand eines Geräts mit älterer Version: Prüfsummen über das Rezept samt Foto, eigene Dokumente in der alten Form */
+    const asOld = (s: AppState): AppState => ({
+      ...s,
+      sync: {
+        ...s.sync!, photoRefs: undefined, photosAt: undefined, photosUp: undefined, photosMiss: undefined,
+        base: Object.fromEntries(Object.entries(s.sync!.base).map(([k, b]) => { const r = k.startsWith('recipe:') && !b.d ? find(s, k.slice(7)) : undefined; return [k, r ? { ...b, h: hashOf(r) } : b] })),
+      },
+    })
+    const writeOld = (h: FakeHa, r: CustomRecipe, t: number, by: string, d?: 1) => {
+      const name = `${PREFIX}recipe:${r.id}`
+      h.items = h.items.filter((i) => i.summary !== name)
+      h.items.push({ uid: 'o' + h.next++, summary: name, status: 'needs_action', description: JSON.stringify({ v: 1, at: t, by, items: { [`recipe:${r.id}`]: d ? { t, by, d } : { t, by, v: r } } }) })
+    }
+    const olds = (h: FakeHa) => h.items.filter((i) => i.summary.startsWith(PREFIX + 'recipe:')).length
+    /** beide auf dem alten Stand, dieselben zwei Rezepte */
+    const start = async () => {
+      const h = new FakeHa()
+      let m = await sync(h, dev('Toni', { onboarding: 'done', customRecipes: [pic(1), pic(2)] }))
+      let l = await sync(h, dev('Kim', { onboarding: 'done' }))
+      ;[m, l] = await both(h, m, l)
+      h.items = h.items.filter((i) => !i.summary.startsWith(PREFIX + 'rezept:'))
+      h.lists[PHOTO_LIST] = []
+      for (const i of [1, 2]) writeOld(h, pic(i), m.sync!.base[`recipe:my-u${i}`].t, 'Toni')
+      return { h, m: asOld(m), l: asOld(l) }
+    }
+    {
+      const { h, m: m0, l: l0 } = await start()
+      const stamps = (s: AppState) => JSON.stringify([1, 2].map((i) => s.sync!.base[`recipe:my-u${i}`]?.t))
+      let m = await sync(h, m0)
+      ok(stamps(m) === stamps(m0) && docs(h) === 2 && olds(h) === 2 && h.lists[PHOTO_LIST].length === 2, 'Umstieg: neue Dokumente und Fotos da, nichts gilt als geändert, die alten bleiben noch stehen')
+      ok(m.customRecipes.every((r) => r.image && !r.photo), 'Umstieg: alle Fotos sind noch da')
+      let l = await sync(h, l0)
+      ok(stamps(l) === stamps(l0) && h.lists[PHOTO_LIST].length === 2, 'zweites Gerät steigt um: nichts doppelt')
+      ;[m, l] = await both(h, m, l)
+      const calls = h.calls
+      ;[m, l] = await both(h, m, l)
+      ok(h.calls === calls, 'danach ist Ruhe')
+      tick(25 * 3600_000)
+      ;[m, l] = await both(h, m, l)
+      ok(olds(h) === 0 && docs(h) === 2 && m.customRecipes.length === 2 && l.customRecipes.length === 2 && l.customRecipes.every((r) => r.image), 'nach einem Tag sind die alten Dokumente weg, alle Rezepte und Fotos noch da')
+      const n = await sync(h, dev('Neu', { onboarding: 'done' }))
+      ok(n.customRecipes.length === 2 && n.customRecipes.every((r) => r.image), 'ein neues Gerät bekommt alles')
+    }
+    {
+      // Toni ist umgestiegen und ändert, Kim steigt erst danach um: Tonis Änderung überlebt
+      const { h, m: m0, l: l0 } = await start()
+      let m = await sync(h, m0)
+      m = await sync(h, edit(m, 'my-u1', { title: 'Von Toni' }))
+      let l = await sync(h, edit(l0, 'my-u2', { title: 'Von Kim' }))
+      m = await sync(h, m)
+      ok(find(l, 'my-u1')?.title === 'Von Toni' && find(m, 'my-u2')?.title === 'Von Kim' && find(m, 'my-u2')?.image === img(2), 'Änderungen vor und nach dem Umstieg kommen beide an')
+      l = await sync(h, l)
+      ok(find(l, 'my-u1')?.image === img(1), '… mit Fotos')
+    }
+    {
+      // Kim bleibt auf der alten Version und schreibt weiter in die alten Dokumente
+      const { h, m: m0 } = await start()
+      let m = await sync(h, m0)
+      writeOld(h, { ...pic(1), title: 'Kim alt', image: img('k') }, tick(), 'Kim')
+      m = await sync(h, m)
+      ok(find(m, 'my-u1')?.title === 'Kim alt' && find(m, 'my-u1')?.image === img('k') && readPhotos(h.lists[PHOTO_LIST]).has(hashText(img('k'))), 'altes Gerät ändert Text und Foto: kommt an und landet in der Fotoliste')
+      writeOld(h, pic(3), tick(), 'Kim')
+      m = await sync(h, m)
+      ok(find(m, 'my-u3')?.image === img(3) && docs(h) === 3, 'altes Gerät legt ein Rezept an: kommt an')
+      writeOld(h, pic(3), tick(), 'Kim', 1)
+      m = await sync(h, m)
+      ok(!find(m, 'my-u3'), 'altes Gerät löscht: kommt an')
+      tick(25 * 3600_000)
+      m = await sync(h, m)
+      ok(olds(h) === 0, 'alte Dokumente nach einem Tag weg')
+      writeOld(h, { ...pic(1), title: 'Kim alt', image: img('k') }, m.sync!.base['recipe:my-u1'].t, 'Kim')
+      h.items = h.items.map((i) => (i.summary.startsWith(PREFIX + 'recipe:') ? { ...i, description: i.description.replace(/"at":\d+/, `"at":${clock}`) } : i))
+      const calls = h.calls
+      m = await sync(h, m)
+      m = await sync(h, m)
+      ok(h.calls === calls && olds(h) === 1, 'altes Gerät schreibt sie wieder hin: kein Hin und Her')
+      // gelöscht, dann läuft der Grabstein ab: das Rezept kommt nicht aus dem alten Dokument zurück
+      m = await sync(h, { ...m, customRecipes: m.customRecipes.filter((r) => r.id !== 'my-u1') })
+      tick(31 * 86400_000)
+      m = await sync(h, m)
+      m = await sync(h, m)
+      ok(!find(m, 'my-u1') && olds(h) === 0, 'gelöschtes Rezept kommt nicht aus dem alten Dokument zurück')
+    }
+    {
+      // Foto fehlt hier beim Umstieg: es steckt noch im alten Dokument
+      const { h, m: m0 } = await start()
+      let m = await sync(h, lose(m0, ['my-u1']))
+      ok(find(m, 'my-u1')?.image === img(1) && h.lists[PHOTO_LIST].length === 2, 'fehlendes Foto kommt aus dem alten Dokument')
+      // Fotoliste fehlt: alte Dokumente bleiben, bis die Fotos sicher liegen
+      const s2 = await start()
+      s2.h.missing.add(PHOTO_LIST)
+      m = await sync(s2.h, s2.m)
+      tick(25 * 3600_000)
+      m = await sync(s2.h, m)
+      ok(olds(s2.h) === 2, 'ohne Fotoliste bleiben die alten Dokumente mit den Fotos stehen')
+      s2.h.missing.clear()
+      m = await sync(s2.h, m)
+      m = await sync(s2.h, m)
+      ok(olds(s2.h) === 0 && s2.h.lists[PHOTO_LIST].length === 2 && m.customRecipes.every((r) => r.image), 'Fotoliste da: Fotos hochgeladen, dann aufgeräumt')
+    }
   }
   registerCustom([], [], {}, [])
 }

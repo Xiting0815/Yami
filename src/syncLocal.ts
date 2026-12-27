@@ -181,6 +181,16 @@ export interface SyncLocal {
   pulledAt?: number
   /** schon einmal erfolgreich abgeglichen (danach zählen lokale Änderungen normal) */
   joined?: boolean
+  /** Prüfsummen eigener Rezepte in `base` gelten schon für den Verweis `photo` statt des ganzen Fotos (seit 27.12.2026) */
+  photoRefs?: boolean
+  /** Fotoliste in HA (photoSync.ts): Schlüssel der Fotos, die dort sicher liegen */
+  photosUp?: string[]
+  /** zuletzt ganz gelesen (ms) */
+  photosAt?: number
+  /** dabei gesucht und nicht gefunden */
+  photosMiss?: string[]
+  /** wie oft danach schon vergeblich gesucht */
+  photosTries?: number
 }
 
 export const emptySync = (): SyncLocal => ({ base: {}, household: {}, notices: [], peers: {} })
@@ -232,5 +242,8 @@ export function sanitizeSync(x: unknown): SyncLocal | undefined {
   if (obj(x.main) && typeof x.main.device === 'string' && typeof x.main.person === 'string' && num(x.main.t)) out.main = { device: x.main.device, person: x.main.person, t: x.main.t }
   if (num(x.pulledAt)) out.pulledAt = x.pulledAt
   if (x.joined === true) out.joined = true
+  if (x.photoRefs === true) out.photoRefs = true
+  const keys = (v: unknown) => (Array.isArray(v) ? v.filter((k): k is string => typeof k === 'string' && /^[a-z0-9]{1,20}$/.test(k)) : undefined)
+  if (num(x.photosAt)) Object.assign(out, { photosAt: x.photosAt, photosUp: keys(x.photosUp) ?? [], photosMiss: keys(x.photosMiss) ?? [], ...(num(x.photosTries) ? { photosTries: x.photosTries } : {}) })
   return out
 }

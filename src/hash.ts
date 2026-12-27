@@ -9,3 +9,11 @@ export function hashText(s: string): string {
   }
   return (a >>> 0).toString(36) + (b >>> 0).toString(36)
 }
+
+const photoKeys = new Map<string, string>()
+/** Prüfsumme eines Fotos (gemerkt: der Abgleich fragt bei jedem Lauf nach allen) */
+export function photoKey(image: string): string {
+  let k = photoKeys.get(image)
+  if (!k) photoKeys.set(image, (k = hashText(image)))
+  return k
+}

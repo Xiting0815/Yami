@@ -13,8 +13,11 @@
  *   kitchen        Plan (Abendessen), Backplan, Vorrat, Einkauf (gekauft/abgehakt/eigene Artikel), Weggeworfenes
  *                  – bewusst EIN Dokument: Kochen/Einkaufen ändern Plan + Vorrat zusammen, so wird beides
  *                    immer gemeinsam gelesen und geschrieben (kein halber Stand → kein doppeltes Abziehen).
- *   recipe:<Id>    EIN eigenes Rezept samt Foto und Beilagen-Einteilung. Je Rezept ein Eintrag: Eine Änderung schreibt nur dieses
- *                  Rezept, und reißt ein Upload ab, bleiben alle anderen lesbar.
+ *   rezept:<Id>    EIN eigenes Rezept samt Beilagen-Einteilung, das Foto nur als Verweis `photo` (Prüfsumme). Die Fotos selbst stehen
+ *                  in einer eigenen Liste (src/photoSync.ts), weil HA immer die ganze Liste schickt. Fehlt ein Foto auf einem
+ *                  Gerät, bleibt der Verweis gleich, es entsteht also keine Änderung. Eintrag darin: recipe:<Id>.
+ *   recipe:<Id>    dasselbe samt Foto, bis 27.12.2026. Wird noch gelesen (Geräte mit älterer Version schreiben es weiter) und
+ *                  entfernt, wenn alles umgezogen ist. Neuer Name, weil ältere Versionen den Verweis wegwerfen würden.
  *   zutaten        eigene Zutaten, eigene Beilagen und gelernte Gewichte je Einheit
  *   recipes        bis Dez. 2026: alles aus recipe:<Id> und zutaten in einem Dokument (über 2 MB in 23 Teilen, riss auf dem Handy ab).
  *                  Wird noch gelesen und danach entfernt.
@@ -100,14 +103,14 @@
 import type { HaApi, RemoteTodo } from './haSync'
 import { listTodo } from './haSync'
 import { HaError } from './homeassistant'
-import { hashText } from './hash'
+import { hashText, photoKey } from './hash'
 import { RECIPE_BY_ID } from './data/recipes'
 import type { BakeEntry, CustomRecipe } from './types'
 import { cookDue, uid } from './kitchen'
 import { unionAvoid } from './avoid'
 import { type PortionFeedback, portionFactor } from './learning'
 import { type LearnedGrams, sanitizeLearnedGrams } from './data/learned-weights'
-import { type AppState, type HaSettings, type TripState, sanitize, sanitizeStorePrefs, sharingActive, shortDate, weekdayName } from './store'
+import { type AppState, type HaSettings, type TripState, isPhotoData, sanitize, sanitizeStorePrefs, sharingActive, shortDate, weekdayName } from './store'
 import { type BaseEntry, type ItemMeta, type PersonSignals, type SyncLocal, type SyncNotice, emptySync, sanitizePerson, sanitizeSideLog, sideLogKey } from './syncLocal'
 
 export const PREFIX = 'yami:v1:'
@@ -159,10 +162,15 @@ const DOC_OF: Record<string, string> = {
 }
 /** altes Sammel-Dokument für Rezepte, Zutaten, Beilagen und Gewichte */
 const LEGACY = 'recipes'
-const isRecipeDoc = (name: string) => name.startsWith('recipe:')
+const isRecipeDoc = (name: string) => name.startsWith('rezept:')
+/** Rezept-Dokument samt Foto (bis 27.12.2026), heißt wie der Eintrag darin */
+const isOldRecipeDoc = (name: string) => name.startsWith('recipe:')
+const recipeDoc = (key: string) => `rezept:${restOf(key)}`
+/** alte Rezept-Dokumente bleiben so lange stehen, damit die anderen Geräte in Ruhe aktualisiert werden können */
+export const OLD_DOC_MS = 86400_000
 export function docOf(key: string, me: string): string | undefined {
   const k = kindOf(key)
-  if (k === 'recipe') return key
+  if (k === 'recipe') return recipeDoc(key)
   return PERSON_KINDS.has(k) ? `person:${me}` : DOC_OF[k]
 }
 
@@ -178,7 +186,7 @@ export function extract(s: AppState): Record<string, unknown> {
   for (const [w, ks] of Object.entries(s.checked)) for (const k of ks ?? []) o[`check:${w}|${k}`] = 1
   for (const [w, xs] of Object.entries(s.custom)) for (const c of xs ?? []) o[`cust:${w}|${c.id}`] = c
   for (const w of s.wasted) o[`waste:${hashOf(w)}`] = w
-  for (const { photo: _photo, ...r } of s.customRecipes) o[`recipe:${r.id}`] = r // `photo` gilt nur auf diesem Gerät
+  for (const r of s.customRecipes) o[`recipe:${r.id}`] = withoutImage(r)
   for (const i of s.customIngredients) o[`ing:${i.name}`] = i
   for (const x of s.customSides ?? []) o[`cside:${x.id}`] = x
   for (const [n, us] of Object.entries(s.learnedPieceGrams ?? {})) for (const [u, g] of Object.entries(us)) o[`pw:${u}|${n}`] = g
@@ -470,6 +478,8 @@ export interface RemoteState {
   main?: MainDoc
   /** vorhandene Einträge je Dokument (zum Aktualisieren/Entfernen) */
   entries: Map<string, RawDoc[]>
+  /** Fotos, die ältere Gusto-Versionen im Rezept mitschicken: Schlüssel → Foto */
+  images: Map<string, string>
 }
 
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x)
@@ -486,8 +496,10 @@ function validItems(x: unknown): Items | null {
   return out
 }
 
-export function parseRemote(todos: RemoteTodo[]): RemoteState {
-  const st: RemoteState = { docs: new Map(), personAt: new Map(), at: new Map(), partial: new Set(), broken: new Set(), entries: new Map() }
+/** Einträge nach Dokument ordnen und Teile zusammensetzen (nur vollständige Sätze mit passender Prüfsumme) */
+export function readTexts(todos: RemoteTodo[]): { entries: RemoteState['entries']; texts: Map<string, string[]>; partial: Set<string> } {
+  const entries: RemoteState['entries'] = new Map()
+  const partial = new Set<string>()
   const chunks = new Map<string, { i: number; n: number; h: string; d: string }[]>()
   const texts = new Map<string, string[]>()
   for (const t of todos) {
@@ -495,13 +507,13 @@ export function parseRemote(todos: RemoteTodo[]): RemoteState {
     const rest = t.summary.slice(PREFIX.length)
     const m = /^(.+)#(\d+)$/.exec(rest)
     const name = m ? m[1] : rest
-    if (!st.entries.has(name)) st.entries.set(name, [])
-    st.entries.get(name)!.push({ summary: t.summary, uid: t.uid })
+    if (!entries.has(name)) entries.set(name, [])
+    entries.get(name)!.push({ summary: t.summary, uid: t.uid })
     const desc = t.description ?? ''
     if (m) {
       const c = /^([a-z0-9]+)\|(\d+)\/(\d+)\|([\s\S]*)$/.exec(desc)
       if (!c) {
-        st.partial.add(name)
+        partial.add(name)
         continue
       }
       if (!chunks.has(name)) chunks.set(name, [])
@@ -529,8 +541,39 @@ export function parseRemote(todos: RemoteTodo[]): RemoteState {
       found = true
       break
     }
-    if (!found && !texts.has(name)) st.partial.add(name)
+    if (!found && !texts.has(name)) partial.add(name)
   }
+  return { entries, texts, partial }
+}
+
+/** eigenes Rezept, wie es abgeglichen wird: Verweis `photo` statt des Fotos. Mitgeschickte Fotos (ältere Versionen) kommen nach `images` */
+function withoutImage(v: unknown, images?: Map<string, string>): unknown {
+  if (!isObj(v) || !('image' in v)) return v
+  const { image, ...rest } = v
+  if (!isPhotoData(image)) return rest
+  const key = photoKey(image)
+  images?.set(key, image)
+  return { ...rest, photo: key }
+}
+
+/** Fotos zu ihren Verweisen setzen; ohne Änderung kommt dieselbe Liste zurück */
+export function attachPhotos(list: CustomRecipe[], images: Map<string, string>): CustomRecipe[] {
+  let changed = false
+  const out = list.map((r) => {
+    const image = r.photo && !r.image ? images.get(r.photo) : undefined
+    if (!image) return r
+    changed = true
+    const { photo: _photo, ...rest } = r
+    return { ...rest, image }
+  })
+  return changed ? out : list
+}
+/** Fotos dieses Geräts: Schlüssel → Foto */
+export const photosOf = (list: CustomRecipe[]) => new Map(list.flatMap((r) => (r.image ? [[photoKey(r.image), r.image] as const] : [])))
+
+export function parseRemote(todos: RemoteTodo[]): RemoteState {
+  const { entries, texts, partial } = readTexts(todos)
+  const st: RemoteState = { docs: new Map(), personAt: new Map(), at: new Map(), partial, broken: new Set(), entries, images: new Map() }
   for (const [name, list] of texts) {
     let merged: Items | null = null
     let at = 0
@@ -552,6 +595,7 @@ export function parseRemote(todos: RemoteTodo[]): RemoteState {
       }
       const items = validItems(parsed)
       if (!items) continue
+      for (const [k, it] of Object.entries(items)) if (kindOf(k) === 'recipe' && !it.d) it.v = withoutImage(it.v, st.images)
       if (isObj(parsed) && typeof parsed.at === 'number') at = Math.max(at, parsed.at)
       merged = merged ? mergeItems(merged, items, Number.MAX_SAFE_INTEGER / 2) : items
     }
@@ -638,13 +682,13 @@ export interface RoundResult {
   remote: RemoteState
 }
 
-/** Lernsignale aller Personen für den gemeinsamen Portionsfaktor */
 /** „Esse ich nicht“ des Haushalts: eigene Liste ∪ Listen der anderen Personen (nur mit Familien-Abgleich) */
 export function householdAvoid(s: Pick<AppState, 'avoid' | 'sync' | 'ha'>): string[] {
   if (!sharingActive(s.ha)) return unionAvoid(s.avoid ?? [])
   return unionAvoid(s.avoid ?? [], Object.entries(s.sync?.household ?? {}).filter(([n]) => n !== s.ha?.me).map(([, p]) => p.avoid))
 }
 
+/** Lernsignale aller Personen für den gemeinsamen Portionsfaktor */
 export function householdFeedback(s: Pick<AppState, 'portionFeedback' | 'sync' | 'ha'>): Record<string, PortionFeedback>[] {
   if (!sharingActive(s.ha)) return [s.portionFeedback]
   return [s.portionFeedback, ...Object.values(s.sync?.household ?? {}).map((p) => p.portionFeedback)]
@@ -652,6 +696,24 @@ export function householdFeedback(s: Pick<AppState, 'portionFeedback' | 'sync' |
 
 const titleOf = (v: unknown) => RECIPE_BY_ID[(v as { recipeId?: string } | undefined)?.recipeId ?? '']?.title ?? 'Gericht'
 
+/**
+ * Umstieg auf Verweise: `base` enthält noch Prüfsummen über Rezepte samt Foto. Unveränderte Rezepte bekommen die neue Prüfsumme,
+ * sonst gälten nach dem Aktualisieren alle als eben geändert und überschrieben neuere Fassungen der anderen.
+ */
+function refBase(base: Record<string, BaseEntry>, recipes: CustomRecipe[], images: Map<string, string>): Record<string, BaseEntry> {
+  const out = { ...base }
+  for (const r of recipes) {
+    const k = `recipe:${r.id}`
+    const b = base[k]
+    const { photo, image = photo && images.get(photo), ...rest } = r
+    if (!b || b.d || (!image && !photo)) continue
+    // Foto hier nicht lesbar: nicht vergleichbar, gilt als unverändert
+    if (!image || hashOf({ ...rest, image }) === b.h) out[k] = { ...b, h: hashOf(withoutImage(r)) }
+  }
+  return out
+}
+
+/** ein Abgleich ohne Netz: Gelesenes und eigener Stand hinein, neuer Stand und Schreibschritte heraus */
 export function syncRound(inp: RoundInput): RoundResult {
   const { state, now, today, me } = inp
   const sync: SyncLocal = state.sync ?? emptySync()
@@ -667,40 +729,19 @@ export function syncRound(inp: RoundInput): RoundResult {
     const own = Object.fromEntries(
       Object.entries(r).filter(([k]) => {
         const doc = docOf(k, me)
-        return doc === name || (name === LEGACY && !!doc && (doc === 'zutaten' || isRecipeDoc(doc)))
+        return doc === name || (name === LEGACY && !!doc && (doc === 'zutaten' || isRecipeDoc(doc))) || (isOldRecipeDoc(name) && k === name)
       }),
     )
     theirs = mergeItems(theirs, own, now)
   }
-  // Foto auf diesem Gerät gerade nicht lesbar (src/photoStore.ts): aus dem Haushalt holen, nie als „Foto entfernt“ hinausschicken
-  const yielding: string[] = []
-  /** weder dort neuer noch dasselbe Foto dort: Rezept bleibt hier, wie es ist, und ruht im Abgleich, bis das Foto wieder da ist */
-  const held = new Map<string, CustomRecipe>()
-  let refilled = false
-  for (const r of state.customRecipes) {
-    if (!r.photo || r.image) continue
-    const k = `recipe:${r.id}`
-    const [th, b] = [theirs[k], sync.base[k]]
-    const image = th && !th.d ? (th.v as { image?: string }).image : undefined
-    if (th && (th.d || !b || th.t > b.t)) yielding.push(k)
-    else if (image && hashText(image) === r.photo) {
-      localVals[k] = { ...(localVals[k] as object), image }
-      refilled = true
-    } else {
-      held.set(k, r)
-      delete localVals[k]
-    }
-  }
-  const base0 = held.size ? Object.fromEntries(Object.entries(sync.base).filter(([k]) => !held.has(k))) : sync.base
+  const base0 = sync.photoRefs ? sync.base : refBase(sync.base, state.customRecipes, remote.images)
   const local = stampLocal(localVals, base0, now, me, first ? (remoteHasData ? 0 : 1) : undefined)
-  for (const k of yielding) local[k] = { ...local[k], t: Math.min(sync.base[k]?.t ?? 0, theirs[k].t - 1) }
   const merged: Items = mergeItems(local, theirs, now)
-  for (const k of held.keys()) delete merged[k]
-  if (!first) keepCooked(merged, local, theirs, sync.base)
+  if (!first) keepCooked(merged, local, theirs, base0)
   for (const k of Object.keys(merged)) if (merged[k].d && merged[k].t < now - TOMB_MS) delete merged[k]
 
   // was kommt von außen? → Felder neu bauen
-  const kinds = new Set<string>(refilled ? ['recipe'] : [])
+  const kinds = new Set<string>()
   const changes: { k: string; l?: Item; m: Item }[] = []
   for (const [k, m] of Object.entries(merged)) {
     const l = local[k]
@@ -711,11 +752,12 @@ export function syncRound(inp: RoundInput): RoundResult {
     changes.push({ k, l, m })
   }
   const live = (items: Items) => Object.fromEntries(Object.entries(items).filter(([, it]) => !it.d).map(([k, it]) => [k, it.v]))
-  const build = (from: AppState, ks: Set<string>) => {
-    const b = rebuild(from, live(merged), ks)
-    if (held.size) b.customRecipes = byOrder(from.customRecipes, (r) => r.id, new Map([...b.customRecipes, ...held.values()].map((r) => [r.id, r])))
-    return sanitize(JSON.parse(JSON.stringify(b)))
+  const images = new Map([...remote.images, ...photosOf(state.customRecipes)])
+  const withPhotos = (s: AppState): AppState => {
+    const list = attachPhotos(s.customRecipes, images)
+    return list === s.customRecipes ? s : { ...s, customRecipes: list }
   }
+  const build = (from: AppState, ks: Set<string>) => withPhotos(sanitize(JSON.parse(JSON.stringify(rebuild(from, live(merged), ks)))))
   let next: AppState = state
   if (kinds.size) next = build(state, kinds)
   // Werte von außen, die die Prüfung verwirft (kaputt, unbekanntes Rezept …): ignorieren, eigenen Wert behalten
@@ -741,11 +783,14 @@ export function syncRound(inp: RoundInput): RoundResult {
     }
     // nichts davon übernommen → Stand unverändert lassen (neue Objekte würden sofort den nächsten Abgleich auslösen)
     if (changes.every((c) => dropped.has(c.k))) {
-      next = refilled ? build(state, new Set(['recipe'])) : state
+      next = state
       restore.clear()
     }
     if (restore.size) next = build(next, restore)
   }
+
+  // Foto fehlte hier und steckt noch in einem Dokument einer älteren Version
+  next = withPhotos(next)
 
   // Hinweise für Änderungen anderer Personen
   const notices: SyncNotice[] = []
@@ -787,7 +832,7 @@ export function syncRound(inp: RoundInput): RoundResult {
 
   // vergangene Abendessen abziehen – nur mit frisch gelesenem Küchen-Dokument (siehe Kopf); fehlen gerade die Rezepte, kennt
   // dieses Gerät eine gewählte eigene Beilage womöglich noch nicht und zöge das Original ab → nächstes Mal
-  if (![...remote.partial].some((n) => n === 'kitchen' || n === 'zutaten' || n === LEGACY || isRecipeDoc(n))) {
+  if (![...remote.partial].some((n) => n === 'kitchen' || n === 'zutaten' || n === LEGACY || isRecipeDoc(n) || (isOldRecipeDoc(n) && !remote.docs.has(recipeDoc(n))))) {
     const fb = [next.portionFeedback, ...Object.values(household).map((p) => p.portionFeedback)]
     const r = cookDue(next.plan, next.pantry, today, portionFactor(fb, today))
     if (r.changed) {
@@ -795,13 +840,12 @@ export function syncRound(inp: RoundInput): RoundResult {
       next = { ...next, plan: r.plan, pantry: r.pantry }
       const vals = extract(next)
       const restamped = stampLocal(vals, tmpBase, now, me)
-      for (const [k, it] of Object.entries(restamped)) if (!held.has(k)) merged[k] = it
+      for (const [k, it] of Object.entries(restamped)) merged[k] = it
     }
   }
 
   // neuer Abgleich-Stand: Metadaten aus dem Ergebnis, Prüfsumme aus dem tatsächlich übernommenen Wert
   const base = baseFrom(merged)
-  for (const k of held.keys()) if (sync.base[k]) base[k] = sync.base[k]
   const keep = sync.notices.filter((n) => n.at > now - NOTICE_MS)
   const newSync: SyncLocal = {
     ...sync,
@@ -810,6 +854,7 @@ export function syncRound(inp: RoundInput): RoundResult {
     peers,
     notices: [...keep, ...notices].slice(-20),
     pulledAt: now,
+    photoRefs: true,
     joined: sync.joined || !remote.partial.has('kitchen'),
     ...(remote.main ? { main: { device: remote.main.device, person: remote.main.person, t: remote.main.t } } : {}),
   }
@@ -824,15 +869,24 @@ export function syncRound(inp: RoundInput): RoundResult {
     if (!byDoc.has(doc)) byDoc.set(doc, {})
     byDoc.get(doc)![k] = it
   }
-  // Rezepte aus dem Plan vor dem Plan (wer dazwischen liest, soll sie schon kennen), die übrigen mit ihren Fotos zuletzt
-  const planned = new Set([...Object.values(next.plan), ...Object.values(next.bakePlan).flat()].map((e) => `recipe:${e?.recipeId}`))
+  // Rezepte aus dem Plan vor dem Plan (wer dazwischen liest, soll sie schon kennen), die übrigen zuletzt
+  const planned = new Set([...Object.values(next.plan), ...Object.values(next.bakePlan).flat()].map((e) => `rezept:${e?.recipeId}`))
   const recipeDocs = [...new Set([...byDoc.keys(), ...remote.entries.keys()])].filter(isRecipeDoc)
   const myDocs = ['zutaten', ...recipeDocs.filter((n) => planned.has(n)), 'kitchen', 'prefs', `person:${me}`, ...recipeDocs.filter((n) => !planned.has(n))]
+  /** steht der Eintrag samt Foto sicher in der neuen Form? Nur dann darf das alte Dokument weg */
+  const moved = (k: string) => {
+    const it = merged[k] ?? kept[k]
+    const there = remote.docs.get(recipeDoc(k))?.[k]
+    if (!it || !there || there.t < it.t) return false
+    if (it.d || there.d) return !!it.d && !!there.d
+    const { photo } = it.v as CustomRecipe
+    return hashOf(it.v) === hashOf(there.v) && (!photo || !!sync.photosUp?.includes(photo))
+  }
   const oldParts = (remote.entries.get(LEGACY) ?? []).map((e): Op => ({ op: 'remove', uid: e.uid }))
   const oldHalf = remote.partial.has(LEGACY)
   const oldAt = oldHalf ? halfWritten(inp.todos, LEGACY)?.at : remote.at.get(LEGACY)
   // altes Sammel-Dokument: schreibt es gerade ein Gerät mit älterer Gusto-Version, abwarten
-  const dropOld = !first && !held.size && oldParts.length > 0 && now - (oldAt ?? 0) >= HALF_STALE_MS
+  const dropOld = !first && oldParts.length > 0 && now - (oldAt ?? 0) >= HALF_STALE_MS && (oldHalf || Object.keys(remote.docs.get(LEGACY) ?? {}).every((k) => kindOf(k) !== 'recipe' || !merged[k] || moved(k)))
   // unvollständig = für niemanden lesbar → gleich weg, das macht die Liste klein und das Schreiben schnell
   if (dropOld && oldHalf) ops.push(...oldParts)
   for (const name of myDocs) {
@@ -840,7 +894,6 @@ export function syncRound(inp: RoundInput): RoundResult {
     // halb geschrieben: schreibt gerade ein anderes Gerät, abwarten – dauert es zu lange, ist der Upload abgerissen und bliebe
     // sonst für immer liegen. Dann den eigenen Stand schreiben (Einträge der anderen kommen bei deren nächstem Abgleich dazu).
     if (remote.partial.has(name) && first) continue
-    if (held.has(name)) continue
     const running = !!half && now - half.at < HALF_STALE_MS
     const items = byDoc.get(name) ?? {}
     const r = remote.docs.get(name)
@@ -849,6 +902,7 @@ export function syncRound(inp: RoundInput): RoundResult {
     if (!r && !Object.keys(items).length && !remote.entries.has(name) && name !== `person:${me}`) continue
     // gelöschtes Rezept, dessen Grabstein abgelaufen ist → Eintrag entfernen
     if (isRecipeDoc(name) && !Object.keys(items).length) {
+      if (running) continue
       ops.push(...remote.entries.get(name)!.map((e): Op => ({ op: 'remove', uid: e.uid })))
       continue
     }
@@ -864,6 +918,14 @@ export function syncRound(inp: RoundInput): RoundResult {
   }
   // lesbar: erst entfernen, wenn alles daraus in den neuen Dokumenten steht (bricht das Schreiben ab, kommt es nicht so weit)
   if (dropOld && !oldHalf) ops.push(...oldParts)
+  // einzelne Rezept-Dokumente der älteren Version, samt Foto: erst einen Tag nach dem Umzug, und solange kein Gerät mehr hineinschreibt
+  for (const [name, es] of remote.entries) {
+    if (!isOldRecipeDoc(name) || first) continue
+    const at = Math.max(remote.at.get(name) ?? halfWritten(inp.todos, name)?.at ?? 0, remote.at.get(recipeDoc(name)) ?? 0)
+    // Rezept nirgends mehr da (Grabstein abgelaufen): sofort, sonst käme es aus dem alten Dokument zurück
+    const gone = !merged[name] && !kept[name] && !remote.partial.has(name)
+    if (gone || (moved(name) && now - at >= OLD_DOC_MS)) ops.push(...es.map((e): Op => ({ op: 'remove', uid: e.uid })))
+  }
   return { next, startHash, changed: changes.some((c) => !dropped.has(c.k)) || next.plan !== state.plan, ops, notices, remote }
 }
 
@@ -889,7 +951,9 @@ function baseFrom(merged: Items): Record<string, BaseEntry> {
 /** Ergebnis auf den aktuellen Stand anwenden. Hat sich währenddessen lokal etwas Geteiltes geändert → nur Haushalt/Hinweise. */
 export function applyRound(cur: AppState, res: RoundResult): { state: AppState; stale: boolean } {
   const stale = sharedHash(cur) !== res.startHash
-  const sync = res.next.sync!
+  // was die Fotoliste angeht, weiß der aktuelle Stand mehr (photoSync.ts läuft außerhalb der Runde)
+  const { photosUp, photosAt, photosMiss, photosTries } = cur.sync ?? {}
+  const sync: SyncLocal = { ...res.next.sync!, photosUp, photosAt, photosMiss, photosTries }
   if (stale) {
     const s = cur.sync ?? emptySync()
     return { state: { ...cur, sync: { ...s, household: sync.household, peers: sync.peers, notices: sync.notices, main: sync.main, pulledAt: sync.pulledAt } }, stale }
@@ -899,7 +963,7 @@ export function applyRound(cur: AppState, res: RoundResult): { state: AppState; 
     state: {
       ...cur,
       plan: n.plan, bakePlan: n.bakePlan, pantry: n.pantry, bought: n.bought, checked: n.checked, custom: n.custom, wasted: n.wasted,
-      customRecipes: n.customRecipes, customIngredients: n.customIngredients, customSides: n.customSides, learnedPieceGrams: n.learnedPieceGrams, prices: n.prices, staples: n.staples, spices: n.spices,
+      customRecipes: attachPhotos(n.customRecipes, photosOf(cur.customRecipes)), customIngredients: n.customIngredients, customSides: n.customSides, learnedPieceGrams: n.learnedPieceGrams, prices: n.prices, staples: n.staples, spices: n.spices,
       pantryRequests: n.pantryRequests, storePrefs: n.storePrefs, sideLog: n.sideLog, ratings: n.ratings, rejects: n.rejects, portionFeedback: n.portionFeedback, bakeRatings: n.bakeRatings, baked: n.baked,
       bfRatings: n.bfRatings, bfSatiety: n.bfSatiety, wishLog: n.wishLog, swaps: n.swaps, bfWishLog: n.bfWishLog, bfSwaps: n.bfSwaps, avoid: n.avoid, avoidAsked: n.avoidAsked,
       trips: n.trips, shopDay: n.shopDay, shopOrder: n.shopOrder, removals: n.removals, shifts: n.shifts,

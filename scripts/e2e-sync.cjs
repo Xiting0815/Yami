@@ -90,7 +90,9 @@ const FAKE_WS = () => {
   window.__haPush = (m) => socks.forEach((s) => s.readyState === 1 && s.emit(m))
 }
 
+const PHOTO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
 const toniState = {
+  customRecipes: [{ id: 'my-foto', title: 'Omas Braten', meal: 'dinner', cuisine: 'de', type: 'haupt', time: 60, servings: 2, ingredients: [{ name: 'Zwiebel', amount: 2, unit: 'Stk' }], steps: ['Braten.'], image: PHOTO, created: '2026-11-01' }],
   plan: { '2026-11-16': { recipeId: 'haehnchen-rahm-bandnudeln', servings: 2 } },
   pantry: [{ id: 'p1', name: 'Bandnudeln', amount: 500, unit: 'g', expires: '2027-09-01' }],
   onboarding: 'done', onboardingListSeen: true, defaultServings: 2, lastBackup: '2026-11-15',
@@ -147,6 +149,10 @@ const toniState = {
   await chooseName(kim, 'Kim')
   ok(await until(async () => (await st(kim)).plan?.['2026-11-16']?.recipeId === 'haehnchen-rahm-bandnudeln'), 'Kim: bekommt Tonis Plan')
   ok(await until(async () => (await kim.locator('#ha').innerText()).includes('mit Toni')), 'Kim: Status „Synchronisiert … · mit Toni“')
+  /** Fotos liegen im Fotospeicher (IndexedDB), im gespeicherten Stand steht nur der Verweis */
+  const stored = (page) => page.evaluate(() => new Promise((done) => { const o = indexedDB.open('gusto', 1); o.onsuccess = () => { const q = o.result.transaction('fotos').objectStore('fotos').getAll(); q.onsuccess = () => { o.result.close(); done(q.result.map((x) => x.data)) } } }))
+  ok(list('todo.yami_fotos').length === 1 && !JSON.stringify(list('todo.yami_sync')).includes('data:image'), 'Foto des eigenen Rezepts steht in todo.yami_fotos, nicht im Abgleich')
+  ok(await until(async () => (await st(kim)).customRecipes?.[0]?.photo && (await stored(kim)).includes(PHOTO)), 'Kim: Rezept und Foto angekommen')
   const s0 = await st(kim)
   ok(s0.onboarding === 'done' && !('profile' in s0), 'Kim: Beitritt → Checkliste erledigt, kein Profil')
   ok(!(await kim.getByText(/Kalorie|kcal/).count()), 'Kim: Einstellungen ohne Kalorien')

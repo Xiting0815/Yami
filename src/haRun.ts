@@ -11,6 +11,8 @@ import { type AppState, type HaSettings, sharingActive } from './store'
 import { LEASE_MS, type MainDoc, PREFIX, applyRound, familySync, hashOf, householdFeedback, leaseDecision, parseRemote, writeMain } from './sync'
 import { haTripItems, tripReminderInput, tripsOf } from './tripState'
 import { type PushAlert, pushAlerts } from './shortage'
+import type { PhotoStore } from './photoStore'
+import { pushFewPhotos, syncPhotos } from './photoSync'
 import { stamp } from './haSync'
 
 export function isoLocal(d: Date): string {
@@ -32,6 +34,8 @@ export interface HaRunDeps {
   now: Date
   /** live gesehene Haken der Einkaufsliste (uid → Tag) – für Listen ohne Abhak-Zeit (siehe noteLiveTodo) */
   live?: Record<string, string>
+  /** Fotospeicher des Geräts */
+  photos?: PhotoStore
   /** es folgen viele Schreibschritte: Live-Abo der Sync-Liste ruhen lassen (siehe FamilyHooks) */
   bulk?: () => void
 }
@@ -135,6 +139,20 @@ export async function otherHousehold(api: HaApi, h: Pick<HaSettings, 'syncList' 
 
 /** Ein ganzer Lauf. Wirft bei Netzwerkfehlern (der Aufrufer zeigt den Fehler und versucht es später wieder). */
 export async function haRound(d: HaRunDeps): Promise<HaRunResult> {
+  const h = d.getState().ha
+  if (!h?.enabled || !h.url || !h.token || !sharingActive(h)) return mainRound(d)
+  // Fotos eigener Rezepte stehen in einer eigenen Liste: ein neues geht vor dem Rezept hinaus, der Rest kommt nach allem anderen
+  const p = { api: d.api, getState: d.getState, setState: d.setState, now: d.now.getTime(), store: d.photos }
+  await pushFewPhotos(p)
+  const r = await mainRound(d)
+  // reißt das Netz erst hier ab, gilt der Rest des Laufs trotzdem (vor allem `again`)
+  const error = await syncPhotos(p).catch((e) => haErrorText(e))
+  if (!error || r.error) return r
+  d.setState((s) => (s.ha ? { ...s, ha: { ...s.ha, error } } : s))
+  return { ...r, error }
+}
+
+async function mainRound(d: HaRunDeps): Promise<HaRunResult> {
   const s0 = d.getState()
   const h0 = s0.ha
   if (!h0 || !h0.enabled || !h0.url || !h0.token) return { again: false, wrote: false }

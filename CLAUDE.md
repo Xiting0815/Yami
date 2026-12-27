@@ -1,6 +1,6 @@
 # Gusto – Hinweise für Claude
 
-Die App heißt **Gusto** (früher „Yami“). Repo, URL (/Yami/) und interne Schlüssel (`yami-state-v1`, Sync-Präfix `yami:v1:`, HA-Entitäten wie `todo.yami_sync`, `calendar.yami_erinnerungen`, Markierung „Yami“ in Google Tasks, Kennung `app: 'yami'` in Sicherungen) heißen weiter so – nicht umbenennen, sonst brechen Daten und Abgleich.
+Die App heißt **Gusto** (früher „Yami“). Repo, URL (/Yami/) und interne Schlüssel (`yami-state-v1`, Sync-Präfix `yami:v1:`, HA-Entitäten wie `todo.yami_sync`, `todo.yami_fotos`, `calendar.yami_erinnerungen`, Markierung „Yami“ in Google Tasks, Kennung `app: 'yami'` in Sicherungen) heißen weiter so – nicht umbenennen, sonst brechen Daten und Abgleich.
 
 ## Was dem Nutzer wichtig ist
 
@@ -24,7 +24,7 @@ Die App heißt **Gusto** (früher „Yami“). Repo, URL (/Yami/) und interne Sc
 - Importierte Rezepte nachbearbeiten (Mengen, Schritte, Geräte): `src/data/recipe-fixes.ts` + `recipe-fixes-devices.ts`, Ablauf in `docs/importe.md`.
 - Fotos: `docs/fotos.md`. Neues festes Rezept → Fototext in `scripts/gemini-pakete.md`, prüfen mit `npx vite-node scripts/fotos-offen.ts`.
 - Nachspeisen: eigene/importierte Rezepte mit `meal: 'dessert'` werden wie die eingebauten (`kind: 'dessert'`, `BASICS`) gebaut – nie Abendessen, Planung über den Backplan. Einkaufsabschnitte „Backzutaten“ (`backen`) und „Süßes & Aufstriche“ (`suesses`).
-- Haushalts-Abgleich (`src/sync.ts`): ein Dokument je eigenem Rezept (`recipe:<Id>`), eigene Zutaten in `zutaten`. Gelesenes wird vor dem Schreiben gespeichert – Uploads reißen auf dem Handy ab.
+- Haushalts-Abgleich (`src/sync.ts`): ein Dokument je eigenem Rezept (`rezept:<Id>`, Foto nur als Verweis), eigene Zutaten in `zutaten`. Fotos in eigener Liste `todo.yami_fotos` (`src/photoSync.ts`, `docs/speicher.md`). Gelesenes wird vor dem Schreiben gespeichert – Uploads reißen auf dem Handy ab.
 - Logo: `src/components/Logo.tsx` = `public/icon.svg` (Kochtopf in Terrakotta mit Kraut-Blatt); PNG-Icons in `public/` sind daraus gerendert.
 
 ## Wo was steht

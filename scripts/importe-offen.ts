@@ -9,11 +9,12 @@ const file = process.argv.slice(2).find((a) => a.endsWith('.txt') || a.endsWith(
 if (!file) { console.error('Datei fehlt'); process.exit(2) }
 const { items } = JSON.parse(readFileSync(file, 'utf8')) as { items: { summary: string; uid: string; description?: string }[] }
 const remote = parseRemote(items as Parameters<typeof parseRemote>[0])
-// Rezepte stehen einzeln (`recipe:<Id>`), eigene Zutaten in `zutaten`; bis Dez. 2026 lag alles in `recipes`
-const mine = (n: string) => n === 'recipes' || n === 'zutaten' || n.startsWith('recipe:')
+// Rezepte stehen einzeln (`rezept:<Id>`, bis 27.12.2026 samt Foto `recipe:<Id>`), eigene Zutaten in `zutaten`; davor lag alles in `recipes`
+const isRecipes = (n: string) => n === 'recipes' || /^(rezept|recipe):/.test(n)
+const mine = (n: string) => n === 'zutaten' || isRecipes(n)
 const half = [...remote.partial, ...remote.broken].filter(mine)
 const names = [...remote.docs.keys()].filter(mine)
-if (!names.some((n) => n === 'recipes' || n.startsWith('recipe:'))) { console.log('NICHT LESBAR: Die Rezepte werden gerade geschrieben oder sind unvollständig. Später erneut versuchen.'); process.exit(3) }
+if (!names.some(isRecipes)) { console.log('NICHT LESBAR: Die Rezepte werden gerade geschrieben oder sind unvollständig. Später erneut versuchen.'); process.exit(3) }
 if (half.length) console.log(`Noch unvollständig, diesmal ausgelassen: ${half.join(', ')}`)
 const live = Object.entries(names.reduce<Items>((all, n) => mergeItems(all, remote.docs.get(n)!, Date.now()), {})).filter(([, x]) => !x.d)
 const recipes = live.filter(([k]) => k.startsWith('recipe:')).map(([, x]) => x.v as CustomRecipe)

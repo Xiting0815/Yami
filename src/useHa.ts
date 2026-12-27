@@ -3,6 +3,7 @@ import type { Dispatch, SetStateAction } from 'react'
 import { HaClient, haErrorText } from './homeassistant'
 import { type BoughtWhen, type LocalItem, noteLiveTodo } from './haSync'
 import { haRound } from './haRun'
+import { photos } from './photoStore'
 import { type AppState, type HaSettings, sharingActive } from './store'
 
 /** eine Verbindung für die ganze App */
@@ -101,6 +102,7 @@ export function useHomeAssistant(input: HaInput) {
         onBought: (keys, when) => ref.current.onBought(keys, when),
         now: new Date(),
         live: liveDone.current,
+        photos,
         bulk: () => {
           unsubSync.current?.()
           unsubSync.current = null
