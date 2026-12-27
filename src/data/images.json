@@ -158,6 +158,24 @@
   "license": "KI",
   "source": ""
  },
+ "bagel-ei-bacon-kaese": {
+  "author": "Gemini",
+  "file": "img/bagel-ei-bacon-kaese.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "bagel-erdnuss-banane": {
+  "author": "Gemini",
+  "file": "img/bagel-erdnuss-banane.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "bagel-frischkaese-birne": {
+  "author": "Gemini",
+  "file": "img/bagel-frischkaese-birne.webp",
+  "license": "KI",
+  "source": ""
+ },
  "baguette-poolish": {
   "author": "Gemini",
   "file": "img/baguette-poolish.webp",
@@ -278,6 +296,12 @@
   "file": "img/blumenkohl-auflauf.webp",
   "license": "CC BY-SA 2.0",
   "source": "https://commons.wikimedia.org/wiki/File:Kartoffel-Blumenkohl-Auflauf_mit_Schinken_(5800362613).jpg"
+ },
+ "bo-kho": {
+  "author": "Gemini",
+  "file": "img/bo-kho.webp",
+  "license": "KI",
+  "source": ""
  },
  "boerek-schnecken": {
   "author": "Gemini",
@@ -403,6 +427,12 @@
   "license": "KI",
   "source": ""
  },
+ "budae-jjigae": {
+  "author": "Gemini",
+  "file": "img/budae-jjigae.webp",
+  "license": "KI",
+  "source": ""
+ },
  "buffalo-chicken-wraps": {
   "author": "Gemini",
   "file": "img/buffalo-chicken-wraps.webp",
@@ -415,6 +445,18 @@
   "file": "img/bulgogi.webp",
   "license": "CC BY 2.0",
   "source": "https://commons.wikimedia.org/wiki/File:Bulgogi_3.jpg"
+ },
+ "bun-bo-hue": {
+  "author": "Gemini",
+  "file": "img/bun-bo-hue.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "bun-cha": {
+  "author": "Gemini",
+  "file": "img/bun-cha.webp",
+  "license": "KI",
+  "source": ""
  },
  "burger-sauce": {
   "author": "Gemini",
@@ -733,12 +775,24 @@
   "license": "KI",
   "source": ""
  },
+ "curry-udon": {
+  "author": "Gemini",
+  "file": "img/curry-udon.webp",
+  "license": "KI",
+  "source": ""
+ },
  "currywurst": {
   "author": "Superbass",
   "commonsTitle": "File:Curryking-4612.jpg",
   "file": "img/currywurst.webp",
   "license": "CC BY-SA 4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Curryking-4612.jpg"
+ },
+ "dakgalbi": {
+  "author": "Gemini",
+  "file": "img/dakgalbi.webp",
+  "license": "KI",
+  "source": ""
  },
  "dampfnudeln-vanillesauce": {
   "author": "Oliver s. at German Wikipedia",
@@ -796,6 +850,18 @@
   "license": "KI",
   "source": ""
  },
+ "eiernudeln-haehnchen": {
+  "author": "Gemini",
+  "file": "img/eiernudeln-haehnchen.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "eiernudeln-schwein-hoisin": {
+  "author": "Gemini",
+  "file": "img/eiernudeln-schwein-hoisin.webp",
+  "license": "KI",
+  "source": ""
+ },
  "elote": {
   "author": "Gemini",
   "file": "img/elote.webp",
@@ -817,6 +883,12 @@
  "ensaladilla-rusa": {
   "author": "Gemini",
   "file": "img/ensaladilla-rusa.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "ente-gebratene-nudeln": {
+  "author": "Gemini",
+  "file": "img/ente-gebratene-nudeln.webp",
   "license": "KI",
   "source": ""
  },
@@ -871,6 +943,12 @@
   "file": "img/fegato-veneziana.webp",
   "license": "CC BY-SA 3.0",
   "source": "https://commons.wikimedia.org/wiki/File:Fegato_alla_veneziana.jpg"
+ },
+ "feldsalat": {
+  "author": "Gemini",
+  "file": "img/feldsalat.webp",
+  "license": "KI",
+  "source": ""
  },
  "fettuccine-alfredo": {
   "author": "Dllu",
@@ -977,6 +1055,12 @@
   "file": "img/gefuellte-paprika.webp",
   "license": "CC BY 4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Stuffed_red_peppers,_dark_rye_bread,_Rostov-on-Don,_Russia.jpg"
+ },
+ "gemischter-salat": {
+  "author": "Gemini",
+  "file": "img/gemischter-salat.webp",
+  "license": "KI",
+  "source": ""
  },
  "gemista": {
   "author": "Photo and cooking: Badseed",
@@ -1117,6 +1201,12 @@
   "license": "KI",
   "source": ""
  },
+ "gurkensalat-zwiebeln": {
+  "author": "Gemini",
+  "file": "img/gurkensalat-zwiebeln.webp",
+  "license": "KI",
+  "source": ""
+ },
  "gyros-kritharaki-topf": {
   "author": "Gemini",
   "file": "img/gyros-kritharaki-topf.webp",
@@ -1126,6 +1216,12 @@
  "gyros-metaxa-ueberbacken": {
   "author": "Gemini",
   "file": "img/gyros-metaxa-ueberbacken.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "gyudon": {
+  "author": "Gemini",
+  "file": "img/gyudon.webp",
   "license": "KI",
   "source": ""
  },
@@ -1422,6 +1518,12 @@
   "license": "CC0",
   "source": "https://commons.wikimedia.org/wiki/File:Kofta_Curry_(cropped).JPG"
  },
+ "kimchi-jjigae": {
+  "author": "Gemini",
+  "file": "img/kimchi-jjigae.webp",
+  "license": "KI",
+  "source": ""
+ },
  "koenigsberger-klopse": {
   "author": "Anagoria",
   "commonsTitle": "File:2022-11-13 Königsberger Klopse Restaurant Dicke Paula Berlin anagoria.jpg",
@@ -1445,6 +1547,12 @@
  "kokosmakronen": {
   "author": "Gemini",
   "file": "img/kokosmakronen.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "kopfsalat-zwiebeln": {
+  "author": "Gemini",
+  "file": "img/kopfsalat-zwiebeln.webp",
   "license": "KI",
   "source": ""
  },
@@ -1698,6 +1806,12 @@
   "file": "img/minestrone.webp",
   "license": "CC BY-SA 2.0",
   "source": "https://commons.wikimedia.org/wiki/File:Minestrone_soup.jpg"
+ },
+ "miso-ramen": {
+  "author": "Gemini",
+  "file": "img/miso-ramen.webp",
+  "license": "KI",
+  "source": ""
  },
  "moehreneintopf": {
   "author": "Daderot",
@@ -2053,6 +2167,12 @@
   "license": "CC0",
   "source": "https://commons.wikimedia.org/wiki/File:Pesto_alla_Trapanese_-_Wiki_Loves_Sicilia.jpg"
  },
+ "pfannkuchen-roellchen": {
+  "author": "Gemini",
+  "file": "img/pfannkuchen-roellchen.webp",
+  "license": "KI",
+  "source": ""
+ },
  "philly-cheesesteak": {
   "author": "Gemini",
   "file": "img/philly-cheesesteak.webp",
@@ -2322,6 +2442,12 @@
   "license": "KI",
   "source": ""
  },
+ "quarkkeulchen": {
+  "author": "Gemini",
+  "file": "img/quarkkeulchen.webp",
+  "license": "KI",
+  "source": ""
+ },
  "queso-manchego-con-membrillo": {
   "author": "Gemini",
   "file": "img/queso-manchego-con-membrillo.webp",
@@ -2396,6 +2522,12 @@
  "rigatoni-salsiccia": {
   "author": "Gemini",
   "file": "img/rigatoni-salsiccia.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "rind-zwiebeln-wok": {
+  "author": "Gemini",
+  "file": "img/rind-zwiebeln-wok.webp",
   "license": "KI",
   "source": ""
  },
@@ -2523,6 +2655,12 @@
   "license": "CC BY-SA 2.0",
   "source": "https://commons.wikimedia.org/wiki/File:Prawns_and_Ladyfinger_curry_(16263691317).jpg"
  },
+ "rucola-tomaten": {
+  "author": "Gemini",
+  "file": "img/rucola-tomaten.webp",
+  "license": "KI",
+  "source": ""
+ },
  "rumpsteak-gasgrill": {
   "author": "Gemini",
   "file": "img/rumpsteak-gasgrill.webp",
@@ -2548,6 +2686,12 @@
   "file": "img/saltimbocca.webp",
   "license": "CC BY 2.0",
   "source": "https://commons.wikimedia.org/wiki/File:Saltimbocca_alla_Romana.jpg"
+ },
+ "sauer-scharf-suppe": {
+  "author": "Gemini",
+  "file": "img/sauer-scharf-suppe.webp",
+  "license": "KI",
+  "source": ""
  },
  "sauerbraten": {
   "author": "Jameres",
@@ -2637,6 +2781,12 @@
  "schwarzwurzeln-kalbsschnitzel": {
   "author": "Gemini",
   "file": "img/schwarzwurzeln-kalbsschnitzel.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "schwein-suess-sauer": {
+  "author": "Gemini",
+  "file": "img/schwein-suess-sauer.webp",
   "license": "KI",
   "source": ""
  },
@@ -2818,6 +2968,12 @@
   "file": "img/sonntagsbroetchen-kaiser.webp",
   "license": "CC BY-SA 4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Hard_roll_Kaiserbr%C3%B6tchen_Fresh_Buffet_Solaire_23_January_2025_Filipinas30.jpg"
+ },
+ "soto-ayam": {
+  "author": "Gemini",
+  "file": "img/soto-ayam.webp",
+  "license": "KI",
+  "source": ""
  },
  "southern-fried-chicken": {
   "author": "Gemini",
@@ -3080,6 +3236,12 @@
   "license": "CC BY-SA 2.0",
   "source": "https://commons.wikimedia.org/wiki/File:Tomato_soup.jpg"
  },
+ "tonjiru": {
+  "author": "Gemini",
+  "file": "img/tonjiru.webp",
+  "license": "KI",
+  "source": ""
+ },
  "torrijas": {
   "author": "Gemini",
   "file": "img/torrijas.webp",
@@ -3151,6 +3313,66 @@
   "license": "KI",
   "source": ""
  },
+ "wefr-arme-ritter": {
+  "author": "Gemini",
+  "file": "img/wefr-arme-ritter.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "wefr-dutch-baby": {
+  "author": "Gemini",
+  "file": "img/wefr-dutch-baby.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "wefr-eggs-benedict": {
+  "author": "Gemini",
+  "file": "img/wefr-eggs-benedict.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "wefr-hash-browns": {
+  "author": "Gemini",
+  "file": "img/wefr-hash-browns.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "wefr-huevos-rancheros": {
+  "author": "Gemini",
+  "file": "img/wefr-huevos-rancheros.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "wefr-migas": {
+  "author": "Gemini",
+  "file": "img/wefr-migas.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "wefr-palatschinken": {
+  "author": "Gemini",
+  "file": "img/wefr-palatschinken.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "wefr-pancakes": {
+  "author": "Gemini",
+  "file": "img/wefr-pancakes.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "wefr-shakshuka": {
+  "author": "Gemini",
+  "file": "img/wefr-shakshuka.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "wefr-strapatsada": {
+  "author": "Gemini",
+  "file": "img/wefr-strapatsada.webp",
+  "license": "KI",
+  "source": ""
+ },
  "weihnachtsgans": {
   "author": "Gemini",
   "file": "img/weihnachtsgans.webp",
@@ -3189,9 +3411,39 @@
   "license": "KI",
   "source": ""
  },
+ "wrap-apfel-zimt-quark": {
+  "author": "Gemini",
+  "file": "img/wrap-apfel-zimt-quark.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "wrap-caesar-haehnchen": {
+  "author": "Gemini",
+  "file": "img/wrap-caesar-haehnchen.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "wrap-falafel-hummus": {
+  "author": "Gemini",
+  "file": "img/wrap-falafel-hummus.webp",
+  "license": "KI",
+  "source": ""
+ },
  "wrap-haehnchen": {
   "author": "Gemini",
   "file": "img/wrap-haehnchen.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "wrap-ruehrei-schinken": {
+  "author": "Gemini",
+  "file": "img/wrap-ruehrei-schinken.webp",
+  "license": "KI",
+  "source": ""
+ },
+ "wrap-skyr-heidelbeer": {
+  "author": "Gemini",
+  "file": "img/wrap-skyr-heidelbeer.webp",
   "license": "KI",
   "source": ""
  },
