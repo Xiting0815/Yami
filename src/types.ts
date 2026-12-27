@@ -383,6 +383,8 @@ export interface CustomRecipe {
   steps: string[]
   /** kleines Foto als Data-URL */
   image?: string
+  /** Verweis auf das Foto im Fotospeicher (src/photoStore.ts); in der laufenden App nur gesetzt, wenn es dort fehlt */
+  photo?: string
   /** nur Frühstück */
   breakfast?: NonNullable<Recipe['breakfast']>
   /** Anlegedatum (ISO) – zählt einmal als „genommen“ fürs Lernen */

@@ -9,13 +9,13 @@ Die App heißt **Gusto** (früher „Yami“). Repo, URL (/Yami/) und interne Sc
 - Gusto ist eine Rezept- und Planungs-App. Ziele: Abwechslung, Saisonalität, weniger Lebensmittel wegwerfen, günstig einkaufen, authentische Original-Rezepte. **Kein Abnehmen**: keine Kalorien/Nährwerte in der Oberfläche, kein Kalorienziel, kein Wiegen, keine „Leichter“-Tipps.
 - Haushalt: 2 Personen, Hausmannskost, leicht zuzubereiten, deftig deutsch / italienisch, hier und da etwas Ausgefallenes (Geschmack zählt), fast nie vegetarisch (ca. 15 %). **Keine chinesische Küche** (vom Nutzer entfernt), Ausnahme seit 26.12.2026: Klassiker vom Asia-Imbiss (gebratene Eiernudeln, süß-sauer, Hoisin). Asiatisch sonst gern, vor allem Ramen und Suppen, nah am Original, MSG und Tipps erlaubt; nicht immer Kokosmilch + Erdnussbutter + Chiliöl (`src/data/recipes-as2.ts`). Der Nutzer isst **keinen Lachs** – in neuen Rezepten keinen Lachs verwenden.
 - Alltag: Meal-Prep sonntags, Frühstück auf der Arbeit (Kühlschrank + Mikrowelle), Mittagessen wird nicht geplant. Portionen: Standard = Haushalt (2), lernend über „zu wenig/passt/zu viel“.
-- Geräte: Android-Handy (Chrome, als PWA installiert), MacBook, Home Assistant.
+- Geräte: Android-Handy (Chrome, als PWA installiert), zweites Handy im Haushalt ist ein iPhone, MacBook, Home Assistant.
 - Arbeitsweise (vom Nutzer gewünscht): Plugin **superpowers** nutzen (Brainstorming vor neuen Funktionen, systematische Fehlersuche, Agents parallel verteilen, Code-Review und Prüfen vor „fertig“); Texte in App und Rezepten mit **unslop** prüfen (keine KI-Floskeln, sachlich).
 - Der Nutzer ist kein Entwickler: Terminal-Befehle einzeln und Schritt für Schritt erklären. Antworten auf Deutsch, UI-Texte auf Deutsch.
 
 ## Projekt
 
-- Vite + React + TypeScript, kein UI-Framework, Styles in `src/styles.css`, Zustand lokal in `localStorage` (`src/store.ts`).
+- Vite + React + TypeScript, kein UI-Framework, Styles in `src/styles.css`, Zustand lokal in `localStorage` (`src/store.ts`), Fotos eigener Rezepte in IndexedDB (`src/photoStore.ts`, `docs/speicher.md`).
 - Vor jedem Commit: `npx tsc -b`, `npm run check-data`, alle `scripts/test-*.ts` einzeln mit `npx vite-node`, `npx vite build`.
 - Lernen: `src/learning.ts` (Signale: Wischen, gekocht, Bewertung; Muster nach Küche/Art/Hauptzutat/Zeit). Neue Funktionen dort anbinden, wenn sie etwas über Vorlieben verraten.
 - Ein Push auf `main` veröffentlicht automatisch auf GitHub Pages (https://xiting0815.github.io/Yami/) – nur geprüften Stand pushen. Kein Force-Push, Pull Request nur auf Wunsch.
@@ -31,6 +31,7 @@ Die App heißt **Gusto** (früher „Yami“). Repo, URL (/Yami/) und interne Sc
 
 - `docs/offen.md`: offene Aufgaben. Zu Beginn lesen.
 - `docs/importe.md`, `docs/fotos.md`: Abläufe für Importe und Fotos.
+- `docs/speicher.md`: Speicher auf dem Handy, Umzug der Fotos.
 - `docs/geraete/regeln.md`: Regeln für Geräte-Schritte; je Gerät eine eigene Datei daneben (V-ZUG CombiSteamer und Combair, BORA und Airfryer, Famag, Witt, Traeger, Grill und Dutch Oven, Paella und Plancha).
 - `docs/backen-regeln.md`, `docs/bbq-regeln.md`, `docs/spanien-regeln.md`: Regeln für neue Rezepte dieser Gruppen. `docs/haltbarkeit.md`: Haltbarkeit frischer Produkte.
 - `docs/superpowers/`: Entwürfe und Pläne (Wochenvorschlag, Frühstück vorschlagen, Rezept-Import, Beilagen-Tausch) mit den Entscheidungen des Nutzers.

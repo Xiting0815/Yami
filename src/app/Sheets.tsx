@@ -618,7 +618,6 @@ export function Sheets({ m }: { m: AppModel }) {
           onHaSyncNow={() => void ha.syncNow()}
           haSyncing={ha.syncing}
           onExport={act.exportData}
-          ownRecipes={state.customRecipes}
           onImport={act.importData}
           onReview={() => ui.setReviewWeek(defaultReviewWeek(today, cal.hour))}
           onClose={() => ui.setShowProfile(false)}

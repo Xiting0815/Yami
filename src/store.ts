@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { RECIPE_BY_ID, registerCustom } from './data/recipes'
 import { CATALOG, RENAMED } from './data/catalog'
 import { fixImports } from './data/recipe-fixes'
@@ -17,6 +17,7 @@ import { type Appearance, isAppearance } from './theme'
 import { type BfPrep, sanitizePreps } from './breakfastPrep'
 import { AVOID_DEFAULT, sanitizeAvoid } from './avoid'
 import { cleanChoice } from './sides'
+import { photos, photosReady } from './photoStore'
 import { tryStore } from './storageUse'
 import { OWN_SIDE_PREFIX } from './data/beilagen'
 import { SIDE_SLOT_ICON, SIDE_TITLE_MAX, dativOf, readMarks, remapMarks } from './sideEdit'
@@ -508,6 +509,7 @@ function validRecipe(x: unknown): CustomRecipe | null {
     ingredients,
     steps: stepRows.filter((s): s is string => s !== null),
     image,
+    ...(!image && typeof c.photo === 'string' && /^[a-z0-9]{1,20}$/.test(c.photo) ? { photo: c.photo } : {}),
     breakfast,
     created: typeof c.created === 'string' && ISO.test(c.created) ? c.created : '1970-01-01',
     ...(source ? { source } : {}),
@@ -879,15 +881,33 @@ export const STATE_KEYS = Object.keys(INITIAL)
 function load(): AppState {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) return sanitize(JSON.parse(raw))
+    if (raw) {
+      const saved = JSON.parse(raw)
+      if (Array.isArray(saved?.customRecipes)) saved.customRecipes = photos.unpack(saved.customRecipes)
+      return sanitize(saved)
+    }
   } catch {
     /* privates Fenster o. Ä. – mit leerem Zustand starten */
   }
   return INITIAL
 }
 
+/** gespeicherter Stand als Text (für den Umzug der Fotos vor dem Start) */
+export function savedText(): string | null {
+  try {
+    return localStorage.getItem(KEY)
+  } catch {
+    return null
+  }
+}
+
+/** sichern; Fotos, die schon im Fotospeicher liegen, nur als Verweis */
+const save = (s: AppState) => tryStore(KEY, JSON.stringify({ ...s, customRecipes: photos.pack(s.customRecipes) }))
+
 export function useAppState() {
   const [state, setState] = useState<AppState>(load)
+  const latest = useRef(state)
+  latest.current = state
   // eigene Zutaten/Rezepte vor dem Rendern in die Verzeichnisse eintragen (auch nach Rückgängig/Import); idempotent
   registerCustom(state.customIngredients, state.customRecipes, state.learnedPieceGrams, state.customSides)
   // Lernen: welche Grundzutaten (und in welcher Form) im Vorrat geführt werden, merkt sich die App
@@ -899,8 +919,20 @@ export function useAppState() {
   }, [state.pantry])
   useEffect(() => {
     // klappt es nicht (Speicher voll), läuft die App weiter und meldet es oben (StorageBanner)
-    tryStore(KEY, JSON.stringify(state))
+    save(state)
+    // neue Fotos auslagern, danach ohne sie sichern
+    void photos.store(state.customRecipes.flatMap((r) => (r.image ? [r.image] : []))).then((moved) => moved && save(latest.current))
   }, [state])
+  // Fotospeicher kam beim Start zu spät: Fotos jetzt nachreichen
+  useEffect(() => {
+    void photosReady.then((ok) => {
+      if (ok)
+        setState((s) => {
+          const customRecipes = photos.unpack(s.customRecipes)
+          return customRecipes === s.customRecipes ? s : { ...s, customRecipes }
+        })
+    })
+  }, [])
   return [state, setState] as const
 }
 

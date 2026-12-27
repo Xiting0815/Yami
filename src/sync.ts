@@ -100,6 +100,7 @@
 import type { HaApi, RemoteTodo } from './haSync'
 import { listTodo } from './haSync'
 import { HaError } from './homeassistant'
+import { hashText } from './hash'
 import { RECIPE_BY_ID } from './data/recipes'
 import type { BakeEntry } from './types'
 import { cookDue, uid } from './kitchen'
@@ -140,17 +141,7 @@ export function stable(v: unknown): string {
   return `{${Object.keys(o).filter((k) => o[k] !== undefined).sort().map((k) => `${JSON.stringify(k)}:${stable(o[k])}`).join(',')}}`
 }
 
-/** kurze Prüfsumme (2× FNV-1a 32 Bit) */
-export function hashText(s: string): string {
-  let a = 0x811c9dc5
-  let b = 0x01000193 ^ s.length
-  for (let i = 0; i < s.length; i++) {
-    const c = s.charCodeAt(i)
-    a = Math.imul(a ^ c, 0x01000193)
-    b = Math.imul(b ^ c, 0x5bd1e995) ^ (b >>> 15)
-  }
-  return (a >>> 0).toString(36) + (b >>> 0).toString(36)
-}
+export { hashText }
 export const hashOf = (v: unknown) => hashText(stable(v))
 
 const kindOf = (key: string) => key.slice(0, key.indexOf(':'))
@@ -187,7 +178,7 @@ export function extract(s: AppState): Record<string, unknown> {
   for (const [w, ks] of Object.entries(s.checked)) for (const k of ks ?? []) o[`check:${w}|${k}`] = 1
   for (const [w, xs] of Object.entries(s.custom)) for (const c of xs ?? []) o[`cust:${w}|${c.id}`] = c
   for (const w of s.wasted) o[`waste:${hashOf(w)}`] = w
-  for (const r of s.customRecipes) o[`recipe:${r.id}`] = r
+  for (const { photo: _photo, ...r } of s.customRecipes) o[`recipe:${r.id}`] = r // `photo` gilt nur auf diesem Gerät
   for (const i of s.customIngredients) o[`ing:${i.name}`] = i
   for (const x of s.customSides ?? []) o[`cside:${x.id}`] = x
   for (const [n, us] of Object.entries(s.learnedPieceGrams ?? {})) for (const [u, g] of Object.entries(us)) o[`pw:${u}|${n}`] = g
@@ -669,7 +660,6 @@ export function syncRound(inp: RoundInput): RoundResult {
   const localVals = extract(state)
   const remoteHasData = [...remote.docs.entries()].some(([n, it]) => n === 'kitchen' && Object.keys(it).length > 0)
   const first = !sync.joined
-  const local = stampLocal(localVals, sync.base, now, me, first ? (remoteHasData ? 0 : 1) : undefined)
   // zusammenführen (Dokumente, die gerade halb geschrieben sind, bleiben lokal)
   let theirs: Items = {}
   for (const [name, r] of remote.docs) {
@@ -682,12 +672,28 @@ export function syncRound(inp: RoundInput): RoundResult {
     )
     theirs = mergeItems(theirs, own, now)
   }
+  // Foto auf diesem Gerät verloren (src/photoStore.ts): aus dem Haushalt holen, nie als „Foto entfernt“ hinausschicken
+  const lost = state.customRecipes.filter((r) => r.photo && !r.image).map((r) => `recipe:${r.id}`)
+  const yielding = new Set<string>()
+  let refilled = false
+  for (const k of lost) {
+    const [r, b] = [theirs[k], sync.base[k]]
+    if (!r) continue
+    const image = r.d ? undefined : (r.v as { image?: string }).image
+    if (b && r.t === b.t && image) {
+      // dort nichts Neues: nur das Foto ergänzen, eine Änderung am Text bleibt eine eigene Änderung
+      localVals[k] = { ...(localVals[k] as object), image }
+      refilled = true
+    } else yielding.add(k)
+  }
+  const local = stampLocal(localVals, sync.base, now, me, first ? (remoteHasData ? 0 : 1) : undefined)
+  for (const k of yielding) local[k] = { ...local[k], t: Math.min(sync.base[k]?.t ?? 0, theirs[k].t - 1) }
   const merged: Items = mergeItems(local, theirs, now)
   if (!first) keepCooked(merged, local, theirs, sync.base)
   for (const k of Object.keys(merged)) if (merged[k].d && merged[k].t < now - TOMB_MS) delete merged[k]
 
   // was kommt von außen? → Felder neu bauen
-  const kinds = new Set<string>()
+  const kinds = new Set<string>(refilled ? ['recipe'] : [])
   const changes: { k: string; l?: Item; m: Item }[] = []
   for (const [k, m] of Object.entries(merged)) {
     const l = local[k]
@@ -821,7 +827,7 @@ export function syncRound(inp: RoundInput): RoundResult {
     const half = remote.partial.has(name) ? halfWritten(inp.todos, name) : undefined
     // halb geschrieben: schreibt gerade ein anderes Gerät, abwarten – dauert es zu lange, ist der Upload abgerissen und bliebe
     // sonst für immer liegen. Dann den eigenen Stand schreiben (Einträge der anderen kommen bei deren nächstem Abgleich dazu).
-    if (remote.partial.has(name) && first) continue
+    if (remote.partial.has(name) && (first || lost.includes(name))) continue
     const running = !!half && now - half.at < HALF_STALE_MS
     const items = byDoc.get(name) ?? {}
     const r = remote.docs.get(name)

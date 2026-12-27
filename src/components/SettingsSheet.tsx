@@ -3,7 +3,8 @@ import type { LearnedSummary } from '../learning'
 import { PREP_ADVERB } from '../breakfast'
 import { parseBackup } from '../backup'
 import { type AppState, type HaSettings, parseIso } from '../store'
-import { STORAGE_LIMIT, measureStorage, recipesLeft, storageText } from '../storageUse'
+import { photos } from '../photoStore'
+import { measureStorage, recipesLeft, storageShare, storageText } from '../storageUse'
 import { type Appearance, APPEARANCES } from '../theme'
 import { HaSection } from './HaSection'
 import { AvoidSection } from './AvoidSection'
@@ -32,8 +33,6 @@ interface Props {
   appearance?: Appearance
   onAppearance?: (a: Appearance) => void
   onExport: () => void
-  /** eigene Rezepte, für die Schätzung des freien Platzes */
-  ownRecipes?: { image?: string }[]
   onImport: (s: AppState) => void
   /** Home Assistant */
   ha?: HaSettings
@@ -52,7 +51,7 @@ interface Props {
 }
 
 /** Einstellungen: Gelerntes, Wochenrückblick, Datensicherung, Home Assistant & Familie */
-export function SettingsSheet({ onClose, onReview, learned, portionNote, satietyNote, forgotten = {}, wishes = [], prepWeekday = 0, onResetLearning, lastBackup, appearance = 'system', onAppearance, onExport, ownRecipes = [], onImport, ha, onHaChange, onHaSyncNow, haSyncing, familyStatus, haMain, learnedOthers = [], focusHa, avoid }: Props) {
+export function SettingsSheet({ onClose, onReview, learned, portionNote, satietyNote, forgotten = {}, wishes = [], prepWeekday = 0, onResetLearning, lastBackup, appearance = 'system', onAppearance, onExport, onImport, ha, onHaChange, onHaSyncNow, haSyncing, familyStatus, haMain, learnedOthers = [], focusHa, avoid }: Props) {
   const fileInput = useRef<HTMLInputElement>(null)
   const [used] = useState(() => measureStorage())
   const [backupError, setBackupError] = useState<string | null>(null)
@@ -165,8 +164,8 @@ export function SettingsSheet({ onClose, onReview, learned, portionNote, satiety
           {backupError && <p className="bf-note" role="alert">⚠ {backupError}</p>}
           <div className="storage-use">
             <p className="small"><b>Speicher auf diesem Gerät:</b> {storageText(used)}</p>
-            <div className="storage-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, (used / STORAGE_LIMIT) * 100)}%` }} /></div>
-            <p className="muted small">Reicht noch für etwa {recipesLeft(used, ownRecipes)} eigene Rezepte mit Foto. Wird es knapp, meldet sich Gusto.</p>
+            <div className="storage-bar" aria-hidden="true"><span style={{ width: `${storageShare(used)}%` }} /></div>
+            <p className="muted small">{photos.ready ? 'Die Fotos eigener Rezepte liegen getrennt und zählen hier nicht mit. ' : ''}Reicht noch für etwa {recipesLeft(used, !photos.ready)} eigene Rezepte. Wird es knapp, meldet sich Gusto.</p>
           </div>
         </section>
 

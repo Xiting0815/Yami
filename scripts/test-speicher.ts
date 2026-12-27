@@ -1,6 +1,6 @@
 // Speicherplatz auf dem Handy: Belegung, Restplatz in Rezepten, Warnstufen, fehlgeschlagenes Speichern.
 //   npx vite-node scripts/test-speicher.ts
-import { STORAGE_LIMIT, WARN_SHARE, measureStorage, onSaveFailed, recipesLeft, saveFailed, storageText, storageWarning, tryStore } from '../src/storageUse'
+import { STORAGE_LIMIT, WARN_SHARE, isWebKit, measureStorage, onSaveFailed, recipesLeft, saveFailed, storageLimit, storageText, storageWarning, tryStore } from '../src/storageUse'
 
 let fails = 0
 const ok = (c: boolean, m: string) => { console.log(`${c ? '✓' : '✗'} ${m}`); if (!c) fails++ }
@@ -12,10 +12,19 @@ const kv = (o: Record<string, string>, full = false) => ({
 ok(measureStorage(kv({ ab: 'cde', x: '1234' })) === 10, 'zählt Schlüssel und Werte aller Einträge')
 ok(measureStorage(undefined) === 0, 'kein Speicher: 0')
 
-const foto = (n: number) => ({ image: 'x'.repeat(n) })
-ok(recipesLeft(STORAGE_LIMIT - 400_000, [foto(39_000), foto(37_000)]) === 10, 'Restplatz nach der Größe der eigenen Rezepte mit Foto')
-ok(recipesLeft(STORAGE_LIMIT - 850_000, []) === 10, 'ohne eigene Fotos: Obergrenze je Foto')
-ok(recipesLeft(STORAGE_LIMIT + 5, []) === 0, 'nie negativ')
+ok(recipesLeft(STORAGE_LIMIT - 26_000, false) === 10, 'Restplatz mit ausgelagerten Fotos: nur der Text zählt')
+ok(recipesLeft(STORAGE_LIMIT - 850_000, true) === 10, 'ohne Fotospeicher zählen die Fotos mit')
+ok(recipesLeft(STORAGE_LIMIT + 5, false) === 0, 'nie negativ')
+
+const UA = {
+  android: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36',
+  iphone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1',
+  iphoneChrome: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0 Mobile/15E148 Safari/604.1',
+}
+ok(!isWebKit(UA.android) && isWebKit(UA.iphone) && isWebKit(UA.iphoneChrome), 'iPhone erkannt, auch mit Chrome')
+ok(storageLimit(UA.android) === STORAGE_LIMIT && storageLimit(UA.iphone) === STORAGE_LIMIT / 2, 'auf dem iPhone passt halb so viel')
+ok(storageWarning(STORAGE_LIMIT * 0.45, false, storageLimit(UA.iphone)) === 'bald', 'iPhone: Vorwarnung bei seiner eigenen Grenze')
+ok(storageText(STORAGE_LIMIT / 4, storageLimit(UA.iphone)) === '2,5 von 5 MB belegt (50\u00a0%)', 'iPhone: Anteil richtig')
 
 ok(storageWarning(STORAGE_LIMIT * 0.2, false) === null, '20 %: keine Warnung')
 ok(storageWarning(STORAGE_LIMIT * WARN_SHARE, false) === 'bald', 'ab der Schwelle: Vorwarnung')

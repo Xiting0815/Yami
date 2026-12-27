@@ -787,6 +787,42 @@ ok(portionFactor([marc.portionFeedback, marc.sync!.household.Lisa.portionFeedbac
     l = await sync(h, same)
     ok(l.plan['2026-11-21']?.recipeId === 'my-u1', 'Rezept kommt nach: Gericht steht im Plan')
   }
+  {
+    // Foto auf einem Gerät verloren (nur noch der Verweis `photo`): kommt aus dem Haushalt zurück, geht nie als „entfernt“ hinaus
+    const h = new FakeHa()
+    const img = 'data:image/webp;base64,' + 'Q'.repeat(500)
+    const withImg = { ...rec(1), image: img }
+    let m = await sync(h, dev('Marc', { onboarding: 'done', customRecipes: [withImg] }))
+    let l = await sync(h, dev('Lisa', { onboarding: 'done' }))
+    const loseIt = (s: AppState) => ({ ...s, customRecipes: s.customRecipes.map(({ image: _i, ...r }) => ({ ...r, photo: 'abc123' })) }) as AppState
+    const remoteImg = () => (parseRemote(h.items).docs.get('recipe:my-u1')?.['recipe:my-u1']?.v as CustomRecipe | undefined)?.image
+
+    const calls = h.calls
+    m = await sync(h, loseIt(m))
+    ok(m.customRecipes[0].image === img && !m.customRecipes[0].photo, 'verlorenes Foto kommt aus dem Haushalt zurück')
+    ok(h.calls === calls, '… ohne dass etwas geschrieben wird')
+
+    m = loseIt(m)
+    m = await sync(h, { ...m, customRecipes: m.customRecipes.map((r) => ({ ...r, title: 'Anders' })) })
+    ok(m.customRecipes[0].image === img && m.customRecipes[0].title === 'Anders' && remoteImg() === img, 'eigene Textänderung bleibt, Foto kommt dazu')
+
+    l = await sync(h, l)
+    l = await sync(h, { ...l, customRecipes: l.customRecipes.map((r) => ({ ...r, title: 'Von Lisa' })) })
+    m = await sync(h, loseIt(m))
+    ok(m.customRecipes[0].title === 'Von Lisa' && m.customRecipes[0].image === img, 'inzwischen von Lisa geändert: ihre Fassung gilt')
+
+    const doc = h.items
+    h.items = doc.filter((i) => !i.summary.includes('recipe:'))
+    h.items.push({ uid: 'halb', summary: `${PREFIX}recipe:my-u1#0`, status: 'needs_action', description: 'abc|0/2|{"v":1' })
+    m = await sync(h, loseIt(m))
+    ok(h.items.find((i) => i.uid === 'halb')?.description === 'abc|0/2|{"v":1' && m.customRecipes[0].photo === 'abc123', 'Haushalt gerade unlesbar: nichts überschreiben, Verweis bleibt')
+    ok(!JSON.stringify(h.items).includes('abc123'), 'der Verweis verlässt das Gerät nie')
+    h.items = doc
+
+    l = await sync(h, { ...l, customRecipes: [] })
+    m = await sync(h, m)
+    ok(!m.customRecipes.length, 'inzwischen gelöscht: bleibt gelöscht')
+  }
   registerCustom([], [], {}, [])
 }
 

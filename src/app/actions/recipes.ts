@@ -62,7 +62,7 @@ export function recipeActions({ state, setState, cal, ui, flash, snapshot }: Act
   function saveCustom(r: Omit<CustomRecipe, 'id' | 'created'> & { id?: string }, sides: SideChanges = { save: [], drop: [] }): string {
     const snap = snapshot()
     const old = state.customRecipes.find((c) => c.id === r.id)
-    const rec: CustomRecipe = { ...r, id: old?.id ?? `my-${uid()}`, created: old?.created ?? today }
+    const rec: CustomRecipe = { ...r, id: old?.id ?? `my-${uid()}`, created: old?.created ?? today, ...(old?.photo && !r.image ? { photo: old.photo } : {}) }
     setState((s) => {
       const moved = old ? moveMeal(s, rec.id, old.meal, rec.meal) : {}
       return {
