@@ -13,7 +13,7 @@ Bildbeschreibung in `scripts/gemini-pakete.md` ergänzen: Pakete zu 4 Gerichten,
 ## Gemini-Fotos einbauen
 
 1. Der Nutzer erzeugt die Bilder und speichert sie als `<Rezept-ID>.png` (auch jpg, jpeg, webp) im Ordner `yami-ki` auf dem Schreibtisch des Macs oder lädt sie im Chat hoch.
-2. Dateinamen gegen die Rezept-IDs prüfen. Das Skript prüft sie nicht und ersetzt vorhandene Fotos.
+2. Die Bilder in einen eigenen Ordner kopieren und dort nach den Rezept-IDs benennen. Die Originale heißen oft anders („Arme Ritter.jpeg“, Großbuchstaben, Umlaute). Nur fehlende Fotos übernehmen: Das Skript prüft die Namen nicht und ersetzt vorhandene.
 3. `python3 scripts/add_ai_images.py <Ordner>` schneidet auf 480 × 360 zu und trägt `license: "KI"` ein. Es braucht Python mit Pillow.
 4. Jedes Foto ansehen: richtiges Gericht, passend zu den Zutaten, keine Schrift, nichts Wichtiges abgeschnitten.
 5. Erledigte Zeilen aus `scripts/gemini-pakete.md` entfernen, Zahl der offenen Fotos oben anpassen, `fotos-offen.ts` erneut laufen lassen.
