@@ -17,7 +17,7 @@ Verworfen: Fotos nur stärker verkleinern (hilft nur eine Weile), native App (vi
 
 ## Schritt 2: beim Abgleich
 
-- Rezepte stehen in `todo.yami_sync` als `rezept:<Id>` mit dem Verweis `photo` (Prüfsumme). Die Fotos stehen in `todo.yami_fotos` als `yami:v1:foto:<Prüfsumme>` (`src/photoSync.ts`). Mit den echten Daten gerechnet: 0,22 statt 2,6 Mio. Zeichen je Abgleich.
+- Rezepte stehen in `todo.yami_sync` als `rezept:<Id>` mit dem Verweis `photo` (Prüfsumme). Die Fotos stehen in `todo.yami_fotos` als `yami:v1:foto:<Prüfsumme>` (`src/photoSync.ts`). Gemessen am 28.12.2026: 0,22 statt 2,6 Mio. Zeichen je Abgleich, die alten Dokumente sind weg.
 - Die Fotoliste wird nur gelesen, wenn auf dem Gerät ein Foto fehlt, wenn viele hochzuladen sind und einmal in der Woche zur Kontrolle.
 - **`todo.yami_fotos` in Home Assistant nicht löschen oder umbenennen.** Fehlt sie, laufen Plan, Vorrat und Rezepttexte weiter, die App zeigt einen Fehler. Wird sie neu angelegt (Lokale To-do-Liste „Yami Fotos“), laden die Handys ihre Fotos wieder hoch.
 - Fotos gelöschter Rezepte bleiben in der Liste. Falls sie einmal zu groß wird: Einträge entfernen, deren Prüfsumme in keinem Rezept als `photo` steht.
