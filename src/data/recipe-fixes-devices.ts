@@ -124,6 +124,8 @@ export const FIX_DEVICES: Record<string, Record<number, Spec>> = {
     6: ['Die Soße samt Gemüse über das Fleisch geben und im Combair auf Ebene 2 25 Minuten backen, bis das Fleisch ganz durchgegart ist.', 'ou 180 25 Ebene 2'],
     8: 'b6 10 je Portion, einmal wenden',
   },
+  'my-sa5hm7lx': { 1: 'b3 2', 2: 'b3', 3: 'b3 6 Deckel drauf' },
+  'my-tm0kbvf9': { 1: nudeln(9), 2: 'b4 4', 3: 'b4', 4: 'b3 3', 5: 'b2' },
 }
 
 const OVEN: Record<string, [DeviceSetting['device'], string]> = {

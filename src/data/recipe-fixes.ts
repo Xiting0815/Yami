@@ -829,6 +829,33 @@ export const RECIPE_FIXES: Record<string, RecipeFix> = {
       'Hinweis: Das Fleisch nur kurz anbraten. Die Soße und die kurze Backzeit halten es saftig.',
     ],
   },
+  'my-sa5hm7lx': {
+    was: '1qvizjm1fb4xdg', cuisine: 'gr',
+    breakfast: { container: 'Dose', morning: 'Eigelb anstechen, Eier samt Paprikabutter abgedeckt in der Mikrowelle durchgehend heiß erwärmen. Auf den kalten Joghurt geben, mit Petersilie bestreuen und mit Brot essen.' },
+    ingredients: '200 g Joghurt natur|1 Zehe Knoblauch|1 Prise Salz|2 Stk Ei|30 g Butter|1 EL Olivenöl|1 TL Paprikapulver edelsüß|1 TL Chiliflocken|0.25 Bund Petersilie|2 Scheibe Vollkornbrot',
+    steps: [
+      'Knoblauch fein reiben und mit dem Salz unter den Joghurt mischen. Petersilie hacken.',
+      'Butter und Olivenöl in einer Pfanne bei kleiner Hitze erwärmen, bis die Butter geschmolzen ist.',
+      'Paprikapulver und Chiliflocken einrühren. Die Butter darf nicht braun werden, sonst schmeckt das Paprikapulver bitter.',
+      'Eier in die Pfanne schlagen und zugedeckt bei kleiner Hitze etwa 6 Minuten garen, bis Eiweiß und Eigelb fest sind.',
+      'Zum Mitnehmen Joghurt und Eier samt Paprikabutter in getrennte Dosen füllen, abkühlen lassen und in den Kühlschrank stellen.',
+      'Zum Essen die Eier auf dem Joghurt anrichten, mit der Paprikabutter beträufeln und mit Petersilie bestreuen. Mit Vollkornbrot servieren.',
+      'Hinweis: Statt Petersilie passt auch Dill. Wer die Eier sofort isst, kann das Eigelb weich lassen.',
+    ],
+  },
+  'my-tm0kbvf9': {
+    was: 'psv0fa9c146y', title: 'Garlic-Butter-Pasta',
+    ingredients: '200 g Nudeln|2 Stk Schalotte|40 g Knoblauchbutter|1 EL Olivenöl|1 TL Paprikapulver edelsüß|1 TL Oregano getrocknet|150 ml Sahne|50 g Parmigiano Reggiano|0.25 Bund Petersilie|Salz|Pfeffer',
+    steps: [
+      'Schalotten fein würfeln, Petersilie hacken, Parmesan reiben.',
+      'Nudeln in gut gesalzenem Wasser nach Packungsangabe al dente kochen. Vor dem Abgießen etwa 150 ml Nudelwasser aufheben.',
+      'Inzwischen Knoblauchbutter und Olivenöl in einer großen Pfanne schmelzen und die Schalotten darin etwa 4 Minuten glasig dünsten.',
+      'Paprikapulver und Oregano zugeben und kurz anrösten, höchstens 30 Sekunden, sonst wird das Paprikapulver bitter.',
+      'Sahne und etwa zwei Drittel vom Parmesan einrühren und 3 Minuten sanft köcheln lassen. Mit Salz und Pfeffer abschmecken.',
+      'Nudeln zugeben und verrühren. Nach und nach Nudelwasser zugeben, bis die Soße cremig an den Nudeln haftet.',
+      'Mit Petersilie und dem restlichen Parmesan bestreuen.',
+    ],
+  },
 }
 
 type Fixed = CustomIngredient & {
@@ -853,6 +880,7 @@ export const INGREDIENT_FIXES: Fixed[] = [
   ing('Bio Orangenschalenabrieb', 'backen', 'Pck', 100, 1, 'gemuese|Pck|'),
   ing('Kartoffelstärke', 'backen', 'g', 340, 0, 'gewuerze|g|'),
   ing('Agavendicksaft', 'backen', 'g', 310, 0, 'saucen|g|'),
+  ing('Knoblauchbutter', 'molkerei', 'g', 680, 1, 'molkerei|Stk|100'),
   ing('Seidentofu', 'molkerei', 'g', 55, 5, 'saucen|g|'),
   ing('Naan-Brot', 'backwaren', 'Stk', 290, 9, 'gemuese|Stk|100', 90),
   ing('Spitzkohl', 'gemuese', 'Stk', 25, 2, 'gemuese|Stk|100', 900),
