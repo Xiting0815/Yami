@@ -126,6 +126,8 @@ export const FIX_DEVICES: Record<string, Record<number, Spec>> = {
   },
   'my-sa5hm7lx': { 1: 'b3 2', 2: 'b3', 3: 'b3 6 Deckel drauf' },
   'my-tm0kbvf9': { 1: nudeln(9), 2: 'b4 4', 3: 'b4', 4: 'b3 3', 5: 'b2' },
+  'my-xx9qk9vj': { 4: 'bSchmelzen' },
+  'my-mgu4tlug': { 1: 'b6 2 Pfanne vorheizen', 3: 'b6 2', 4: 'b6 2' },
 }
 
 const OVEN: Record<string, [DeviceSetting['device'], string]> = {

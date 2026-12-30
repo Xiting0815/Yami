@@ -856,6 +856,46 @@ export const RECIPE_FIXES: Record<string, RecipeFix> = {
       'Mit Petersilie und dem restlichen Parmesan bestreuen.',
     ],
   },
+  'my-xx9qk9vj': {
+    was: 'sp2pjhpwpmsf', meal: 'dessert', servings: 12, time: 390,
+    ingredients: '300 g Butterkekse|250 g Speisequark|400 ml Sahne|100 g Puderzucker|400 g Gekochte gezuckerte Kondensmilch|180 g Zartbitterschokolade|30 g Sonnenblumenöl|30 g Haselnusskerne',
+    steps: [
+      'Speisequark, Sahne und Puderzucker gut aufschlagen, bis die Creme fest ist. Alle Zutaten müssen kalt sein.',
+      'Eine Form (etwa 25 × 25 cm) mit einem Drittel der Butterkekse auslegen und die Hälfte der Creme darauf verteilen.',
+      'Eine zweite Schicht Butterkekse darauflegen. Die gekochte Kondensmilch glatt rühren und als Karamellschicht darauf verteilen.',
+      'Die restlichen Butterkekse darauflegen und mit der restlichen Creme bedecken.',
+      'Haselnusskerne hacken. Zartbitterschokolade schmelzen und mit dem Sonnenblumenöl glatt rühren.',
+      'Die Nüsse unter die Schokolade rühren, etwas abkühlen lassen und gleichmäßig auf der Torte verteilen.',
+      'Mindestens 6 Stunden in den Kühlschrank stellen.',
+      'Hinweis: Die Creme nicht zu süß machen, die Karamellschicht ist schon süß genug. Statt Öl gehen auch 70 ml heiße Sahne in die Schokolade.',
+    ],
+  },
+  'my-mgu4tlug': {
+    was: '1yi84o710217qj',
+    ingredients: '200 ml Milch|100 g Weizenmehl|2 Stk Ei|60 ml Sprudelwasser|2 Prise Zucker|1 Prise Salz|20 g Butter',
+    steps: [
+      'Weizenmehl, Milch, Eier, Sprudelwasser, Zucker und Salz zu einem glatten Teig verrühren.',
+      'Eine Pfanne bei mittlerer Hitze erhitzen und mit etwas Butter einfetten.',
+      'Eine gute Kelle Teig in die Pfanne geben und schwenken, bis der Teig ringsherum ausgelaufen ist.',
+      'Etwa 2 Minuten backen, bis die Unterseite goldbraun und die Oberseite nicht mehr flüssig ist.',
+      'Den Pfannkuchen wenden und die andere Seite 1–2 Minuten goldbraun backen.',
+      'Mit dem restlichen Teig genauso weitermachen und die Pfanne jedes Mal neu mit Butter einfetten.',
+      'Hinweis: Am besten mit Nuss-Nougat-Creme bestreichen.',
+    ],
+  },
+  'my-8gbxhoe5': {
+    was: '17ikv5c1rxvk6k', meal: 'dessert', servings: 6, time: 90,
+    ingredients: '1 Pck Raffaello|200 ml Sahne|250 g Mascarpone|125 g Gekochte gezuckerte Kondensmilch|1 Pck Löffelbiskuits|150 ml Milch|1 Pck Weiße Schokoladenraspel|1 Pck Kokosraspeln|1 Pck Weiße Schokostückchen|150 g Himbeeren TK',
+    steps: [
+      'Himbeeren in einem Sieb auftauen und abtropfen lassen. Einige Raffaello-Kugeln für die Dekoration beiseitelegen, die übrigen fein hacken.',
+      'Gehackte Raffaello mit kalter Sahne, Mascarpone und Kondensmilch zu einer festen, luftigen Creme aufschlagen.',
+      'Eine dünne Schicht Creme in eine Auflaufform streichen.',
+      'Löffelbiskuits kurz in die Milch tauchen, in die Form schichten und großzügig mit Creme bedecken. So weiterschichten, bis alles aufgebraucht ist, und mit Creme abschließen.',
+      'Mindestens 1 Stunde kalt stellen.',
+      'Vor dem Servieren nach Geschmack mit weißen Schokoladenraspeln oder Kokosraspeln, weißen Schokostückchen, den ganzen Raffaello und Himbeeren dekorieren.',
+      'Hinweis: Ohne Ei, Kaffee und Alkohol. Von Raspeln und Schokostückchen bleibt etwas übrig. Frische Himbeeren gehen auch.',
+    ],
+  },
 }
 
 type Fixed = CustomIngredient & {
@@ -893,6 +933,8 @@ export const INGREDIENT_FIXES: Fixed[] = [
   ing('Gyros-Gewürz', 'gewuerze', 'g', 250, 8),
   ing('Baguette', 'backwaren', 'Stk', 260, 8, undefined, 250),
   ing('Petrella Lauch', 'molkerei', 'Pck', 240, 8),
+  ing('Gekochte gezuckerte Kondensmilch', 'suesses', 'g', 320, 8, 'saucen|Dose|'),
+  ing('Raffaello', 'suesses', 'Pck', 620, 7, 'backen|Pck|'),
 ]
 
 /** kein Einkauf: Nudelwasser entsteht beim Kochen */
