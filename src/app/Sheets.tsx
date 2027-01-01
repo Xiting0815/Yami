@@ -22,6 +22,7 @@ import { bfBlockedIds, defaultBfWish, learnedPrepCount } from '../breakfastSugge
 import { isAvoided } from '../avoid'
 import { dayRangeText } from './dates'
 import { householdPreference } from '../learning'
+import { haveIngredient } from '../haveIngredient'
 import { defaultReviewWeek } from '../review'
 import { addDays, isoDate, parseIso, sharingActive, weekdayName } from '../store'
 import { syncStatusText } from '../sync'
@@ -88,6 +89,8 @@ export function Sheets({ m }: { m: AppModel }) {
           recipe={sheet.recipe}
           prices={state.prices}
           insight={sheetInsight}
+          haveOf={sheetEntry?.status ? undefined : (name, amount, unit) => haveIngredient(name, amount, unit, state.pantry, state.spices)}
+          picking={sheet.mode === 'pick' && !sheet.recipe.breakfast && !sheet.recipe.basic}
           choice={sidesChoice}
           swap={sheetEntry?.swap}
           onSides={(step) => ui.setSideSteps([step])}
@@ -149,7 +152,7 @@ export function Sheets({ m }: { m: AppModel }) {
           action={
             isTapa(sheet.recipe)
               ? {
-                  label: ui.tapasPick.includes(sheet.recipe.id) ? '✓ In der Tapas-Auswahl – abwählen' : `🫒 Zur Tapas-Auswahl (${ui.tapasPick.length} gewählt)`,
+                  label: ui.tapasPick.includes(sheet.recipe.id) ? '✓ In der Tapas-Auswahl – abwählen' : `Zur Tapas-Auswahl (${ui.tapasPick.length} gewählt)`,
                   onClick: () => {
                     const id = sheet.recipe.id
                     ui.setTapasPick(ui.tapasPick.includes(id) ? ui.tapasPick.filter((x) => x !== id) : [...ui.tapasPick, id])
@@ -159,7 +162,7 @@ export function Sheets({ m }: { m: AppModel }) {
               : sheet.recipe.breakfast
               ? sheet.mode === 'take' || sheet.mode === 'pick'
                 ? {
-                    label: bf.picks.includes(sheet.recipe.id) ? '✓ Schon gewählt' : '☀️ Fürs Frühstück Mo–Fr wählen',
+                    label: bf.picks.includes(sheet.recipe.id) ? '✓ Schon gewählt' : 'Fürs Frühstück Mo–Fr wählen',
                     onClick: () => {
                       if (!bf.picks.includes(sheet.recipe.id)) act.pickBreakfast(sheet.recipe)
                       ui.setSheet(null)

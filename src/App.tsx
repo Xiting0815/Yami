@@ -23,6 +23,7 @@ export default function App() {
   const { tab } = m.ui
   return (
     <div className="app">
+      <div className="glow" aria-hidden="true" />
       <TopBar m={m} />
       <UpdateBanner />
       <StorageBanner m={m} />

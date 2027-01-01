@@ -1,3 +1,4 @@
+import { Icon } from './Icon'
 import { useEffect, useRef, useState } from 'react'
 import type { LearnedSummary } from '../learning'
 import { PREP_ADVERB } from '../breakfast'
@@ -76,12 +77,12 @@ export function SettingsSheet({ onClose, onReview, learned, portionNote, satiety
 
   return (
     <Sheet label="Einstellungen" className="profile" onClose={onClose}>
-      <button className="sheet-close dark" onClick={onClose} aria-label="Schließen">✕</button>
+      <button className="sheet-close dark" onClick={onClose} aria-label="Schließen"><Icon name="close" /></button>
       <div className="sheet-body">
-        <h2>⚙️ Einstellungen</h2>
+        <h2>Einstellungen</h2>
         {onAppearance && (
           <section className="appearance">
-            <h3>🌗 Darstellung</h3>
+            <h3>Darstellung</h3>
             <div className="segmented three" role="radiogroup" aria-label="Darstellung">
               {APPEARANCES.map((o) => (
                 <button key={o.value} className={appearance === o.value ? 'on' : ''} onClick={() => onAppearance(o.value)} role="radio" aria-checked={appearance === o.value}>
@@ -92,12 +93,12 @@ export function SettingsSheet({ onClose, onReview, learned, portionNote, satiety
           </section>
         )}
         {onReview && (
-          <button className="btn ghost wide review-open" onClick={onReview}>📅 Wochenrückblick ansehen</button>
+          <button className="btn ghost wide review-open" onClick={onReview}>Wochenrückblick ansehen</button>
         )}
         {avoid && <AvoidSection avoid={avoid.mine} others={avoid.others} onAdd={avoid.onAdd} onRemove={avoid.onRemove} />}
         {learned && (
           <section className="learned">
-            <h3>🧠 Das habe ich gelernt</h3>
+            <h3>Das habe ich gelernt</h3>
             {learned.signals < 5 ? (
               <p className="muted small">Noch zu wenig Daten. Ich lerne aus dem, was du wischst, wirklich kochst und bewertest.</p>
             ) : (
@@ -144,7 +145,7 @@ export function SettingsSheet({ onClose, onReview, learned, portionNote, satiety
         )}
 
         <section className="backup">
-          <h3>💾 Datensicherung</h3>
+          <h3>Datensicherung</h3>
           <p className="muted small">Plan, Vorrat, eigene Rezepte und Gelerntes als Datei sichern – z. B. in Google Drive.</p>
           <p className="small">Letzte Sicherung: <b>{lastBackup ? parseIso(lastBackup).toLocaleDateString('de-DE') : 'noch nie'}</b></p>
           <div className="backup-actions">
@@ -162,7 +163,7 @@ export function SettingsSheet({ onClose, onReview, learned, portionNote, satiety
               if (file) void loadFile(file)
             }}
           />
-          {backupError && <p className="bf-note" role="alert">⚠ {backupError}</p>}
+          {backupError && <p className="bf-note" role="alert">{backupError}</p>}
           <div className="storage-use">
             <p className="small"><b>Speicher auf diesem Gerät:</b> {storageText(used)}</p>
             <div className="storage-bar" aria-hidden="true"><span style={{ width: `${storageShare(used)}%` }} /></div>

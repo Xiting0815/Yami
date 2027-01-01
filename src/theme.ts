@@ -7,8 +7,8 @@ export const APPEARANCES: { value: Appearance; label: string }[] = [
   { value: 'dark', label: 'Dunkel' },
 ]
 
-/** Statusleisten-Farbe = Hintergrund der Kopfzeile (hell `--bg`, dunkel Schwarz) */
-const BAR = { light: '#fff8f2', dark: '#000000' }
+/** Statusleisten-Farbe = Hintergrund der Kopfzeile (hell `--bg`, dunkel ebenso) */
+const BAR = { light: '#f4f2f6', dark: '#0b080e' }
 
 export function isAppearance(x: unknown): x is Appearance {
   return x === 'system' || x === 'light' || x === 'dark'

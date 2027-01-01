@@ -4,6 +4,10 @@ import { formatAmount, scale } from '../shopping'
 import { yeastAlt, yeastStepHint } from '../yeast'
 import { ingredientsForStep, unmatched } from '../cookSteps'
 import { DeviceChips } from './DeviceChip'
+import { type CookTimer, CookTimers } from './CookTimers'
+import { Icon } from './Icon'
+import { IngredientImage } from './IngredientImage'
+import { clockText, stepMinutes } from '../stepTimer'
 import { isBake, isBbq, isTapa, isWefr } from '../types'
 import { shelfText, yieldText } from '../bake'
 import { clearCookSteps, loadCookSteps, saveCookSteps } from '../cookProgress'
@@ -65,8 +69,9 @@ function Chip({ ing, base, servings, exact = false }: { ing: Ingredient; base: n
   const alt = yeastAlt(ing.name, scale(ing, base, servings), ing.unit)
   return (
     <span className="cook-chip">
-      <b>{amt}</b> {ing.name}
-      {alt && <small className="yeast-alt"> · {alt}</small>}
+      <IngredientImage name={ing.name} size={30} />
+      <span><b>{amt}</b> {ing.name}
+      {alt && <small className="yeast-alt"> · {alt}</small>}</span>
     </span>
   )
 }
@@ -80,6 +85,19 @@ export function CookMode({ recipe, progressKey, sides, servings, finish, onClose
   // Beilage und Salat fangen oft vor dem Hauptgericht an: gleich oben zeigen
   const early = (recipe.blocks ?? []).filter((b) => b.lead).sort((a, b) => b.lead! - a.lead!)
   const yeast = yeastStepHint(recipe, recipe.steps)
+
+  const total = recipe.steps.length
+  const sections = stepSections(recipe)
+  const hasPrep = early.length > 0 || loose.length > 0
+  /** ein Schritt nach dem anderen; −1 = Vorbereiten, `total` = fertig. Wer wiederkommt, landet beim ersten offenen Schritt. */
+  const [at, setAt] = useState(() => {
+    const open = recipe.steps.findIndex((_, i) => !done.has(i))
+    return done.size ? (open < 0 ? total : open) : hasPrep ? -1 : 0
+  })
+  /** Übersicht aller Schritte statt Schritt für Schritt */
+  const [all, setAll] = useState(false)
+  const [timers, setTimers] = useState<CookTimer[]>([])
+  const exact = !!recipe.kind && recipe.kind !== 'grundrezept'
 
   // Zurück-Taste schließt über App, Escape über den Fenster-Stapel; Hintergrund gesperrt, Fokus auf ✕
   const root = useRef<HTMLDivElement>(null)
@@ -133,6 +151,15 @@ export function CookMode({ recipe, progressKey, sides, servings, finish, onClose
       saveCookSteps(progressKey, next)
       return next
     })
+  const go = (i: number) => {
+    setAt(i)
+    root.current?.scrollTo(0, 0)
+  }
+  const next = () => {
+    if (at >= 0 && at < total && !done.has(at)) toggle(at)
+    go(at + 1)
+  }
+  const startTimer = (min: number) => setTimers([...timers, { id: Date.now(), label: min % 60 ? `${min} Min.` : `${min / 60} Std.`, end: Date.now() + min * 60_000 }])
   const finishRun = (replace: boolean) => {
     clearCookSteps(recipe.id)
     finish?.run(servings, replace)
@@ -141,6 +168,7 @@ export function CookMode({ recipe, progressKey, sides, servings, finish, onClose
   return (
     <div ref={root} className="cook" role="dialog" aria-modal="true" aria-label={`Kochmodus: ${recipe.title}`}>
       <header className="cook-head">
+        <button className="icon-btn cook-close" onClick={onClose} aria-label="Kochmodus beenden"><Icon name="close" /></button>
         <div className="cook-title">
           <h2>{recipe.title}</h2>
           <div className="muted small">
@@ -158,20 +186,23 @@ export function CookMode({ recipe, progressKey, sides, servings, finish, onClose
             {sides ? ` · ${sides}` : ''}
           </div>
         </div>
-        <button className="cook-close" onClick={onClose} aria-label="Kochmodus beenden">
-          ✕
+        <button className="icon-btn" onClick={() => setAll(!all)} aria-pressed={all} aria-label={all ? 'Schritt für Schritt' : 'Alle Schritte'} title={all ? 'Schritt für Schritt' : 'Alle Schritte'}>
+          <Icon name={all ? 'cards' : 'list'} />
         </button>
       </header>
+      <div className="cook-progress" aria-hidden="true">
+        {recipe.steps.map((_, i) => <i key={i} className={done.has(i) ? 'done' : i === at && !all ? 'now' : ''} />)}
+      </div>
 
       <div className="cook-body">
-        {wake === 'on' && <p className="cook-wake">🔆 Bildschirm bleibt an</p>}
-        {(wake === 'unsupported' || wake === 'off') && (
+        {wake === 'on' && (all || at < 0) && <p className="cook-wake">Bildschirm bleibt an</p>}
+        {(wake === 'unsupported' || wake === 'off') && (all || at < 0) && (
           <p className="cook-tip small muted">
             Tipp: Bildschirm-Timeout in den Handy-Einstellungen verlängern – dein Browser kann den Bildschirm nicht wachhalten.
           </p>
         )}
 
-        {early.length > 0 && (
+        {(all || at < 0) && early.length > 0 && (
           <section className="cook-box">
             <h3>Rechtzeitig anfangen</h3>
             <ul className="cook-early">
@@ -182,18 +213,20 @@ export function CookMode({ recipe, progressKey, sides, servings, finish, onClose
           </section>
         )}
 
-        {loose.length > 0 && (
+        {(all || at < 0) && loose.length > 0 && (
           <section className="cook-box">
             <h3>Alles bereitstellen</h3>
             <div className="cook-chips">
               {loose.map((ing, i) => (
-                <Chip key={i} ing={ing} base={recipe.servings} servings={servings} exact={!!recipe.kind && recipe.kind !== 'grundrezept'} />
+                <Chip key={i} ing={ing} base={recipe.servings} servings={servings} exact={exact} />
               ))}
             </div>
           </section>
         )}
 
-        {stepSections(recipe).map(({ from, to, block }) => {
+        {!all && at >= 0 && at < total && oneStep(at)}
+
+        {all && sections.map(({ from, to, block }) => {
           const texts = recipe.steps.slice(from, to)
           const list = (
             <ol className="cook-steps" start={from + 1}>
@@ -207,11 +240,11 @@ export function CookMode({ recipe, progressKey, sides, servings, finish, onClose
                       <span className="cook-num">{i + 1}</span>
                       <span className="cook-text">{text}</span>
                       <DeviceChips settings={recipe.deviceSteps?.[i]?.settings} />
-                      {yeast?.step === i && <span className="yeast-hint">🍞 {yeast.text}</span>}
+                      {yeast?.step === i && <span className="yeast-hint">{yeast.text}</span>}
                       {needs.length > 0 && (
                         <span className="cook-chips">
                           {needs.map((ing, j) => (
-                            <Chip key={j} ing={ing} base={recipe.servings} servings={servings} exact={!!recipe.kind && recipe.kind !== 'grundrezept'} />
+                            <Chip key={j} ing={ing} base={recipe.servings} servings={servings} exact={exact} />
                           ))}
                         </span>
                       )}
@@ -226,15 +259,15 @@ export function CookMode({ recipe, progressKey, sides, servings, finish, onClose
           return (
             <section key={from} className="cook-block">
               <h3>{block.title}</h3>
-              {leadText(block) && <p>⏱ {leadText(block)}</p>}
+              {leadText(block) && <p>{leadText(block)}</p>}
               {note && <p>{note}</p>}
-              {block.hint?.device && <p className="step-hint">⚠️ {block.hint.device}</p>}
+              {block.hint?.device && <p className="step-hint">{block.hint.device}</p>}
               {list}
             </section>
           )
         })}
 
-        {finish && (
+        {finish && (all || at >= total) && (
           <section className="cook-finish" aria-label="Fertig">
             {asking && finish.conflict ? (
               <>
@@ -259,7 +292,54 @@ export function CookMode({ recipe, progressKey, sides, servings, finish, onClose
             )}
           </section>
         )}
+        {!all && !finish && at >= total && <p className="cook-wake">Alle Schritte erledigt.</p>}
+        <CookTimers timers={timers} onChange={setTimers} />
       </div>
+
+      {!all && (
+        <div className="cook-nav">
+          <button className="icon-btn" disabled={at <= (hasPrep ? -1 : 0)} onClick={() => go(at - 1)} aria-label="Schritt zurück"><Icon name="chevronLeft" size={24} /></button>
+          {at < total ? (
+            <button className="btn cta" onClick={next}>{at + 1 < total ? `Weiter zu Schritt ${at + 2}` : 'Letzter Schritt erledigt'}</button>
+          ) : (
+            <button className="btn soft" onClick={onClose}>Kochmodus schließen</button>
+          )}
+        </div>
+      )}
     </div>
   )
+
+  /** ein Schritt groß: Zutaten mit Bild, Text, Gerät, Timer */
+  function oneStep(i: number) {
+    const text = recipe.steps[i]
+    const needs = ingredientsForStep(recipe, i)
+    const section = sections.find((x) => i >= x.from && i < x.to)
+    const block = section?.block
+    const note = block && i === section.from ? portionHint(block, recipe.steps.slice(section.from, section.to), servings) : undefined
+    const settings = recipe.deviceSteps?.[i]?.settings
+    return (
+      <>
+        <section className="cook-one" aria-label={`Schritt ${i + 1} von ${total}`} aria-live="polite">
+          <span className="cook-count">{block ? `${block.title} · ` : ''}Schritt {i + 1} von {total}</span>
+          <p className={`cook-big ${text.length > 260 ? 'long' : text.length > 140 ? 'mid' : ''}`}>{text}</p>
+          {note && <p className="muted">{note}</p>}
+          {block?.hint?.device && i === section!.from && <p className="step-hint">{block.hint.device}</p>}
+          {yeast?.step === i && <span className="yeast-hint">{yeast.text}</span>}
+          {needs.length > 0 && (
+            <div className="cook-chips">
+              {needs.map((ing, j) => <Chip key={j} ing={ing} base={recipe.servings} servings={servings} exact={exact} />)}
+            </div>
+          )}
+        </section>
+        {settings && settings.length > 0 && <div className="cook-devices"><DeviceChips settings={settings} /></div>}
+        {stepMinutes(text).length > 0 && (
+          <div className="cook-timer-start">
+            {stepMinutes(text).map((min) => (
+              <button key={min} className="chip" onClick={() => startTimer(min)}><Icon name="clock" size={18} /> Timer {clockText(min * 60_000)}</button>
+            ))}
+          </div>
+        )}
+      </>
+    )
+  }
 }

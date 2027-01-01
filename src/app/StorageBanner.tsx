@@ -32,9 +32,9 @@ export function StorageBanner({ m }: { m: AppModel }) {
   return (
     <div className={`update-banner storage ${warning}`} role={warning === 'voll' ? 'alert' : 'status'}>
       {warning === 'voll' ? (
-        <span>⚠️ Gusto kann nichts mehr speichern. Neues geht beim Schließen der App verloren. Mach eine Sicherung und lösche eigene Rezepte, die du nicht mehr brauchst (mit Familien-Abgleich verschwinden sie auf allen Handys).</span>
+        <span>Gusto kann nichts mehr speichern. Neues geht beim Schließen der App verloren. Mach eine Sicherung und lösche eigene Rezepte, die du nicht mehr brauchst (mit Familien-Abgleich verschwinden sie auf allen Handys).</span>
       ) : (
-        <span>💾 Der Speicher auf diesem Gerät ist bald voll. Er reicht noch für etwa {left} {left === 1 ? 'eigenes Rezept' : 'eigene Rezepte'}. Lösche eigene Rezepte, die du nicht mehr brauchst (mit Familien-Abgleich verschwinden sie auf allen Handys).</span>
+        <span>Der Speicher auf diesem Gerät ist bald voll. Er reicht noch für etwa {left} {left === 1 ? 'eigenes Rezept' : 'eigene Rezepte'}. Lösche eigene Rezepte, die du nicht mehr brauchst (mit Familien-Abgleich verschwinden sie auf allen Handys).</span>
       )}
       <div className="storage-btns">
         <button className="btn primary" onClick={m.act.exportData}>Sicherung</button>

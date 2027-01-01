@@ -105,12 +105,13 @@ const toniState = {
   async function phone(name, saved) {
     const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: 'de-DE' })
     const page = await ctx.newPage()
+    page.setDefaultTimeout(8000)
     page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`))
     page.on('console', (m) => m.type() === 'error' && errors.push(`${name} console: ${m.text()}`))
     await page.clock.install({ time: new Date(NOW) })
     await page.exposeFunction('__haSend', async (d) => JSON.stringify(await handle(page, JSON.parse(d))))
     await page.addInitScript(FAKE_WS)
-    if (saved) await page.addInitScript(([k, v]) => { if (!sessionStorage.getItem('init')) { localStorage.setItem(k, v); sessionStorage.setItem('init', '1') } }, [KEY, JSON.stringify(saved)])
+    if (saved) await page.addInitScript(([k, v]) => { if (!sessionStorage.getItem('init')) { localStorage.setItem(k, v); sessionStorage.setItem('init', '1'); localStorage.setItem('gusto-liste-offen', '1') } }, [KEY, JSON.stringify(saved)])
     await page.goto(URL)
     await page.addStyleTag({ content: '*{animation:none!important;transition:none!important}' })
     await page.waitForSelector('.tabbar')
@@ -181,8 +182,8 @@ const toniState = {
   await toni.screenshot({ path: `${SHOT}/sync-3-toni-woche.png` })
 
   // ── beide haken ab ──
-  await tab(toni, 'Liste')
-  await tab(kim, 'Liste')
+  await tab(toni, 'Einkauf')
+  await tab(kim, 'Einkauf')
   await toni.waitForTimeout(300)
   // Einkäufe gehen erst nach „Freigeben“ an Google Tasks (Entwurf → freigegeben, geteilt mit Kim)
   ok(list('todo.einkaufen').filter((i) => i.status === 'needs_action').length === 0, 'Google Tasks: Entwurf noch nicht gesendet')
@@ -194,10 +195,14 @@ const toniState = {
   ok(n >= 3, `Liste: ${n} Artikel`)
   const name = async (page, i) => (await page.locator('main li').nth(i).locator('.item-name').innerText()).split('\n')[0]
   const first = await name(toni, 0)
-  await toni.locator('main li').nth(0).locator('.check').click()
+  await toni.locator('main li').nth(0).locator('.item-check input').click()
   const second = await name(kim, 1)
-  await kim.locator('main li').nth(1).locator('.check').click()
-  const checked = async (page, nm) => page.locator('main li.done', { hasText: nm }).count()
+  await kim.locator('main li').nth(1).locator('.item-check input').click()
+  // Abgehaktes liegt zugeklappt unter „im Korb“
+  const checked = async (page, nm) => {
+    for (const b of await page.locator('.in-basket[aria-expanded=false]').all()) await b.click()
+    return page.locator('main li.done', { hasText: nm }).count()
+  }
   ok(await until(async () => (await checked(kim, first)) > 0), `Kim sieht Tonis Häkchen (${first})`)
   ok(await until(async () => (await checked(toni, second)) > 0), `Toni sieht Kims Häkchen (${second})`)
   ok(await until(async () => list('todo.einkaufen').filter((i) => i.status === 'completed').length >= 2), 'Google Tasks: beide Artikel erledigt')

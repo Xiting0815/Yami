@@ -15,7 +15,7 @@ Die App heißt **Gusto** (früher „Yami“). Repo, URL (/Yami/) und interne Sc
 
 ## Projekt
 
-- Vite + React + TypeScript, kein UI-Framework, Styles in `src/styles.css`, Zustand lokal in `localStorage` (`src/store.ts`), Fotos eigener Rezepte in IndexedDB (`src/photoStore.ts`, `docs/speicher.md`).
+- Vite + React + TypeScript, kein UI-Framework, Styles in `src/styles.css` (Variablen, Grundregeln) und `src/look.css` (Stil), Gestaltungsregeln in `docs/design.md`, Zustand lokal in `localStorage` (`src/store.ts`), Fotos eigener Rezepte in IndexedDB (`src/photoStore.ts`, `docs/speicher.md`).
 - Vor jedem Commit: `npx tsc -b`, `npm run check-data`, alle `scripts/test-*.ts` einzeln mit `npx vite-node`, `npx vite build`.
 - Lernen: `src/learning.ts` (Signale: Wischen, gekocht, Bewertung; Muster nach Küche/Art/Hauptzutat/Zeit). Neue Funktionen dort anbinden, wenn sie etwas über Vorlieben verraten.
 - Ein Push auf `main` veröffentlicht automatisch auf GitHub Pages (https://xiting0815.github.io/Yami/) – nur geprüften Stand pushen. Kein Force-Push, Pull Request nur auf Wunsch.
@@ -26,12 +26,13 @@ Die App heißt **Gusto** (früher „Yami“). Repo, URL (/Yami/) und interne Sc
 - Zutatenbilder: selbst gezeichnet, `docs/zutatenbilder.md`. Neue Zutat → Bild, `scripts/test-zutatenbilder.ts` meldet fehlende. Neue Zutaten aus Importen ergänzt die tägliche Aufgabe.
 - Nachspeisen: eigene/importierte Rezepte mit `meal: 'dessert'` werden wie die eingebauten (`kind: 'dessert'`, `BASICS`) gebaut – nie Abendessen, Planung über den Backplan. Einkaufsabschnitte „Backzutaten“ (`backen`) und „Süßes & Aufstriche“ (`suesses`).
 - Haushalts-Abgleich (`src/sync.ts`): ein Dokument je eigenem Rezept (`rezept:<Id>`, Foto nur als Verweis), eigene Zutaten in `zutaten`. Fotos in eigener Liste `todo.yami_fotos` (`src/photoSync.ts`, `docs/speicher.md`). Gelesenes wird vor dem Schreiben gespeichert – Uploads reißen auf dem Handy ab.
-- Logo: `src/components/Logo.tsx` = `public/icon.svg` (Kochtopf in Terrakotta mit Kraut-Blatt); PNG-Icons in `public/` sind daraus gerendert.
+- Logo: `src/components/Logo.tsx` = `public/icon.svg` (weißer Topf auf Verlauf Rot → Lila); PNG-Icons daraus mit `scripts/icons.cjs`.
 
 ## Wo was steht
 
 - `docs/offen.md`: offene Aufgaben. Zu Beginn lesen.
 - `docs/importe.md`, `docs/fotos.md`: Abläufe für Importe (auch die tägliche Aufgabe um 21:40 Uhr) und Fotos.
+- `docs/design.md`: Gestaltung (Farben, Knöpfe, Aufbau der Seiten). Vor jeder Änderung an der Oberfläche lesen, hell und dunkel prüfen.
 - `docs/speicher.md`: Speicher auf dem Handy, Umzug der Fotos.
 - `docs/geraete/regeln.md`: Regeln für Geräte-Schritte; je Gerät eine eigene Datei daneben (V-ZUG CombiSteamer und Combair, BORA und Airfryer, Famag, Witt, Traeger, Grill und Dutch Oven, Paella und Plancha).
 - `docs/backen-regeln.md`, `docs/bbq-regeln.md`, `docs/spanien-regeln.md`: Regeln für neue Rezepte dieser Gruppen. `docs/haltbarkeit.md`: Haltbarkeit frischer Produkte.

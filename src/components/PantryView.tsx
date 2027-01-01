@@ -1,13 +1,17 @@
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import { CATALOG, SHOP_ALIAS } from '../data/catalog'
 import { PRODUCTS } from '../data/products'
-import { SHOP_ICON, SHOP_LABEL, INGREDIENT_CATS, type CustomIngredient, type ShopCat } from '../types'
+import { SHOP_ICON, SHOP_LABEL, SHOP_ORDER, INGREDIENT_CATS, type CustomIngredient, type ShopCat } from '../types'
 import { searchIngredients, titleCase } from '../customIngredients'
 import { guessCategory, guessHint, type Learned } from '../categoryGuess'
 import { CAT_DEFAULTS } from '../data/custom-registry'
 import { formatAmount } from '../shopping'
 import { type LotStore, type PantryLot, type StorePrefs, addDaysIso, canStore, daysUntil, storeOf, storeText, suggestStore, uid, withStore } from '../kitchen'
 import { StoreChoice } from './StoreChoice'
+import { Icon } from './Icon'
+import { IngredientImage } from './IngredientImage'
+import { SectionHead } from './SectionHead'
+import { shopSection } from '../shopSection'
 import { eatInfo } from '../bake'
 import { SPICE_NAMES, type SpiceStatus, type StapleHint, isBrothBase, isQtyStaple, isSpice, isStaple, roughAmount, stapleKey } from '../staples'
 
@@ -80,12 +84,15 @@ export function PantryView({ pantry, leftovers, today, hints = {}, spices = {}, 
   }
   const sorted = useMemo(() => [...pantry].sort((a, b) => a.expires.localeCompare(b.expires)), [pantry])
   const cold = sorted.filter((l) => l.store !== 'frozen')
+  /** angetippte Kachel: Menge, Haltbarkeit, Lagerung und Entfernen klappen darunter auf */
+  const [openLot, setOpenLot] = useState<string | null>(null)
+  const sectionOf = (l: PantryLot) => shopSection(l.name, CATALOG[l.name] ?? 'vorrat')
+  const soon = cold.filter((l) => daysUntil(l.expires, today) <= 3)
+  const rest3 = cold.filter((l) => daysUntil(l.expires, today) > 3)
   const groups = [
-    { title: '⚠️ Bald verbrauchen', items: cold.filter((l) => daysUntil(l.expires, today) <= 3) },
-    { title: '🥬 Diese Woche', items: cold.filter((l) => { const d = daysUntil(l.expires, today); return d > 3 && d <= 10 }) },
-    { title: '📦 Länger haltbar', items: cold.filter((l) => daysUntil(l.expires, today) > 10) },
-    { title: '❄️ Gefrierfach', items: sorted.filter((l) => l.store === 'frozen') },
-  ]
+    ...SHOP_ORDER.map((c) => ({ title: c === 'vorrat' ? 'Grundzutaten' : SHOP_LABEL[c], items: rest3.filter((l) => sectionOf(l) === c) })),
+    { title: 'Gefrierfach', items: sorted.filter((l) => l.store === 'frozen') },
+  ].filter((g) => g.items.length)
 
   // Was bleibt nach dem Wochenplan übrig? (zusammengefasst je Zutat, nur Frisches)
   const rest = useMemo(() => {
@@ -160,11 +167,6 @@ export function PantryView({ pantry, leftovers, today, hints = {}, spices = {}, 
 
   return (
     <div className="pantry">
-      <p className="muted small">
-        Was du auf der Einkaufsliste abhakst, landet hier. Gekochte Gerichte werden am Folgetag automatisch abgezogen.
-        Beim Wischen kommen Gerichte zuerst, die deinen Vorrat aufbrauchen.
-      </p>
-
       <div className="pantry-add">
         <input
           value={query}
@@ -172,7 +174,7 @@ export function PantryView({ pantry, leftovers, today, hints = {}, spices = {}, 
             setQuery(e.target.value)
             setCreating(null)
           }}
-          placeholder="➕ Zutat hinzufügen, z. B. Sahne"
+          placeholder="Zutat hinzufügen, z. B. Sahne"
           aria-label="Zutat zum Vorrat hinzufügen"
         />
         {suggestions.length === 0 && spiceSuggestions.length === 0 && q.length >= 3 && !creating && SHOP_ALIAS[titleCase(query)] && isStaple(titleCase(query)) && (
@@ -184,7 +186,7 @@ export function PantryView({ pantry, leftovers, today, hints = {}, spices = {}, 
               className="new-ing"
               onClick={() => setCreating({ name: titleCase(query), ...guessed(titleCase(query)), amount: '1', unit: 'Stk' })}
             >
-              ➕ „{titleCase(query)}“ als neue Zutat anlegen
+              „{titleCase(query)}“ als neue Zutat anlegen
             </button>
           </div>
         )}
@@ -192,12 +194,12 @@ export function PantryView({ pantry, leftovers, today, hints = {}, spices = {}, 
           <div className="suggest">
             {suggestions.map((n) => (
               <button key={n} onClick={() => add(n)}>
-                {SHOP_ICON[CATALOG[n]]} {n} <span className="muted small">{packHint(n)}</span>
+                <IngredientImage name={n} size={32} /> {n} <span className="muted small">{packHint(n)}</span>
               </button>
             ))}
             {spiceSuggestions.map((n) => (
               <button key={n} onClick={() => addSpice(n)}>
-                🧂 {n} <span className="muted small">Gewürz · da</span>
+                {n} <span className="muted small">Gewürz · da</span>
               </button>
             ))}
           </div>
@@ -250,81 +252,39 @@ export function PantryView({ pantry, leftovers, today, hints = {}, spices = {}, 
 
       {pantry.length === 0 && (
         <div className="empty-state small-pad">
-          <div className="big-emoji">🧺</div>
           <p>Dein Vorrat ist leer.</p>
           <p className="muted small">Hake beim Einkaufen ab oder trage hier ein, was noch im Kühlschrank liegt.</p>
         </div>
       )}
 
-      {groups.map((g) =>
-        g.items.length ? (
-          <section key={g.title} className="shop-section">
-            <h3>{g.title}</h3>
-            <ul>
-              {g.items.map((l) => {
-                const d = daysUntil(l.expires, today)
-                const key = stapleKey(l.name)
-                const hint = isQtyStaple(l.name) && hints[key] && pantry.find((x) => stapleKey(x.name) === key)?.id === l.id ? hints[key] : undefined
-                const yields = PRODUCTS[l.name]?.yields
-                const eat = onEat ? eatInfo(l) : undefined
-                const stText = storeText(l)
-                return (
-                  <li key={l.id} className={`lot ${d <= 1 ? 'urgent' : d <= 3 ? 'soon' : ''} ${eat ? 'bake' : ''}`}>
-                    <span className="item-name">
-                      {l.name}
-                      <small className="exp">{stText ? `${stText} · ` : ''}{yields ? `${roughAmount(l.amount, l.unit)} übrig · ` : ''}{expiryText(d)}</small>
-                      {hint && <small className={`exp ${hint.low ? 'low' : ''}`}>⏳ {key === l.name ? l.name : key} {hint.text}</small>}
-                      {onStore && canStore(l.name) && <StoreChoice compact name={l.name} value={storeOf(l)} onPick={(st) => onStore(l.id, st)} />}
-                      {onThaw && l.store === 'frozen' && (
-                        <button className="chip thaw-btn" onClick={() => onThaw(l.id)} aria-label={`aufgetaut: ${l.name}`}>
-                          💧 aufgetaut
-                        </button>
-                      )}
-                      {eat && (
-                        <button className="chip eat-btn" onClick={() => onEat!(l.id)} aria-label={`${eat.label}: ${l.name}`}>
-                          🍽️ {eat.label}
-                        </button>
-                      )}
-                    </span>
-                    <span className="lot-amt">
-                      <input
-                        inputMode="decimal"
-                        aria-label={`Menge ${l.name}`}
-                        value={String(Math.round(l.amount * 10) / 10).replace('.', ',')}
-                        onChange={(e) => {
-                          const v = parseFloat(e.target.value.replace(',', '.'))
-                          if (!isNaN(v)) update(l.id, { amount: v })
-                        }}
-                      />
-                      <span>{l.unit}</span>
-                    </span>
-                    <input
-                      type="date"
-                      className="lot-date"
-                      aria-label={`Haltbar bis ${l.name}`}
-                      value={l.expires}
-                      onChange={(e) => e.target.value && update(l.id, { expires: e.target.value })}
-                    />
-                    <button className="icon-btn tiny" onClick={() => onChange(pantry.filter((x) => x.id !== l.id))} aria-label="Verbraucht / entfernen">
-                      🗑
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-          </section>
-        ) : null,
+      {soon.length > 0 && (
+        <section className="soon-card" aria-label="Bald aufbrauchen">
+          <h2>Bald aufbrauchen</h2>
+          <div className="tiles">{soon.map(lotTile)}</div>
+          <button className="btn cta wide" onClick={onCook}><Icon name="cards" size={20} /> Passende Gerichte zeigen</button>
+        </section>
+      )}
+
+      {groups.map((g, i) => (
+        <section key={g.title} className="pantry-group">
+          <SectionHead title={g.title} tone={i % 3 === 0 ? 'green' : i % 3 === 1 ? 'lila' : undefined}><span>{g.items.length}</span></SectionHead>
+          <div className="tiles">{g.items.map(lotTile)}</div>
+        </section>
+      ))}
+
+      {soon.length === 0 && (pantry.length > 0 || rest.length > 0) && (
+        <button className="btn cta wide" onClick={onCook}><Icon name="cards" size={20} /> Passende Gerichte zeigen</button>
       )}
 
       <section className="shop-section spices">
-        <h3>🧂 Gewürze</h3>
+        <h3>Gewürze</h3>
         <p className="muted small pad">Nur „da“ oder „alle“ – was „alle“ ist, kommt auf die Einkaufsliste, abgehakt ist es wieder „da“.</p>
         <div className="pantry-add">
-          <input value={spiceQuery} onChange={(e) => setSpiceQuery(e.target.value)} placeholder="➕ Gewürz hinzufügen, z. B. Muskat" aria-label="Gewürz hinzufügen" />
+          <input value={spiceQuery} onChange={(e) => setSpiceQuery(e.target.value)} placeholder="Gewürz hinzufügen, z. B. Muskat" aria-label="Gewürz hinzufügen" />
           {spiceSearch.length > 0 && (
             <div className="suggest">
               {spiceSearch.map((n) => (
-                <button key={n} onClick={() => addSpice(n)}>🧂 {n}</button>
+                <button key={n} onClick={() => addSpice(n)}>{n}</button>
               ))}
             </div>
           )}
@@ -354,7 +314,7 @@ export function PantryView({ pantry, leftovers, today, hints = {}, spices = {}, 
 
       {rest.length > 0 && (
         <section className="shop-section covered">
-          <h3>♻️ Bleibt nach deinem Wochenplan übrig</h3>
+          <h3>Bleibt nach deinem Wochenplan übrig</h3>
           <ul>
             {rest.map(([name, v]) => (
               <li key={name}>
@@ -366,10 +326,75 @@ export function PantryView({ pantry, leftovers, today, hints = {}, spices = {}, 
           <p className="muted small pad">Diese Reste bevorzugt die App beim Wischen der übrigen Tage.</p>
         </section>
       )}
-
-      {(pantry.length > 0 || rest.length > 0) && (
-        <button className="btn primary wide big" onClick={onCook}>🍳 Was koche ich damit? – Wischen</button>
-      )}
+      <p className="muted small">
+        Was du auf der Einkaufsliste abhakst, landet hier. Gekochte Gerichte werden am Folgetag automatisch abgezogen.
+        Beim Wischen kommen Gerichte zuerst, die deinen Vorrat aufbrauchen.
+      </p>
     </div>
   )
+
+  /** Kachel eines Postens, angetippt mit Bearbeitungsfeld darunter (volle Breite) */
+  function lotTile(l: PantryLot) {
+    const d = daysUntil(l.expires, today)
+    const key = stapleKey(l.name)
+    const hint = isQtyStaple(l.name) && hints[key] && pantry.find((x) => stapleKey(x.name) === key)?.id === l.id ? hints[key] : undefined
+    const yields = PRODUCTS[l.name]?.yields
+    const eat = onEat ? eatInfo(l) : undefined
+    const stText = storeText(l)
+    const on = openLot === l.id
+    const tone = d <= 1 ? 'urgent' : d <= 3 ? 'soon' : ''
+    return (
+      <Fragment key={l.id}>
+        <button className={`lot-tile ${tone} ${on ? 'on' : ''}`} aria-expanded={on} onClick={() => setOpenLot(on ? null : l.id)}>
+          <IngredientImage name={l.name} cat={sectionOf(l)} size={48} />
+          <b>{l.name}</b>
+          <small>{formatAmount(l.amount, l.unit)}</small>
+          <small className="exp">{l.store === 'frozen' ? 'eingefroren' : expiryText(d)}</small>
+          {hint?.low && <small className="exp low">wird knapp</small>}
+        </button>
+        {on && (
+          <div className={`lot ${tone} ${eat ? 'bake' : ''}`}>
+            <span className="item-name">
+              {l.name}
+              <small className="exp">{stText ? `${stText} · ` : ''}{yields ? `${roughAmount(l.amount, l.unit)} übrig · ` : ''}{expiryText(d)}</small>
+                      {hint && <small className={`exp ${hint.low ? 'low' : ''}`}>{key === l.name ? l.name : key} {hint.text}</small>}
+            </span>
+                      {onStore && canStore(l.name) && <StoreChoice compact name={l.name} value={storeOf(l)} onPick={(st) => onStore(l.id, st)} />}
+                      {onThaw && l.store === 'frozen' && (
+                        <button className="chip thaw-btn" onClick={() => onThaw(l.id)} aria-label={`aufgetaut: ${l.name}`}>
+                          aufgetaut
+                        </button>
+                      )}
+                      {eat && (
+                        <button className="chip eat-btn" onClick={() => onEat!(l.id)} aria-label={`${eat.label}: ${l.name}`}>
+                          {eat.label}
+                        </button>
+                      )}
+                    <span className="lot-amt">
+                      <input
+                        inputMode="decimal"
+                        aria-label={`Menge ${l.name}`}
+                        value={String(Math.round(l.amount * 10) / 10).replace('.', ',')}
+                        onChange={(e) => {
+                          const v = parseFloat(e.target.value.replace(',', '.'))
+                          if (!isNaN(v)) update(l.id, { amount: v })
+                        }}
+                      />
+                      <span>{l.unit}</span>
+                    </span>
+                    <input
+                      type="date"
+                      className="lot-date"
+                      aria-label={`Haltbar bis ${l.name}`}
+                      value={l.expires}
+                      onChange={(e) => e.target.value && update(l.id, { expires: e.target.value })}
+                    />
+                    <button className="btn ghost lot-del" onClick={() => onChange(pantry.filter((x) => x.id !== l.id))} aria-label="Verbraucht / entfernen">
+                      <Icon name="trash" size={18} /> Entfernen
+                    </button>
+          </div>
+        )}
+      </Fragment>
+    )
+  }
 }

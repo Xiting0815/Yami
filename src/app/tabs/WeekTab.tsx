@@ -10,7 +10,7 @@ import { dishValue, householdPreference, pendingRating } from '../../learning'
 import { sharingActive, weekdayName } from '../../store'
 import { prepDayText } from '../../breakfast'
 import { plannedBy } from '../../sync'
-import { formatEuro } from '../../kitchen'
+import { canonical, formatEuro } from '../../kitchen'
 import { BreakfastCard, shortTitle } from '../../components/BreakfastCard'
 import { WeekendBreakfastBar } from '../../components/WeekendBreakfast'
 import { upcomingWeekend, weekendDays, wefrOn } from '../../weekendBreakfast'
@@ -26,6 +26,7 @@ import { activeShifts, standInsOf, warningsOf } from '../../shortage'
 import { freeDays } from '../../weekSuggest'
 import { dayRangeText } from '../dates'
 import type { AppModel } from '../useAppModel'
+import { WeekNav } from '../TopBar'
 import { HaStatus } from '../../components/HaStatus'
 
 /** Tab „Woche“: Plan Sa–Fr mit Hinweis, Start-Checkliste, Rückblick, Bewertung und Frühstückskarte */
@@ -127,12 +128,12 @@ export function WeekTab({ m }: { m: AppModel }) {
   const suggestSlot =
     free === 0 ? undefined : newWeek ? (
       <button className="notice week-suggest-card" onClick={() => ui.setWeekWishOpen(true)}>
-        <span className="notice-icon">✨</span>
+        <span className="notice-icon"><Icon name="spark" size={18} /></span>
         <span className="notice-text"><b>Neue Woche</b> – vorschlagen lassen?</span>
         <Icon name="chevron" size={18} />
       </button>
     ) : (
-      <button className="btn ghost week-suggest" onClick={() => ui.setWeekWishOpen(true)}>✨ Woche vorschlagen</button>
+      <button className="btn ghost week-suggest" onClick={() => ui.setWeekWishOpen(true)}><Icon name="spark" size={18} /> Woche vorschlagen</button>
     )
 
   return (
@@ -202,13 +203,12 @@ export function WeekTab({ m }: { m: AppModel }) {
       plan={state.plan}
       planBy={(d) => plannedBy(state, d)}
       syncSlot={
-        notices.length || askWho || otherShare || haLine ? (
+        notices.length || askWho || otherShare ? (
           <div className="sync-notices">
-            {haLine && <HaStatus lastSync={state.ha?.lastSync} syncing={ha.syncing} />}
             {otherShare && (
               <div className="notice warn share-warn" role="alert">
                 <span className="notice-text">
-                  👨‍👩 Auf einem anderen Gerät{otherShare.person ? ` (${otherShare.person})` : ''} ist „Familie teilen“ aktiv. Schalte es hier auch ein, sonst überschreibt dieses Gerät den Kalender mit altem Stand.
+                  Auf einem anderen Gerät{otherShare.person ? ` (${otherShare.person})` : ''} ist „Familie teilen“ aktiv. Schalte es hier auch ein, sonst überschreibt dieses Gerät den Kalender mit altem Stand.
                 </span>
                 <button
                   className="btn primary"
@@ -223,7 +223,7 @@ export function WeekTab({ m }: { m: AppModel }) {
             )}
             {askWho && (
               <button className="notice" onClick={() => ui.setShowProfile(true, 'ha')}>
-                <span className="notice-text">👨‍👩 Familie teilen: Wer bist du? Bitte einmal auswählen.</span>
+                <span className="notice-text">Familie teilen: Wer bist du? Bitte einmal auswählen.</span>
               </button>
             )}
             {notices.map((n) => (
@@ -265,6 +265,14 @@ export function WeekTab({ m }: { m: AppModel }) {
         ) : undefined
       }
       hideDays={onboarding && plannedCount === 0 && !picks.length}
+      nav={<WeekNav m={m} />}
+      footSlot={haLine ? <HaStatus lastSync={state.ha?.lastSync} syncing={ha.syncing} /> : undefined}
+      usual={state.defaultServings}
+      usesUp={(r) => [...urgentNames].filter((n) => r.ingredients.some((i) => canonical(i.name) === canonical(n)))}
+      onCook={(r, day) => {
+        ui.setSheet({ recipe: r, day, mode: 'view' })
+        ui.setCooking(true)
+      }}
       onSwipeDay={act.startSwipe}
       onOpen={(r, day) => ui.setSheet({ recipe: r, day, mode: 'view' })}
       onMore={ui.setActionsDay}
@@ -311,7 +319,7 @@ export function WeekTab({ m }: { m: AppModel }) {
             prepCount: learnedPrepCount(state.breakfastPicks, today),
           })
           if (!open.work && !open.weekend.length) return null
-          return <button className="btn ghost bf-suggest" onClick={() => ui.setBfWishOpen(true)}>✨ Frühstück vorschlagen</button>
+          return <button className="btn ghost bf-suggest" onClick={() => ui.setBfWishOpen(true)}><Icon name="spark" size={18} /> Frühstück vorschlagen</button>
         })()}
         </>
       }

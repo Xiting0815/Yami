@@ -1,3 +1,4 @@
+import { Icon } from './Icon'
 import { useState } from 'react'
 import { Sheet } from './Sheet'
 
@@ -28,9 +29,9 @@ export function ImportSheet({ initial, haReady, onStart, onOpenSettings, onClose
 
   return (
     <Sheet label="Rezept importieren" className="import" onClose={onClose}>
-      <button className="sheet-close dark" onClick={onClose} aria-label="Schließen">✕</button>
+      <button className="sheet-close dark" onClick={onClose} aria-label="Schließen"><Icon name="close" /></button>
       <div className="sheet-body">
-        <h2>📥 Rezept importieren</h2>
+        <h2>Rezept importieren</h2>
         <p className="muted small">
           Link zu Instagram, TikTok, YouTube oder einer Rezeptseite – oder den Rezepttext einfügen. Die KI zu Hause liest das Rezept
           heraus, das kann einige Minuten dauern. Danach öffnet sich das Rezept zum Prüfen.

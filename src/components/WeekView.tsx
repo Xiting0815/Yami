@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react'
+import { Fragment, type ReactNode, useState } from 'react'
 import type { BakeEntry, BakePlan, Recipe, WeekPlan } from '../types'
 import { isBakery, isBbq, isSalat, isTapa, isWefr } from '../types'
 import { wefrShort } from '../weekendBreakfast'
@@ -12,6 +12,7 @@ import { type PriceOverrides, entryRecipe, formatEuro, recipeCost } from '../kit
 import { sideText } from '../sides'
 import { RecipeImage } from './RecipeImage'
 import { Icon, type IconName } from './Icon'
+import { SectionHead } from './SectionHead'
 
 /** höchstens ein Hinweis über dem Plan (Vorrat läuft ab > Sicherung) */
 export interface Notice {
@@ -37,6 +38,16 @@ interface Props {
   hideDays?: boolean
   onSwipeDay: (day: string) => void
   onOpen: (r: Recipe, day: string) => void
+  /** „Jetzt kochen“: Rezept mit offenem Kochmodus */
+  onCook: (r: Recipe, day: string) => void
+  /** bald ablaufende Vorräte, die das Gericht verbraucht */
+  usesUp?: (r: Recipe) => string[]
+  /** übliche Portionen – abweichende stehen am Bild */
+  usual?: number
+  /** Wochenwechsel */
+  nav?: ReactNode
+  /** dezenter Abgleich-Status am Ende der Seite */
+  footSlot?: ReactNode
   /** „⋯“: Aktionen für den Tag */
   onMore: (day: string) => void
   onShop: () => void
@@ -78,132 +89,256 @@ export function NoticeRow({ notice }: { notice: Notice }) {
 }
 
 export function WeekView(props: Props) {
-  const { days, plan, today, total, prices, notice, reviewSlot, startSlot, hideDays, onSwipeDay, onOpen, onMore, onShop, breakfastSlot, ratingSlot, planBy, syncSlot, bakes = {}, onBake, onTapas, bakeSlot, dayAlert, suggestSlot } = props
+  const { days, plan, today, total, prices, notice, reviewSlot, startSlot, hideDays, onSwipeDay, onOpen, onCook, usesUp, usual = 2, nav, footSlot, onMore, onShop, breakfastSlot, ratingSlot, planBy, syncSlot, bakes = {}, onBake, onTapas, bakeSlot, dayAlert, suggestSlot } = props
+  const [showPast, setShowPast] = useState(false)
   // ein Grillabend oder Tapas-Abend (im Backplan) zählt als Abendessen des Tages
   const planned = days.filter((d) => plan[d] || eveningOn(bakes, d)).length
-  // nur der nächste freie Tag bekommt die Akzentfarbe – die übrigen leeren Tage bleiben ruhig
-  const nextOpen = days.find((d) => d >= today && !plan[d] && !eveningOn(bakes, d))
+  const recipeOn = (day: string) => (plan[day] ? RECIPE_BY_ID[plan[day]!.recipeId] : undefined)
+  const hasToday = days.includes(today)
+  const coming = hasToday ? days.filter((d) => d > today) : days
+  // Vergangenes der laufenden Woche: nur Tage, an denen etwas war – eingeklappt am Ende
+  const past = hasToday ? days.filter((d) => d < today && (recipeOn(d) || bakes[d]?.length)) : []
+
+  const dayList = (list: string[]) => (
+    <ul className="days">
+      {list.map((day) => (
+        <Fragment key={day}>
+          {dayRow(day)}
+          {extras(day)}
+        </Fragment>
+      ))}
+    </ul>
+  )
 
   return (
     <div className="week">
+      {nav}
+
       {reviewSlot}
 
       {startSlot}
 
-      {!hideDays && (
-        <div className="week-status">
-          <span className={planned === 7 ? 'full' : ''}>
-            <b>{planned}</b> von 7 geplant{planned === 7 ? ' ✓' : ''}
-          </span>
-          {(planned > 0 || total > 0) && (
-            <button className="link status-link" onClick={onShop}>
-              Einkauf ≈ {formatEuro(total)} <Icon name="chevron" size={14} />
-            </button>
-          )}
-        </div>
-      )}
-
-      {suggestSlot}
+      {!hideDays && weekStrip()}
 
       {syncSlot}
 
       {notice && <NoticeRow notice={notice} />}
 
+      {!hideDays && hasToday && hero()}
+
       {ratingSlot}
 
       {bakeSlot}
 
-      {breakfastSlot}
-
       {hideDays ? (
         <p className="muted small center start-hint">Dein Wochenplan erscheint hier, sobald du das erste Abendessen gewählt hast.</p>
       ) : (
-        <ul className="days">
-          {days.map((day) => (
-            <Fragment key={day}>
-              {renderDay(day)}
-              {dayAlert?.(day)}
-              <BakeRow day={day} list={bakes[day]} today={today} onBake={onBake} onTapas={onTapas} />
-            </Fragment>
-          ))}
-        </ul>
+        <>
+          {coming.length > 0 && (
+            <>
+              <SectionHead title={hasToday ? 'Danach' : 'Abendessen'} tone="lila">
+                <span className={planned === 7 ? 'full' : ''}>{planned} von 7 geplant</span>
+              </SectionHead>
+              {dayList(coming)}
+            </>
+          )}
+          {suggestSlot}
+          {(planned > 0 || total > 0) && (
+            <button className="notice shop-link" onClick={onShop}>
+              <span className="notice-icon"><Icon name="cart" size={18} /></span>
+              <span className="notice-text">Einkauf ≈ {formatEuro(total)}</span>
+              <Icon name="chevron" size={18} />
+            </button>
+          )}
+        </>
       )}
+
+      {breakfastSlot && (
+        <>
+          <SectionHead title="Frühstück" tone="green" />
+          {breakfastSlot}
+        </>
+      )}
+
+      {!hideDays && past.length > 0 && (
+        <>
+          <SectionHead title="Schon vorbei">
+            <button className="link small" aria-expanded={showPast} onClick={() => setShowPast(!showPast)}>
+              {showPast ? 'Zuklappen' : `${past.length} ${past.length === 1 ? 'Tag' : 'Tage'} zeigen`}
+            </button>
+          </SectionHead>
+          {showPast && dayList(past)}
+        </>
+      )}
+
+      {footSlot}
     </div>
   )
 
-  function renderDay(day: string) {
-            const entry = plan[day]
-            const recipe = entry ? RECIPE_BY_ID[entry.recipeId] : undefined
-            const past = day < today
-            const label = (
-              <div className="day-label">
-                <b>{weekdayName(day, true)}</b>
-                <span>{shortDate(day)}</span>
-              </div>
-            )
-            const cls = `day ${day === today ? 'today' : ''} ${past ? 'past' : ''}`
+  /** Warnung und Backzeilen zu einem Tag */
+  function extras(day: string) {
+    return (
+      <>
+        {dayAlert?.(day)}
+        <BakeRow day={day} list={bakes[day]} today={today} onBake={onBake} onTapas={onTapas} />
+      </>
+    )
+  }
 
-            if (!recipe || !entry) {
-              return (
-                <li key={day} className={`${cls} ${past ? 'gone' : 'open'}`}>
-                  {label}
-                  {eveningOn(bakes, day) === 'tapas' ? (
-                    <button className="day-empty bbq-day tapas-day" onClick={() => onTapas?.(day)}>
-                      <span className="day-empty-text">🫒 Tapas-Abend</span>
-                      <small>statt Abendessen</small>
-                    </button>
-                  ) : eveningOn(bakes, day) === 'bbq' ? (
-                    <button className="day-empty bbq-day" onClick={() => (past ? undefined : onSwipeDay(day))} disabled={past}>
-                      <span className="day-empty-text">🔥 Grillabend</span>
-                      <small>statt Abendessen</small>
-                    </button>
-                  ) : past ? (
-                    <div className="day-empty past" aria-label="nichts geplant">–</div>
-                  ) : (
-                    <button className={`day-empty ${day === nextOpen ? 'next' : ''}`} onClick={() => onSwipeDay(day)}>
-                      <span className="day-empty-text"><Icon name="plus" size={18} /> Gericht wischen</span>
-                    </button>
-                  )}
-                </li>
-              )
-            }
+  /** sieben Tage auf einen Blick: Foto des Gerichts, „+“ für freie Tage */
+  function weekStrip() {
+    return (
+      <div className="week-strip" role="group" aria-label="Tage der Woche">
+        {days.map((day) => {
+          const recipe = recipeOn(day)
+          const evening = eveningOn(bakes, day)
+          const gone = day < today
+          const what = recipe?.title ?? (evening === 'tapas' ? 'Tapas-Abend' : evening === 'bbq' ? 'Grillabend' : gone ? 'nichts geplant' : 'noch frei, Gericht wischen')
+          return (
+            <button
+              key={day}
+              className={`strip-day ${day === today ? 'today' : ''} ${gone ? 'past' : ''}`}
+              aria-label={`${weekdayName(day)} ${shortDate(day)}: ${what}`}
+              aria-current={day === today ? 'date' : undefined}
+              disabled={gone && !recipe && evening !== 'tapas'}
+              onClick={() => (recipe ? onOpen(recipe, day) : evening === 'tapas' ? onTapas?.(day) : onSwipeDay(day))}
+            >
+              <b>{weekdayName(day, true)}</b>
+              {recipe ? (
+                <RecipeImage recipe={recipe} className="strip-img" />
+              ) : evening ? (
+                <span className="strip-img strip-icon">{evening === 'tapas' ? '🫒' : '🔥'}</span>
+              ) : (
+                <span className="strip-img strip-free">{gone ? '–' : <Icon name="plus" size={17} />}</span>
+              )}
+            </button>
+          )
+        })}
+      </div>
+    )
+  }
 
-            const by = planBy?.(day)
-            const cooked = entry.status === 'cooked'
-            const skipped = entry.status === 'skipped'
-            // Zeit und Preis mit den gewählten Beilagen
-            const cooks = entryRecipe(entry)
-            const sides = sideText(recipe, entry)
-            const facts = `${formatTime(cooks.time)} · ≈ ${formatEuro(recipeCost(cooks, entry.servings, prices))}`
-            // Zeile 2: Zeit & Preis
-            const l2 = skipped ? (
-              <span className="day-l2 muted">nicht gekocht</span>
-            ) : (
-              <span className={`day-l2 ${cooked ? 'ok' : 'muted'}`}>{cooked ? `✓ gekocht · ${facts}` : facts}</span>
-            )
-            return (
-              <li key={day} className={cls}>
-                {label}
-                <div className={`day-card ${skipped ? 'skipped' : ''} ${cooked ? 'cooked' : ''}`}>
-                  <button className="day-main" onClick={() => onOpen(recipe, day)}>
-                    <span className="day-thumb">
-                      <RecipeImage recipe={recipe} className="thumb" />
-                      <i className="servings-pill">×{entry.servings}</i>
-                      {cooked && <i className="cooked-mark"><Icon name="check" size={12} /></i>}
-                    </span>
-                    <span className="day-text">
-                      <span className="day-title two">{recipe.title}</span>
-                      {sides && <span className="day-sides">{sides}</span>}
-                      {by && <span className="day-by">von {by}</span>}
-                      {l2}
-                    </span>
-                  </button>
-                  <button className="day-more" onClick={() => onMore(day)} aria-label={`Aktionen für ${weekdayName(day)}`}>
-                    <Icon name="more" />
-                  </button>
-                </div>
-              </li>
-            )
+  function facts(entry: NonNullable<WeekPlan[string]>) {
+    // Zeit und Preis mit den gewählten Beilagen
+    const cooks = entryRecipe(entry)
+    return { time: formatTime(cooks.time), cost: `≈ ${formatEuro(recipeCost(cooks, entry.servings, prices))}` }
+  }
+
+  /** „Heute Abend“ als große Karte */
+  function hero() {
+    const entry = plan[today]
+    const recipe = recipeOn(today)
+    const evening = eveningOn(bakes, today)
+    const extra = <ul className="days hero-extra">{extras(today)}</ul>
+    if (!entry || !recipe) {
+      return (
+        <section className="hero free" aria-label="Heute Abend">
+          <div className="hero-body">
+            <span className="hero-when">Heute Abend</span>
+            <h2>{evening === 'tapas' ? 'Tapas-Abend' : evening === 'bbq' ? 'Grillabend' : 'Noch nichts geplant'}</h2>
+            {evening === 'tapas' ? (
+              <button className="btn cta" onClick={() => onTapas?.(today)}>Tapas-Abend öffnen</button>
+            ) : evening === 'bbq' ? null : (
+              <button className="btn cta day-empty" onClick={() => onSwipeDay(today)}><Icon name="cards" size={20} /> Gericht wischen</button>
+            )}
+          </div>
+          {extra}
+        </section>
+      )
+    }
+    const f = facts(entry)
+    const sides = sideText(recipe, entry)
+    const by = planBy?.(today)
+    const uses = entry.status ? [] : usesUp?.(recipe) ?? []
+    return (
+      <section className={`hero day-card ${entry.status ?? ''}`} aria-label="Heute Abend">
+        <button className="day-main" onClick={() => onOpen(recipe, today)}>
+          <RecipeImage recipe={recipe} className="hero-img" />
+          <span className="hero-body">
+            <span className="hero-when">Heute Abend{by && <span className="day-by">von {by}</span>}</span>
+            <span className="hero-title">{recipe.title}</span>
+            {sides && <span className="day-sides">{sides}</span>}
+            <span className="tags">
+              {entry.status === 'cooked' && <span className="tag green"><Icon name="check" size={14} /> gekocht</span>}
+              {entry.status === 'skipped' && <span className="tag">nicht gekocht</span>}
+              <span className="tag"><Icon name="clock" size={14} /> {f.time}</span>
+              <span className="tag">{f.cost}</span>
+              {entry.servings !== usual && <span className="tag">{entry.servings} Portionen</span>}
+              {uses.length > 0 && <span className="tag green"><Icon name="leaf" size={14} /> verbraucht {uses.slice(0, 2).join(', ')}</span>}
+            </span>
+          </span>
+        </button>
+        <button className="day-more" onClick={() => onMore(today)} aria-label={`Aktionen für ${weekdayName(today)}`}><Icon name="more" /></button>
+        {!entry.status && (
+          <div className="hero-foot">
+            <button className="btn cta" onClick={() => onCook(recipe, today)}><Icon name="pot" size={20} /> Jetzt kochen</button>
+          </div>
+        )}
+        {extra}
+      </section>
+    )
+  }
+
+  function dayRow(day: string) {
+    const entry = plan[day]
+    const recipe = recipeOn(day)
+    const gone = day < today
+    const date = `${weekdayName(day, true)} ${shortDate(day)}`
+    const evening = eveningOn(bakes, day)
+
+    if (!recipe || !entry) {
+      if (gone && !evening)
+        return (
+          <li className="day past">
+            <span className="day-main"><span className="thumb day-free" /><span className="day-text"><span className="day-title muted">Nichts geplant</span><span className="day-l2 muted">{date}</span></span></span>
+          </li>
+        )
+      const [title, sub] = evening === 'tapas' ? ['Tapas-Abend', 'statt Abendessen'] : evening === 'bbq' ? ['Grillabend', 'statt Abendessen'] : ['Noch frei', 'Gericht wischen']
+      return (
+        <li className={`day open ${gone ? 'past' : ''}`}>
+          <button className={`day-main day-empty ${evening ? `${evening}-day` : ''}`} disabled={gone && evening !== 'tapas'} onClick={() => (evening === 'tapas' ? onTapas?.(day) : onSwipeDay(day))}>
+            <span className="thumb day-free" aria-hidden>{evening === 'tapas' ? '🫒' : evening === 'bbq' ? '🔥' : <Icon name="plus" size={20} />}</span>
+            <span className="day-text">
+              <span className="day-title">{title}</span>
+              <span className="day-l2 muted">{date} · {sub}</span>
+            </span>
+            <Icon name="chevron" size={20} />
+          </button>
+        </li>
+      )
+    }
+
+    const by = planBy?.(day)
+    const sides = sideText(recipe, entry)
+    const f = facts(entry)
+    return (
+      <li className={`day ${gone ? 'past' : ''}`}>
+        <div className={`day-card ${entry.status ?? ''}`}>
+          <button className="day-main" onClick={() => onOpen(recipe, day)}>
+            <span className="day-thumb">
+              <RecipeImage recipe={recipe} className="thumb" />
+              {entry.servings !== usual && <i className="servings-pill">×{entry.servings}</i>}
+              {entry.status === 'cooked' && <i className="cooked-mark"><Icon name="check" size={12} /></i>}
+            </span>
+            <span className="day-text">
+              <span className="day-title">{recipe.title}</span>
+              {sides && <span className="day-sides">{sides}</span>}
+              {by && <span className="day-by">von {by}</span>}
+              {entry.status === 'skipped' ? (
+                <span className="day-l2 muted">{date} · nicht gekocht</span>
+              ) : entry.status === 'cooked' ? (
+                <span className="day-l2 ok">{date} · gekocht</span>
+              ) : (
+                <span className="day-l2 muted">{date} · {f.time} · {f.cost}</span>
+              )}
+            </span>
+          </button>
+          <button className="day-more" onClick={() => onMore(day)} aria-label={`Aktionen für ${weekdayName(day)}`}>
+            <Icon name="more" />
+          </button>
+        </div>
+      </li>
+    )
   }
 }
 

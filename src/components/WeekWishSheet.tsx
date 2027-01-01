@@ -111,7 +111,7 @@ export function WeekWishSheet({ days, plan, bakePlan, today, pantry, servings, s
                     {sides && <small className="ww-sides">{sides}</small>}
                     <small>{formatTime(entryRecipe({ recipeId: r.id, ...d.choice }).time)}{d.reason ? ` · ${d.reason}` : ''}</small>
                   </div>
-                  <button className="icon-btn" onClick={() => swap(d.day)} aria-label={`${weekdayName(d.day)}: anderes Gericht`}>🔄</button>
+                  <button className="icon-btn" onClick={() => swap(d.day)} aria-label={`${weekdayName(d.day)}: anderes Gericht`}><Icon name="swap" size={20} /></button>
                   <button className="icon-btn" onClick={() => drop(d.day)} aria-label={`${weekdayName(d.day)}: frei lassen`}>✕</button>
                 </li>
               )

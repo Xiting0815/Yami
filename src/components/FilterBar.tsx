@@ -1,6 +1,7 @@
-import { useLayoutEffect, useRef } from 'react'
+import { Icon } from './Icon'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { Cuisine, DishType } from '../types'
-import { CUISINE_ICON, CUISINE_LABEL, TYPE_LABEL } from '../types'
+import { CUISINE_LABEL, TYPE_LABEL } from '../types'
 import type { Filters } from '../store'
 import { EMPTY_FILTERS } from '../store'
 import { Sheet } from './Sheet'
@@ -45,31 +46,32 @@ interface Props {
 /** gesetzte Filter als kurze Beschriftung + Funktion zum Entfernen (für die Zeile „Aktiv“) */
 function activeFilterList(f: Filters): { key: string; label: string; next: Filters }[] {
   return [
-    ...f.cuisines.map((c) => ({ key: 'c-' + c, label: `${CUISINE_ICON[c]} ${CUISINE_LABEL[c]}`, next: { ...f, cuisines: f.cuisines.filter((x) => x !== c) } })),
+    ...f.cuisines.map((c) => ({ key: 'c-' + c, label: CUISINE_LABEL[c], next: { ...f, cuisines: f.cuisines.filter((x) => x !== c) } })),
     ...f.types.map((t) => ({ key: 't-' + t, label: TYPE_LABEL[t], next: { ...f, types: f.types.filter((x) => x !== t) } })),
-    ...(f.pantryOnly ? [{ key: 'pantry', label: '🧺 Nur mit Vorrat', next: { ...f, pantryOnly: false } }] : []),
-    ...(f.cheap ? [{ key: 'cheap', label: '💶 Günstig', next: { ...f, cheap: false } }] : []),
-    ...(f.vegetarian ? [{ key: 'veg', label: '🌱 Vegetarisch', next: { ...f, vegetarian: false } }] : []),
-    ...(f.maxTime ? [{ key: 'time', label: `⏱ bis ${f.maxTime} Min.`, next: { ...f, maxTime: 0 } }] : []),
+    ...(f.pantryOnly ? [{ key: 'pantry', label: 'Nur mit Vorrat', next: { ...f, pantryOnly: false } }] : []),
+    ...(f.cheap ? [{ key: 'cheap', label: 'Günstig', next: { ...f, cheap: false } }] : []),
+    ...(f.vegetarian ? [{ key: 'veg', label: 'Vegetarisch', next: { ...f, vegetarian: false } }] : []),
+    ...(f.maxTime ? [{ key: 'time', label: `bis ${f.maxTime} Min.`, next: { ...f, maxTime: 0 } }] : []),
   ]
 }
 
 export function FilterBar({ filters, onChange, count, inSheet }: Props) {
   const on = activeFilterList(filters)
-  const ref = useActiveChipInView<HTMLDivElement>(inSheet)
+  const [open, setOpen] = useState(false)
   return (
-    <div className={`filterbar ${inSheet ? 'wrap' : ''}`} ref={ref}>
-      {/* Die Chip-Reihen scrollen seitlich – gesetzte Filter (z. B. „bis 30 Min.“ ganz rechts) stehen deshalb
-          zusätzlich hier oben, immer sichtbar und einzeln abwählbar. */}
+    <div className={`filterbar ${inSheet ? 'wrap' : ''}`}>
+      {/* Auf der Seite steht nur der Filter-Knopf; gesetzte Filter bleiben daneben sichtbar und einzeln abwählbar. */}
       {!inSheet && (
         <div className="filter-active" aria-live="polite">
           <span className="count">
             {count} {count === 1 ? 'Gericht' : 'Gerichte'}
-            {on.length > 0 ? ' · Filter:' : ''}
           </span>
+          <button className="chip filter-open" onClick={() => setOpen(true)} aria-haspopup="dialog">
+            <Icon name="settings" size={18} /> Filter{on.length ? ` (${on.length})` : ''}
+          </button>
           {on.map((x) => (
             <button key={x.key} className="chip on" onClick={() => onChange(x.next)} aria-label={`Filter ${x.label} entfernen`}>
-              {x.label} ✕
+              {x.label} <Icon name="close" size={16} />
             </button>
           ))}
           {on.length > 1 && (
@@ -79,7 +81,10 @@ export function FilterBar({ filters, onChange, count, inSheet }: Props) {
           )}
         </div>
       )}
-      {inSheet && <h3>Küche</h3>}
+      {open && <FilterSheet filters={filters} onChange={onChange} count={count} onClose={() => setOpen(false)} />}
+      {inSheet && (
+        <>
+      <h3>Küche</h3>
       <div className="chips">
         {(Object.keys(CUISINE_LABEL) as Cuisine[]).map((c) => (
           <button
@@ -87,11 +92,11 @@ export function FilterBar({ filters, onChange, count, inSheet }: Props) {
             className={`chip ${filters.cuisines.includes(c) ? 'on' : ''}`} aria-pressed={filters.cuisines.includes(c)}
             onClick={() => onChange({ ...filters, cuisines: toggle(filters.cuisines, c) })}
           >
-            {CUISINE_ICON[c]} {CUISINE_LABEL[c]}
+            {CUISINE_LABEL[c]}
           </button>
         ))}
       </div>
-      {inSheet && <h3>Art</h3>}
+      <h3>Art</h3>
       <div className="chips">
         {(Object.keys(TYPE_LABEL) as DishType[]).map((t) => (
           <button
@@ -103,19 +108,19 @@ export function FilterBar({ filters, onChange, count, inSheet }: Props) {
           </button>
         ))}
       </div>
-      {inSheet && <h3>Außerdem</h3>}
+      <h3>Außerdem</h3>
       <div className="chips">
         <button className={`chip ${filters.pantryOnly ? 'on' : ''}`} aria-pressed={filters.pantryOnly} onClick={() => onChange({ ...filters, pantryOnly: !filters.pantryOnly })}>
-          🧺 Nur mit Vorrat
+          Nur mit Vorrat
         </button>
         <button className={`chip ${filters.cheap ? 'on' : ''}`} aria-pressed={filters.cheap} onClick={() => onChange({ ...filters, cheap: !filters.cheap })}>
-          💶 Günstig
+          Günstig
         </button>
         <button
           className={`chip ${filters.vegetarian ? 'on' : ''}`} aria-pressed={filters.vegetarian}
           onClick={() => onChange({ ...filters, vegetarian: !filters.vegetarian })}
         >
-          🌱 Vegetarisch
+          Vegetarisch
         </button>
         {[30, 60].map((m) => (
           <button
@@ -123,10 +128,12 @@ export function FilterBar({ filters, onChange, count, inSheet }: Props) {
             className={`chip ${filters.maxTime === m ? 'on' : ''}`} aria-pressed={filters.maxTime === m}
             onClick={() => onChange({ ...filters, maxTime: filters.maxTime === m ? 0 : m })}
           >
-            ⏱ bis {m} Min.
+            bis {m} Min.
           </button>
         ))}
       </div>
+        </>
+      )}
     </div>
   )
 }
@@ -137,9 +144,9 @@ export function FilterSheet({ filters, onChange, count, onClose }: Props & { onC
 
   return (
     <Sheet label="Filter" className="filters" backdropClass="light" onClose={onClose}>
-      <button className="sheet-close dark" onClick={onClose} aria-label="Schließen">✕</button>
+      <button className="sheet-close dark" onClick={onClose} aria-label="Schließen"><Icon name="close" /></button>
       <div className="sheet-body">
-        <h2>⚙︎ Filter</h2>
+        <h2>Filter</h2>
         <FilterBar filters={filters} onChange={onChange} count={count} inSheet />
       </div>
       <div className="sheet-footer row-btns">

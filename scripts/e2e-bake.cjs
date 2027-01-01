@@ -16,10 +16,11 @@ const initial = { plan: {}, onboarding: 'done', onboardingListSeen: true, defaul
   async function day(iso, hour, fn) {
     const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: 'de-DE' })
     const page = await ctx.newPage()
+    page.setDefaultTimeout(8000)
     page.on('pageerror', (e) => errors.push(`${iso}: ${e.message}`))
     page.on('console', (m) => m.type() === 'error' && errors.push(`${iso} console: ${m.text()}`))
     await page.clock.install({ time: new Date(`${iso}T${hour}:00`) })
-    await page.addInitScript(([k, v]) => { if (!sessionStorage.getItem('init')) { localStorage.setItem(k, v); sessionStorage.setItem('init', '1') } }, [KEY, saved])
+    await page.addInitScript(([k, v]) => { if (!sessionStorage.getItem('init')) { localStorage.setItem(k, v); sessionStorage.setItem('init', '1'); localStorage.setItem('gusto-liste-offen', '1') } }, [KEY, saved])
     await page.goto(URL)
     await page.addStyleTag({ content: '*{animation:none!important;transition:none!important}' })
     await page.waitForSelector('.tabbar')
@@ -38,7 +39,7 @@ const initial = { plan: {}, onboarding: 'done', onboardingListSeen: true, defaul
   // ── Mi 18.11.: Bienenstich für Samstag einplanen ──
   await day('2026-11-18', '10:00', async (page, st) => {
     await tab(page, 'Rezepte')
-    await page.getByRole('button', { name: '🍰 Backen' }).click()
+    await page.getByRole('button', { name: 'Backen' }).click()
     await page.locator('.tile', { hasText: 'Bienenstich' }).first().click()
     await page.waitForSelector('.bake-plan')
     ok(await page.locator('.bake-plan-head', { hasText: 'Einplanen für' }).isVisible(), 'Rezeptblatt: „Einplanen für“ mit Tagesleiste')
@@ -61,7 +62,7 @@ const initial = { plan: {}, onboarding: 'done', onboardingListSeen: true, defaul
     await page.locator('.sheet.actions').screenshot({ path: `${SHOT}/bake-3-aktionen.png` })
     await page.keyboard.press('Escape')
     await page.waitForTimeout(200)
-    await tab(page, 'Liste')
+    await tab(page, 'Einkauf')
     const list = await page.locator('.tab-content, main').first().innerText()
     ok(/Mandelblättchen/.test(list) && /Vanillepuddingpulver/.test(list), 'Liste: Bienenstich-Zutaten (Mandelblättchen, Vanillepuddingpulver)')
   })

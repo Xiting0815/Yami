@@ -6,7 +6,7 @@ import { eveningOn } from '../bbq'
 const TABS: [Tab, IconName, string][] = [
   ['woche', 'calendar', 'Woche'],
   ['wischen', 'cards', 'Wischen'],
-  ['liste', 'cart', 'Liste'],
+  ['liste', 'cart', 'Einkauf'],
   ['vorrat', 'basket', 'Vorrat'],
   ['rezepte', 'book', 'Rezepte'],
 ]

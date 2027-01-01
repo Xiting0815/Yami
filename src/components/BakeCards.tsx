@@ -14,9 +14,9 @@ export function BakeAskCard({ recipe, day, onYes, onMove, onNo }: { recipe: Reci
         </span>
       </div>
       <div className="rate-btns">
-        <button onClick={onYes}><span aria-hidden>✅</span> Ja</button>
-        <button onClick={onMove}><span aria-hidden>📅</span> Verschieben</button>
-        <button onClick={onNo}><span aria-hidden>❌</span> Nein, nicht gemacht</button>
+        <button onClick={onYes}><Icon name="check" size={20} /> Ja</button>
+        <button onClick={onMove}><Icon name="calendar" size={20} /> Verschieben</button>
+        <button onClick={onNo}><Icon name="close" size={20} /> Nein, nicht gemacht</button>
       </div>
     </section>
   )
@@ -28,13 +28,13 @@ export function TapasAskCard({ titles, day, onYes, onMove, onNo }: { titles: str
     <section className="rate-card bake-ask" aria-label="Tapas-Abend nachfragen">
       <div className="rate-head">
         <span>
-          Hattet ihr den <b>🫒 Tapas-Abend</b> ({titles.join(', ')})? <small className="muted">(geplant für {weekdayLabel(day)}, {day.slice(8)}.{day.slice(5, 7)}.)</small>
+          Hattet ihr den <b>Tapas-Abend</b> ({titles.join(', ')})? <small className="muted">(geplant für {weekdayLabel(day)}, {day.slice(8)}.{day.slice(5, 7)}.)</small>
         </span>
       </div>
       <div className="rate-btns">
-        <button onClick={onYes}><span aria-hidden>✅</span> Ja</button>
-        <button onClick={onMove}><span aria-hidden>📅</span> Verschieben</button>
-        <button onClick={onNo}><span aria-hidden>❌</span> Nein, nicht gemacht</button>
+        <button onClick={onYes}><Icon name="check" size={20} /> Ja</button>
+        <button onClick={onMove}><Icon name="calendar" size={20} /> Verschieben</button>
+        <button onClick={onNo}><Icon name="close" size={20} /> Nein, nicht gemacht</button>
       </div>
     </section>
   )

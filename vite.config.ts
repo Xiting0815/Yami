@@ -31,8 +31,8 @@ export default defineConfig({
         short_name: 'Gusto',
         description: 'Abwechslungsreich und saisonal kochen, Vorrat aufbrauchen, günstig einkaufen – mit Original-Rezepten',
         lang: 'de',
-        theme_color: '#fff8f2',
-        background_color: '#000000',
+        theme_color: '#f4f2f6',
+        background_color: '#0b080e',
         display: 'standalone',
         start_url: './',
         icons: [
@@ -60,7 +60,8 @@ export default defineConfig({
         clientsClaim: true,
         // vorab gespeichert (offline sofort da): App-Code, Styles, Rezeptdaten, Symbole – aber NICHT die Rezeptbilder
         // (sonst lädt die Installation bzw. jedes Update über 11 MB Fotos herunter)
-        globPatterns: ['**/*.{js,css,html,svg,png,webp,jpg,json}'],
+        // Schriften: nur der lateinische Teil, den deutsche Texte brauchen
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,jpg,json}', '**/*-latin-wght-normal-*.woff2'],
         globIgnores: ['img/**'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         runtimeCaching: [

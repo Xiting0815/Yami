@@ -7,6 +7,7 @@ import { useActiveChipInView } from '../../components/FilterBar'
 import { PrepDayChip } from '../../components/PrepDayChip'
 import { SwipeDeck } from '../../components/SwipeDeck'
 import { dayRangeText } from '../dates'
+import { Icon } from '../../components/Icon'
 import type { AppModel } from '../useAppModel'
 
 /** Tab „Wischen“: Frühstück (1–2 fürs Prep) oder Abendessen für den gewählten Tag */
@@ -22,7 +23,7 @@ export function SwipeTab({ m }: { m: AppModel }) {
       <MealToggle meal={meal} onChange={ui.setMeal} />
       {plan.avoidAsk && (
         <div className="trip-suggest avoid-ask" role="group" aria-label="Esse ich nicht?">
-          <p>🚫 Du hast {plan.avoidAsk.count}× Gerichte mit <b>{plan.avoidAsk.term}</b> weggewischt. Soll ich {plan.avoidAsk.term} auf „Esse ich nicht“ setzen?</p>
+          <p>Du hast {plan.avoidAsk.count}× Gerichte mit <b>{plan.avoidAsk.term}</b> weggewischt. Soll ich {plan.avoidAsk.term} auf „Esse ich nicht“ setzen?</p>
           <div className="row-btns">
             <button className="btn ghost grow" onClick={() => act.answerAvoid(plan.avoidAsk!.term, false)}>Nein</button>
             <button className="btn primary grow" onClick={() => act.answerAvoid(plan.avoidAsk!.term, true)}>Ja</button>
@@ -33,11 +34,11 @@ export function SwipeTab({ m }: { m: AppModel }) {
         <>
           <div className="swipe-head">
             <h1>
-              ☀️ Frühstück <span className="accent">{dayRangeText(bf.covered)}</span>
+              Frühstück <span className="accent">{dayRangeText(bf.covered)}</span>
             </h1>
             {picks.length === 1 ? (
               <button className="chip" onClick={() => ui.setTab('woche')} aria-label={`Nur ${RECIPE_BY_ID[picks[0]]?.title ?? 'dieses Frühstück'} nehmen – fertig`}>
-                1/2 · Fertig →
+                1/2 · Fertig
               </button>
             ) : (
               <span className="muted small">{picks.length}/2 gewählt</span>
@@ -51,7 +52,7 @@ export function SwipeTab({ m }: { m: AppModel }) {
           </p>
           <div className="chips-row" ref={bRow}>
             <button className={`chip ${ui.bPantryOnly ? 'on' : ''}`} aria-pressed={ui.bPantryOnly} onClick={() => ui.setBPantryOnly((v) => !v)}>
-              🧺 Nur mit Vorrat
+              Nur mit Vorrat
             </button>
             {(Object.keys(BREAKFAST_LABEL) as BreakfastType[]).map((t) => (
               <button
@@ -71,7 +72,7 @@ export function SwipeTab({ m }: { m: AppModel }) {
             onReject={act.reject}
             onInfo={(r) => ui.setSheet({ recipe: r, mode: 'take' })}
           />
-          <p className="hint toast-slot">← nächstes · wählen →</p>
+          <p className="hint toast-slot">Links: nächstes, rechts: wählen</p>
         </>
       ) : (
         <>
@@ -98,13 +99,13 @@ export function SwipeTab({ m }: { m: AppModel }) {
               Was gibt’s <span className="accent">{weekdayName(swipeDay)}</span>?
             </h1>
             <button className={`chip ${plan.activeFilters ? 'on' : ''}`} onClick={() => ui.setShowFilters(true)} aria-haspopup="dialog">
-              ⚙︎ Filter{plan.activeFilters ? ` (${plan.activeFilters})` : ''}
+              <Icon name="settings" size={18} /> Filter{plan.activeFilters ? ` (${plan.activeFilters})` : ''}
             </button>
           </div>
           {pantryMode && (
             <div className="chips-row">
               <button className="chip pantry-mode" onClick={() => ui.setPantryMode(false)} aria-label="Vorrat zuerst beenden">
-                🧺 Vorrat zuerst ✕
+                Vorrat zuerst <Icon name="close" size={16} />
               </button>
             </div>
           )}
@@ -127,7 +128,7 @@ export function SwipeTab({ m }: { m: AppModel }) {
             onInfo={(r) => ui.setSheet({ recipe: r, day: swipeDay, mode: 'take' })}
           />
           <p className="hint toast-slot">
-            {pantryMode ? '← wegwischen · nehmen → · sortiert nach dem, was du im Vorrat hast' : '← wegwischen · nehmen → · sortiert nach Vorrat, Preis & Abwechslung'}
+            {pantryMode ? 'Sortiert nach dem, was du im Vorrat hast' : 'Sortiert nach Vorrat, Preis und Abwechslung'}
           </p>
         </>
       )}

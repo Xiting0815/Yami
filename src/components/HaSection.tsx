@@ -73,7 +73,7 @@ export function HaSection({ ha, onChange, onSyncNow, syncing, familyStatus, main
 
   return (
     <section className="backup ha" id="ha">
-      <h3>🏠 Home Assistant</h3>
+      <h3>Home Assistant</h3>
       <p className="muted small">
         Einkaufsliste, Erinnerungen und Plan mit deinem Home Assistant abgleichen. Alles läuft direkt zwischen diesem Gerät und deinem Home Assistant; der Token bleibt nur hier und kommt nicht in die Sicherung.
       </p>
@@ -109,13 +109,13 @@ export function HaSection({ ha, onChange, onSyncNow, syncing, familyStatus, main
       </div>
       {result && (
         <p className={result.ok ? 'small' : 'bf-note'} role={result.ok ? 'status' : 'alert'}>
-          {result.ok ? result.text : `⚠ ${result.text}`}
+          {result.ok ? result.text : `${result.text}`}
         </p>
       )}
       {connected && (
         <>
           <p className="small">Zuletzt abgeglichen: <b>{when(ha?.lastSync)}</b></p>
-          {ha?.error && <p className="bf-note" role="alert">⚠ {ha.error}</p>}
+          {ha?.error && <p className="bf-note" role="alert">{ha.error}</p>}
           <div className="backup-actions">
             <button className="btn ghost" disabled={syncing || !ha?.enabled} onClick={onSyncNow}>{syncing ? 'Gleiche ab …' : 'Jetzt abgleichen'}</button>
             <button
@@ -143,14 +143,14 @@ export function HaSection({ ha, onChange, onSyncNow, syncing, familyStatus, main
       )}
       {connected && ha && (
         <div className="ha-family" id="ha-family">
-          <h4>👨‍👩 Familie teilen</h4>
+          <h4>Familie teilen</h4>
           <p className="muted small">
             Wochenplan, Einkaufsliste, Vorrat, eigene Rezepte und Bewertungen mit den anderen im Haushalt teilen – jede Person mit eigenem Handy und eigenem Token. Frühstück und deine Einstellungen bleiben auf deinem Gerät.
           </p>
           {ha.otherShare && !ha.share && (
             <div className="share-warn-box" role="alert">
               <p className="bf-note">
-                ⚠ Auf einem anderen Gerät{ha.otherShare.person ? ` (${ha.otherShare.person})` : ''} ist „Familie teilen“ aktiv. Schalte es hier auch ein, sonst überschreibt dieses Gerät den Kalender mit altem Stand. Bis dahin pflegt dieses Gerät Einkaufsliste und Abendessen-Kalender nicht.
+                Auf einem anderen Gerät{ha.otherShare.person ? ` (${ha.otherShare.person})` : ''} ist „Familie teilen“ aktiv. Schalte es hier auch ein, sonst überschreibt dieses Gerät den Kalender mit altem Stand. Bis dahin pflegt dieses Gerät Einkaufsliste und Abendessen-Kalender nicht.
               </p>
               <button className="btn primary" disabled={!ha.enabled} onClick={() => onChange({ ...ha, share: true, error: undefined })}>Familie teilen hier einschalten</button>
             </div>

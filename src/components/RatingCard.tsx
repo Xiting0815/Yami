@@ -37,7 +37,7 @@ export function SatietyCard({ title, day, onAnswer, onDismiss }: { title: string
     <section className="rate-card satiety-card" aria-label="Sättigung Frühstück">
       <div className="rate-head">
         <span>
-          ☀️ Hat dich <b>{title}</b> am {weekdayName(day)} bis mittags satt gemacht?
+          Hat dich <b>{title}</b> am {weekdayName(day)} bis mittags satt gemacht?
         </span>
         <button className="icon-btn tiny" aria-label="Nicht beantworten" onClick={onDismiss}>
           <Icon name="close" size={18} />

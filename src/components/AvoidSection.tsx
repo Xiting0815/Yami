@@ -44,7 +44,7 @@ export function AvoidSection({ avoid, others = [], onAdd, onRemove }: Props) {
   }
   return (
     <section className="avoid">
-      <h3>🚫 Esse ich nicht</h3>
+      <h3>Esse ich nicht</h3>
       <p className="muted small">Gerichte, bei denen die Zutat die Hauptsache ist, schlägt Gusto nicht vor. Ist sie nur Nebenzutat, wird sie ersetzt (z. B. Kabeljau statt Lachs) – auch auf der Einkaufsliste.</p>
       {avoid.length > 0 ? (
         <div className="avoid-chips">

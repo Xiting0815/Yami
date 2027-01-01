@@ -87,12 +87,12 @@ export function DayActionsSheet({ day, entry, recipe, sides, sidesAction, today,
       )}
       <button className="act-row" onClick={onView}><Icon name="book" /> Rezept ansehen</button>
       {sidesAction && (
-        <button className="act-row" onClick={sidesAction.onClick}><span className="act-arrows" aria-hidden="true">🥗</span> {sidesAction.label}</button>
+        <button className="act-row" onClick={sidesAction.onClick}><Icon name="leaf" /> {sidesAction.label}</button>
       )}
       {planned && moveTargets.length > 0 && (
-        <button className="act-row" onClick={() => setMoving(true)}><span className="act-arrows" aria-hidden="true">↔</span> Verschieben / Tauschen</button>
+        <button className="act-row" onClick={() => setMoving(true)}><Icon name="swap" /> Verschieben / Tauschen</button>
       )}
-      <button className="act-row" onClick={onSwap}><Icon name="swap" /> Anderes Gericht wischen</button>
+      <button className="act-row" onClick={onSwap}><Icon name="cards" /> Anderes Gericht wischen</button>
       {entry.status === 'cooked' ? (
         <button className="act-row" onClick={onUncook}><Icon name="undo" /> Nicht gekocht – Zutaten zurück in den Vorrat</button>
       ) : entry.status === 'skipped' ? (

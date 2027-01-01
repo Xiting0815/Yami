@@ -1,3 +1,4 @@
+import { Icon } from './Icon'
 import { type PrepItem, prepMinutes } from '../breakfast'
 import { prepKey } from '../breakfastPrep'
 import { formatAmount } from '../shopping'
@@ -31,9 +32,9 @@ export function PrepSheet({ items, notes, prep, today, prepChoices, onPrepDay, c
 
   return (
     <Sheet label="Prep-Liste" className="prep" onClose={onClose}>
-      <button className="sheet-close dark" onClick={onClose} aria-label="Schließen">✕</button>
+      <button className="sheet-close dark" onClick={onClose} aria-label="Schließen"><Icon name="close" /></button>
       <div className="sheet-body">
-        <h2>🧑‍🍳 Meal-Prep für die Woche</h2>
+        <h2>Meal-Prep für die Woche</h2>
         <p className="muted">
           ca. {Math.round(prepMinutes(items))} Min. · {containers} bereitstellen
         </p>
@@ -85,7 +86,7 @@ export function PrepSheet({ items, notes, prep, today, prepChoices, onPrepDay, c
                   )
                 })}
               </ul>
-              <p className="morning">☀️ Morgens: {r.breakfast!.morning}</p>
+              <p className="morning">Morgens: {r.breakfast!.morning}</p>
               {(() => {
                 const done = prepped?.(r.id)
                 if (done)

@@ -3,34 +3,31 @@ import type { AppModel } from './useAppModel'
 import { Icon } from '../components/Icon'
 import { Logo } from '../components/Logo'
 
-/** Kopfzeile: Logo bzw. Tab-Titel, Wochenwechsel, Einstellungen */
-export function TopBar({ m }: { m: AppModel }) {
-  const { cal, ui, act } = m
-  const { tab } = ui
-  const { weekStart } = cal
-  const tabTitle = tab === 'vorrat' ? 'Vorrat' : tab === 'rezepte' ? 'Rezepte' : tab === 'liste' ? 'Einkauf' : null
+const TITLE = { woche: 'Deine Woche', liste: 'Einkauf', vorrat: 'Vorrat', rezepte: 'Rezepte' } as const
 
-  const weekNav = (
+/** Wochenwechsel: eigene Zeile über dem Wochenplan, beim Wischen kompakt in der Kopfzeile */
+export function WeekNav({ m }: { m: AppModel }) {
+  return (
     <div className="weeknav">
-      <button className="icon-btn" onClick={() => act.changeWeek(-1)} aria-label="Vorige Woche"><Icon name="chevronLeft" size={20} /></button>
+      <button className="icon-btn" onClick={() => m.act.changeWeek(-1)} aria-label="Vorige Woche"><Icon name="chevronLeft" size={20} /></button>
       <span className="week-label">
-        <b>{weekLabel(weekStart)}</b>
+        <b>{weekLabel(m.cal.weekStart)}</b>
       </span>
-      <button className="icon-btn" onClick={() => act.changeWeek(1)} aria-label="Nächste Woche"><Icon name="chevron" size={20} /></button>
+      <button className="icon-btn" onClick={() => m.act.changeWeek(1)} aria-label="Nächste Woche"><Icon name="chevron" size={20} /></button>
     </div>
   )
+}
 
+/** Kopfzeile: Logo, Titel der Seite (beim Wischen der Wochenwechsel), Einstellungen */
+export function TopBar({ m }: { m: AppModel }) {
+  const { tab, setShowProfile } = m.ui
   return (
     <header className="topbar">
-      <div className="brand">
-        <Logo /> {tabTitle ? <h1 className="top-title">{tabTitle}</h1> : <span className="brand-name">Gusto</span>}
-      </div>
-      <div className="top-right">
-        {!tabTitle && weekNav}
-        <button className="icon-btn profile-btn" onClick={() => ui.setShowProfile(true)} aria-label="Einstellungen" title="Einstellungen">
-          <Icon name="settings" />
-        </button>
-      </div>
+      <Logo />
+      {tab === 'wischen' ? <WeekNav m={m} /> : <h1 className="top-title">{TITLE[tab]}</h1>}
+      <button className="icon-btn profile-btn" onClick={() => setShowProfile(true)} aria-label="Einstellungen" title="Einstellungen">
+        <Icon name="settings" />
+      </button>
     </header>
   )
 }

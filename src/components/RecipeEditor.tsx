@@ -1,3 +1,4 @@
+import { Icon } from './Icon'
 import { useEffect, useId, useRef, useState } from 'react'
 import { CATALOG } from '../data/catalog'
 import { CAT_DEFAULTS, baseUnitOf } from '../data/custom-registry'
@@ -361,9 +362,9 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
 
   return (
     <Sheet label={initial ? 'Rezept bearbeiten' : prefill ? 'Importiertes Rezept' : 'Eigenes Rezept'} className="editor" onClose={onClose}>
-      <button className="sheet-close dark" onClick={onClose} aria-label="Schließen">✕</button>
+      <button className="sheet-close dark" onClick={onClose} aria-label="Schließen"><Icon name="close" /></button>
       <div className="sheet-body">
-        <h2>{initial ? '✏️ Rezept bearbeiten' : prefill ? '📥 Importiertes Rezept' : '➕ Eigenes Rezept'}</h2>
+        <h2>{initial ? 'Rezept bearbeiten' : prefill ? 'Importiertes Rezept' : 'Eigenes Rezept'}</h2>
         {prefill && !initial && (
           <p className="muted small">Bitte prüfen: Zutaten zuordnen, Angaben anpassen, dann speichern.</p>
         )}
@@ -392,7 +393,7 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
               if (!servingsTouched.current) setServings('2')
             }}
           >
-            🌙 Abendessen
+            Abendessen
           </button>
           <button
             className={meal === 'breakfast' ? 'on' : ''} aria-pressed={meal === 'breakfast'}
@@ -401,7 +402,7 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
               if (!servingsTouched.current) setServings('1')
             }}
           >
-            ☀️ Frühstück
+            Frühstück
           </button>
           <button
             className={meal === 'dessert' ? 'on' : ''} aria-pressed={meal === 'dessert'}
@@ -410,7 +411,7 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
               if (!servingsTouched.current) setServings('4')
             }}
           >
-            🍮 Nachspeise
+            Nachspeise
           </button>
         </div>
         {meal === 'dessert' && <p className="muted small">Steht unter „🍮 Nachspeisen“ und kommt zusätzlich zum Abendessen. Die Zutaten landen auf der Einkaufsliste, sobald du sie für einen Tag einplanst.</p>}
@@ -483,7 +484,7 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
           <>
             <div className="ed-chips">
               <button className={`chip ${freezer ? 'on' : ''}`} aria-pressed={freezer} onClick={() => setFreezer(!freezer)}>
-                ❄️ Einfrierbar
+                Einfrierbar
               </button>
             </div>
             <label className="ed-label" htmlFor="ed-morning">Morgens / auf der Arbeit</label>
@@ -496,11 +497,11 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
           {image ? <img src={image} alt="Rezeptfoto" /> : <div className="ed-photo-empty">📷</div>}
           <div className="ed-photo-btns">
             <label className="btn ghost">
-              📷 Aufnehmen
+              Aufnehmen
               <input type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void onPhoto(e.target.files?.[0]); e.target.value = '' }} />
             </label>
             <label className="btn ghost">
-              🖼️ Galerie
+              Galerie
               <input type="file" accept="image/*" hidden onChange={(e) => { void onPhoto(e.target.files?.[0]); e.target.value = '' }} />
             </label>
             {image && (
@@ -546,7 +547,7 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
                     </button>
                   </div>
                   {r.ignore ? (
-                    <div className="ed-status">💧 Wasser – kommt nicht auf die Einkaufsliste</div>
+                    <div className="ed-status">Wasser – kommt nicht auf die Einkaufsliste</div>
                   ) : (
                     <>
                       <div className="ed-line">
@@ -600,7 +601,7 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
                             className="ed-input"
                             value={r.q}
                             onChange={(e) => patch(r.id, { q: e.target.value })}
-                            placeholder="🔍 Zutat suchen …"
+                            placeholder="Zutat suchen …"
                             aria-label="Zutat suchen"
                           />
                           <div className="ed-results">
@@ -616,7 +617,7 @@ export function RecipeEditor({ initial, prefill, defaultMeal, onSave, onCreateIn
                               className="btn ghost wide"
                               onClick={() => patch(r.id, { create: createFor(titleCase(r.q.trim() || r.raw.replace(/^[\d.,/½¼¾\s]+\S*\s/, ''))) })}
                             >
-                              ➕ Als neue Zutat anlegen
+                              Als neue Zutat anlegen
                             </button>
                           )}
                           {r.create && (

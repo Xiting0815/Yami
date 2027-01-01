@@ -97,7 +97,7 @@ interface Props {
 
 const avoidHint = (x: { ingredients: Ingredient[] }) => {
   const t = sideAvoidTerms(x)
-  return t.length ? `🚫 enthält ${t.join(', ')} (Esse ich nicht)` : undefined
+  return t.length ? `enthält ${t.join(', ')} (Esse ich nicht)` : undefined
 }
 
 /** „Beilage & Salat“: Übersicht, Beilage je Platz, Salat, Dressing */
@@ -150,7 +150,7 @@ export function SidePicker({ recipe, choice, log, day, steps, onSteps, onTap, on
             key={s.id}
             icon={s.icon}
             title={s.title}
-            notes={[formatTime(s.lead), isOwnSide(s.id) ? 'eigene Beilage' : undefined, s.season && !s.season.includes(month) ? '❄️ keine Saison' : undefined, avoidHint(s)]}
+            notes={[formatTime(s.lead), isOwnSide(s.id) ? 'eigene Beilage' : undefined, s.season && !s.season.includes(month) ? 'keine Saison' : undefined, avoidHint(s)]}
             on={now === s.id}
             onClick={() => pick(s.id)}
             onDelete={isOwnSide(s.id) ? () => onDelete(s.id) : undefined}
@@ -174,7 +174,7 @@ export function SidePicker({ recipe, choice, log, day, steps, onSteps, onTap, on
           key={s.id}
           icon="🥗"
           title={s.title}
-          notes={[formatTime(s.time), s.dressingChoice ? 'Dressing wählbar' : undefined, out.length ? `❄️ keine Saison: ${out.slice(0, 2).join(', ')}` : undefined, avoidHint(s)]}
+          notes={[formatTime(s.time), s.dressingChoice ? 'Dressing wählbar' : undefined, out.length ? `keine Saison: ${out.slice(0, 2).join(', ')}` : undefined, avoidHint(s)]}
           on={choice.salad === s.id}
           onClick={() => tap(pickSalad(recipe, choice, s.id, log, step.instead), s.dressingChoice ? [...base, { kind: 'dressing' }] : base)}
         />
@@ -196,7 +196,7 @@ export function SidePicker({ recipe, choice, log, day, steps, onSteps, onTap, on
           key={d.id}
           icon="🥣"
           title={d.title}
-          notes={[d.ingredients.filter((i) => i.amount != null).slice(0, 3).map((i) => i.name).join(', '), out.length ? `❄️ keine Saison: ${out.map((i) => i.name).join(', ')}` : undefined, avoidHint(d)]}
+          notes={[d.ingredients.filter((i) => i.amount != null).slice(0, 3).map((i) => i.name).join(', '), out.length ? `keine Saison: ${out.map((i) => i.name).join(', ')}` : undefined, avoidHint(d)]}
           on={now === d.id}
           onClick={() => tap(pickDressing(recipe, choice, d.id))}
         />

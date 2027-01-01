@@ -20,7 +20,7 @@ export function reviewStats(r: WeekReview) {
     spendSub: 'Einkauf',
     // ohne Daten (z. B. erste Woche) nicht „0 € weggeworfen 🎉“ feiern
     waste: r.food.waste.count > 0 ? `≈ ${formatEuro(r.food.waste.euro)}` : r.hasData ? '0 €' : '–',
-    wasteSub: r.food.waste.count > 0 ? 'weggeworfen' : r.hasData ? 'weggeworfen 🎉' : 'weggeworfen',
+    wasteSub: r.food.waste.count > 0 ? 'weggeworfen' : r.hasData ? 'weggeworfen' : 'weggeworfen',
   }
 }
 

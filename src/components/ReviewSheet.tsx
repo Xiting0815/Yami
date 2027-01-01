@@ -1,3 +1,4 @@
+import { Icon } from './Icon'
 import { formatEuro } from '../kitchen'
 import { type WeekReview } from '../review'
 import { reviewStats } from './ReviewCard'
@@ -16,9 +17,9 @@ export function ReviewSheet({ review: r, canNext, onWeek, onClose }: Props) {
 
   return (
     <Sheet label="Wochenrückblick" className="review" onClose={onClose}>
-      <button className="sheet-close dark" onClick={onClose} aria-label="Schließen">✕</button>
+      <button className="sheet-close dark" onClick={onClose} aria-label="Schließen"><Icon name="close" /></button>
       <div className="sheet-body">
-        <h2>📊 Wochenrückblick</h2>
+        <h2>Wochenrückblick</h2>
         <div className="review-nav">
           <button className="icon-btn" onClick={() => onWeek(-1)} aria-label="Woche davor">‹</button>
           <span>
@@ -37,7 +38,7 @@ export function ReviewSheet({ review: r, canNext, onWeek, onClose }: Props) {
         </div>
 
         <section className="card-box review-sec">
-          <h3>🌍 Abwechslung</h3>
+          <h3>Abwechslung</h3>
           {r.variety.cuisines > 0 ? (
             <p>
               {r.variety.cuisines} {r.variety.cuisines === 1 ? 'Küche' : 'Küchen'} auf dem Tisch
@@ -49,7 +50,7 @@ export function ReviewSheet({ review: r, canNext, onWeek, onClose }: Props) {
         </section>
 
         <section className="card-box review-sec">
-          <h3>🛒 Ausgaben</h3>
+          <h3>Ausgaben</h3>
           {r.spending.total > 0 ? (
             <>
               <p>
@@ -63,7 +64,7 @@ export function ReviewSheet({ review: r, canNext, onWeek, onClose }: Props) {
         </section>
 
         <section className="card-box review-sec">
-          <h3>♻️ Lebensmittel</h3>
+          <h3>Lebensmittel</h3>
           <p>
             Aus dem Vorrat verbraucht: <b>≈ {formatEuro(r.food.usedEuro)}</b>
           </p>
@@ -73,7 +74,7 @@ export function ReviewSheet({ review: r, canNext, onWeek, onClose }: Props) {
               {r.food.waste.top ? `, am meisten: ${r.food.waste.top}` : ''}
             </p>
           ) : r.hasData ? (
-            <p className="good">Nichts weggeworfen 🎉</p>
+            <p className="good">Nichts weggeworfen</p>
           ) : (
             <p className="muted">Noch nichts erfasst.</p>
           )}
@@ -81,7 +82,7 @@ export function ReviewSheet({ review: r, canNext, onWeek, onClose }: Props) {
 
         {(r.highlights.rated.length > 0 || r.highlights.topType || r.highlights.learned.length > 0) && (
           <section className="card-box review-sec">
-            <h3>⭐ Highlights</h3>
+            <h3>Highlights</h3>
             {r.highlights.rated.map((x) => (
               <p key={x.day}>
                 {x.rating === 'again' ? '🔁' : '👍'} {x.title}
@@ -94,14 +95,14 @@ export function ReviewSheet({ review: r, canNext, onWeek, onClose }: Props) {
             )}
             {r.highlights.learned.length > 0 && (
               <p>
-                💡 Das merke ich mir: {r.highlights.learned.join(' und ')} kommt bei dir gut an.
+                Das merke ich mir: {r.highlights.learned.join(' und ')} kommt bei dir gut an.
               </p>
             )}
           </section>
         )}
 
         <section className="suggest-card">
-          <b>💡 Tipp für nächste Woche</b>
+          <b>Tipp für nächste Woche</b>
           <p>{r.tip.text}</p>
         </section>
       </div>

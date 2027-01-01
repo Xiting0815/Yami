@@ -67,7 +67,7 @@ export function BreakfastWishSheet({ base, coveredText, initial, onClose, onAppl
           <b>{r.title}</b>
           <small>{r.time ? `${formatTime(r.time)} · ` : ''}{reason}</small>
         </div>
-        <button className="icon-btn" onClick={onSwapClick} aria-label={`${label}: anderes Frühstück`}>🔄</button>
+        <button className="icon-btn" onClick={onSwapClick} aria-label={`${label}: anderes Frühstück`}><Icon name="swap" size={20} /></button>
         <button className="icon-btn" onClick={onDrop} aria-label={`${label}: weglassen`}>✕</button>
       </li>
     )

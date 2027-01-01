@@ -4,10 +4,10 @@ export function MealToggle({ meal, onChange }: { meal: Meal; onChange: (m: Meal)
   return (
     <div className="segmented" role="tablist">
       <button className={meal === 'breakfast' ? 'on' : ''} onClick={() => onChange('breakfast')} role="tab" aria-selected={meal === 'breakfast'}>
-        ☀️ Frühstück
+        Frühstück
       </button>
       <button className={meal === 'dinner' ? 'on' : ''} onClick={() => onChange('dinner')} role="tab" aria-selected={meal === 'dinner'}>
-        🌙 Abendessen
+        Abendessen
       </button>
     </div>
   )

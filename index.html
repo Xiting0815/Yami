@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#fff8f2" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4f2f6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b080e" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
     <script>
       // Darstellung vor dem ersten Zeichnen setzen (kein Aufblitzen); Logik wie src/theme.ts
@@ -16,7 +16,7 @@
         document.documentElement.style.colorScheme = r
         if (a === 'light' || a === 'dark') {
           var ms = document.querySelectorAll('meta[name="theme-color"]')
-          for (var i = 0; i < ms.length; i++) ms[i].content = a === 'dark' ? '#000000' : '#fff8f2'
+          for (var i = 0; i < ms.length; i++) ms[i].content = a === 'dark' ? '#0b080e' : '#f4f2f6'
         }
       })()
     </script>

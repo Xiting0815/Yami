@@ -60,7 +60,7 @@ export function TapasCook({ day, today, entries, pantry, ratings, onFinish, onRa
     <div ref={root} className="cook tapas-cook" role="dialog" aria-modal="true" aria-label="Kochmodus Tapas-Abend">
       <header className="cook-head">
         <div className="cook-title">
-          <h2>🫒 Tapas-Abend</h2>
+          <h2>Tapas-Abend</h2>
           <div className="muted small">
             {weekdayName(day, true)} {shortDate(day)} · {recipes.length} Tapas
             {factor !== 1 ? ` · Mengen ×${String(factor).replace('.', ',')}` : ''} · {doneCount}/{recipes.length} fertig

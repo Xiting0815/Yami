@@ -56,7 +56,7 @@ export function ListTab({ m }: { m: AppModel }) {
       )}
       {learnedDay != null && (
         <div className="trip-suggest">
-          <p>🛒 Einkauf meist <b>{weekdayAdverb(learnedDay)}</b> – übernehmen?</p>
+          <p>Einkauf meist <b>{weekdayAdverb(learnedDay)}</b> – übernehmen?</p>
           <div className="row-btns">
             <button className="btn ghost grow" onClick={() => act.dismissShopDay(learnedDay)}>Nein</button>
             <button className="btn primary grow" onClick={() => act.setShopDay(learnedDay)}>Übernehmen</button>
@@ -65,7 +65,7 @@ export function ListTab({ m }: { m: AppModel }) {
       )}
       {now && now !== trip && openCount(now) > 0 && (
         <button className="trip-now" onClick={() => choose(now)}>
-          ⚡ Heute noch besorgen: {openCount(now)} {openCount(now) === 1 ? 'Artikel' : 'Artikel'} →
+          Heute noch besorgen: {openCount(now)} {openCount(now) === 1 ? 'Artikel' : 'Artikel'} →
         </button>
       )}
       <div className="trip-title">

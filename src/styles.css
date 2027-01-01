@@ -1,70 +1,84 @@
 :root {
-  --bg: #fff8f2;
+  --bg: #f4f2f6;
   --surface: #ffffff;
-  --surface-2: #fdf0e6;
-  --text: #2b1d16;
-  --muted: #6f5b4d;
-  --line: #f0e0d4;
-  --control-line: #8f7b6d; /* Rahmen von Bedienelementen (≥ 3:1), --line bleibt für Trennlinien */
-  --accent: #c2410c; /* Flächen mit Text darauf (weiß 5,2:1) */
-  --accent-text: #b13a08; /* Links, Mengen, aktive Tabs (4,9:1 auch auf --accent-soft) */
+  --surface-2: #f0ebf3; /* Zeilen und ruhige Flächen auf Karten */
+  --text: #211826;
+  --muted: #675c6e;
+  --line: #e7e1eb;
+  --control-line: #8a7d92; /* Rahmen von Bedienelementen (≥ 3:1), --line bleibt für Trennlinien */
+  --accent: #b5321f; /* Flächen mit Text darauf */
+  --accent-text: #b5321f; /* Links, Mengen, aktive Tabs */
   --accent-ink: #ffffff;
-  --accent-soft: #fde3d7;
+  --accent-soft: #fce5df;
+  --lila: #6a35ab;
+  --lila-soft: #eee5f8;
+  /* Verlauf Rot → Lila: nur für die wichtigste Aktion einer Ansicht, immer mit weißer Schrift */
+  --grad: linear-gradient(100deg, #d5402b 0%, #b5387c 55%, #7438b4 100%);
+  --grad-shadow: 0 8px 20px rgba(150, 48, 120, 0.28);
   --green: #2f9e61;
-  --red: #e0453a;
+  --green-soft: #ddf3e6;
+  --red: #d93a4c;
+  --amber-soft: #fbebcb;
   /* Textfarben zu den Flächenfarben (≥ 4,5:1 auf Karten und Seitenhintergrund) */
-  --green-ink: #1f7a48;
-  --amber-ink: #96590a;
-  --red-ink: #b3261e;
+  --green-ink: #1c7045;
+  --amber-ink: #85500a;
+  --red-ink: #b01f3a;
   --track: color-mix(in srgb, var(--text) 10%, transparent);
-  --shadow-1: 0 1px 2px rgba(84, 40, 14, 0.06), 0 2px 8px rgba(84, 40, 14, 0.06);
-  --shadow: 0 10px 30px rgba(84, 40, 14, 0.12);
-  /* ruhiger Karten-Schatten mit Haarlinie – für alle Karten der Wochenansicht und Listen */
-  --shadow-card: 0 0 0 1px rgba(84, 40, 14, 0.05), 0 1px 3px rgba(84, 40, 14, 0.07);
-  --radius: 18px;
-  --r-sm: 10px;
-  --r-md: 14px;
-  --r-lg: 18px;
-  --bf-soft: #fdefc9;
+  --shadow-1: 0 1px 2px rgba(52, 24, 72, 0.05), 0 4px 12px rgba(52, 24, 72, 0.06);
+  --shadow: 0 10px 34px rgba(52, 24, 72, 0.18);
+  --shadow-card: 0 1px 2px rgba(52, 24, 72, 0.05), 0 10px 26px rgba(52, 24, 72, 0.08);
+  /* weiche Farbschimmer im Seitenhintergrund */
+  --glow-1: #e4d5f5;
+  --glow-2: #fbddd3;
+  --nav: #ffffff;
+  --font: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-head: 'Bricolage Grotesque Variable', 'Figtree Variable', system-ui, sans-serif;
+  --radius: 24px;
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 24px;
+  --bf-soft: #fbebcb;
   --focus: #1d4ed8;
-  --tabbar-h: 64px;
-  --safe-b: max(env(safe-area-inset-bottom, 0px), 8px); /* Abstand zur Android-Gestenleiste */
+  --tabbar-h: 78px; /* schwebende Leiste (70px) + Luft */
+  --safe-b: max(env(safe-area-inset-bottom, 0px), 10px); /* Abstand zur Android-Gestenleiste */
   --topbar-h: 68px; /* 48px Knöpfe + 2 × 10px */
   --tap: 48px; /* Mindestgröße für alles Antippbare */
   --toast-h: 48px;
   color-scheme: light;
 }
 
-/* Dunkles Design „OLED Kontrast“: gilt bei Darstellung „Dunkel“ oder „Wie Handy“ mit dunklem Handy.
+/* Dunkles Design: gilt bei Darstellung „Dunkel“ oder „Wie Handy“ mit dunklem Handy.
    data-theme (light|dark) setzt src/theme.ts bzw. das kleine Skript in index.html. */
 :root[data-theme='dark'] {
-  --bg: #000000;
-  --surface: #121212;
-  --surface-2: #1e1e1e;
-  --text: #ffffff;
-  --muted: #a3a3a3;
-  --line: #262626;
-  --control-line: #6e6e6e;
-  --accent: #ff5f4a;
-  --accent-text: #ff7563;
-  --accent-ink: #160300;
-  --accent-soft: #3d1510;
-  --green: #45d483;
-  --green-ink: #4ee08d;
-  --amber-ink: #ffc53d;
-  /* Fehler/„Es fehlt“: klar anderes Rot (rosig) als der tomatenrote Akzent */
+  --bg: #0b080e;
+  --surface: #1a151f;
+  --surface-2: #251e2c;
+  --text: #f7f2fa;
+  --muted: #b3a8bc;
+  --line: #332a3b;
+  --control-line: #7d7088;
+  --accent: #ff8a73;
+  --accent-text: #ff8a73;
+  --accent-ink: #210803;
+  --accent-soft: #43201a;
+  --lila: #c9a4f7;
+  --lila-soft: #33214a;
+  --green: #45c983;
+  --green-soft: #14341f;
+  --green-ink: #6bdc9f;
+  --amber-soft: #3a2b0e;
+  --amber-ink: #f5c264;
+  /* Fehler/„Es fehlt“: klar anderes Rot (rosig) als der Akzent */
   --red: #ff4d73;
-  --red-ink: #ff6b8e;
-  --bf-soft: #2a2412;
+  --red-ink: #ff7d9b;
+  --bf-soft: #3a2b0e;
   --focus: #7fb2ff;
-  --shadow-1: none;
-  --shadow: none;
-  --shadow-card: none;
-  --r-md: 18px;
-  --r-lg: 24px;
-  --radius: 24px;
-  --logo-pot: #e06a48;
-  --logo-rim: #bd4f32;
+  --shadow-1: 0 0 0 1px #2a2231;
+  --shadow: 0 10px 34px rgba(0, 0, 0, 0.6);
+  --shadow-card: 0 0 0 1px #2a2231;
+  --glow-1: #2e1646;
+  --glow-2: #3b1713;
+  --nav: #221b29;
   color-scheme: dark;
 }
 
@@ -73,7 +87,7 @@ html, body { margin: 0; padding: 0; }
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font);
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
 }
@@ -95,7 +109,6 @@ button:focus:not(:focus-visible) { outline: none; }
   padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
   background: var(--bg); box-shadow: 0 1px 0 var(--line);
 }
-.brand { font-weight: 800; font-size: 22px; letter-spacing: -0.5px; display: flex; align-items: center; gap: 6px; }
 .logo { display: block; flex-shrink: 0; }
 .weeknav { display: flex; align-items: center; min-width: 0; color: var(--muted); background: var(--surface-2); border-radius: 999px; }
 .weeknav .icon-btn { color: var(--text); }
@@ -244,11 +257,11 @@ button:focus:not(:focus-visible) { outline: none; }
 .filterbar.wrap h3 { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
 .sheet.filters .sheet-body { padding: 18px 18px 8px; }
 .sheet.filters .sheet-body h2 { margin: 0 0 4px; font-size: 20px; }
-.sheet-backdrop.light { background: rgba(20, 10, 5, .3); }
+.sheet-backdrop.light { background: rgba(25, 10, 32, .3); }
 .btn.grow { flex: 1; }
 
 /* ───── Rezept-Sheet ───── */
-.sheet-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(20, 10, 5, .5); display: flex; align-items: flex-end; justify-content: center; animation: fade 180ms; }
+.sheet-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(25, 10, 32, .5); display: flex; align-items: flex-end; justify-content: center; animation: fade 180ms; }
 .sheet {
   position: relative; width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto; background: var(--bg);
   border-radius: 24px 24px 0 0; animation: up 240ms cubic-bezier(.2,.9,.3,1);
@@ -440,7 +453,6 @@ li.done .item-name, li.done .item-amt { text-decoration: line-through; color: va
 .sheet-badges .badge.waste { background: color-mix(in srgb, #8c5a28 18%, var(--surface)); }
 
 /* ───── Profil & Kalorienbilanz ───── */
-.top-right { display: flex; align-items: center; gap: 8px; }
 .profile-btn { font-size: 17px; }
 .seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
 .seg2 button { min-height: var(--tap); border: 1.5px solid var(--control-line); background: var(--surface); border-radius: 12px; padding: 10px; font-weight: 700; text-align: left; }
@@ -451,7 +463,6 @@ li.done .item-name, li.done .item-amt { text-decoration: line-through; color: va
 /* ───── Wiegen & Fortschritt ───── */
 .dot-badge { position: relative; }
 .dot-badge::after { content: ''; position: absolute; top: 3px; right: 3px; width: 8px; height: 8px; border-radius: 99px; background: var(--red); border: 2px solid var(--bg); }
-.brand { white-space: nowrap; }
 @media (max-width: 359px) { .brand .brand-name { display: none; } }
 @media (max-width: 430px) { .topbar { padding-left: 12px; padding-right: 12px; } .week-label { min-width: 58px; } }
 @media (max-width: 340px) { .topbar { padding-left: 10px; padding-right: 10px; } }
@@ -511,7 +522,6 @@ li.done .item-name, li.done .item-amt { text-decoration: line-through; color: va
   min-width: 44px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
   border-radius: var(--r-md); font-size: 12px; line-height: 1.2; color: var(--muted); font-variant-numeric: tabular-nums;
 }
-.day-label b { font-size: 15px; color: var(--text); }
 .day.gone .day-label span { display: none; }
 .day.past .day-label b { color: var(--muted); font-weight: 700; }
 /* heute: eine gefüllte Marke links + feiner Rahmen um die Karte */
@@ -547,7 +557,6 @@ img.thumb { display: block; }
   flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 14px 0 12px;
   border: 1.5px dashed var(--control-line); background: transparent; border-radius: var(--r-md); color: var(--muted); font-size: 14.5px; font-weight: 600;
 }
-.day-empty-text { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .day-empty .icon { color: inherit; }
 /* nur der nächste freie Tag ist hervorgehoben */
 .day-empty.next { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent-soft) 45%, transparent); color: var(--accent-text); }
@@ -648,7 +657,6 @@ img.thumb { display: block; }
 .act-label small { font-size: 12px; color: var(--muted); line-height: 1.3; }
 .act-row.danger { color: var(--red-ink); margin-top: 8px; }
 .act-row.danger .icon { color: inherit; }
-.act-arrows { width: 22px; flex: none; text-align: center; font-size: 20px; font-weight: 700; color: var(--muted); }
 
 /* ───── Start-Checkliste ───── */
 .start-card { padding: 14px 12px 0; }
@@ -1063,7 +1071,7 @@ textarea.ed-input { resize: vertical; line-height: 1.4; }
 .tapa-tile.picked { box-shadow: 0 0 0 2.5px var(--accent), var(--shadow-card); }
 .tapa-pick {
   position: absolute; top: 8px; right: 8px; min-width: var(--tap); height: var(--tap); padding: 0 10px; border-radius: 999px;
-  border: 2px solid #fff; background: rgba(20, 10, 5, .55); color: #fff; font-weight: 800; font-size: 16px;
+  border: 2px solid #fff; background: rgba(25, 10, 32, .55); color: #fff; font-weight: 800; font-size: 16px;
 }
 .tapa-tile.picked .tapa-pick { background: var(--accent); color: var(--accent-ink); }
 .tapas-bar {
@@ -1119,29 +1127,6 @@ input:not([type='checkbox']):not([type='radio']):not([type='range']), select, te
 html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { max-width: 100%; overflow-x: clip; }
 img, svg, video, canvas { max-width: 100%; }
-
-/* ───── Dunkles Design: Details ───── */
-:root[data-theme='dark'] .segmented button.on { background: color-mix(in srgb, var(--text) 16%, var(--surface-2)); box-shadow: none; }
-:root[data-theme='dark'] .sheet { box-shadow: 0 -1px 0 color-mix(in srgb, var(--text) 14%, var(--bg)); border-radius: 28px 28px 0 0; }
-:root[data-theme='dark'] .sheet-backdrop { background: rgba(0, 0, 0, 0.6); }
-:root[data-theme='dark'] .topbar { background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(16px); box-shadow: none; }
-:root[data-theme='dark'] .tabbar { background: color-mix(in srgb, #000 80%, transparent); backdrop-filter: blur(20px) saturate(1.4); border-top: none; }
-:root[data-theme='dark'] .tabbar button.active .tab-icon { background: var(--accent); color: var(--accent-ink); }
-:root[data-theme='dark'] .tile { border-radius: 20px; background: transparent; }
-:root[data-theme='dark'] .tile-img { border-radius: 20px; }
-:root[data-theme='dark'] .tile-text { padding: 8px 2px 4px; }
-:root[data-theme='dark'] .card { border-radius: 28px; }
-:root[data-theme='dark'] .btn { border-radius: 16px; }
-:root[data-theme='dark'] .servings, :root[data-theme='dark'] .ingredients { border-radius: 18px; }
-:root[data-theme='dark'] .chip { background: var(--surface-2); }
-:root[data-theme='dark'] .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-:root[data-theme='dark'] .toast { background: var(--surface-2); color: var(--text); box-shadow: 0 0 0 1px var(--line), 0 10px 30px rgba(0, 0, 0, 0.5); }
-:root[data-theme='dark'] .dot.filled { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
-:root[data-theme='dark'] .day.today .day-card { box-shadow: 0 0 0 1.5px var(--accent); }
-:root[data-theme='dark'] .day-card { background: var(--surface); }
-:root[data-theme='dark'] .top-title, :root[data-theme='dark'] .brand { font-size: 24px; letter-spacing: -0.6px; }
-/* weiße Schrift auf hellen Signalfarben wäre zu schwach → dunkle Schrift */
-:root[data-theme='dark'] .tab-badge, :root[data-theme='dark'] .cooked-mark { color: #120a06; }
 
 .appearance { margin: 12px 0 8px; }
 .appearance h3 { margin: 0 0 8px; }

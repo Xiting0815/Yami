@@ -1,13 +1,13 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
-import type { BasicKind, BbqGroup, CustomRecipe, Recipe, SalatGroup, TapasGroup } from '../types'
+import type { BasicKind, BbqGroup, Cuisine, CustomRecipe, Recipe, SalatGroup, TapasGroup } from '../types'
 import {
-  BBQ_GROUP_ICON, BBQ_GROUP_LABEL, CUISINE_LABEL, KIND_ICON, KIND_LABEL, SALAT_GROUP_ICON, SALAT_GROUP_LABEL, TAPAS_GROUP_ICON, TAPAS_GROUP_LABEL,
+  BBQ_GROUP_ICON, BBQ_GROUP_LABEL, CUISINE_LABEL, KIND_LABEL, SALAT_GROUP_LABEL, TAPAS_GROUP_ICON, TAPAS_GROUP_LABEL,
   isBakery, isBbq, isSalat, isStockDish, isTapa,
 } from '../types'
-import { bbqSection, leftoverText } from '../bbq'
+import { bbqSection } from '../bbq'
 import { salatSection } from '../salate'
 import { type TapasIdea, TAPAS_MAX, TAPAS_MIN, shortTitle, tapasSection } from '../tapas'
-import { isBbqSeason } from '../data/season'
+import { isBbqSeason, seasonOf } from '../data/season'
 import { yieldText } from '../bake'
 import { BASICS, BREAKFASTS, RECIPES, WEEKEND_BREAKFASTS } from '../data/recipes'
 import { importedRecipes } from '../recipeImport'
@@ -16,7 +16,9 @@ import type { Filters } from '../store'
 import { matches, formatTime } from '../filter'
 import { festiveOf, formatEuro, recipeCost } from '../kitchen'
 import { formatAmount } from '../shopping'
-import { FilterBar } from './FilterBar'
+import { FilterBar, activeFilterCount, useActiveChipInView } from './FilterBar'
+import { Icon } from './Icon'
+import { SectionHead } from './SectionHead'
 import { RecipeImage } from './RecipeImage'
 import { searchIngredients } from '../customIngredients'
 import { avoidLabel } from '../avoid'
@@ -50,9 +52,12 @@ interface Props {
 type Area = 'dessert' | 'bake' | 'bbq' | 'tapas' | 'salat' | 'imported'
 /** alle Ansichten des Rezepte-Tabs (für die Suche über alle Bereiche) */
 type View = Area | 'dinner' | 'breakfast' | 'wefr' | 'basics'
-const VIEW_LABEL: Record<View, [icon: string, name: string]> = {
-  dessert: ['🍮', 'Nachspeisen'], dinner: ['🌙', 'Abendessen'], breakfast: ['☀️', 'Frühstück (Arbeit)'], wefr: ['☕', 'Wochenend-Frühstück'], bake: ['🍰', 'Backen'], bbq: ['🔥', 'BBQ'], tapas: ['🫒', 'Tapas'], salat: ['🥗', 'Salate'], imported: ['📥', 'Importiert'], basics: ['🫙', 'Grundrezepte'],
+const VIEW_LABEL: Record<View, string> = {
+  dessert: 'Nachspeisen', dinner: 'Abendessen', breakfast: 'Frühstück (Arbeit)', wefr: 'Wochenend-Frühstück', bake: 'Backen', bbq: 'BBQ', tapas: 'Tapas', salat: 'Salate', imported: 'Importiert', basics: 'Grundrezepte',
 }
+
+/** Überschriften der Regale je Küche */
+const SHELF_TITLE: Record<Cuisine, string> = { de: 'Deftig deutsch', it: 'Aus Italien', as: 'Ramen & Asien', gr: 'Aus Griechenland', us: 'Amerikanisch', es: 'Aus Spanien' }
 
 const isDessert = (r: Recipe) => r.kind === 'dessert'
 const isBaked = (r: Recipe) => isBakery(r) && !isDessert(r)
@@ -215,10 +220,31 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
     return () => io.disconnect()
   }, [list, n])
   const visible = n >= list.length ? list : list.slice(0, n)
+  const areaRow = useActiveChipInView<HTMLDivElement>(view)
+
+  // Abendessen ohne Suche und Filter: erst kleine Regale (Saison, dann je Küche), darunter alle Gerichte.
+  // Innerhalb eines Regals und für die Reihenfolge der Küchen zählt die gelernte Vorliebe.
+  const shelves = useMemo(() => {
+    if (view !== 'dinner' || mine || dq.trim() || activeFilterCount(filters)) return []
+    const month = Number(todayIso().slice(5, 7))
+    const byTaste = [...list].filter((r) => !avoidLabel(r)).sort((a, b) => pref(b).score - pref(a).score)
+    const season = byTaste.filter((r) => { const x = seasonOf(r, month); return x.peak.length > 0 && !x.out.length })
+    const out: { key: string; title: string; list: Recipe[]; all?: () => void }[] = []
+    if (season.length >= 3) out.push({ key: 'saison', title: 'Gerade Saison', list: season.slice(0, 3) })
+    const used = new Set(season.slice(0, 3).map((r) => r.id))
+    for (const c of [...new Set(byTaste.map((r) => r.cuisine))]) {
+      const of = byTaste.filter((r) => r.cuisine === c && !used.has(r.id))
+      if (of.length >= 3) out.push({ key: c, title: SHELF_TITLE[c], list: of.slice(0, 3), all: () => onFilters({ ...filters, cuisines: [c] }) })
+    }
+    return out.slice(0, 4)
+  }, [view, mine, dq, filters, list, pref, onFilters])
 
   return (
     <div className="browser">
-      <input className="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 Gericht oder Zutat suchen …" aria-label="Rezepte suchen" />
+      <label className="search-box">
+        <Icon name="search" size={20} />
+        <input className="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Gericht oder Zutat suchen" aria-label="Rezepte suchen" />
+      </label>
       {words.length > 0 && (
         <div className="search-words" aria-label="Vorschläge">
           {words.map((w) => (
@@ -232,27 +258,31 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
         <div className={`search-elsewhere ${list.length === 0 ? 'only' : ''}`} role="group" aria-label="Treffer in anderen Bereichen">
           <span className="muted small">{list.length === 0 ? 'Hier nichts – aber gefunden in:' : 'Auch in:'}</span>
           {elsewhere.map((a) => (
-            <button key={a.key} className="chip" onClick={() => goTo(a.key)} aria-label={`${a.count} Treffer in ${VIEW_LABEL[a.key][1]} – dorthin wechseln`}>
-              <span>{VIEW_LABEL[a.key][0]} <b>{a.count}</b> in {VIEW_LABEL[a.key][1]}</span>
+            <button key={a.key} className="chip" onClick={() => goTo(a.key)} aria-label={`${a.count} Treffer in ${VIEW_LABEL[a.key]} – dorthin wechseln`}>
+              <span><b>{a.count}</b> in {VIEW_LABEL[a.key]}</span>
             </button>
           ))}
         </div>
       )}
-      <div className="segmented six">
-        <button className={!area && meal === 'breakfast' ? 'on' : ''} aria-pressed={!area && meal === 'breakfast'} onClick={() => { openArea(null); onMeal('breakfast') }}>☀️ Frühstück</button>
-        <button className={!area && meal === 'dinner' ? 'on' : ''} aria-pressed={!area && meal === 'dinner'} onClick={() => { openArea(null); onMeal('dinner') }}>🌙 Abendessen</button>
-        <button className={bake ? 'on' : ''} aria-pressed={!!bake} onClick={() => openArea('bake')}>🍰 Backen</button>
-        <button className={bbq ? 'on' : ''} aria-pressed={!!bbq} onClick={() => openArea('bbq')}>🔥 BBQ</button>
-        <button className={tapas ? 'on' : ''} aria-pressed={!!tapas} onClick={() => openArea('tapas')}>🫒 Tapas</button>
-        <button className={salat ? 'on' : ''} aria-pressed={!!salat} onClick={() => openArea('salat')}>🥗 Salate</button>
-        <button className={dessert ? 'on' : ''} aria-pressed={dessert} onClick={() => openArea('dessert')}>🍮 Nachspeisen</button>
-        <button className={`wide ${imported ? 'on' : ''}`} aria-pressed={imported} onClick={() => openArea('imported')}>📥 Importiert{importedCount ? ` (${importedCount})` : ''}</button>
+      <div className="chips-row areas" ref={areaRow} role="group" aria-label="Bereich">
+        {([
+          ['dinner', 'Abendessen', !area && meal === 'dinner', () => { openArea(null); onMeal('dinner') }],
+          ['breakfast', 'Frühstück', !area && meal === 'breakfast', () => { openArea(null); onMeal('breakfast') }],
+          ['bake', 'Backen', !!bake, () => openArea('bake')],
+          ['bbq', 'BBQ', !!bbq, () => openArea('bbq')],
+          ['tapas', 'Tapas', !!tapas, () => openArea('tapas')],
+          ['salat', 'Salate', !!salat, () => openArea('salat')],
+          ['dessert', 'Nachspeisen', dessert, () => openArea('dessert')],
+          ['imported', `Importiert${importedCount ? ` (${importedCount})` : ''}`, imported, () => openArea('imported')],
+        ] as const).map(([key, label, on, go]) => (
+          <button key={key} className={`chip area ${on ? 'on' : ''}`} aria-pressed={on} onClick={go}>{label}</button>
+        ))}
       </div>
       {imported ? (
         <div className="chips-row own-row">
           {onImport && (
             <button className="chip own-new" onClick={onImport}>
-              📥 Aus Link/Text importieren
+              Aus Link/Text importieren
             </button>
           )}
         </div>
@@ -260,7 +290,7 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
         <div className="chips-row own-row" role="group" aria-label="Tapas">
           {(['alle', ...TAPAS_GROUPS] as const).map((k) => (
             <button key={k} className={`chip ${tapas === k ? 'on' : ''}`} aria-pressed={tapas === k} onClick={() => setTapas(k)}>
-              {k === 'alle' ? 'Alle' : `${TAPAS_GROUP_ICON[k]} ${TAPAS_GROUP_LABEL[k]}`}
+              {k === 'alle' ? 'Alle' : TAPAS_GROUP_LABEL[k]}
             </button>
           ))}
         </div>
@@ -268,7 +298,7 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
         <div className="chips-row own-row" role="group" aria-label="Salate & Beilagen">
           {(['alle', ...SALAT_GROUPS, 'bbq'] as const).map((k) => (
             <button key={k} className={`chip ${salat === k ? 'on' : ''}`} aria-pressed={salat === k} onClick={() => setSalat(k)}>
-              {k === 'alle' ? 'Alle' : k === 'bbq' ? '🔥 BBQ-Beilagen' : `${SALAT_GROUP_ICON[k]} ${SALAT_GROUP_LABEL[k]}`}
+              {k === 'alle' ? 'Alle' : k === 'bbq' ? 'BBQ-Beilagen' : SALAT_GROUP_LABEL[k]}
             </button>
           ))}
         </div>
@@ -276,7 +306,7 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
         <div className="chips-row own-row" role="group" aria-label="BBQ & Grillen">
           {(['alle', ...BBQ_GROUPS] as const).map((k) => (
             <button key={k} className={`chip ${bbq === k ? 'on' : ''}`} aria-pressed={bbq === k} onClick={() => setBbq(k)}>
-              {k === 'alle' ? 'Alle' : `${BBQ_GROUP_ICON[k]} ${BBQ_GROUP_LABEL[k]}`}
+              {k === 'alle' ? 'Alle' : BBQ_GROUP_LABEL[k]}
             </button>
           ))}
         </div>
@@ -287,7 +317,7 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
           </button>
           {onImport && (
             <button className="chip own-new" onClick={onImport}>
-              📥 Aus Link/Text importieren
+              Aus Link/Text importieren
             </button>
           )}
         </div>
@@ -295,7 +325,7 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
         <div className="chips-row own-row" role="group" aria-label="Backen">
           {(['alle', ...BAKE_KINDS] as const).map((k) => (
             <button key={k} className={`chip ${bake === k ? 'on' : ''}`} aria-pressed={bake === k} onClick={() => setBake(k)}>
-              {k === 'alle' ? 'Alle' : `${KIND_ICON[k]} ${KIND_LABEL[k]}`}
+              {k === 'alle' ? 'Alle' : KIND_LABEL[k]}
             </button>
           ))}
         </div>
@@ -303,8 +333,8 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
       <div className="chips-row own-row">
         {meal === 'breakfast' && !basics && (
           <>
-            <button className={`chip ${!weekend ? 'on' : ''}`} aria-pressed={!weekend} onClick={() => setWeekend(false)}>☀️ Arbeit (Mo–Fr)</button>
-            <button className={`chip ${weekend ? 'on' : ''}`} aria-pressed={weekend} onClick={() => { setWeekend(true); setMine(false) }}>☕ Wochenende</button>
+            <button className={`chip ${!weekend ? 'on' : ''}`} aria-pressed={!weekend} onClick={() => setWeekend(false)}>Arbeit (Mo–Fr)</button>
+            <button className={`chip ${weekend ? 'on' : ''}`} aria-pressed={weekend} onClick={() => { setWeekend(true); setMine(false) }}>Wochenende</button>
           </>
         )}
         <button className="chip own-new" onClick={() => onNew()}>
@@ -312,7 +342,7 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
         </button>
         {onImport && (
           <button className="chip own-new" onClick={onImport}>
-            📥 Aus Link/Text importieren
+            Aus Link/Text importieren
           </button>
         )}
         <button className={`chip ${mine && !basics ? 'on' : ''}`} onClick={() => { setMine(!mine); setBasics(false); setWeekend(false) }} aria-pressed={mine && !basics}>
@@ -338,7 +368,7 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
           </p>
           {tapas === 'alle' && !q.trim() && tapasIdeas.length > 0 && (
             <section className="tapas-ideas" aria-label="Tapas-Abend-Ideen">
-              <h3>💡 Tapas-Abend-Ideen</h3>
+              <h3>Tapas-Abend-Ideen</h3>
               {tapasIdeas.map((idea) => (
                 <div key={idea.label} className="tapas-idea">
                   <div className="tapas-idea-text">
@@ -366,13 +396,32 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
       ) : meal === 'dinner' ? (
         <FilterBar filters={filters} onChange={onFilters} count={list.length} />
       ) : weekend ? (
-        <p className="muted small">{list.length} Wochenend-Frühstücke · frisch am Samstag oder Sonntag, für 2. Einplanen in der Woche unter „☕ Wochenend-Frühstück“ oder im Rezept.</p>
+        <p className="muted small">{list.length} Wochenend-Frühstücke · frisch am Samstag oder Sonntag, für 2. Einplanen in der Woche unter „Wochenend-Frühstück“ oder im Rezept.</p>
       ) : (
         <p className="muted small">{list.length} Meal-Prep-Frühstücke · einmal vorbereiten, die ganze Woche satt bis mittags</p>
       )}
       {mine && !basics && !area && list.length === 0 && (
         <p className="muted small">Noch kein eigenes Rezept{meal === 'breakfast' ? ' fürs Frühstück' : ' fürs Abendessen'}. Tipp auf „+ Eigenes Rezept“.</p>
       )}
+      {shelves.map((sh, i) => (
+        <section key={sh.key} className="shelf">
+          <SectionHead title={sh.title} tone={i % 3 === 1 ? 'lila' : i % 3 === 2 ? 'green' : undefined}>
+            {sh.all && <button className="link small" onClick={sh.all} aria-label={`Alle: ${sh.title}`}>Alle</button>}
+          </SectionHead>
+          <div className="grid">
+            {sh.list.map((r) => (
+              <button key={r.id} className="tile" onClick={() => onOpen(r)}>
+                <RecipeImage recipe={r} className="tile-img" />
+                <span className="tile-text">
+                  <span className="tile-title">{r.title}</span>
+                  <span className="muted small">{formatTime(r.time)}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
+      {shelves.length > 0 && <SectionHead title="Alle Gerichte"><span>{list.length}</span></SectionHead>}
       <div className="grid">
         {visible.map((r) =>
           isTapa(r) ? (
@@ -383,7 +432,7 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
                   <div className="tile-title">{shortTitle(r.title)}</div>
                   {avoidLabel(r) && <div className="small avoid-tag">{avoidLabel(r)}</div>}
                   <div className="muted small">
-                    {pref(r).reason ? '❤️ ' : ''}
+                    {pref(r).reason && <Icon name="heart" size={13} />}
                     {TAPAS_GROUP_ICON[r.tapas!]} {formatTime(r.time)} · {r.serve === 'kalt' ? 'kalt' : r.serve === 'lauwarm' ? 'lauwarm' : 'heiß'}
                   </div>
                 </div>
@@ -408,19 +457,18 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
               {avoidLabel(r) && <div className="small avoid-tag">{avoidLabel(r)}</div>}
               {isWefr(r) ? (
                 <div className="muted small">
-                  {pref(r).reason ? '❤️ ' : ''}
+                  {pref(r).reason && <Icon name="heart" size={13} />}
                   {r.wefr ? `${WEFR_STYLE_ICON[r.wefr]} ${WEFR_STYLE_LABEL[r.wefr]} · ` : ''}{formatTime(r.time)} · für {(r.portions ?? 2)}
                 </div>
               ) : isBbq(r) ? (
                 <div className="muted small">
-                  {pref(r).reason ? '❤️ ' : ''}
-                  {r.bbq ? BBQ_GROUP_LABEL[r.bbq] : KIND_LABEL.bbq} · {formatTime(r.time)} · {r.portions ?? 2} Portionen
-                  {r.yields ? ` · Rest: ${leftoverText(r)}` : ''}
+                  {pref(r).reason && <Icon name="heart" size={13} />}
+                  {r.bbq ? BBQ_GROUP_LABEL[r.bbq] : KIND_LABEL.bbq} · {formatTime(r.time)} · für {r.portions ?? 2}
                 </div>
               ) : isStockDish(r) && r.yields ? (
                 <div className="muted small">
                   {festiveOf(r, todayIso())?.active && <span className="badge eco">{festiveOf(r, todayIso())?.label}</span>}{' '}
-                  {pref(r).reason ? '❤️ ' : ''}
+                  {pref(r).reason && <Icon name="heart" size={13} />}
                   {isSalat(r) ? `${CUISINE_LABEL[r.cuisine]} · ` : `${KIND_LABEL[r.kind!]} · `}{formatTime(r.time)} · {yieldText(r, r.servings)}
                 </div>
               ) : r.basic && r.yields ? (
@@ -431,8 +479,8 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
                 <div className="muted small">{BREAKFAST_LABEL[r.breakfast.type]} · hält {r.breakfast.fridgeDays} T.{r.breakfast.freezer ? ' · ❄️' : ''}</div>
               ) : (
                 <div className="muted small">
-                  {CUISINE_LABEL[r.cuisine]} · {formatTime(r.time)} · ≈ {formatEuro(perPortion.get(r.id) ?? 0)}/P.
-                  {r.vegetarian ? ' · 🌱' : ''}
+                  {formatTime(r.time)} · {formatEuro(perPortion.get(r.id) ?? 0)}
+                  {r.vegetarian ? ' · veggie' : ''}
                 </div>
               )}
             </div>
@@ -444,7 +492,7 @@ export function RecipeBrowser({ filters, onFilters, onOpen, perPortion, meal, on
       {tapas && picked.length > 0 && (
         <div className="tapas-bar" role="region" aria-label="Tapas-Auswahl">
           <div className="tapas-bar-text">
-            <b>🫒 {picked.length} {picked.length === 1 ? 'Tapa' : 'Tapas'}</b>
+            <b>{picked.length} {picked.length === 1 ? 'Tapa' : 'Tapas'}</b>
             <small>
               {picked.length < 4 ? '4–6 sind ideal' : picked.length > 6 ? 'viel – 4–6 reichen' : 'passt für einen Abend'}
             </small>
