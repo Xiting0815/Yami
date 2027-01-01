@@ -23,6 +23,7 @@ Die App heißt **Gusto** (früher „Yami“). Repo, URL (/Yami/) und interne Sc
 - Rezepte/Zutaten: jede Zutat braucht Kategorie (`catalog.ts`), Produkt mit Packung/Preis/Haltbarkeit (`products.ts`) und Nährwerte (`nutrition.ts` – nur intern, z. B. Frühstücks-Sättigung; nie anzeigen).
 - Importierte Rezepte nachbearbeiten (Mengen, Schritte, Geräte): `src/data/recipe-fixes.ts` + `recipe-fixes-devices.ts`, Ablauf in `docs/importe.md`.
 - Fotos: `docs/fotos.md`. Neues festes Rezept → Fototext in `scripts/gemini-pakete.md`, prüfen mit `npx vite-node scripts/fotos-offen.ts`.
+- Zutatenbilder: selbst gezeichnet, `docs/zutatenbilder.md`. Neue Zutat → Bild, `scripts/test-zutatenbilder.ts` meldet fehlende. Neue Zutaten aus Importen ergänzt die tägliche Aufgabe.
 - Nachspeisen: eigene/importierte Rezepte mit `meal: 'dessert'` werden wie die eingebauten (`kind: 'dessert'`, `BASICS`) gebaut – nie Abendessen, Planung über den Backplan. Einkaufsabschnitte „Backzutaten“ (`backen`) und „Süßes & Aufstriche“ (`suesses`).
 - Haushalts-Abgleich (`src/sync.ts`): ein Dokument je eigenem Rezept (`rezept:<Id>`, Foto nur als Verweis), eigene Zutaten in `zutaten`. Fotos in eigener Liste `todo.yami_fotos` (`src/photoSync.ts`, `docs/speicher.md`). Gelesenes wird vor dem Schreiben gespeichert – Uploads reißen auf dem Handy ab.
 - Logo: `src/components/Logo.tsx` = `public/icon.svg` (Kochtopf in Terrakotta mit Kraut-Blatt); PNG-Icons in `public/` sind daraus gerendert.

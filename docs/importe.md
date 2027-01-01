@@ -8,7 +8,8 @@ Der Import-Dienst liest Rezepte aus Instagram & Co. Dabei fehlen oft Mengen und 
 2. `npx vite-node scripts/importe-offen.ts <Datei>` zeigt nur Importe ohne Eintrag in `RECIPE_FIXES`. „0 offen“ → fertig, nichts ändern. „NICHT LESBAR“ → nichts ändern, beim nächsten Mal erneut.
 3. Je offenem Rezept einen Eintrag in `src/data/recipe-fixes.ts` (mit der angezeigten Prüfsumme als `was`) und in `src/data/recipe-fixes-devices.ts` anlegen.
 4. Prüfen: `npx vite-node scripts/test-importe.ts`, danach alle Prüfungen aus `CLAUDE.md`. Neue eigene Zutaten in der Liste `OWN` des Tests ergänzen.
-5. Nur veröffentlichen, wenn alles grün ist.
+5. Zutaten ohne Bild bekommen eins: `docs/zutatenbilder.md`. Das gehört zu diesem Ablauf und darf mit veröffentlicht werden.
+6. Nur veröffentlichen, wenn alles grün ist.
 
 ## Tägliche Aufgabe
 

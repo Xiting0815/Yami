@@ -65,6 +65,16 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         runtimeCaching: [
           {
+            // kleine Zutatenbilder: eigener Speicher, damit sie keine Rezeptfotos verdrängen; im Hintergrund erneuert (gleicher Dateiname)
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && /\/img\/zutaten\/[^/]+\.webp$/.test(url.pathname),
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'gusto-zutaten',
+              expiration: { maxEntries: 1000, purgeOnQuotaError: true },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
             // Rezeptbilder erst beim Ansehen speichern – danach offline verfügbar (CacheFirst), die ältesten fliegen raus
             urlPattern: ({ url, sameOrigin }) => sameOrigin && /\/img\/[^/]+\.(?:webp|jpe?g|png)$/.test(url.pathname),
             handler: 'CacheFirst',
