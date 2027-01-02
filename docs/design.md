@@ -16,7 +16,7 @@ Stil „Ruhig und hell“ (Nutzer-Entscheidung 01.01.2027, Vorbild war die App �
 
 - **Woche:** Wochenleiste, Karte „Heute Abend“, darunter „Danach“. Vergangene Tage sind zugeklappt.
 - **Einkauf:** Der Topf wandert den Laufweg entlang. Offen ist die Abteilung, in der man steht; „Alle öffnen“ zeigt alle und bleibt gemerkt (`gusto-liste-offen`). Tippen auf den Artikel zeigt Einzelheiten, nur der Haken rechts hakt ab.
-- **Vorrat:** „Bald aufbrauchen“ oben, darunter Kacheln nach Abteilung. Tippen öffnet Menge und Datum.
+- **Vorrat:** Ein Suchfeld für alles: erst, was im Vorrat ist (alle Lagerorte, Gewürze, Ähnliches), darunter „Neu eintragen“. Beim Eintragen fragt Gusto die Menge ab, bei Fleisch, Fisch, Obst und Gemüse auch frisch oder tiefgefroren; zuletzt Gewähltes ist vorausgefüllt (`pantrySearch.ts`, `PantryAddForm.tsx`). „Bald aufbrauchen“ oben, darunter Kacheln nach Abteilung. Tippen öffnet Menge und Datum.
 - **Rezepte:** Reihen nach Saison und gelernten Vorlieben, Filter hinter einem Knopf.
 - **Kochmodus:** ein Schritt je Seite mit Timer (Zeiten aus dem Text, `stepTimer.ts`); „Alle Schritte“ zeigt die ganze Liste.
 

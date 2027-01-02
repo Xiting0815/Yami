@@ -263,6 +263,23 @@ ul.days:not(.hero-extra) { background: var(--surface); border-radius: var(--radi
 
 /* ───── Vorrat ───── */
 .pantry-add input { border: none; min-height: 52px; border-radius: 18px; box-shadow: var(--shadow-card); font-weight: 500; }
+.pantry-search { margin: 8px 0 12px; }
+.pantry-search .search { flex: 1; min-height: 52px; font-size: 16px; }
+.pantry-found { background: var(--surface); border-radius: 18px; box-shadow: var(--shadow-card); padding: 6px 0; margin: 0 0 14px; }
+.pantry-found h3 { margin: 10px 14px 4px; font-size: 13.5px; font-weight: 700; color: var(--muted); }
+.pantry-found p { margin: 4px 14px 8px; padding: 0; }
+.pantry-found button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 14px; border: none; background: none; color: var(--text); text-align: left; font-size: 15px; }
+.pantry-found .found-name { flex: 1; min-width: 0; font-weight: 600; }
+.pantry-found .found-name small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); }
+.pantry-found .icon { color: var(--muted); }
+.pantry-found .new-ing { color: var(--accent-text); font-weight: 700; }
+.pantry-new .add-head { display: flex; align-items: center; gap: 12px; font-size: 18px; }
+.pantry-new p { margin: 0; }
+.pantry-new .amt-quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.pantry-new .amt-quick .chip { min-height: var(--tap); }
+.store-pick { display: flex; gap: 8px; }
+.store-pick button { flex: 1; min-width: 0; min-height: var(--tap); border: 1.5px solid var(--control-line); border-radius: 16px; background: var(--surface); color: var(--text); font-weight: 600; font-size: 14px; padding: 0 6px; }
+.store-pick button.on { background: var(--accent-soft); border-color: var(--accent-text); color: var(--accent-text); }
 .spices .pantry-add { margin: 0 14px 12px; }
 .spices .pantry-add input { background: var(--surface-2); box-shadow: none; }
 .suggest { border-radius: 18px; }

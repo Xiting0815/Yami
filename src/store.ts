@@ -235,6 +235,8 @@ export interface AppState {
   learnedPieceGrams: LearnedGrams
   /** Zutaten, die du in den Vorrat getippt hast: Name → wie oft (lernt, wofür dir Rezepte fehlen) */
   pantryRequests: Record<string, number>
+  /** zuletzt von Hand eingetragene Menge je Zutat, in der Einheit des Produkts (gelernt: wird beim nächsten Eintragen vorgeschlagen) */
+  pantryAmounts: Record<string, number>
   /** Gewürze: Name → „da“ oder „alle“ (nur Gewürze, die du führst) */
   spices: Record<string, SpiceStatus>
   /** Mengen-Grundzutaten (Öl, Brühe …), die du führst, mit der zuletzt gehabten Form (gelernt: was gekauft wird) */
@@ -431,6 +433,7 @@ const INITIAL: AppState = {
   customSides: [],
   learnedPieceGrams: {},
   pantryRequests: {},
+  pantryAmounts: {},
   spices: {},
   staples: {},
   snacks: [],
@@ -561,6 +564,12 @@ function validLot(x: unknown): PantryLot | null {
   const thawed = !store.store && typeof l.thawed === 'string' && ISO.test(l.thawed) ? { thawed: l.thawed } : {}
   const fresh = store.store === 'frozen' && typeof l.fresh === 'string' && ISO.test(l.fresh) ? { fresh: l.fresh } : {}
   return { id: typeof l.id === 'string' && l.id ? l.id : uid(), name: l.name, amount, unit: l.unit, expires: l.expires, ...store, ...thawed, ...fresh }
+}
+
+/** gemerkte Mengen: nur sinnvolle Zahlen */
+export function sanitizePantryAmounts(x: unknown): Record<string, number> {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return {}
+  return Object.fromEntries(Object.entries(x).filter(([k, v]) => k.length <= 60 && isNum(v) && v > 0 && v <= 100000).slice(-300)) as Record<string, number>
 }
 
 /** gelernte Lagerung: nur bekannte Arten mit endlichen Gewichten */
@@ -784,6 +793,7 @@ export function sanitize(parsed: unknown): AppState {
       .filter(([k, v]) => typeof v === 'number' && Number.isFinite(v) && v > 0 && k.length <= 60)
       .slice(-200),
   )
+  state.pantryAmounts = sanitizePantryAmounts(state.pantryAmounts)
   state.spices = sanitizeSpices(state.spices)
   state.staples = rememberStaples(sanitizeMemos(state.staples), Array.isArray(state.pantry) ? state.pantry : [])
   state.rejects = state.rejects.filter((r) => !!r && typeof r.id === 'string' && typeof r.date === 'string' && ISO.test(r.date)).slice(-400)

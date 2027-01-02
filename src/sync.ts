@@ -30,7 +30,7 @@
  * GETEILT (AppState-Felder): plan, bakePlan, pantry, bought, checked, custom, wasted, customRecipes, customIngredients,
  *   customSides (eigene Beilagen, cside:<Id>; der Plan darf auf eine zeigen, die noch nicht angekommen ist, siehe cleanChoice),
  *   learnedPieceGrams (gelernte Gewichte, pw:<Einheit>|<Zutat>),
- *   prices, staples, spices, pantryRequests, storePrefs (gelernte Lagerung Fleisch/Fisch, stor:<Produkt bzw. @Gruppe>), trips (Einkäufe: Freigabe + „Habe ich“-Antworten), shopDay (Einkaufstag), shopOrder (Abschnitts-Reihenfolge),
+ *   prices, staples, spices, pantryRequests, pantryAmounts (zuletzt eingetragene Menge, pamt:<Zutat>), storePrefs (gelernte Lagerung Fleisch/Fisch, stor:<Produkt bzw. @Gruppe>), trips (Einkäufe: Freigabe + „Habe ich“-Antworten), shopDay (Einkaufstag), shopOrder (Abschnitts-Reihenfolge),
  *   sideLog (angetippte Beilagen, Salate, Dressings, side:<Tag>|<Platz>|<Rezept-Id>: gekocht wird gemeinsam),
  *   removals (gelöschte Vorratsposten mit Grund → „oft vergessen“ haushaltsweit, rm:<Posten-Id>), shifts (automatische
  *   Verschiebungen, weil etwas fehlt, shift:<Id> – so verschiebt kein anderes Gerät dasselbe Gericht noch einmal).
@@ -50,7 +50,7 @@
  * ZUSAMMENFÜHREN (pro Eintrag, „letzte Änderung gewinnt“)
  *   Jeder Eintrag hat `{ t: ms, by: Person }`. Schlüssel: plan:<Tag>, bplan:<Tag>|<Rezept-Id>, lot:<Posten-Id>, bought:<Woche bzw. trip:Einkaufstag>|<Artikel>,
  *   check:<Woche>|<Artikel>, cust:<Woche>|<Id>, waste:<Prüfsumme>, trip:<Einkaufstag> (Freigabe), ans:<Einkaufstag>|<Artikel>, hamt:<Einkaufstag>|<Artikel> (Menge bei „Habe ich“)
- *   (Habe ich/Brauche ich), shop:day, recipe:<Id>, ing:<Name>, cside:<Id>, pw:<Einheit>|<Zutat>, price:/staple:/spice:/req:/stor:<Name>,
+ *   (Habe ich/Brauche ich), shop:day, recipe:<Id>, ing:<Name>, cside:<Id>, pw:<Einheit>|<Zutat>, price:/staple:/spice:/req:/pamt:/stor:<Name>,
  *   rating:<Tag:Id>, reject:<Datum>|<Id>, pf:<Tag:Id> (ältere Stände: nur <Tag>), bake:<Datum:Id>, baked:<Datum>|<Id>, bfr:<Prep-Tag:Id>, bfs:<Prep-Tag:Id>, avoid:<Zutat>, avoidno:<Zutat>.
  *   Lokale Änderungen erkennt der Abgleich selbst: Wert ≠ Prüfsumme im letzten Abgleich-Stand (`sync.base`) → neu
  *   gestempelt; fehlt ein Eintrag, der beim letzten Mal da war → Grabstein (Löschung wandert mit). Grabsteine werden
@@ -110,7 +110,7 @@ import { cookDue, uid } from './kitchen'
 import { unionAvoid } from './avoid'
 import { type PortionFeedback, portionFactor } from './learning'
 import { type LearnedGrams, sanitizeLearnedGrams } from './data/learned-weights'
-import { type AppState, type HaSettings, type TripState, isPhotoData, sanitize, sanitizeStorePrefs, sharingActive, shortDate, weekdayName } from './store'
+import { type AppState, type HaSettings, type TripState, isPhotoData, sanitize, sanitizePantryAmounts, sanitizeStorePrefs, sharingActive, shortDate, weekdayName } from './store'
 import { type BaseEntry, type ItemMeta, type PersonSignals, type SyncLocal, type SyncNotice, emptySync, sanitizePerson, sanitizeSideLog, sideLogKey } from './syncLocal'
 
 export const PREFIX = 'yami:v1:'
@@ -158,7 +158,7 @@ const DOC_OF: Record<string, string> = {
   plan: 'kitchen', bplan: 'kitchen', lot: 'kitchen', bought: 'kitchen', check: 'kitchen', cust: 'kitchen', waste: 'kitchen',
   trip: 'kitchen', ans: 'kitchen', hamt: 'kitchen', rm: 'kitchen', shift: 'kitchen',
   ing: 'zutaten', pw: 'zutaten', cside: 'zutaten',
-  price: 'prefs', staple: 'prefs', spice: 'prefs', req: 'prefs', shop: 'prefs', stor: 'prefs', side: 'prefs',
+  price: 'prefs', staple: 'prefs', spice: 'prefs', req: 'prefs', pamt: 'prefs', shop: 'prefs', stor: 'prefs', side: 'prefs',
 }
 /** altes Sammel-Dokument für Rezepte, Zutaten, Beilagen und Gewichte */
 const LEGACY = 'recipes'
@@ -194,6 +194,7 @@ export function extract(s: AppState): Record<string, unknown> {
   for (const [k, v] of Object.entries(s.staples)) o[`staple:${k}`] = v
   for (const [k, v] of Object.entries(s.spices)) o[`spice:${k}`] = v
   for (const [k, v] of Object.entries(s.pantryRequests)) o[`req:${k}`] = v
+  for (const [k, v] of Object.entries(s.pantryAmounts ?? {})) o[`pamt:${k}`] = v
   for (const [k, v] of Object.entries(s.storePrefs ?? {})) o[`stor:${k}`] = v
   for (const [d, t] of Object.entries(s.trips ?? {})) {
     if (t.released) o[`trip:${d}`] = { released: t.released, ...(t.sent ? { sent: t.sent } : {}) }
@@ -296,6 +297,7 @@ export function rebuild(s: AppState, live: Record<string, unknown>, kinds: Set<s
   if (kinds.has('staple')) next.staples = obj('staple') as AppState['staples']
   if (kinds.has('spice')) next.spices = obj('spice') as AppState['spices']
   if (kinds.has('req')) next.pantryRequests = obj('req') as AppState['pantryRequests']
+  if (kinds.has('pamt')) next.pantryAmounts = sanitizePantryAmounts(obj('pamt'))
   if (kinds.has('stor')) next.storePrefs = sanitizeStorePrefs(obj('stor'))
   if (kinds.has('side'))
     next.sideLog = sanitizeSideLog(of('side').map(([r, v]) => {
@@ -964,7 +966,7 @@ export function applyRound(cur: AppState, res: RoundResult): { state: AppState; 
       ...cur,
       plan: n.plan, bakePlan: n.bakePlan, pantry: n.pantry, bought: n.bought, checked: n.checked, custom: n.custom, wasted: n.wasted,
       customRecipes: attachPhotos(n.customRecipes, photosOf(cur.customRecipes)), customIngredients: n.customIngredients, customSides: n.customSides, learnedPieceGrams: n.learnedPieceGrams, prices: n.prices, staples: n.staples, spices: n.spices,
-      pantryRequests: n.pantryRequests, storePrefs: n.storePrefs, sideLog: n.sideLog, ratings: n.ratings, rejects: n.rejects, portionFeedback: n.portionFeedback, bakeRatings: n.bakeRatings, baked: n.baked,
+      pantryRequests: n.pantryRequests, pantryAmounts: n.pantryAmounts, storePrefs: n.storePrefs, sideLog: n.sideLog, ratings: n.ratings, rejects: n.rejects, portionFeedback: n.portionFeedback, bakeRatings: n.bakeRatings, baked: n.baked,
       bfRatings: n.bfRatings, bfSatiety: n.bfSatiety, wishLog: n.wishLog, swaps: n.swaps, bfWishLog: n.bfWishLog, bfSwaps: n.bfSwaps, avoid: n.avoid, avoidAsked: n.avoidAsked,
       trips: n.trips, shopDay: n.shopDay, shopOrder: n.shopOrder, removals: n.removals, shifts: n.shifts,
       onboarding: cur.onboarding ?? n.onboarding,

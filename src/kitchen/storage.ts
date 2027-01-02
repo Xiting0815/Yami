@@ -1,8 +1,9 @@
 /**
  * Küchenlogik – Lagerung im Vorrat: 🧊 Kühlschrank / 🔒 vakuumiert / ❄️ eingefroren.
  *
- * Gilt für Fleisch, Fisch und Wurst (Kategorie „fleisch“, ohne lebende Muscheln). Gemüse, Molkerei & Co. bleiben im
- * Kühlschrank – sie kommen, wenn sie bis zum Kochtag nicht frisch bleiben, auf den Zusatzeinkauf (Mi).
+ * Gilt für Fleisch, Fisch und Wurst (Kategorie „fleisch“, ohne lebende Muscheln). Obst und Gemüse kann im Vorrat frisch
+ * oder eingefroren liegen (`storesFor`), beim Einkaufen gilt es weiter als frisch (`canStore`): Was bis zum Kochtag nicht
+ * frisch bleibt, kommt auf den Zusatzeinkauf (Mi). Molkerei & Co. bleiben im Kühlschrank.
  *
  * HALTBARKEIT (zentral, hier und nur hier)
  *   Kühlschrank  = Produkt-Haltbarkeit (products.ts `shelf`)
@@ -20,7 +21,7 @@
 import { CATALOG, isMeatOrFishCat } from '../data/catalog'
 import { PRODUCTS } from '../data/products'
 import { RECIPE_BY_ID } from '../data/recipes'
-import type { BakePlan, WeekPlan } from '../types'
+import type { BakePlan, ShopCat, WeekPlan } from '../types'
 import { bakeEntriesOf } from '../bakePlan'
 import { type PantryLot, addDaysIso, allNeedsOf, daysUntil, minIso } from './base'
 import { consume } from './pantry'
@@ -38,7 +39,7 @@ export const storeOf = (lot: Pick<PantryLot, 'store'>): LotStore => lot.store ??
 
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa']
 
-type Group = 'hack' | 'fisch' | 'gefluegel' | 'innereien' | 'wurst' | 'fleisch'
+type Group = 'gemuese' | 'hack' | 'fisch' | 'gefluegel' | 'innereien' | 'wurst' | 'fleisch'
 
 /** lebend gekauft – roh nicht einfrieren */
 const NOT_FREEZABLE = new Set(['Miesmuscheln', 'Venusmuscheln'])
@@ -48,7 +49,11 @@ const MINCED = /hack|brät|gyros|mett\b|salsiccia/i
 const OFFAL = /leber|niere|herz|bäckchen/i
 const SAUSAGE = /wurst|würstchen|bacon|speck|schinken|salami|pancetta|guanciale|mortadella|cabanossi|kasseler|leberkäse|mettenden|geräuchert|rollmops/i
 
-export function groupOf(name: string): Group {
+/** roh eingefroren unbrauchbar: Salate, Gurke, Radieschen, rohe Kartoffeln */
+const NOT_FREEZABLE_VEG = /salat|rucola|gurke|radieschen|rettich|chicor|kartoffel|sprossen/i
+
+export function groupOf(name: string, cat: ShopCat | undefined = CATALOG[name]): Group {
+  if (cat === 'gemuese') return 'gemuese'
   if (MINCED.test(name)) return 'hack'
   if (SAUSAGE.test(name)) return 'wurst'
   if (POULTRY.test(name)) return 'gefluegel'
@@ -62,12 +67,21 @@ export function canStore(name: string): boolean {
   return isMeatOrFishCat(CATALOG[name]) && !NOT_FREEZABLE.has(name) && !!PRODUCTS[name]
 }
 
-const FREEZER: Record<Group, number> = { hack: 90, fisch: 90, gefluegel: 180, innereien: 90, wurst: 60, fleisch: 180 }
-const VACUUM: Record<Group, [factor: number, cap: number]> = { hack: [2, 5], fisch: [2, 5], gefluegel: [2.5, 7], innereien: [2, 3], wurst: [2, 42], fleisch: [3, 10] }
+/**
+ * Lagerungen, die im Vorrat zur Wahl stehen: Fleisch/Fisch alle drei, Obst und Gemüse frisch oder eingefroren, sonst keine.
+ * `cat` angeben, wenn die Zutat gerade erst angelegt wird und noch nicht im Katalog steht.
+ */
+export function storesFor(name: string, cat: ShopCat | undefined = CATALOG[name]): LotStore[] {
+  if (isMeatOrFishCat(cat)) return NOT_FREEZABLE.has(name) ? [] : STORES
+  return cat === 'gemuese' && !NOT_FREEZABLE_VEG.test(name) ? ['fridge', 'frozen'] : []
+}
+
+const FREEZER: Record<Group, number> = { gemuese: 300, hack: 90, fisch: 90, gefluegel: 180, innereien: 90, wurst: 60, fleisch: 180 }
+const VACUUM: Record<Group, [factor: number, cap: number]> = { gemuese: [1, 0], hack: [2, 5], fisch: [2, 5], gefluegel: [2.5, 7], innereien: [2, 3], wurst: [2, 42], fleisch: [3, 10] }
 
 /** Tage im Gefrierfach */
-export function freezerDays(name: string): number {
-  return FREEZER[groupOf(name)]
+export function freezerDays(name: string, cat?: ShopCat): number {
+  return FREEZER[groupOf(name, cat)]
 }
 
 /** Tage vakuumiert im Kühlschrank (nie kürzer als unvakuumiert) */
@@ -104,7 +118,9 @@ const keep = (days: number) => (days >= 10 ? days - 2 : days >= 5 ? days - 1 : d
 export function learnedStores(prefs: StorePrefs | undefined, name: string): LotStore[] {
   if (!prefs) return []
   const own = prefs[name] ?? {}
-  const grp = prefs[`@${groupOf(name)}`] ?? {}
+  // Gemüse ist zu verschieden für eine gemeinsame Gewohnheit (Erbsen gefroren heißt nicht Tomaten gefroren)
+  const g = groupOf(name)
+  const grp = g === 'gemuese' ? {} : prefs[`@${g}`] ?? {}
   const score = (s: LotStore) => 2 * (own[s] ?? 0) + (grp[s] ?? 0)
   return STORES.filter((s) => score(s) > 0.05).sort((a, b) => score(b) - score(a))
 }
@@ -133,9 +149,9 @@ export function freshUntil(name: string, day: string, days: string[]): string | 
   return days.filter((d) => daysUntil(d, day) <= k).sort().pop()
 }
 
-/** Wahl merken (Produkt und Gruppe; ältere Wahl verblasst ×0,8) */
-export function learnStore(prefs: StorePrefs, name: string, store: LotStore): StorePrefs {
-  if (!canStore(name)) return prefs
+/** Wahl merken (Produkt und Gruppe, Gemüse nur je Produkt; ältere Wahl verblasst ×0,8) */
+export function learnStore(prefs: StorePrefs, name: string, store: LotStore, cat: ShopCat | undefined = CATALOG[name]): StorePrefs {
+  if (!storesFor(name, cat).includes(store)) return prefs
   const bump = (m: Partial<Record<LotStore, number>> | undefined) => {
     const out: Partial<Record<LotStore, number>> = {}
     for (const s of STORES) {
@@ -144,7 +160,9 @@ export function learnStore(prefs: StorePrefs, name: string, store: LotStore): St
     }
     return out
   }
-  const g = `@${groupOf(name)}`
+  const group = groupOf(name, cat)
+  if (group === 'gemuese') return { ...prefs, [name]: bump(prefs[name]) }
+  const g = `@${group}`
   return { ...prefs, [name]: bump(prefs[name]), [g]: bump(prefs[g]) }
 }
 
@@ -206,7 +224,8 @@ export function thawNeeds(plan: WeekPlan, pantry: PantryLot[], today: string, da
       for (const n of allNeedsOf(r, u.servings))
         for (const t of consume(lots, n.name, n.amount, d))
           // „· Sa, So frisch“: dieser Teil liegt (noch) im Kühlschrank – nichts aufzutauen
-          if (t.store === 'frozen' && !(t.fresh && d <= t.fresh)) {
+          // Gemüse kommt gefroren in den Topf, dafür braucht es keine Erinnerung am Vorabend
+          if (t.store === 'frozen' && canStore(t.name) && !(t.fresh && d <= t.fresh)) {
             names.add(t.name)
             titles.add(r.title)
           }

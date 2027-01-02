@@ -13,8 +13,8 @@ export function PantryTab({ m }: { m: AppModel }) {
       onSpice={act.setSpice}
       today={cal.today}
       onChange={act.changePantry}
-      onAdded={act.noteRequest}
-      onCreate={act.createPantryItem}
+      onAdd={act.addPantryLot}
+      amounts={state.pantryAmounts}
       onCook={() => ui.setPantryChooser(true)}
       onEat={act.eatPiece}
       onStore={act.setLotStore}

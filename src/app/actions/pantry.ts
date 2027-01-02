@@ -1,13 +1,14 @@
 import type { CustomIngredient } from '../../types'
 import type { SpiceStatus } from '../../staples'
 import { isQtyStaple } from '../../staples'
-import { type LotStore, type PantryLot, STORE_ICON, STORE_LABEL, discardWaste, restore, thaw, wasteOf, WASTED_MAX } from '../../kitchen'
+import { type LotStore, type PantryLot, STORE_ICON, STORE_LABEL, discardWaste, learnStore, storeOf, restore, thaw, wasteOf, WASTED_MAX } from '../../kitchen'
 import { applyLotStore } from './shopping'
 import type { ActionContext } from './context'
 import type { Snapshot } from '../types'
 import { eatOne } from '../../bake'
 import { type AppState, type RemovalReason, type ShiftRecord, REMOVALS_MAX, SNACKS_MAX, shortDate } from '../../store'
 import { autoShift, shiftText } from '../../shortage'
+import { formatAmount } from '../../shopping'
 import { forgotLabel, forgotScores } from '../../forgot'
 
 const REASON_LABEL: Record<RemovalReason, string> = { forgot: 'Vergessen zu kaufen', used: 'Aufgebraucht', wasted: 'Weggeworfen' }
@@ -38,6 +39,22 @@ export function applyRemovalReason(s: AppState, lot: PantryLot, reason: RemovalR
     }
   }
   return { ...s, removals, wasted, bought, checked }
+}
+
+/**
+ * Posten von Hand in den Vorrat legen. Gelernt wird dabei: wie oft die Zutat eingetragen wird (Wunsch nach passenden Rezepten),
+ * die Menge und frisch/vakuumiert/eingefroren. Beides steht beim nächsten Eintragen schon da.
+ */
+export function applyPantryAdd(s: AppState, lot: PantryLot, created?: CustomIngredient): AppState {
+  const { name } = lot
+  return {
+    ...s,
+    customIngredients: !created || s.customIngredients.some((x) => x.name === name) ? s.customIngredients : [...s.customIngredients, created],
+    pantry: [...s.pantry, lot],
+    pantryRequests: { ...s.pantryRequests, [name]: (s.pantryRequests[name] ?? 0) + 1 },
+    pantryAmounts: { ...s.pantryAmounts, [name]: lot.amount },
+    storePrefs: learnStore(s.storePrefs, name, storeOf(lot), created?.cat),
+  }
 }
 
 /** Vorrat: Posten ändern/entfernen, eigene Zutaten, Gewürze */
@@ -87,20 +104,11 @@ export function pantryActions({ state, setState, cal, flash, snapshot }: ActionC
     askWhy(removed, snap, shift.records)
   }
 
-  /** Zutat in den Vorrat getippt – merken, wofür es (noch) kaum Rezepte gibt */
-  function noteRequest(name: string) {
-    setState((s) => ({ ...s, pantryRequests: { ...s.pantryRequests, [name]: (s.pantryRequests[name] ?? 0) + 1 } }))
-  }
-
-  /** eigene Zutat anlegen und gleich in den Vorrat legen */
-  function createPantryItem(c: CustomIngredient, lot: PantryLot) {
-    setState((s) => ({
-      ...s,
-      customIngredients: s.customIngredients.some((x) => x.name === c.name) ? s.customIngredients : [...s.customIngredients, c],
-      pantry: [...s.pantry, lot],
-      pantryRequests: { ...s.pantryRequests, [c.name]: (s.pantryRequests[c.name] ?? 0) + 1 },
-    }))
-    flash(`${c.name} angelegt und im Vorrat ✓`)
+  /** von Hand eingetragen; `created`: dabei neu angelegte Zutat */
+  function addPantryLot(lot: PantryLot, created?: CustomIngredient) {
+    const snap = snapshot()
+    setState((s) => applyPantryAdd(s, lot, created))
+    flash(`${lot.name}: ${formatAmount(lot.amount, lot.unit)}${lot.store === 'frozen' ? ' tiefgefroren' : ''} im Vorrat ✓`, snap)
   }
 
   function setSpice(name: string, status: SpiceStatus | null) {
@@ -147,5 +155,5 @@ export function pantryActions({ state, setState, cal, flash, snapshot }: ActionC
     flash(`${lot.name} aufgetaut – bis ${shortDate(next.expires)} verbrauchen`, snap)
   }
 
-  return { changePantry, noteRequest, createPantryItem, setSpice, eatPiece, setLotStore, thawLot }
+  return { changePantry, addPantryLot, setSpice, eatPiece, setLotStore, thawLot }
 }

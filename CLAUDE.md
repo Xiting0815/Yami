@@ -26,6 +26,7 @@ Die App heißt **Gusto** (früher „Yami“). Repo, URL (/Yami/) und interne Sc
 - Zutatenbilder: selbst gezeichnet, `docs/zutatenbilder.md`. Neue Zutat → Bild, `scripts/test-zutatenbilder.ts` meldet fehlende. Neue Zutaten aus Importen ergänzt die tägliche Aufgabe.
 - Nachspeisen: eigene/importierte Rezepte mit `meal: 'dessert'` werden wie die eingebauten (`kind: 'dessert'`, `BASICS`) gebaut – nie Abendessen, Planung über den Backplan. Einkaufsabschnitte „Backzutaten“ (`backen`) und „Süßes & Aufstriche“ (`suesses`).
 - Haushalts-Abgleich (`src/sync.ts`): ein Dokument je eigenem Rezept (`rezept:<Id>`, Foto nur als Verweis), eigene Zutaten in `zutaten`. Fotos in eigener Liste `todo.yami_fotos` (`src/photoSync.ts`, `docs/speicher.md`). Gelesenes wird vor dem Schreiben gespeichert – Uploads reißen auf dem Handy ab.
+- Vorrat eintragen (Wunsch 02.01.2027): nie still eine Packungsgröße annehmen, sondern Menge und frisch/tiefgefroren abfragen; Gelerntes vorausfüllen. Gemüse darf `store: 'frozen'` tragen (`storesFor`), beim Einkauf gilt es weiter als frisch (`canStore`).
 - Logo: `src/components/Logo.tsx` = `public/icon.svg` (weißer Topf auf Verlauf Rot → Lila); PNG-Icons daraus mit `scripts/icons.cjs`.
 
 ## Wo was steht
