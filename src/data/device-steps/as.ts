@@ -35,7 +35,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
 
   'pad-thai': [
     {
-      text: 'Die Reisbandnudeln 20 Minuten in lauwarmem Wasser einweichen, bis sie biegsam, aber noch fest sind, dann abgießen. Tamarindenpaste, Fischsauce und Palmzucker zu einer Sauce verrühren. Tofu würfeln, Knoblauch hacken, Frühlingszwiebeln in Stücke schneiden, die Garnelen auftauen und trocken tupfen.',
+      text: 'Die Reisbandnudeln 20 Minuten in lauwarmem Wasser einweichen, bis sie biegsam, aber noch fest sind, dann abgießen. Tamarindenpaste, Fischsauce und Palmzucker zu einer Sauce verrühren. Tofu würfeln, Knoblauch hacken, Frühlingszwiebeln in Stücke schneiden, die über Nacht im Kühlschrank aufgetauten Garnelen trocken tupfen.',
     },
     {
       text: 'Den Wok 2 Minuten vorheizen. Tofuwürfel und Knoblauch im heißen Sonnenblumenöl braten, dann die Garnelen zugeben.',

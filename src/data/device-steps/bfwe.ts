@@ -138,7 +138,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
 
   'wefr-dutch-baby': [
     {
-      text: 'Eine Eisenpfanne (24–26 cm) auf den Rost in Ebene 2 stellen und den Combair mit der Pfanne auf 220 °C Heißluft vorheizen. Die Himbeeren auftauen lassen.',
+      text: 'Eine Eisenpfanne (24–26 cm) auf den Rost in Ebene 2 stellen und den Combair mit der Pfanne auf 220 °C Heißluft vorheizen. Die Himbeeren über Nacht im Kühlschrank auftauen lassen.',
       settings: [vzug('combair', 'Heißluft', 220, { note: 'mit Pfanne vorheizen, Ebene 2' })],
     },
     { text: 'Eier, Milch, Weizenmehl, Zucker, Vanillezucker und Salz mit dem Schneebesen oder im Mixer zu einem glatten, schaumigen Teig verarbeiten.' },

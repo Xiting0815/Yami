@@ -19,7 +19,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Pancetta fein würfeln und im Olivenöl auslassen.', settings: [bora('5', { minutes: 4 })] },
     { text: 'Möhre, Sellerie und Zwiebel sehr fein würfeln (Soffritto), zur Pancetta geben und 10 Minuten sanft andünsten.', settings: [bora('4', { minutes: 10 })] },
     { text: 'Rinderhackfleisch und Schweinehackfleisch zugeben und braten, bis es krümelig ist und Röstaromen hat. Tomatenmark mitrösten und mit Rotwein ablöschen.', settings: [bora('8', { minutes: 8, note: 'Brücke' })] },
-    { text: 'Passierte Tomaten und 200 ml Wasser zugeben, mit Deckel aufkochen und 2,5 Stunden bei kleinster Hitze schmoren. Bei Bedarf Wasser nachgießen. Zum Schluss die Milch einrühren und abschmecken.', settings: [bora('9', { note: 'aufkochen' }), bora('2', { minutes: 150, note: 'schmoren' })] },
+    { text: 'Passierte Tomaten und 200 ml Wasser zugeben, mit Deckel aufkochen und 2,5 Stunden bei kleinster Hitze schmoren. Bei Bedarf Wasser nachgießen. Zum Schluss die Milch einrühren und mit Salz und Pfeffer abschmecken.', settings: [bora('9', { note: 'aufkochen' }), bora('2', { minutes: 150, note: 'schmoren' })] },
     { text: 'Tagliatelle in Salzwasser bissfest kochen, mit dem Ragù und etwas Nudelwasser vermengen und mit Parmigiano Reggiano servieren.', settings: pasta(8) },
   ],
   carbonara: [
@@ -68,7 +68,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   puttanesca: [
     { text: 'Knoblauch, Chili und Sardellenfilets im Olivenöl anschwitzen, bis die Sardellen zerfallen.', settings: [bora('4', { minutes: 3 })] },
     { text: 'Geschälte Tomaten, entkernte schwarze Oliven und Kapern zugeben und 10 Minuten köcheln lassen.', settings: [bora('4', { minutes: 10 })] },
-    { text: 'Spaghetti bissfest kochen und in der Sauce schwenken.', settings: pasta(9) },
+    { text: 'Spaghetti in Salzwasser bissfest kochen und in der Sauce schwenken.', settings: pasta(9) },
     { text: 'Mit Petersilie servieren.' },
   ],
   'alla-norma': [
@@ -98,13 +98,13 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   'penne-vodka': [
     { text: 'Schalotte in Butter glasig dünsten, Tomatenmark und Chili zugeben und anrösten.', settings: [bora('4', { minutes: 5 })] },
     { text: 'Mit Wodka ablöschen und einkochen. Passierte Tomaten und Sahne zugeben und 10 Minuten köcheln lassen.', settings: [bora('6', { minutes: 2, note: 'Wodka einkochen' }), bora('4', { minutes: 10 })] },
-    { text: 'Penne bissfest kochen und mit der Sauce vermengen.', settings: pasta(10) },
+    { text: 'Penne in Salzwasser bissfest kochen und mit der Sauce vermengen.', settings: pasta(10) },
     { text: 'Mit Parmigiano Reggiano servieren.' },
   ],
   'tagliatelle-funghi': [
     { text: 'Steinpilze in 150 ml warmem Wasser 20 Minuten einweichen, ausdrücken und hacken. Das Einweichwasser durch ein Sieb gießen.' },
     { text: 'Champignons in Scheiben im Olivenöl scharf anbraten. Knoblauch und Steinpilze zugeben. Beim scharfen Anbraten den Abzug eine Stufe höher stellen.', settings: [bora('8', { minutes: 8, note: 'Abzug höher' })] },
-    { text: 'Mit Weißwein und Einweichwasser ablöschen, Sahne zugeben und einkochen.', settings: [bora('5', { minutes: 8, note: 'einkochen' })] },
+    { text: 'Mit Weißwein und Einweichwasser ablöschen, Sahne zugeben, 8 Minuten einkochen und mit Salz und Pfeffer abschmecken.', settings: [bora('5', { minutes: 8, note: 'einkochen' })] },
     { text: 'Tagliatelle in Salzwasser kochen, untermischen und mit Petersilie und Parmigiano Reggiano servieren.', settings: pasta(8) },
   ],
   'spaghetti-limone': [
@@ -114,15 +114,15 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Mit Pfeffer und Basilikum servieren.' },
   ],
   'linguine-gamberi': [
-    { text: 'Garnelen auftauen und trocken tupfen.' },
+    { text: 'Garnelen über Nacht im Kühlschrank auftauen lassen und trocken tupfen.' },
     { text: 'Knoblauch und Chili im Olivenöl anschwitzen, Garnelen 2 Minuten scharf anbraten und herausnehmen.', settings: [bora('4', { minutes: 2, note: 'Knoblauch' }), bora('8', { minutes: 2, note: 'Garnelen' })] },
     { text: 'Halbierte Kirschtomaten in die Pfanne geben, mit Weißwein ablöschen und 5 Minuten schmoren.', settings: [bora('5', { minutes: 5 })] },
-    { text: 'Linguine bissfest kochen und mit Garnelen und Petersilie in der Pfanne schwenken. Mit Zitronenschale servieren.', settings: pasta(9) },
+    { text: 'Linguine in Salzwasser bissfest kochen und mit Garnelen und Petersilie in der Pfanne schwenken. Mit Zitronenschale servieren.', settings: pasta(9) },
   ],
   'tortellini-panna': [
     { text: 'Kochschinken würfeln und in Butter kurz anbraten.', settings: [bora('6', { minutes: 3 })] },
     { text: 'Sahne und Erbsen zugeben und 5 Minuten einkochen. Mit Muskat und Pfeffer würzen.', settings: [bora('5', { minutes: 5 })] },
-    { text: 'Tortellini nach Packungsanweisung kochen.', settings: [boil(), bora('5', { minutes: 4, note: 'Tortellini' })] },
+    { text: 'Tortellini in Salzwasser nach Packungsanweisung kochen.', settings: [boil(), bora('5', { minutes: 4, note: 'Tortellini' })] },
     { text: 'In der Sauce schwenken und mit Parmigiano Reggiano servieren.' },
   ],
   'gnocchi-gorgonzola': [
@@ -151,14 +151,14 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   ],
   'pasta-genovese': [
     { text: 'Rindergulasch in großen Stücken im Olivenöl anbraten. Fein gewürfelte Möhre und Sellerie zugeben.', settings: [bora('8', { minutes: 8, note: 'Brücke' })] },
-    { text: 'Zwiebeln in feine Streifen schneiden und zugeben. Salzen und mit Weißwein ablöschen.', settings: [bora('5', { minutes: 5 })] },
+    { text: 'Zwiebeln in feine Streifen schneiden und zugeben. Salzen, pfeffern und mit Weißwein ablöschen.', settings: [bora('5', { minutes: 5 })] },
     { text: 'Zugedeckt bei kleinster Hitze 3 Stunden schmoren, bis die Zwiebeln zu einer goldbraunen Creme zerfallen. Das Fleisch dabei zerfasern.', settings: [bora('2', { minutes: 180, note: 'Deckel drauf' })] },
     { text: 'Rigatoni in Salzwasser bissfest kochen, mit dem Ragù vermengen und mit Parmigiano Reggiano servieren.', settings: pasta(12) },
   ],
   'rigatoni-salsiccia': [
     { text: 'Salsiccia aus der Haut drücken und zerbröselt im Olivenöl mit Schalotte und Rosmarin anbraten.', settings: [bora('7', { minutes: 8 })] },
-    { text: 'Mit Weißwein ablöschen, Passierte Tomaten und Sahne zugeben und 10 Minuten köcheln lassen.', settings: [bora('4', { minutes: 10 })] },
-    { text: 'Rigatoni bissfest kochen und mit der Sauce vermengen.', settings: pasta(11) },
+    { text: 'Mit Weißwein ablöschen, Passierte Tomaten und Sahne zugeben und 10 Minuten köcheln lassen. Mit Pfeffer abschmecken.', settings: [bora('4', { minutes: 10 })] },
+    { text: 'Rigatoni in Salzwasser bissfest kochen und mit der Sauce vermengen.', settings: pasta(11) },
     { text: 'Mit Parmigiano Reggiano servieren.' },
   ],
   'spaghetti-polpette': [
@@ -181,8 +181,8 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   ],
   boscaiola: [
     { text: 'Schalotte und Schinkenwürfel in Butter anbraten. Champignons in Scheiben zugeben und kräftig braten.', settings: [bora('7', { minutes: 8, note: 'Abzug höher' })] },
-    { text: 'Sahne und Passierte Tomaten zugeben und 8 Minuten einkochen.', settings: [bora('5', { minutes: 8 })] },
-    { text: 'Penne bissfest kochen und mit der Sauce vermengen.', settings: pasta(10) },
+    { text: 'Sahne und Passierte Tomaten zugeben und 8 Minuten einkochen. Mit Salz und Pfeffer abschmecken.', settings: [bora('5', { minutes: 8 })] },
+    { text: 'Penne in Salzwasser bissfest kochen und mit der Sauce vermengen.', settings: pasta(10) },
     { text: 'Mit Petersilie und Parmigiano Reggiano servieren.' },
   ],
   'broccoli-acciughe': [
@@ -203,19 +203,19 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Getrocknete Steinpilze 20 Minuten in 150 ml warmem Wasser einweichen, ausdrücken und hacken. Das Einweichwasser durch ein Sieb zur Gemüsebrühe gießen. Die Brühe in einem Topf aufkochen und heiß halten – kalte Brühe würde das Garen unterbrechen.', settings: [bora('Warmhalten', { note: 'Brühe heiß halten' })] },
     { text: 'Champignons in Scheiben im Olivenöl anbraten und beiseitestellen. Danach Schalotte im selben Topf glasig dünsten, Risottoreis zugeben und glasig rösten. Mit Weißwein ablöschen.', settings: [bora('8', { minutes: 5, note: 'Champignons' }), bora('4', { minutes: 3, note: 'Schalotte' }), bora('5', { minutes: 2, note: 'Reis rösten' })] },
     { text: 'Eine Kelle heiße Brühe angießen und unter Rühren einkochen lassen, dann die nächste Kelle zugeben, insgesamt etwa 18 Minuten. Nach der Hälfte der Zeit die angebratenen Champignons und Steinpilze zugeben. Das Risotto ist fertig, wenn die Körner außen weich und innen noch leicht bissfest sind und es cremig fließt.', settings: [bora('5', { minutes: 18, note: 'rühren' })] },
-    { text: 'Vom Herd nehmen und kalte Butter und Parmigiano Reggiano kräftig unterrühren (mantecare: das Rühren bindet Fett und Stärke zu einer cremigen Sauce). 2 Minuten ruhen lassen und mit Petersilie servieren.' },
+    { text: 'Vom Herd nehmen und kalte Butter und Parmigiano Reggiano kräftig unterrühren (mantecare: das Rühren bindet Fett und Stärke zu einer cremigen Sauce). Mit Salz und Pfeffer abschmecken, 2 Minuten ruhen lassen und mit Petersilie servieren.' },
   ],
   'risotto-milanese': [
     { text: 'Die Hühnerbrühe in einem Topf aufkochen und heiß halten. Die Safranfäden in einer Tasse mit 3 EL heißer Brühe einweichen, damit sie Farbe und Aroma abgeben.', settings: [bora('Warmhalten', { note: 'Brühe heiß halten' })] },
     { text: 'Schalotte fein würfeln und in 20 g Butter glasig dünsten. Risottoreis zugeben und unter Rühren rösten, bis die Körner glasig sind. Mit Weißwein ablöschen und den Wein verkochen lassen.', settings: [bora('4', { minutes: 3 }), bora('5', { minutes: 2, note: 'Reis rösten' })] },
     { text: 'Kellenweise heiße Brühe angießen und unter Rühren einkochen lassen, bevor die nächste Kelle folgt. Nach 10 Minuten den Safran mit der Flüssigkeit zugeben. Nach 18 Minuten sollen die Körner innen noch leicht bissfest und das Risotto cremig-flüssig sein.', settings: [bora('5', { minutes: 18, note: 'rühren' })] },
-    { text: 'Den Topf von der Kochzone nehmen, die restliche kalte Butter in Stücken und den geriebenen Parmigiano Reggiano kräftig einrühren (mantecare: so wird das Risotto cremig), 2 Minuten ruhen lassen und servieren.' },
+    { text: 'Den Topf von der Kochzone nehmen, die restliche kalte Butter in Stücken und den geriebenen Parmigiano Reggiano kräftig einrühren (mantecare: so wird das Risotto cremig), mit Salz abschmecken, 2 Minuten ruhen lassen und servieren.' },
   ],
   'risotto-zucca': [
     { text: 'Hokkaido-Kürbis fein würfeln. Die Hälfte mit der Schalotte in Butter andünsten.', settings: [bora('4', { minutes: 6 })] },
     { text: 'Risottoreis zugeben, glasig rösten und mit Weißwein ablöschen.', settings: [bora('5', { minutes: 3 })] },
     { text: 'Die Gemüsebrühe heiß halten und kellenweise unter Rühren angießen, jeweils einkochen lassen. Nach 8 Minuten die restlichen Kürbiswürfel zugeben. Nach 18 Minuten sind die Körner innen noch leicht bissfest und die ersten Kürbiswürfel zerfallen.', settings: [bora('5', { minutes: 18, note: 'rühren' })] },
-    { text: 'Den Topf von der Kochzone nehmen und einen Teil der Butter, Parmigiano Reggiano und Muskat kräftig unterrühren, bis das Risotto cremig ist. Die Salbeiblätter in der restlichen Butter in einer kleinen Pfanne knusprig braten und darüber geben.', settings: [bora('5', { minutes: 2, note: 'Salbei braten' })] },
+    { text: 'Den Topf von der Kochzone nehmen und einen Teil der Butter, Parmigiano Reggiano und Muskat kräftig unterrühren, bis das Risotto cremig ist. Mit Salz abschmecken. Die Salbeiblätter in der restlichen Butter in einer kleinen Pfanne knusprig braten und darüber geben.', settings: [bora('5', { minutes: 2, note: 'Salbei braten' })] },
   ],
   saltimbocca: [
     { text: 'Den Combair vorheizen. Kartoffeln in 2 cm große Würfel schneiden, mit Olivenöl, den abgezupften Rosmarinnadeln und Salz mischen, auf einem Blech verteilen und auf Ebene 2 goldbraun und knusprig rösten. Nach der Hälfte der Zeit einmal wenden.', settings: [dev('combair', 'Heißluft', 190, { minutes: 35, note: 'vorheizen, Ebene 2' })] },
@@ -314,7 +314,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   ],
   'polenta-funghi': [
     { text: '750 ml Salzwasser aufkochen, Polenta einrieseln lassen und unter Rühren 30 Minuten (Instant: 5 Minuten) garen.', settings: [boil(), bora('2', { minutes: 30, note: 'rühren' })] },
-    { text: 'Champignons und Kräuterseitlinge in Stücke schneiden und im Olivenöl scharf anbraten. Knoblauch und Thymian zugeben und mit Weißwein ablöschen.', settings: [bora('8', { minutes: 8, note: 'Abzug höher' })] },
+    { text: 'Champignons und Kräuterseitlinge in Stücke schneiden und im Olivenöl scharf anbraten. Knoblauch und Thymian zugeben und mit Weißwein ablöschen. Mit Salz und Pfeffer würzen.', settings: [bora('8', { minutes: 8, note: 'Abzug höher' })] },
     { text: 'Butter und Parmigiano Reggiano unter die Polenta rühren.', settings: [bora('Warmhalten', { note: 'Polenta warm' })] },
     { text: 'Pilze auf der Polenta anrichten und mit Petersilie bestreuen.' },
   ],
@@ -345,7 +345,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Die Calzone auf den drehenden Stein schieben und etwa 3 Minuten (ca. 180 Sekunden) backen, bis sie rundum goldbraun ist. Im Combair jede Calzone auf dem heißen Blech 12 bis 15 Minuten backen.', settings: wittBacken(380, 180, 13, 250, 'Flamme klein, je Calzone') },
   ],
   pizzaiola: [
-    { text: 'Rumpsteaks flach drücken und im heißen Olivenöl kurz von beiden Seiten anbraten. Herausnehmen. Beim scharfen Anbraten den Abzug eine Stufe höher stellen.', settings: [bora('9', { minutes: 4, note: 'Pfanne vorheizen' })] },
+    { text: 'Rumpsteaks flach drücken, salzen, pfeffern und im heißen Olivenöl kurz von beiden Seiten anbraten. Herausnehmen. Beim scharfen Anbraten den Abzug eine Stufe höher stellen.', settings: [bora('9', { minutes: 4, note: 'Pfanne vorheizen' })] },
     { text: 'Knoblauch anschwitzen, Geschälte Tomaten, Oregano und Kapern zugeben und 10 Minuten köcheln lassen.', settings: [bora('4', { minutes: 10 })] },
     { text: 'Steaks in die Sauce legen und 3 bis 4 Minuten ziehen lassen.', settings: [bora('Simmern', { minutes: 4 })] },
     { text: 'Mit Ciabatta servieren.' },
@@ -354,7 +354,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Pancetta und Zwiebel in der Hälfte der Butter anschwitzen.', settings: [bora('4', { minutes: 5 })] },
     { text: 'Risottoreis zugeben, glasig rösten und mit Gemüsebrühe aufgießen. Erbsen zugeben.', settings: [bora('5', { minutes: 2 })] },
     { text: 'Unter gelegentlichem Rühren 18 Minuten garen. Das Gericht soll suppiger sein als ein Risotto (all’onda).', settings: [bora('5', { minutes: 18 })] },
-    { text: 'Restliche Butter, Parmigiano Reggiano und Petersilie einrühren.' },
+    { text: 'Restliche Butter, Parmigiano Reggiano und Petersilie einrühren und mit Salz und Pfeffer abschmecken.' },
   ],
   'fegato-veneziana': [
     { text: 'Zwiebeln in hauchdünne Ringe schneiden und in Olivenöl und Butter 25 Minuten sanft weich schmoren.', settings: [bora('3', { minutes: 25, note: 'Deckel drauf' })] },
@@ -366,13 +366,13 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   // ───────────── Aufläufe ─────────────
   lasagne: [
     { text: 'Soffritto aus fein gewürfelter Zwiebel, Möhre und Sellerie im Olivenöl dünsten.', settings: [bora('4', { minutes: 8 })] },
-    { text: 'Rinderhackfleisch und Schweinehackfleisch krümelig anbraten, Tomatenmark rösten und mit Rotwein ablöschen. Passierte Tomaten zugeben und 1 Stunde köcheln lassen.', settings: [bora('8', { minutes: 8, note: 'Brücke' }), bora('3', { minutes: 60, note: 'Ragù köcheln' })] },
+    { text: 'Rinderhackfleisch und Schweinehackfleisch krümelig anbraten, Tomatenmark rösten und mit Rotwein ablöschen. Passierte Tomaten zugeben und 1 Stunde köcheln lassen. Mit Salz und Pfeffer abschmecken.', settings: [bora('8', { minutes: 8, note: 'Brücke' }), bora('3', { minutes: 60, note: 'Ragù köcheln' })] },
     { text: 'Für die Béchamel die Butter schmelzen, das Mehl einrühren und 1 Minute anschwitzen (es soll hell bleiben). Die kalte Milch nach und nach mit dem Schneebesen einrühren, damit keine Klümpchen entstehen, 5 Minuten unter Rühren köcheln lassen, bis die Sauce cremig eindickt, und mit Muskat und Salz würzen.', settings: [bora('Schmelzen', { note: 'Butter' }), bora('4', { minutes: 5, note: 'Béchamel' })] },
     { text: 'In eine Form abwechselnd Ragù, Lasagneplatten, Béchamel und Parmigiano Reggiano schichten. Mit Béchamel und Parmigiano Reggiano abschließen.' },
     { text: 'Die Form auf Ebene 2 in den vorgeheizten Combair schieben und 40 Minuten backen. Vor dem Anschneiden 10 Minuten ruhen lassen.', settings: [dev('combair', 'Ober-/Unterhitze', 180, { minutes: 40, note: 'vorheizen, Ebene 2' })] },
   ],
   'lasagne-spinat': [
-    { text: 'Blattspinat auftauen, gut ausdrücken, hacken und mit Ricotta, Ei, Knoblauch, Salz, Pfeffer und Muskat mischen.' },
+    { text: 'Blattspinat über Nacht im Kühlschrank auftauen lassen, gut ausdrücken, hacken und mit Ricotta, Ei, Knoblauch, Salz, Pfeffer und Muskat mischen.' },
     { text: 'Für die Béchamel die Butter schmelzen, das Mehl einrühren und 1 Minute hell anschwitzen. Die Milch nach und nach mit dem Schneebesen einrühren, damit keine Klümpchen entstehen, und 5 Minuten unter Rühren köcheln lassen, bis die Sauce cremig eindickt. Mit Salz und Muskat würzen.', settings: [bora('Schmelzen', { note: 'Butter' }), bora('4', { minutes: 5, note: 'Béchamel' })] },
     { text: 'Béchamel, Lasagneplatten und Spinat-Ricotta abwechselnd schichten. Mit Béchamel, Mozzarella und Parmigiano Reggiano abschließen.' },
     { text: 'Die Form auf Ebene 2 in den vorgeheizten Combair schieben und 40 Minuten backen.', settings: [dev('combair', 'Ober-/Unterhitze', 180, { minutes: 40, note: 'vorheizen, Ebene 2' })] },
@@ -397,8 +397,8 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   ],
   'pasta-al-forno': [
     { text: 'Aubergine würfeln und im Olivenöl braten.', settings: [bora('7', { minutes: 8 })] },
-    { text: 'Hackfleisch mit Zwiebel anbraten, Passierte Tomaten und Erbsen zugeben und 20 Minuten köcheln lassen.', settings: [bora('8', { minutes: 6, note: 'Brücke' }), bora('4', { minutes: 20 })] },
-    { text: 'Rigatoni sehr bissfest kochen und mit Sauce, Auberginen, Basilikum, gewürfeltem Mozzarella und der Hälfte des Parmigiano Reggiano mischen.', settings: pasta(8) },
+    { text: 'Hackfleisch mit Zwiebel anbraten, Passierte Tomaten und Erbsen zugeben und 20 Minuten köcheln lassen. Mit Salz und Pfeffer abschmecken.', settings: [bora('8', { minutes: 6, note: 'Brücke' }), bora('4', { minutes: 20 })] },
+    { text: 'Rigatoni in Salzwasser sehr bissfest kochen und mit Sauce, Auberginen, Basilikum, gewürfeltem Mozzarella und der Hälfte des Parmigiano Reggiano mischen.', settings: pasta(8) },
     { text: 'In eine Form füllen, mit Parmigiano Reggiano bestreuen, auf Ebene 2 in den vorgeheizten Combair schieben und 25 Minuten backen.', settings: [dev('combair', 'Ober-/Unterhitze', 200, { minutes: 25, note: 'vorheizen, Ebene 2' })] },
   ],
   'zucchine-ripiene': [
@@ -412,50 +412,50 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   minestrone: [
     { text: 'Zwiebel, Möhren und Sellerie im Olivenöl andünsten.', settings: [bora('4', { minutes: 6 })] },
     { text: 'Zucchini, Kartoffeln, grüne Bohnen und Wirsing würfeln, zugeben, Geschälte Tomaten und Gemüsebrühe angießen und 30 Minuten köcheln lassen.', settings: [bora('Power', { note: 'aufkochen' }), bora('4', { minutes: 30 })] },
-    { text: 'Borlotti-Bohnen und Ditalini zugeben und weitere 10 Minuten garen.', settings: [bora('5', { minutes: 10 })] },
+    { text: 'Borlotti-Bohnen und Ditalini zugeben und weitere 10 Minuten garen. Mit Salz und Pfeffer abschmecken.', settings: [bora('5', { minutes: 10 })] },
     { text: 'Mit einem Löffel Pesto Genovese und Parmigiano Reggiano servieren.' },
   ],
   'pasta-fagioli': [
     { text: 'Zwiebel, Möhre und Staudensellerie sehr fein würfeln (Soffritto, die italienische Gemüse-Grundlage) und mit der gewürfelten Pancetta im Olivenöl anschwitzen. Tomatenmark und den ganzen Rosmarinzweig kurz mitrösten.', settings: [bora('5', { minutes: 8 })] },
     { text: 'Borlotti-Bohnen abgießen, abspülen und mit der Gemüsebrühe zugeben, 15 Minuten köcheln lassen. Den Rosmarinzweig entfernen und ein Drittel der Bohnen mit etwas Brühe pürieren, wieder unterrühren.', settings: [bora('4', { minutes: 15 })] },
-    { text: 'Ditalini direkt in der Suppe garen, bis sie sämig ist.', settings: [bora('5', { minutes: 10, note: 'rühren' })] },
+    { text: 'Ditalini direkt in der Suppe garen, bis sie sämig ist. Mit Salz abschmecken.', settings: [bora('5', { minutes: 10, note: 'rühren' })] },
     { text: 'Mit Olivenöl, Pfeffer und Parmigiano Reggiano servieren.' },
   ],
   'pasta-ceci': [
     { text: 'Knoblauch, Rosmarin und Sardellenfilets im Olivenöl anschwitzen. Tomatenmark kurz mitrösten.', settings: [bora('4', { minutes: 4 })] },
     { text: 'Kichererbsen und Gemüsebrühe zugeben und 15 Minuten köcheln lassen. Die Hälfte pürieren.', settings: [bora('4', { minutes: 15 })] },
-    { text: 'Ditalini in der Suppe garen.', settings: [bora('5', { minutes: 10, note: 'rühren' })] },
+    { text: 'Ditalini in der Suppe garen. Mit Salz abschmecken.', settings: [bora('5', { minutes: 10, note: 'rühren' })] },
     { text: 'Mit Olivenöl, Pfeffer und Pecorino Romano servieren.' },
   ],
   ribollita: [
     { text: 'Soffritto aus Zwiebel, Möhren und Sellerie im Olivenöl anschwitzen.', settings: [bora('4', { minutes: 8 })] },
     { text: 'Wirsing in Streifen schneiden, zugeben, dann Geschälte Tomaten, Gemüsebrühe, Thymian und die Hälfte der Cannellini-Bohnen zugeben. 40 Minuten köcheln lassen.', settings: [bora('Power', { note: 'aufkochen' }), bora('3', { minutes: 40, note: 'Deckel drauf' })] },
     { text: 'Restliche Bohnen pürieren und unterrühren. Das Ciabatta (gern vom Vortag) in Stücken einlegen und 10 Minuten ziehen lassen, bis es zerfällt.', settings: [bora('Simmern', { minutes: 10 })] },
-    { text: 'Mit reichlich Olivenöl servieren. Am nächsten Tag die Reste im CombiSteamer regenerieren, das schmeckt noch besser.', settings: [dev('steamer', 'Regenerieren', 120, { minutes: 15, note: 'Deckel' })] },
+    { text: 'Mit Salz und Pfeffer abschmecken und mit reichlich Olivenöl servieren. Am nächsten Tag die Reste im CombiSteamer regenerieren, das schmeckt noch besser.', settings: [dev('steamer', 'Regenerieren', 120, { minutes: 15, note: 'Deckel' })] },
   ],
   stracciatella: [
     { text: 'Eier mit Parmigiano Reggiano, Paniermehl, Petersilie und Muskat verquirlen.' },
-    { text: 'Hühnerbrühe aufkochen.', settings: [bora('Power', { note: 'aufkochen' }), bora('4', { note: 'sanft kochen' })] },
+    { text: 'Hühnerbrühe aufkochen und mit Salz abschmecken.', settings: [bora('Power', { note: 'aufkochen' }), bora('4', { note: 'sanft kochen' })] },
     { text: 'Die Eiermasse unter Rühren einlaufen lassen, so dass feine Flocken (stracci) entstehen.', settings: [bora('3', { minutes: 2 })] },
     { text: 'Mit Zitronenschale und Pfeffer servieren.' },
   ],
   'pappa-pomodoro': [
     { text: 'Jede Tomate vierteln, den Strunk herausschneiden und grob würfeln. Knoblauch hacken und im Olivenöl anschwitzen. Die frischen und die Geschälten Tomaten zugeben und 15 Minuten köcheln lassen.', settings: [bora('4', { minutes: 3, note: 'Knoblauch' }), bora('4', { minutes: 15 })] },
     { text: 'Gemüsebrühe zugeben. Altbackenes Toskanisches Brot in Stücken einlegen und 15 Minuten ziehen lassen.', settings: [bora('Simmern', { minutes: 15 })] },
-    { text: 'Kräftig rühren, bis ein dicker Brei entsteht.' },
+    { text: 'Kräftig rühren, bis ein dicker Brei entsteht. Mit Salz und Pfeffer abschmecken.' },
     { text: 'Basilikum unterziehen und lauwarm mit viel Olivenöl servieren.' },
   ],
   'zuppa-lenticchie': [
     { text: 'Salsiccia in Stücken im Olivenöl anbraten. Zwiebel, Möhre und Staudensellerie fein würfeln (Soffritto), zugeben und andünsten.', settings: [bora('6', { minutes: 5 }), bora('4', { minutes: 5, note: 'Soffritto' })] },
     { text: 'Tomatenmark kurz mitrösten. Tellerlinsen, Gemüsebrühe und Rosmarin zugeben.', settings: [bora('Power', { note: 'aufkochen' })] },
-    { text: '35 Minuten köcheln lassen, bis die Linsen weich sind.', settings: [bora('4', { minutes: 35 })] },
+    { text: '35 Minuten köcheln lassen, bis die Linsen weich sind. Mit Salz und Pfeffer abschmecken.', settings: [bora('4', { minutes: 35 })] },
     { text: 'Mit Olivenöl beträufeln und mit geröstetem Ciabatta servieren. Das Ciabatta dafür 3 Minuten im Airfryer rösten.', settings: [dev('airfryer', 'Heissluft', 180, { minutes: 3, note: 'Ciabatta' })] },
   ],
   spezzatino: [
     { text: 'Rindergulasch portionsweise im Olivenöl anbraten.', settings: [bora('8', { minutes: 10, note: 'Abzug höher' })] },
     { text: 'Den CombiSteamer auf 150 °C Heißluft feucht vorheizen. Zwiebel, Möhre und Sellerie fein würfeln (Soffritto), zugeben und andünsten, Tomatenmark mitrösten und mit Rotwein ablöschen, dabei den Bratensatz vom Boden lösen.', settings: [bora('5', { minutes: 6 }), dev('steamer', 'Heißluft feucht', 150, { note: 'vorheizen' })] },
     { text: 'Rinderfond, Rosmarin und Lorbeerblatt zugeben, den Bräter mit Deckel auf Ebene 2 in den vorgeheizten CombiSteamer schieben und 90 Minuten schmoren.', settings: [dev('steamer', 'Heißluft feucht', 150, { minutes: 90, note: 'Ebene 2, Deckel drauf' })] },
-    { text: 'Kartoffeln schälen, in 3 cm große Würfel schneiden, unter das Fleisch rühren und weitere 30 Minuten garen, bis Fleisch und Kartoffeln weich sind. Rosmarin und Lorbeer entfernen und abschmecken.', settings: [dev('steamer', 'Heißluft feucht', 150, { minutes: 30 })] },
+    { text: 'Kartoffeln schälen, in 3 cm große Würfel schneiden, unter das Fleisch rühren und weitere 30 Minuten garen, bis Fleisch und Kartoffeln weich sind. Rosmarin und Lorbeer entfernen und mit Salz und Pfeffer abschmecken.', settings: [dev('steamer', 'Heißluft feucht', 150, { minutes: 30 })] },
   ],
   // ───────────── Leicht & sättigend ─────────────
   'cacciatora-leggera': [
@@ -529,7 +529,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   'agnello-scottadito': [
     { text: 'Rosmarinnadeln und eine Zehe Knoblauch fein hacken, mit 2 Esslöffeln Olivenöl und dem Saft der halben Zitrone mischen. Die Lammkoteletts damit einreiben und 15 Minuten ziehen lassen.' },
     { text: 'Die zweite Knoblauchzehe in Scheiben schneiden und mit Salbei im restlichen Olivenöl anbraten. Die abgespülten Cannellini-Bohnen und die passierten Tomaten zugeben, salzen und 10 Minuten leise köcheln.', settings: [bora('4', { minutes: 2 }), bora('3', { minutes: 10, note: 'köcheln' })] },
-    { text: 'Die Koteletts salzen und in einer sehr heißen Pfanne je Seite 2 bis 3 Minuten braten, sie sollen innen rosa bleiben. Beim scharfen Anbraten den Abzug eine Stufe höher stellen. Zwei Minuten ruhen lassen.', settings: [bora('9', { minutes: 6, note: 'Pfanne vorheizen, Abzug höher' })] },
+    { text: 'Die Koteletts salzen, pfeffern und in einer sehr heißen Pfanne je Seite 2 bis 3 Minuten braten, sie sollen innen rosa bleiben. Beim scharfen Anbraten den Abzug eine Stufe höher stellen. Zwei Minuten ruhen lassen.', settings: [bora('9', { minutes: 6, note: 'Pfanne vorheizen, Abzug höher' })] },
     { text: 'Mit den Bohnen und Zitronenspalten servieren.' },
   ],
   'risotto-radicchio-salsiccia': [

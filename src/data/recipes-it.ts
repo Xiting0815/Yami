@@ -7,9 +7,9 @@ export const recipesIt = [
     '250 g Tagliatelle | 150 g Rinderhackfleisch | 100 g Schweinehackfleisch | 50 g Pancetta | 1 Stk Möhre | 1 Stk Staudensellerie | 1 Stk Zwiebel | 2 EL Tomatenmark | 200 g Passierte Tomaten | 100 ml Rotwein | 100 ml Milch | 2 EL Olivenöl | 40 g Parmigiano Reggiano | Salz | Pfeffer',
     [
       'Pancetta fein würfeln und im Olivenöl auslassen. Möhre, Sellerie und Zwiebel sehr fein würfeln (Soffritto) und 10 Minuten sanft andünsten.',
-      'Hackfleisch zugeben und braten, bis es krümelig ist und Röstaromen hat. Tomatenmark mitrösten und mit Rotwein ablöschen.',
-      'Passierte Tomaten und 200 ml Wasser zugeben und zugedeckt bei kleinster Hitze 2,5 Stunden schmoren. Bei Bedarf Wasser nachgießen. Zum Schluss die Milch einrühren und abschmecken.',
-      'Tagliatelle in Salzwasser bissfest kochen, mit dem Ragù und etwas Nudelwasser vermengen und mit Parmesan servieren.',
+      'Hackfleisch zugeben und 8 Minuten braten, bis es krümelig ist und Röstaromen hat. Tomatenmark mitrösten und mit Rotwein ablöschen.',
+      'Passierte Tomaten und 200 ml Wasser zugeben und zugedeckt bei kleinster Hitze 2,5 Stunden schmoren. Bei Bedarf Wasser nachgießen. Zum Schluss die Milch einrühren und mit Salz und Pfeffer abschmecken.',
+      'Tagliatelle in Salzwasser nach Packungsangabe bissfest kochen, mit dem Ragù und etwas Nudelwasser vermengen und mit Parmesan servieren.',
     ], 'Tagliatelle al ragù'),
 
   r('carbonara', 'Spaghetti alla Carbonara', 'it', 'pasta', 25,
@@ -17,14 +17,14 @@ export const recipesIt = [
     [
       'Guanciale in Streifen schneiden und in einer Pfanne ohne Fett langsam knusprig auslassen. Pfanne vom Herd nehmen.',
       'Eigelbe, Ei, fein geriebenen Pecorino und reichlich frisch gemahlenen Pfeffer zu einer dicken Creme verrühren.',
-      'Spaghetti in nur leicht gesalzenem Wasser bissfest kochen. Abgießen und eine Tasse Nudelwasser auffangen.',
+      'Spaghetti in nur leicht gesalzenem Wasser nach Packungsangabe bissfest kochen. Abgießen und eine Tasse Nudelwasser auffangen.',
       'Spaghetti in die Pfanne zum Guanciale geben. Abseits der Hitze die Eiercreme und einen Schuss Nudelwasser unterrühren, bis eine cremige Sauce entsteht. Die Eier dürfen nicht stocken. Sofort mit Pecorino und Pfeffer servieren.',
     ], 'Spaghetti carbonara'),
 
   r('aglio-olio', 'Spaghetti Aglio, Olio e Peperoncino', 'it', 'pasta', 20,
     '250 g Spaghetti | 4 Zehe Knoblauch | 1 Stk Chili rot | 6 EL Olivenöl | 0.5 Bund Petersilie | Salz',
     [
-      'Spaghetti in Salzwasser bissfest kochen.',
+      'Spaghetti in Salzwasser nach Packungsangabe bissfest kochen.',
       'Knoblauch in feine Scheiben, Chili in Ringe schneiden. Im Olivenöl bei niedriger Hitze goldgelb werden lassen, nicht braun.',
       'Spaghetti mit etwas Nudelwasser in die Pfanne geben und kräftig schwenken, bis eine leichte Emulsion entsteht.',
       'Gehackte Petersilie unterheben und sofort servieren.',
@@ -34,7 +34,7 @@ export const recipesIt = [
     '250 g Spaghetti | 100 g Pecorino Romano | 2 TL Pfeffer schwarz grob | Salz',
     [
       'Pecorino sehr fein reiben. Pfefferkörner grob mörsern und in einer Pfanne ohne Fett kurz rösten.',
-      'Pasta in wenig, nur leicht gesalzenem Wasser kochen, damit das Nudelwasser stärkehaltig wird.',
+      'Pasta in wenig, nur leicht gesalzenem Wasser nach Packungsangabe bissfest kochen, damit das Nudelwasser stärkehaltig wird.',
       'Pecorino mit ein paar Löffeln lauwarmem Nudelwasser zu einer glatten Creme verrühren.',
       'Pasta mit etwas Nudelwasser in die Pfefferpfanne geben, vom Herd nehmen, die Käsecreme unterrühren und cremig schwenken.',
     ], 'Cacio e pepe'),
@@ -44,7 +44,7 @@ export const recipesIt = [
     [
       'Guanciale in Streifen schneiden und ohne Fett knusprig auslassen. Chili kurz mitbraten und mit Weißwein ablöschen.',
       'Guanciale herausnehmen. Tomaten zerdrücken, ins Fett geben und 15 Minuten einkochen.',
-      'Bucatini bissfest kochen.',
+      'Bucatini in Salzwasser nach Packungsangabe bissfest kochen.',
       'Guanciale zurück in die Sauce geben, Pasta untermischen und mit Pecorino servieren.',
     ], 'Bucatini amatriciana'),
 
@@ -53,7 +53,7 @@ export const recipesIt = [
     [
       'Knoblauch und Chili fein hacken und im Olivenöl anschwitzen.',
       'Tomaten zerdrücken, zugeben, salzen und 15 Minuten scharf einkochen.',
-      'Penne bissfest kochen und mit der Sauce vermengen.',
+      'Penne in Salzwasser nach Packungsangabe bissfest kochen und mit der Sauce vermengen.',
       'Mit Petersilie bestreuen.',
     ], 'Penne arrabbiata'),
 
@@ -71,7 +71,7 @@ export const recipesIt = [
     [
       'Knoblauch angedrückt im Olivenöl langsam anbraten und wieder herausnehmen.',
       'Tomaten halbieren, ins Öl geben, salzen und 15 Minuten zu einer Sauce zerfallen lassen.',
-      'Spaghetti bissfest kochen und in der Sauce schwenken.',
+      'Spaghetti in Salzwasser nach Packungsangabe bissfest kochen und in der Sauce schwenken.',
       'Basilikum zupfen, unterheben und mit Parmesan servieren.',
     ], 'Spaghetti pomodoro'),
 
@@ -80,7 +80,7 @@ export const recipesIt = [
     [
       'Knoblauch, Chili und Sardellen im Olivenöl anschwitzen, bis die Sardellen zerfallen.',
       'Tomaten, entkernte Oliven und Kapern zugeben und 10 Minuten köcheln lassen.',
-      'Spaghetti bissfest kochen und in der Sauce schwenken.',
+      'Spaghetti in Salzwasser nach Packungsangabe bissfest kochen und in der Sauce schwenken.',
       'Mit Petersilie servieren.',
     ], 'Spaghetti puttanesca'),
 
@@ -89,7 +89,7 @@ export const recipesIt = [
     [
       'Aubergine würfeln, salzen und 20 Minuten ziehen lassen. Trocken tupfen und im Olivenöl goldbraun braten.',
       'Knoblauch anschwitzen, Tomaten zugeben und 15 Minuten einkochen.',
-      'Pasta kochen, mit Sauce und Auberginen vermengen und Basilikum unterheben.',
+      'Pasta in Salzwasser nach Packungsangabe bissfest kochen, mit Sauce und Auberginen vermengen und Basilikum unterheben.',
       'Großzügig mit geriebener Ricotta salata bestreuen.',
     ], 'Pasta alla Norma'),
 
@@ -98,14 +98,14 @@ export const recipesIt = [
     [
       'Basilikumblätter, Pinienkerne, Knoblauch und eine Prise grobes Salz im Mörser oder kurz im Mixer zerkleinern. Käse und Olivenöl einarbeiten, nicht zu warm werden lassen.',
       'Kartoffel klein würfeln und Bohnen in Stücke schneiden. Im Nudelwasser mitkochen.',
-      'Spaghetti zugeben und bissfest garen. In Ligurien nimmt man dafür Trofie oder Trenette.',
+      'Spaghetti zugeben und nach Packungsangabe bissfest garen. In Ligurien nimmt man dafür Trofie oder Trenette.',
       'Abgießen und mit Pesto und etwas Nudelwasser vermengen.',
     ], 'Pasta al pesto genovese'),
 
   r('orecchiette-salsiccia', 'Orecchiette mit Salsiccia und Brokkoli', 'it', 'pasta', 30,
     '250 g Orecchiette | 250 g Salsiccia | 400 g Brokkoli | 2 Zehe Knoblauch | 1 Stk Chili rot | 3 EL Olivenöl | 40 g Pecorino Romano | Salz',
     [
-      'Brokkoli in kleine Röschen teilen und mit den Orecchiette zusammen in Salzwasser kochen.',
+      'Brokkoli in kleine Röschen teilen und mit den Orecchiette zusammen in Salzwasser etwa 12 Minuten kochen.',
       'Salsiccia aus der Haut drücken und zerbröselt im Olivenöl anbraten. Knoblauch und Chili zugeben.',
       'Pasta und Brokkoli abgießen, in die Pfanne geben und mit etwas Nudelwasser schwenken, bis der Brokkoli leicht zerfällt.',
       'Mit Pecorino servieren.',
@@ -115,7 +115,7 @@ export const recipesIt = [
     '250 g Rigatoni | 150 g Guanciale | 70 g Pecorino Romano | Pfeffer schwarz grob | Salz',
     [
       'Guanciale in Streifen schneiden und langsam knusprig auslassen.',
-      'Rigatoni in leicht gesalzenem Wasser bissfest kochen.',
+      'Rigatoni in leicht gesalzenem Wasser nach Packungsangabe bissfest kochen.',
       'Pasta mit einer Kelle Nudelwasser zum Guanciale geben.',
       'Vom Herd nehmen und Pecorino und Pfeffer unterrühren, bis die Sauce cremig ist.',
     ], 'Pasta alla gricia'),
@@ -125,7 +125,7 @@ export const recipesIt = [
     [
       'Schalotte in Butter glasig dünsten, Tomatenmark und Chili zugeben und anrösten.',
       'Mit Wodka ablöschen und einkochen. Passierte Tomaten und Sahne zugeben und 10 Minuten köcheln lassen.',
-      'Penne bissfest kochen und mit der Sauce vermengen.',
+      'Penne in Salzwasser nach Packungsangabe bissfest kochen und mit der Sauce vermengen.',
       'Mit Parmesan servieren.',
     ], 'Penne alla vodka'),
 
@@ -134,14 +134,14 @@ export const recipesIt = [
     [
       'Steinpilze in 150 ml warmem Wasser 20 Minuten einweichen, ausdrücken und hacken. Das Einweichwasser durch ein Sieb gießen.',
       'Champignons in Scheiben im Olivenöl scharf anbraten. Knoblauch und Steinpilze zugeben.',
-      'Mit Wein und Einweichwasser ablöschen, Sahne zugeben und einkochen.',
-      'Tagliatelle untermischen und mit Petersilie und Parmesan servieren.',
+      'Mit Wein und Einweichwasser ablöschen, Sahne zugeben, 8 Minuten einkochen und mit Salz und Pfeffer abschmecken.',
+      'Tagliatelle in Salzwasser nach Packungsangabe bissfest kochen, untermischen und mit Petersilie und Parmesan servieren.',
     ], 'Tagliatelle funghi porcini'),
 
   r('spaghetti-limone', 'Spaghetti al Limone', 'it', 'pasta', 20,
     '250 g Spaghetti | 2 Stk Zitrone unbehandelt | 40 g Butter | 60 g Parmigiano Reggiano | 0.5 Bund Basilikum | Pfeffer | Salz',
     [
-      'Spaghetti bissfest kochen.',
+      'Spaghetti in Salzwasser nach Packungsangabe bissfest kochen.',
       'Butter mit fein abgeriebener Zitronenschale und dem Saft einer Zitrone schmelzen.',
       'Spaghetti mit etwas Nudelwasser in die Pfanne geben, Parmesan unterrühren und cremig schwenken.',
       'Mit Pfeffer und Basilikum servieren.',
@@ -150,10 +150,10 @@ export const recipesIt = [
   r('linguine-gamberi', 'Linguine mit Garnelen, Kirschtomaten und Knoblauch', 'it', 'pasta', 25,
     '250 g Linguine | 250 g Garnelen roh TK | 250 g Kirschtomaten | 3 Zehe Knoblauch | 1 Stk Chili rot | 50 ml Weißwein | 4 EL Olivenöl | 0.5 Bund Petersilie | 1 Stk Zitrone | Salz',
     [
-      'Garnelen auftauen und trocken tupfen.',
+      'Garnelen über Nacht im Kühlschrank auftauen lassen und trocken tupfen.',
       'Knoblauch und Chili im Olivenöl anschwitzen, Garnelen 2 Minuten scharf anbraten und herausnehmen.',
       'Halbierte Tomaten in die Pfanne geben, mit Wein ablöschen und 5 Minuten schmoren.',
-      'Linguine bissfest kochen und mit Garnelen und Petersilie in der Pfanne schwenken. Mit Zitronenschale servieren.',
+      'Linguine in Salzwasser nach Packungsangabe bissfest kochen und mit Garnelen und Petersilie in der Pfanne schwenken. Mit Zitronenschale servieren.',
     ], 'Linguine gamberi'),
 
   r('tortellini-panna', 'Tortellini Panna e Prosciutto', 'it', 'pasta', 20,
@@ -161,7 +161,7 @@ export const recipesIt = [
     [
       'Schinken würfeln und in Butter kurz anbraten.',
       'Sahne und Erbsen zugeben und 5 Minuten einkochen. Mit Muskat und Pfeffer würzen.',
-      'Tortellini nach Packungsanweisung kochen.',
+      'Tortellini in Salzwasser nach Packungsanweisung kochen.',
       'In der Sauce schwenken und mit Parmesan servieren.',
     ], 'Tortellini panna prosciutto'),
 
@@ -170,16 +170,16 @@ export const recipesIt = [
     [
       'Gorgonzola mit der Sahne bei kleiner Hitze schmelzen.',
       'Walnüsse grob hacken und ohne Fett rösten.',
-      'Gnocchi in Salzwasser garen, bis sie oben schwimmen.',
+      'Gnocchi in Salzwasser etwa 3 Minuten garen, bis sie oben schwimmen.',
       'In der Sauce schwenken und mit Walnüssen, Parmesan und Pfeffer servieren.',
     ], 'Gnocchi gorgonzola'),
 
   r('gnocchi-salbei', 'Selbstgemachte Gnocchi in Salbeibutter', 'it', 'pasta', 60,
     '700 g Kartoffeln mehligkochend | 180 g Weizenmehl | 1 Stk Eigelb | 60 g Butter | 1 Bund Salbei | 40 g Parmigiano Reggiano | Muskatnuss | Salz',
     [
-      'Kartoffeln mit Schale kochen, pellen und noch heiß durch die Presse drücken. Ausdampfen lassen.',
+      'Kartoffeln mit Schale 25 bis 30 Minuten kochen, pellen und noch heiß durch die Presse drücken. Ausdampfen lassen.',
       'Mit Mehl, Eigelb, Salz und Muskat rasch zu einem Teig verkneten. Rollen formen, in Stücke schneiden und über eine Gabel abrollen.',
-      'In siedendem Salzwasser garen, bis sie aufsteigen, und abschöpfen.',
+      'In siedendem Salzwasser etwa 3 Minuten garen, bis sie aufsteigen, und abschöpfen.',
       'Butter mit Salbeiblättern aufschäumen, bis sie nussig duftet. Gnocchi darin schwenken und mit Parmesan servieren.',
     ], 'Gnocchi burro e salvia'),
 
@@ -198,24 +198,24 @@ export const recipesIt = [
       'Knoblauch und Chili im Olivenöl anschwitzen.',
       'Tomaten und Kapern zugeben und 10 Minuten einkochen.',
       'Thunfisch zerpflücken und kurz in der Sauce erwärmen.',
-      'Mit den gekochten Spaghetti vermengen und Petersilie unterheben.',
+      'Spaghetti in Salzwasser nach Packungsangabe bissfest kochen, mit der Sauce vermengen und Petersilie unterheben.',
     ], 'Pasta al tonno'),
 
   r('pasta-genovese', 'Rigatoni alla Genovese (Neapolitanisches Zwiebelragù)', 'it', 'pasta', 200,
     '250 g Rigatoni | 300 g Rindergulasch | 1 kg Zwiebel | 1 Stk Möhre | 1 Stk Staudensellerie | 100 ml Weißwein | 4 EL Olivenöl | 40 g Parmigiano Reggiano | Salz | Pfeffer',
     [
       'Fleisch in großen Stücken im Olivenöl anbraten. Fein gewürfelte Möhre und Sellerie zugeben.',
-      'Zwiebeln in feine Streifen schneiden und zugeben. Salzen und mit Wein ablöschen.',
+      'Zwiebeln in feine Streifen schneiden und zugeben. Salzen, pfeffern und mit Wein ablöschen.',
       'Zugedeckt bei kleinster Hitze 3 Stunden schmoren, bis die Zwiebeln zu einer goldbraunen Creme zerfallen. Das Fleisch dabei zerfasern.',
-      'Rigatoni kochen, mit dem Ragù vermengen und mit Parmesan servieren. In Neapel nimmt man dafür Ziti, in Stücke gebrochen.',
+      'Rigatoni in Salzwasser nach Packungsangabe bissfest kochen, mit dem Ragù vermengen und mit Parmesan servieren. In Neapel nimmt man dafür Ziti, in Stücke gebrochen.',
     ], 'Pasta alla genovese'),
 
   r('rigatoni-salsiccia', 'Rigatoni mit Salsiccia-Sahnesauce', 'it', 'pasta', 30,
     '250 g Rigatoni | 250 g Salsiccia | 1 Stk Schalotte | 50 ml Weißwein | 150 ml Sahne | 100 g Passierte Tomaten | 1 Zweig Rosmarin | 30 g Parmigiano Reggiano | 1 EL Olivenöl | Salz | Pfeffer',
     [
       'Salsiccia aus der Haut drücken und zerbröselt im Olivenöl mit Schalotte und Rosmarin anbraten.',
-      'Mit Wein ablöschen, Tomaten und Sahne zugeben und 10 Minuten köcheln lassen.',
-      'Rigatoni bissfest kochen und mit der Sauce vermengen.',
+      'Mit Wein ablöschen, Tomaten und Sahne zugeben und 10 Minuten köcheln lassen. Mit Pfeffer abschmecken.',
+      'Rigatoni in Salzwasser nach Packungsangabe bissfest kochen und mit der Sauce vermengen.',
       'Mit Parmesan servieren.',
     ], 'Rigatoni salsiccia'),
 
@@ -232,7 +232,7 @@ export const recipesIt = [
     '250 g Fusilli | 80 g Getrocknete Tomaten in Öl | 30 g Mandeln | 50 g Ricotta | 30 g Parmigiano Reggiano | 1 Zehe Knoblauch | 0.5 Bund Basilikum | 4 EL Olivenöl | 1 Stk Chili rot | Salz',
     [
       'Getrocknete Tomaten, Mandeln, Knoblauch, Basilikum, Chili, Ricotta, Parmesan und Olivenöl zu einem Pesto pürieren.',
-      'Fusilli bissfest kochen.',
+      'Fusilli in Salzwasser nach Packungsangabe bissfest kochen.',
       'Pasta mit Pesto und etwas Nudelwasser vermengen.',
       'Mit Basilikum garnieren.',
     ], 'Pesto rosso'),
@@ -241,17 +241,17 @@ export const recipesIt = [
     '250 g Spaghetti | 1 kg Miesmuscheln | 200 g Kirschtomaten | 3 Zehe Knoblauch | 100 ml Weißwein | 4 EL Olivenöl | 1 Bund Petersilie | 1 Stk Chili rot | Salz',
     [
       'Muscheln putzen und entbarten. Geöffnete Muscheln aussortieren.',
-      'Knoblauch und Chili im Olivenöl anschwitzen. Muscheln und Wein zugeben und zugedeckt garen, bis sie sich öffnen.',
+      'Knoblauch und Chili im Olivenöl anschwitzen. Muscheln und Wein zugeben und zugedeckt etwa 5 Minuten garen, bis sie sich öffnen.',
       'Halbe Muscheln auslösen. Kirschtomaten in den Sud geben und 5 Minuten köcheln lassen.',
-      'Spaghetti al dente im Sud fertig garen und mit Muscheln und Petersilie servieren.',
+      'Spaghetti in Salzwasser 2 Minuten kürzer als auf der Packung angegeben kochen, abgießen, im Sud 2 Minuten fertig garen und mit Muscheln und Petersilie servieren.',
     ], 'Spaghetti cozze'),
 
   r('boscaiola', 'Penne alla Boscaiola', 'it', 'pasta', 30,
     '250 g Penne | 250 g Champignons | 120 g Kochschinken | 1 Stk Schalotte | 150 ml Sahne | 100 g Passierte Tomaten | 1 EL Butter | 0.5 Bund Petersilie | 30 g Parmigiano Reggiano | Salz | Pfeffer',
     [
-      'Schalotte und Schinkenwürfel in Butter anbraten. Champignons in Scheiben zugeben und kräftig braten.',
-      'Sahne und Tomaten zugeben und 8 Minuten einkochen.',
-      'Penne bissfest kochen und mit der Sauce vermengen.',
+      'Schalotte und Schinkenwürfel in Butter anbraten. Champignons in Scheiben zugeben und 8 Minuten kräftig braten.',
+      'Sahne und Tomaten zugeben und 8 Minuten einkochen. Mit Salz und Pfeffer abschmecken.',
+      'Penne in Salzwasser nach Packungsangabe bissfest kochen und mit der Sauce vermengen.',
       'Mit Petersilie und Parmesan servieren.',
     ], 'Pasta boscaiola'),
 
@@ -259,7 +259,7 @@ export const recipesIt = [
     '250 g Orecchiette | 400 g Brokkoli | 4 Stk Sardellenfilet | 2 Zehe Knoblauch | 1 Stk Chili rot | 4 EL Olivenöl | 30 g Paniermehl | Salz',
     [
       'Paniermehl in 1 EL Olivenöl goldbraun rösten und beiseitestellen.',
-      'Brokkoli in kleinen Röschen zusammen mit der Pasta kochen.',
+      'Brokkoli in kleinen Röschen zusammen mit der Pasta in Salzwasser etwa 12 Minuten kochen.',
       'Sardellen, Knoblauch und Chili im restlichen Olivenöl zerfallen lassen.',
       'Pasta und Brokkoli darin mit etwas Nudelwasser schwenken und mit den Bröseln servieren.',
     ], 'Pasta broccoli acciughe'),
@@ -267,7 +267,7 @@ export const recipesIt = [
   r('fettuccine-alfredo', 'Fettuccine al Burro e Parmigiano (Alfredo)', 'it', 'pasta', 15,
     '250 g Fettuccine | 80 g Butter | 100 g Parmigiano Reggiano | Pfeffer | Salz',
     [
-      'Fettuccine in Salzwasser bissfest kochen.',
+      'Fettuccine in Salzwasser nach Packungsangabe bissfest kochen.',
       'Butter in Stücken in eine vorgewärmte Schüssel geben.',
       'Pasta mit einer Kelle Nudelwasser zur Butter geben und fein geriebenen Parmesan nach und nach unterrühren, bis eine seidige Sauce entsteht.',
       'Sofort mit Pfeffer servieren.',
@@ -280,7 +280,7 @@ export const recipesIt = [
       'Steinpilze in 150 ml warmem Wasser 20 Minuten einweichen, hacken und das Wasser zur Brühe geben. Brühe heiß halten.',
       'Schalotte in Olivenöl glasig dünsten, Reis zugeben und glasig rösten. Mit Wein ablöschen.',
       'Unter Rühren nach und nach Brühe angießen, 18 Minuten. Zwischendurch die angebratenen Champignons und Steinpilze zugeben.',
-      'Vom Herd nehmen und kalte Butter und Parmesan kräftig unterrühren (mantecare). 2 Minuten ruhen lassen und mit Petersilie servieren.',
+      'Vom Herd nehmen und kalte Butter und Parmesan kräftig unterrühren (mantecare). Mit Salz und Pfeffer abschmecken, 2 Minuten ruhen lassen und mit Petersilie servieren.',
     ], 'Risotto ai funghi'),
 
   r('risotto-milanese', 'Risotto alla Milanese', 'it', 'haupt', 35,
@@ -289,7 +289,7 @@ export const recipesIt = [
       'Safran in etwas heißer Brühe auflösen.',
       'Schalotte in 20 g Butter dünsten, Reis glasig rösten und mit Wein ablöschen.',
       'Nach und nach Brühe angießen und rühren. Nach 10 Minuten den Safran zugeben.',
-      'Nach 18 Minuten vom Herd nehmen, kalte Butter und Parmesan einrühren und cremig servieren.',
+      'Nach 18 Minuten vom Herd nehmen, kalte Butter und Parmesan einrühren, mit Salz abschmecken und cremig servieren.',
     ], 'Risotto alla milanese'),
 
   r('risotto-zucca', 'Risotto alla Zucca mit Salbei', 'it', 'haupt', 40,
@@ -298,7 +298,7 @@ export const recipesIt = [
       'Kürbis fein würfeln. Die Hälfte mit der Schalotte in Butter andünsten.',
       'Reis zugeben, glasig rösten und mit Wein ablöschen.',
       'Brühe nach und nach angießen. Nach 8 Minuten die restlichen Kürbiswürfel zugeben.',
-      'Mit Butter, Parmesan und Muskat cremig rühren. Salbei in Butter knusprig braten und darüber geben.',
+      'Mit Butter, Parmesan und Muskat cremig rühren und mit Salz abschmecken. Salbei in Butter 2 Minuten knusprig braten und darüber geben.',
     ], 'Risotto zucca'),
 
   r('saltimbocca', 'Saltimbocca alla Romana mit Rosmarinkartoffeln', 'it', 'haupt', 40,
@@ -360,9 +360,9 @@ export const recipesIt = [
   r('pizza-diavola', 'Pizza Diavola mit scharfer Salami', 'it', 'haupt', 150,
     '300 g Weizenmehl Tipo 00 | 4 g Hefe frisch | 200 g Passierte Tomaten | 200 g Mozzarella | 100 g Salami piccante | 1 Stk Chili rot | 1 TL Oregano getrocknet | 2 EL Olivenöl | Salz',
     [
-      'Teig wie für Pizza Margherita zubereiten und 2 Stunden gehen lassen.',
+      'Mehl, 190 ml lauwarmes Wasser, die Hefe und 7 g Salz 10 Minuten zu einem glatten Teig kneten und zugedeckt 2 Stunden gehen lassen.',
       'Ofen auf höchste Stufe vorheizen.',
-      'Teig dünn ausziehen, mit gewürzten Tomaten bestreichen und mit Mozzarella, Salami, Chiliringen und Oregano belegen.',
+      'Teig dünn ausziehen, die Tomaten salzen und darauf streichen, mit Mozzarella, Salami, Chiliringen und Oregano belegen.',
       '7 bis 9 Minuten backen und mit Olivenöl beträufeln.',
     ], 'Pizza diavola'),
 
@@ -404,9 +404,9 @@ export const recipesIt = [
     '300 g Schweineschnitzel klein | 2 Stk Ei | 50 g Parmigiano Reggiano | 2 EL Weizenmehl | 2 EL Olivenöl | 200 g Spaghetti | 1 Dose Geschälte Tomaten | 1 Zehe Knoblauch | 0.5 Bund Basilikum | Salz | Pfeffer',
     [
       'Tomatensauce aus Knoblauch, 1 EL Olivenöl und Tomaten 15 Minuten köcheln lassen und mit Basilikum abschmecken.',
-      'Eier mit geriebenem Parmesan verquirlen. Schnitzel dünn klopfen, würzen und mehlieren.',
-      'Spaghetti in Salzwasser bissfest kochen.',
-      'Schnitzel durch die Eier-Käse-Masse ziehen und im restlichen Olivenöl goldgelb braten.',
+      'Eier mit geriebenem Parmesan verquirlen. Schnitzel dünn klopfen, mit Salz und Pfeffer würzen und mehlieren.',
+      'Spaghetti in Salzwasser nach Packungsangabe bissfest kochen.',
+      'Schnitzel durch die Eier-Käse-Masse ziehen und im restlichen Olivenöl 2 bis 3 Minuten je Seite goldgelb braten.',
       'Spaghetti abgießen und mit der Sauce mischen.',
       'Die Piccata anrichten und servieren.',
     ], 'Piccata milanese'),
@@ -414,7 +414,7 @@ export const recipesIt = [
   r('pollo-romana', 'Pollo alla Romana con Peperoni', 'it', 'haupt', 60,
     '4 Stk Hähnchenschenkel | 2 Stk Paprika rot | 1 Stk Paprika gelb | 1 Stk Zwiebel | 2 Zehe Knoblauch | 1 Dose Geschälte Tomaten | 100 ml Weißwein | 1 Zweig Majoran frisch | 3 EL Olivenöl | Salz | Pfeffer',
     [
-      'Hähnchen würzen und im Olivenöl rundum goldbraun braten.',
+      'Hähnchen mit Salz und Pfeffer würzen und im Olivenöl 10 Minuten rundum goldbraun braten.',
       'Paprika in Streifen und Zwiebel zugeben, Knoblauch kurz mitbraten und mit Wein ablöschen.',
       'Tomaten zugeben und 40 Minuten zugedeckt schmoren.',
       'Mit Majoran abschmecken.',
@@ -432,9 +432,9 @@ export const recipesIt = [
   r('frittata', 'Frittata mit Kartoffeln, Zwiebeln und Rucola', 'it', 'haupt', 30,
     '6 Stk Ei | 300 g Kartoffeln festkochend | 1 Stk Zwiebel | 40 g Parmigiano Reggiano | 3 EL Olivenöl | 60 g Rucola | 0.5 Bund Petersilie | Salz | Pfeffer',
     [
-      'Kartoffeln in dünne Scheiben schneiden und mit der Zwiebel im Olivenöl weich braten.',
+      'Kartoffeln in dünne Scheiben schneiden und mit der Zwiebel im Olivenöl 12 Minuten weich braten.',
       'Eier mit Parmesan, Petersilie, Salz und Pfeffer verquirlen und darüber gießen.',
-      'Bei kleiner Hitze zugedeckt stocken lassen, dann mit Hilfe eines Tellers wenden und fertig backen.',
+      'Bei kleiner Hitze zugedeckt etwa 10 Minuten stocken lassen, dann mit Hilfe eines Tellers wenden und fertig backen.',
       'In Stücke schneiden und mit Rucola servieren.',
     ], 'Frittata'),
 
@@ -442,7 +442,7 @@ export const recipesIt = [
     '150 g Polenta | 400 g Champignons braun | 150 g Kräuterseitlinge | 2 Zehe Knoblauch | 1 Zweig Thymian | 50 ml Weißwein | 40 g Butter | 50 g Parmigiano Reggiano | 2 EL Olivenöl | 0.5 Bund Petersilie | Salz | Pfeffer',
     [
       '750 ml Salzwasser aufkochen, Polenta einrieseln lassen und unter Rühren 30 Minuten (Instant: 5 Minuten) garen.',
-      'Pilze in Stücke schneiden und im Olivenöl scharf anbraten. Knoblauch und Thymian zugeben und mit Wein ablöschen.',
+      'Pilze in Stücke schneiden und im Olivenöl scharf anbraten. Knoblauch und Thymian zugeben und mit Wein ablöschen. Mit Salz und Pfeffer würzen.',
       'Butter und Parmesan unter die Polenta rühren.',
       'Pilze auf der Polenta anrichten und mit Petersilie bestreuen.',
     ], 'Polenta funghi'),
@@ -451,7 +451,7 @@ export const recipesIt = [
     '2 Stk Doradenfilet | 250 g Kirschtomaten | 2 Zehe Knoblauch | 1 Stk Chili rot | 100 ml Weißwein | 4 EL Olivenöl | 1 Bund Petersilie | 1 Stk Ciabatta | Salz',
     [
       'Knoblauch und Chili im Olivenöl anschwitzen.',
-      'Halbierte Tomaten zugeben, kurz schmoren lassen und mit Wein und 100 ml Wasser ablöschen.',
+      'Halbierte Tomaten zugeben, 5 Minuten schmoren lassen und mit Wein und 100 ml Wasser ablöschen.',
       'Fischfilets salzen, mit der Haut nach oben einlegen und zugedeckt 6 bis 8 Minuten gar ziehen lassen.',
       'Mit Petersilie bestreuen und mit Ciabatta zum Auftunken servieren.',
     ], 'Acqua pazza'),
@@ -468,17 +468,17 @@ export const recipesIt = [
   r('involtini', 'Involtini al Sugo', 'it', 'haupt', 80,
     '4 Stk Rinderroulade dünn | 4 Scheibe Parmaschinken | 40 g Pecorino Romano | 2 EL Pinienkerne | 0.5 Bund Petersilie | 1 Zehe Knoblauch | 1 Dose Geschälte Tomaten | 100 ml Rotwein | 3 EL Olivenöl | 200 g Rigatoni | Salz | Pfeffer',
     [
-      'Fleisch mit Schinken, geriebenem Pecorino, Pinienkernen, Petersilie und Knoblauch belegen, aufrollen und feststecken.',
+      'Fleisch salzen und pfeffern, mit Schinken, geriebenem Pecorino, Pinienkernen, Petersilie und Knoblauch belegen, aufrollen und feststecken.',
       'Im Olivenöl rundum anbraten und mit Rotwein ablöschen.',
       'Tomaten zugeben und zugedeckt 60 Minuten schmoren.',
-      'Gegen Ende der Schmorzeit die Rigatoni bissfest kochen und mit einem Teil der Sauce als Primo servieren.',
+      'Gegen Ende der Schmorzeit die Rigatoni in Salzwasser nach Packungsangabe bissfest kochen und mit einem Teil der Sauce als Primo servieren.',
       'Die Involtini mit der Sauce als Secondo servieren.',
     ], 'Involtini'),
 
   r('calzone', 'Calzone mit Schinken, Ricotta und Mozzarella', 'it', 'haupt', 150,
     '300 g Weizenmehl Tipo 00 | 4 g Hefe frisch | 200 g Ricotta | 150 g Mozzarella | 120 g Kochschinken | 100 g Passierte Tomaten | 30 g Parmigiano Reggiano | 2 EL Olivenöl | Salz | Pfeffer',
     [
-      'Pizzateig zubereiten und 2 Stunden gehen lassen.',
+      'Mehl, 190 ml lauwarmes Wasser, die Hefe und 7 g Salz 10 Minuten zu einem glatten Pizzateig kneten und zugedeckt 2 Stunden gehen lassen.',
       'Ricotta mit Parmesan, Pfeffer und gewürfeltem Schinken und Mozzarella mischen.',
       'Teig in 2 Kreise ausziehen, eine Hälfte mit Tomaten und der Füllung belegen, zuklappen und die Ränder fest andrücken.',
       'Mit Olivenöl bestreichen und bei 250 °C 12 bis 15 Minuten backen.',
@@ -487,7 +487,7 @@ export const recipesIt = [
   r('pizzaiola', 'Carne alla Pizzaiola', 'it', 'haupt', 30,
     '2 Stk Rumpsteak | 1 Dose Geschälte Tomaten | 2 Zehe Knoblauch | 1 TL Oregano getrocknet | 1 EL Kapern | 3 EL Olivenöl | 1 Stk Ciabatta | Salz | Pfeffer',
     [
-      'Steaks flach drücken und im heißen Olivenöl kurz von beiden Seiten anbraten. Herausnehmen.',
+      'Steaks flach drücken, salzen, pfeffern und im heißen Olivenöl kurz von beiden Seiten anbraten. Herausnehmen.',
       'Knoblauch anschwitzen, Tomaten, Oregano und Kapern zugeben und 10 Minuten köcheln lassen.',
       'Steaks in die Sauce legen und 3 bis 4 Minuten ziehen lassen.',
       'Mit Ciabatta servieren.',
@@ -499,14 +499,14 @@ export const recipesIt = [
       'Pancetta und Zwiebel in der Hälfte der Butter anschwitzen.',
       'Reis zugeben, glasig rösten und mit Brühe aufgießen. Erbsen zugeben.',
       'Unter gelegentlichem Rühren 18 Minuten garen. Das Gericht soll suppiger sein als ein Risotto (all\'onda).',
-      'Butter, Parmesan und Petersilie einrühren.',
+      'Butter, Parmesan und Petersilie einrühren und mit Salz und Pfeffer abschmecken.',
     ], 'Risi e bisi'),
 
   r('fegato-veneziana', 'Fegato alla Veneziana mit Polenta', 'it', 'haupt', 45,
     '350 g Kalbsleber | 3 Stk Zwiebel | 3 EL Olivenöl | 20 g Butter | 2 EL Weißweinessig | 0.5 Bund Petersilie | 150 g Polenta | 30 g Parmigiano Reggiano | Salz | Pfeffer',
     [
       'Zwiebeln in hauchdünne Ringe schneiden und in Olivenöl und Butter 25 Minuten sanft weich schmoren.',
-      'Polenta in 750 ml Salzwasser garen und Parmesan unterrühren.',
+      'Polenta in 750 ml Salzwasser unter Rühren 30 Minuten garen (Instant: 5 Minuten) und Parmesan unterrühren.',
       'Leber in feine Streifen schneiden, zu den Zwiebeln geben und bei hoher Hitze 2 Minuten braten.',
       'Mit Essig ablöschen, salzen, pfeffern und mit Petersilie bestreut servieren.',
     ], 'Fegato alla veneziana'),
@@ -515,7 +515,7 @@ export const recipesIt = [
   r('lasagne', 'Lasagne alla Bolognese', 'it', 'auflauf', 150,
     '9 Stk Lasagneplatten | 200 g Rinderhackfleisch | 150 g Schweinehackfleisch | 1 Stk Zwiebel | 1 Stk Möhre | 1 Stk Staudensellerie | 2 EL Tomatenmark | 400 g Passierte Tomaten | 100 ml Rotwein | 50 g Butter | 50 g Weizenmehl | 600 ml Milch | 80 g Parmigiano Reggiano | 2 EL Olivenöl | Muskatnuss | Salz | Pfeffer',
     [
-      'Soffritto aus fein gewürfelter Zwiebel, Möhre und Sellerie im Olivenöl dünsten. Hack krümelig anbraten, Tomatenmark rösten und mit Wein ablöschen. Tomaten zugeben und 1 Stunde köcheln lassen.',
+      'Soffritto aus fein gewürfelter Zwiebel, Möhre und Sellerie im Olivenöl dünsten. Hack krümelig anbraten, Tomatenmark rösten und mit Wein ablöschen. Tomaten zugeben und 1 Stunde köcheln lassen. Mit Salz und Pfeffer abschmecken.',
       'Für die Béchamel Butter schmelzen, Mehl anschwitzen, Milch einrühren, 5 Minuten köcheln lassen und mit Muskat und Salz würzen.',
       'In eine Form abwechselnd Ragù, Lasagneplatten, Béchamel und Parmesan schichten. Mit Béchamel und Parmesan abschließen.',
       'Bei 180 °C 40 Minuten backen und vor dem Anschneiden 10 Minuten ruhen lassen.',
@@ -524,8 +524,8 @@ export const recipesIt = [
   r('lasagne-spinat', 'Lasagne mit Spinat und Ricotta', 'it', 'auflauf', 70,
     '9 Stk Lasagneplatten | 450 g Blattspinat TK | 250 g Ricotta | 1 Stk Ei | 1 Zehe Knoblauch | 50 g Butter | 50 g Weizenmehl | 600 ml Milch | 125 g Mozzarella | 60 g Parmigiano Reggiano | Muskatnuss | Salz | Pfeffer',
     [
-      'Spinat auftauen, gut ausdrücken, hacken und mit Ricotta, Ei, Knoblauch, Salz, Pfeffer und Muskat mischen.',
-      'Béchamel aus Butter, Mehl und Milch kochen und würzen.',
+      'Spinat über Nacht im Kühlschrank auftauen lassen, gut ausdrücken, hacken und mit Ricotta, Ei, Knoblauch, Salz, Pfeffer und Muskat mischen.',
+      'Béchamel aus Butter, Mehl und Milch 5 Minuten unter Rühren köcheln lassen und mit Salz und Muskat würzen.',
       'Béchamel, Platten und Spinat-Ricotta abwechselnd schichten. Mit Béchamel, Mozzarella und Parmesan abschließen.',
       'Bei 180 °C 40 Minuten backen.',
     ], 'Lasagne spinaci'),
@@ -552,7 +552,7 @@ export const recipesIt = [
     '500 g Gnocchi | 400 g Passierte Tomaten | 1 Zehe Knoblauch | 200 g Mozzarella | 40 g Parmigiano Reggiano | 0.5 Bund Basilikum | 2 EL Olivenöl | Salz',
     [
       'Tomatensauce mit Knoblauch und Olivenöl 10 Minuten köcheln lassen und salzen.',
-      'Gnocchi garen, bis sie oben schwimmen, und mit Sauce und Basilikum mischen.',
+      'Gnocchi in Salzwasser etwa 3 Minuten garen, bis sie oben schwimmen, und mit Sauce und Basilikum mischen.',
       'In eine Form füllen und mit Mozzarella und Parmesan belegen.',
       'Bei 220 °C 10 Minuten überbacken, bis der Käse blubbert.',
     ], 'Gnocchi alla sorrentina'),
@@ -560,9 +560,9 @@ export const recipesIt = [
   r('pasta-al-forno', 'Pasta al Forno Siciliana', 'it', 'auflauf', 75,
     '250 g Rigatoni | 1 Stk Aubergine | 250 g Hackfleisch gemischt | 1 Stk Zwiebel | 400 g Passierte Tomaten | 100 g Erbsen TK | 150 g Mozzarella | 60 g Parmigiano Reggiano | 4 EL Olivenöl | 0.5 Bund Basilikum | Salz | Pfeffer',
     [
-      'Aubergine würfeln und im Olivenöl braten.',
-      'Hack mit Zwiebel anbraten, Tomaten und Erbsen zugeben und 20 Minuten köcheln lassen.',
-      'Rigatoni sehr bissfest kochen und mit Sauce, Auberginen, Basilikum, gewürfeltem Mozzarella und der Hälfte des Parmesans mischen.',
+      'Aubergine würfeln und im Olivenöl 8 Minuten goldbraun braten.',
+      'Hack mit Zwiebel anbraten, Tomaten und Erbsen zugeben und 20 Minuten köcheln lassen. Mit Salz und Pfeffer abschmecken.',
+      'Rigatoni in Salzwasser 2 Minuten kürzer als auf der Packung angegeben kochen und mit Sauce, Auberginen, Basilikum, gewürfeltem Mozzarella und der Hälfte des Parmesans mischen.',
       'In eine Form füllen, mit Parmesan bestreuen und bei 200 °C 25 Minuten backen.',
     ], 'Pasta al forno'),
 
@@ -581,7 +581,7 @@ export const recipesIt = [
     [
       'Zwiebel, Möhren und Sellerie im Olivenöl andünsten.',
       'Restliches Gemüse würfeln, zugeben, Tomaten und Brühe angießen und 30 Minuten köcheln lassen.',
-      'Bohnen und Nudeln zugeben und weitere 10 Minuten garen.',
+      'Bohnen und Nudeln zugeben und weitere 10 Minuten garen. Mit Salz und Pfeffer abschmecken.',
       'Mit einem Löffel Pesto und Parmesan servieren.',
     ], 'Minestrone'),
 
@@ -590,7 +590,7 @@ export const recipesIt = [
     [
       'Pancetta und Soffritto im Olivenöl anschwitzen. Tomatenmark und Rosmarin kurz mitrösten.',
       'Bohnen und Brühe zugeben und 15 Minuten köcheln lassen. Ein Drittel der Bohnen pürieren.',
-      'Nudeln direkt in der Suppe garen, bis sie sämig ist.',
+      'Nudeln direkt in der Suppe etwa 10 Minuten garen, bis sie sämig ist. Mit Salz abschmecken.',
       'Mit Olivenöl, Pfeffer und Parmesan servieren.',
     ], 'Pasta e fagioli'),
 
@@ -599,7 +599,7 @@ export const recipesIt = [
     [
       'Knoblauch, Rosmarin und Sardellen im Olivenöl anschwitzen. Tomatenmark kurz mitrösten.',
       'Kichererbsen und Brühe zugeben und 15 Minuten köcheln lassen. Die Hälfte pürieren.',
-      'Nudeln in der Suppe garen.',
+      'Nudeln in der Suppe etwa 10 Minuten garen. Mit Salz abschmecken.',
       'Mit Olivenöl, Pfeffer und Pecorino servieren.',
     ], 'Pasta e ceci'),
 
@@ -609,14 +609,14 @@ export const recipesIt = [
       'Soffritto im Olivenöl anschwitzen.',
       'Wirsing in Streifen schneiden, zugeben, dann Tomaten, Brühe, Thymian und die Hälfte der Bohnen zugeben. 40 Minuten köcheln lassen.',
       'Restliche Bohnen pürieren und unterrühren. Das Ciabatta (gern vom Vortag) in Stücken einlegen und 10 Minuten ziehen lassen, bis es zerfällt.',
-      'Mit reichlich Olivenöl servieren. Am nächsten Tag aufgewärmt schmeckt sie noch besser.',
+      'Mit Salz und Pfeffer abschmecken und mit reichlich Olivenöl servieren. Am nächsten Tag aufgewärmt schmeckt sie noch besser.',
     ], 'Ribollita'),
 
   r('stracciatella', 'Stracciatella alla Romana', 'it', 'suppe', 15,
     '800 ml Hühnerbrühe | 3 Stk Ei | 40 g Parmigiano Reggiano | 1 EL Paniermehl | 0.5 Bund Petersilie | 1 Stk Zitrone | Muskatnuss | Salz | Pfeffer',
     [
       'Eier mit Parmesan, Paniermehl, Petersilie und Muskat verquirlen.',
-      'Brühe aufkochen.',
+      'Brühe aufkochen und mit Salz abschmecken.',
       'Die Eiermasse unter Rühren einlaufen lassen, so dass feine Flocken (stracci) entstehen.',
       'Mit Zitronenschale und Pfeffer servieren.',
     ], 'Stracciatella soup'),
@@ -626,7 +626,7 @@ export const recipesIt = [
     [
       'Knoblauch im Olivenöl anschwitzen. Frische und geschälte Tomaten zugeben und 15 Minuten köcheln lassen.',
       'Brühe zugeben. Altbackenes Brot in Stücken einlegen und 15 Minuten ziehen lassen.',
-      'Kräftig rühren, bis ein dicker Brei entsteht.',
+      'Kräftig rühren, bis ein dicker Brei entsteht. Mit Salz und Pfeffer abschmecken.',
       'Basilikum unterziehen und lauwarm mit viel Olivenöl servieren.',
     ], 'Pappa al pomodoro'),
 
@@ -635,7 +635,7 @@ export const recipesIt = [
     [
       'Salsiccia in Stücken im Olivenöl anbraten. Soffritto zugeben und andünsten.',
       'Tomatenmark kurz mitrösten. Linsen, Brühe und Rosmarin zugeben.',
-      '35 Minuten köcheln lassen, bis die Linsen weich sind.',
+      '35 Minuten köcheln lassen, bis die Linsen weich sind. Mit Salz und Pfeffer abschmecken.',
       'Mit Olivenöl beträufeln und mit geröstetem Ciabatta servieren.',
     ], 'Zuppa di lenticchie'),
 
@@ -645,14 +645,14 @@ export const recipesIt = [
       'Fleisch portionsweise im Olivenöl anbraten.',
       'Soffritto zugeben, Tomatenmark mitrösten und mit Wein ablöschen.',
       'Fond, Rosmarin und Lorbeer zugeben und zugedeckt 90 Minuten schmoren.',
-      'Kartoffelwürfel zugeben und weitere 30 Minuten garen.',
+      'Kartoffelwürfel zugeben und weitere 30 Minuten garen. Rosmarin und Lorbeer entfernen und mit Salz und Pfeffer abschmecken.',
     ], 'Spezzatino'),
 
   // ───────────── Leicht & sättigend ─────────────
   r('cacciatora-leggera', 'Pollo alla Cacciatora leggero mit Polenta', 'it', 'haupt', 45,
     '350 g Hähnchenschenkelfilet | 2 Stk Paprika rot | 1 Stk Zwiebel | 200 g Champignons | 2 Zehe Knoblauch | 1 Dose Geschälte Tomaten | 80 ml Weißwein | 30 g Oliven schwarz | 1 EL Kapern | 1 Zweig Rosmarin | 1 EL Olivenöl | 60 g Polenta | Salz | Pfeffer',
     [
-      'Hähnchen in große Stücke schneiden, salzen, pfeffern und im Olivenöl rundum goldbraun braten, herausnehmen.',
+      'Hähnchen in große Stücke schneiden, salzen, pfeffern und im Olivenöl 8 Minuten rundum goldbraun braten, herausnehmen.',
       'Zwiebel, Paprika und Champignons zugeben und 5 Minuten braten, Knoblauch mitbraten und mit Weißwein ablöschen.',
       'Tomaten, Rosmarin, Oliven und Kapern zugeben, das Hähnchen zurücklegen und zugedeckt 25 Minuten schmoren.',
       'Polenta nach Packungsanweisung in ca. 400 ml Salzwasser zu einem weichen Brei kochen.',
@@ -662,7 +662,7 @@ export const recipesIt = [
   r('puten-saltimbocca', 'Puten-Saltimbocca mit Zucchini und Rosmarinkartoffeln', 'it', 'haupt', 35,
     '300 g Putenbrust | 4 Scheibe Parmaschinken | 4 Blatt Salbei | 1 EL Weizenmehl | 80 ml Weißwein | 1 EL Butter | 2 Stk Zucchini | 1 Zehe Knoblauch | 300 g Kartoffeln festkochend | 2 Zweig Rosmarin | 1 EL Olivenöl | Salz | Pfeffer',
     [
-      'Kartoffeln in 2 cm große Würfel schneiden, mit der Hälfte des Olivenöls, Rosmarin und Salz mischen und im Airfryer knusprig garen.',
+      'Kartoffeln in 2 cm große Würfel schneiden, mit der Hälfte des Olivenöls, Rosmarin und Salz mischen und im Airfryer bei 200 °C 20 Minuten knusprig garen.',
       'Putenbrust in vier dünne Schnitzel schneiden und flach klopfen, pfeffern. Jeweils mit Salbei und Parmaschinken belegen, mit einem Zahnstocher feststecken und auf der Unterseite leicht mehlieren.',
       'Zucchini in Scheiben mit Knoblauch im restlichen Olivenöl 5 Minuten braten und salzen, warm halten.',
       'Saltimbocca in Butter zuerst auf der Schinkenseite, dann auf der anderen je 2 Minuten braten. Mit Weißwein ablöschen, kurz einkochen und die Sauce über das Fleisch geben.',
@@ -692,7 +692,7 @@ export const recipesIt = [
       'Rosenkohl putzen, den Strunk kürzen und die Röschen in feine Streifen schneiden. Schalotte würfeln, Knoblauch hacken, Chili in Ringe schneiden.',
       'Salsiccia aus der Haut drücken und im Olivenöl krümelig und knusprig braten. Schalotte, Knoblauch und Chili zugeben und 2 Minuten mitbraten.',
       'Rosenkohl zugeben, 5 Minuten braten und mit Weißwein ablöschen. Salzen und pfeffern.',
-      'Orecchiette in Salzwasser bissfest kochen, abgießen und mit einer Kelle Nudelwasser in die Pfanne geben. Schwenken, bis eine leichte Sauce entsteht, und mit geriebenem Parmigiano Reggiano servieren.',
+      'Orecchiette in Salzwasser nach Packungsangabe bissfest kochen, abgießen und mit einer Kelle Nudelwasser in die Pfanne geben. Schwenken, bis eine leichte Sauce entsteht, und mit geriebenem Parmigiano Reggiano servieren.',
     ], 'Orecchiette Rosenkohl Salsiccia'),
 
   // ───────────── Secondi & regionale Klassiker (Fleisch) ─────────────
@@ -750,7 +750,7 @@ export const recipesIt = [
     [
       'Rosmarinnadeln und eine Zehe Knoblauch fein hacken, mit 2 Esslöffeln Olivenöl und dem Saft der halben Zitrone mischen. Die Lammkoteletts damit einreiben und 15 Minuten ziehen lassen.',
       'Die zweite Knoblauchzehe in Scheiben schneiden und mit Salbei im restlichen Olivenöl anbraten. Die abgespülten Cannellini-Bohnen und die passierten Tomaten zugeben, salzen und 10 Minuten leise köcheln.',
-      'Die Koteletts salzen und in einer sehr heißen Pfanne je Seite 2 bis 3 Minuten braten, sie sollen innen rosa bleiben. Zwei Minuten ruhen lassen.',
+      'Die Koteletts salzen, pfeffern und in einer sehr heißen Pfanne je Seite 2 bis 3 Minuten braten, sie sollen innen rosa bleiben. Zwei Minuten ruhen lassen.',
       'Mit den Bohnen und Zitronenspalten servieren.',
     ], 'agnello scottadito lamb chops'),
 

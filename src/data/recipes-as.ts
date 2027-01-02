@@ -7,8 +7,8 @@ export const recipesAs = [
     '200 g Reisbandnudeln | 200 g Garnelen roh TK | 100 g Tofu natur | 2 Stk Ei | 150 g Sojasprossen | 3 Stk Frühlingszwiebel | 2 Zehe Knoblauch | 3 EL Tamarindenpaste | 2 EL Fischsauce | 2 EL Palmzucker | 50 g Erdnüsse geröstet | 1 Stk Limette | 2 EL Sonnenblumenöl | Chiliflocken',
     [
       'Nudeln 20 Minuten in lauwarmem Wasser einweichen. Tamarinde, Fischsauce und Zucker verrühren.',
-      'Tofuwürfel und Knoblauch im heißen Öl braten. Garnelen zugeben.',
-      'Nudeln und Sauce zugeben und braten, bis die Nudeln weich sind. Zur Seite schieben, die Eier in die Pfanne schlagen, stocken lassen und unterheben.',
+      'Tofuwürfel und Knoblauch im heißen Öl 4 Minuten braten. Garnelen zugeben.',
+      'Nudeln und Sauce zugeben und etwa 5 Minuten braten, bis die Nudeln weich sind. Zur Seite schieben, die Eier in die Pfanne schlagen, stocken lassen und unterheben.',
       'Sprossen und Frühlingszwiebeln untermischen. Mit Erdnüssen, Limette und Chiliflocken servieren.',
     ], 'Pad thai'),
 
@@ -46,8 +46,8 @@ export const recipesAs = [
     [
       'Den Jasminreis nach Packungsangabe kochen.',
       'Hähnchen grob hacken. Knoblauch und Chili im Mörser zerstoßen.',
-      'Spiegeleier in reichlich heißem Öl mit knusprigem Rand braten.',
-      'Knoblauch und Chili kurz anbraten, Hähnchen zugeben und scharf braten.',
+      'Spiegeleier in reichlich heißem Öl 3 Minuten mit knusprigem Rand braten.',
+      'Knoblauch und Chili kurz anbraten, Hähnchen zugeben und 4 Minuten scharf braten.',
       'Saucen und Zucker zugeben, Basilikum unterheben und mit Spiegelei servieren.',
     ], 'Pad kra pao'),
 
@@ -68,7 +68,7 @@ export const recipesAs = [
       'Sojasauce, Mirin, Sake und Zucker verrühren.',
       'Den Sushireis nach Packungsangabe kochen.',
       'Den Brokkoli in Röschen teilen und 8 Minuten bissfest dämpfen.',
-      'Hähnchen mit der Hautseite nach unten im Öl knusprig braten, wenden und fertig garen.',
+      'Hähnchen mit der Hautseite nach unten im Öl 6 Minuten knusprig braten, wenden und 4 bis 5 Minuten fertig garen.',
       'Überschüssiges Fett abgießen, Sauce zugeben und einkochen, bis das Fleisch glänzend glasiert ist.',
       'In Scheiben schneiden, mit Sesam bestreuen und servieren.',
     ], 'Chicken teriyaki'),
@@ -77,7 +77,7 @@ export const recipesAs = [
     '200 g Mie-Nudeln | 200 g Schweinebauch dünn geschnitten | 150 g Weißkohl | 1 Stk Möhre | 1 Stk Zwiebel | 2 EL Worcestersauce | 1 EL Sojasauce | 1 EL Tomatenketchup | 1 TL Zucker | 1 EL Sonnenblumenöl | 2 Stk Frühlingszwiebel | 1 TL Sesam',
     [
       'Nudeln nach Packungsanweisung garen, kalt abschrecken und abtropfen lassen. Für die Sauce Worcestersauce, Sojasauce, Ketchup und Zucker verrühren.',
-      'Fleisch in Stücke schneiden und im Öl knusprig braten.',
+      'Fleisch in Stücke schneiden und im Öl 5 Minuten knusprig braten.',
       'Zwiebel, Möhrenstreifen und Kohl zugeben und 3 Minuten braten.',
       'Nudeln mit einem Schuss Wasser zugeben und lockern.',
       'Sauce untermischen und mit Frühlingszwiebeln und Sesam servieren.',
@@ -86,9 +86,9 @@ export const recipesAs = [
   r('bibimbap', 'Bibimbap mit Rindfleisch und Gemüse', 'as', 'haupt', 40,
     '200 g Rinderhüfte | 150 g Sushireis | 200 g Blattspinat frisch | 1 Stk Möhre | 150 g Sojasprossen | 1 Stk Zucchini | 100 g Shiitake | 2 Stk Ei | 2 EL Gochujang | 3 EL Sojasauce | 1 EL Sesamöl | 1 TL Zucker | 2 Zehe Knoblauch | 1 TL Sesam | 2 EL Sonnenblumenöl',
     [
-      'Reis kochen. Rind in dünne Streifen schneiden und mit 2 EL Sojasauce, Zucker, Knoblauch und Sesamöl marinieren.',
-      'Gemüse jeweils separat zubereiten: Spinat und Sprossen blanchieren und mit Sesamöl und Salz würzen. Möhre, Zucchini und Shiitake in Streifen kurz anbraten.',
-      'Fleisch scharf anbraten. Spiegeleier braten.',
+      'Reis 15 Minuten kochen. Rind in dünne Streifen schneiden und mit 2 EL Sojasauce, Zucker, Knoblauch und Sesamöl marinieren.',
+      'Gemüse jeweils separat zubereiten: Spinat und Sprossen 1 Minute blanchieren und mit Sesamöl und Salz würzen. Möhre, Zucchini und Shiitake in Streifen kurz anbraten.',
+      'Fleisch scharf anbraten. Spiegeleier 3 Minuten braten.',
       'Reis in Schüsseln geben, Gemüse und Fleisch darauf anrichten, Ei obenauf legen und mit Gochujang und Sesam servieren. Am Tisch alles vermengen.',
     ], 'Bibimbap'),
 
@@ -98,7 +98,7 @@ export const recipesAs = [
       'Rind hauchdünn schneiden (leicht angefroren geht es am besten).',
       'Birne, Knoblauch und Ingwer reiben und mit Sojasauce, Zucker und Sesamöl mischen. Fleisch und Zwiebelstreifen darin mindestens 30 Minuten marinieren.',
       'Den Sushireis nach Packungsangabe kochen.',
-      'In einer sehr heißen Pfanne portionsweise scharf braten. Frühlingszwiebeln zugeben.',
+      'In einer sehr heißen Pfanne portionsweise je 2 bis 3 Minuten scharf braten. Frühlingszwiebeln zugeben.',
       'Mit Sesam bestreuen und mit Salatblättern zum Einwickeln servieren.',
     ], 'Bulgogi'),
 
@@ -114,18 +114,18 @@ export const recipesAs = [
   r('nasi-goreng', 'Nasi Goreng mit Spiegelei', 'as', 'haupt', 25,
     '150 g Jasminreis | 200 g Hähnchenbrustfilet | 3 Stk Schalotte | 2 Zehe Knoblauch | 1 Stk Chili rot | 2 EL Kecap Manis | 1 EL Sojasauce | 1 TL Garnelenpaste | 2 Stk Ei | 0.5 Stk Salatgurke | 2 Stk Tomate | 2 EL Sonnenblumenöl | 2 EL Röstzwiebeln',
     [
-      'Reis am besten am Vortag kochen und kalt stellen. Schalotten, Knoblauch, Chili und Garnelenpaste zu einer Paste zerstoßen.',
-      'Hähnchenwürfel im Öl braten, Paste zugeben und anrösten.',
-      'Reis zugeben und mit Kecap Manis und Sojasauce bei hoher Hitze braten.',
+      'Reis am besten am Vortag 15 Minuten kochen und kalt stellen. Schalotten, Knoblauch, Chili und Garnelenpaste zu einer Paste zerstoßen.',
+      'Hähnchenwürfel im Öl 5 Minuten braten, Paste zugeben und anrösten.',
+      'Reis zugeben und mit Kecap Manis und Sojasauce bei hoher Hitze 4 Minuten braten.',
       'Mit Spiegelei, Gurken- und Tomatenscheiben und Röstzwiebeln servieren.',
     ], 'Nasi goreng'),
 
   r('bami-goreng', 'Bami Goreng', 'as', 'haupt', 25,
     '250 g Mie-Nudeln | 250 g Schweinefilet | 150 g Weißkohl | 1 Stk Möhre | 1 Stk Lauch | 2 Zehe Knoblauch | 1 Stk Chili rot | 3 EL Kecap Manis | 1 EL Sojasauce | 2 Stk Ei | 2 EL Sonnenblumenöl | 2 EL Röstzwiebeln',
     [
-      'Nudeln garen und abschrecken.',
-      'Fleisch in Streifen im Öl braten, Knoblauch und Chili zugeben.',
-      'Gemüse in Streifen zugeben und bissfest braten. Eier unterrühren und stocken lassen.',
+      'Nudeln nach Packungsangabe garen und abschrecken.',
+      'Fleisch in Streifen im Öl 4 Minuten braten, Knoblauch und Chili zugeben.',
+      'Gemüse in Streifen zugeben und 4 Minuten bissfest braten. Eier unterrühren und stocken lassen.',
       'Nudeln, Kecap Manis und Sojasauce untermischen und mit Röstzwiebeln servieren.',
     ], 'Bami goreng'),
 

@@ -87,7 +87,7 @@ export const bbqGrill: ExtraGroup = {
       { group: 'grill', time: 45, portions: 2 },
       '500 g Garnelen roh TK | 1 Stk Paprika rot | 1 Stk Zwiebel rot | 1 EL Sonnenblumenöl | 2 EL Cajun-Gewürz | 150 g Langkornreis | 50 g Butter | 3 Zehe Knoblauch | 1 Stk Zitrone | 0.5 Bund Petersilie | Salz',
       [
-        'Die Garnelen im Kühlschrank auftauen, bis auf das Schwanzende schälen, den Darm entfernen und trocken tupfen.',
+        'Die Garnelen über Nacht im Kühlschrank auftauen lassen, bis auf das Schwanzende schälen, den Darm entfernen und trocken tupfen.',
         'Paprika und rote Zwiebel in Stücke schneiden. Die Garnelen mit Öl und Cajun-Gewürz mischen und abwechselnd mit dem Gemüse aufspießen.',
         'Den Langkornreis mit 225 ml Wasser und etwas Salz garen.',
         'Die Butter schmelzen, gehackten Knoblauch kurz darin ziehen lassen, Zitronensaft und gehackte Petersilie unterrühren.',

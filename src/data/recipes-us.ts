@@ -17,11 +17,11 @@ export const recipesUs = [
   r('jambalaya', 'Jambalaya mit Hähnchen, Wurst und Garnelen', 'us', 'haupt', 50,
     '200 g Hähnchenschenkelfilet | 0.5 Stk Cabanossi | 150 g Garnelen roh TK | 1 EL Sonnenblumenöl | 1 Stk Zwiebel | 1 Stk Paprika grün | 2 Stk Staudensellerie | 2 Zehe Knoblauch | 2 TL Cajun-Gewürz | 1 EL Tomatenmark | 1 Dose Gehackte Tomaten | 120 g Langkornreis | 350 ml Hühnerbrühe | 1 Blatt Lorbeerblatt | 2 Stk Frühlingszwiebel | Salz | Pfeffer',
     [
-      'Die Garnelen im Kühlschrank auftauen lassen. Hähnchen in mundgerechte Stücke, die Wurst in Scheiben schneiden. Zwiebel, Paprika und Staudensellerie würfeln (die „Holy Trinity“ der Cajun-Küche), Knoblauch hacken.',
+      'Die Garnelen über Nacht im Kühlschrank auftauen lassen. Hähnchen in mundgerechte Stücke, die Wurst in Scheiben schneiden. Zwiebel, Paprika und Staudensellerie würfeln (die „Holy Trinity“ der Cajun-Küche), Knoblauch hacken.',
       'Hähnchen und Wurst im Öl in einem breiten Topf kräftig anbraten und herausnehmen.',
       'Zwiebel, Paprika und Sellerie im Bratfett 5 Minuten weich dünsten, Knoblauch, Cajun-Gewürz und Tomatenmark kurz mitrösten.',
       'Tomaten, Brühe, Reis und Lorbeer zugeben, Fleisch und Wurst wieder hinein, aufkochen und zugedeckt bei kleiner Hitze 20 Minuten garen, ohne umzurühren.',
-      'Die Garnelen auf den Reis legen, zudecken und 5 Minuten garziehen lassen. Durchmischen, abschmecken und mit Frühlingszwiebelringen bestreuen. Das ist die rote Creole-Jambalaya aus New Orleans (mit Tomaten); die Cajun-Variante vom Land kommt ohne Tomaten aus und wird durch sehr dunkel angebratenes Fleisch braun.',
+      'Die Garnelen auf den Reis legen, zudecken und 5 Minuten garziehen lassen. Durchmischen, mit Salz und Pfeffer abschmecken und mit Frühlingszwiebelringen bestreuen. Das ist die rote Creole-Jambalaya aus New Orleans (mit Tomaten); die Cajun-Variante vom Land kommt ohne Tomaten aus und wird durch sehr dunkel angebratenes Fleisch braun.',
     ], 'jambalaya'),
 
   r('pulled-pork-quesadillas', 'Pulled-Pork-Quesadillas mit Cheddar und Mais', 'us', 'haupt', 25,
@@ -42,7 +42,7 @@ export const recipesUs = [
       'Für die dunkle Roux das restliche Öl und das Mehl im selben Topf verrühren und bei mittlerer Hitze unter ständigem Rühren 20 bis 25 Minuten rösten, bis die Mehlschwitze die Farbe von Zartbitterschokolade hat und nussig riecht. Schwarze Pünktchen heißen verbrannt – dann neu anfangen.',
       'Sofort Zwiebel, Paprika und Sellerie in die heiße Roux geben – das stoppt das Rösten – und weich dünsten, Knoblauch und restliches Cajun-Gewürz kurz mitrösten.',
       'Die Brühe nach und nach unter Rühren angießen, Lorbeer, Thymian, Worcestersauce, Hähnchen und Wurst zugeben und offen 45 Minuten leise köcheln lassen; Fett an der Oberfläche abschöpfen.',
-      'Inzwischen den Reis in Salzwasser garen. Den Gumbo abschmecken, in tiefe Teller füllen, einen Löffel Reis in die Mitte setzen und mit Frühlingszwiebeln und Petersilie bestreuen.',
+      'Inzwischen den Reis in Salzwasser 15 Minuten garen. Den Gumbo mit Salz und Pfeffer abschmecken, in tiefe Teller füllen, einen Löffel Reis in die Mitte setzen und mit Frühlingszwiebeln und Petersilie bestreuen.',
     ], 'chicken sausage gumbo'),
 
   r('red-beans-and-rice', 'Red Beans and Rice mit Räucherwurst', 'us', 'eintopf', 60,
@@ -51,18 +51,18 @@ export const recipesUs = [
       'Die Kidneybohnen abgießen und abspülen. Zwiebel, Paprika und Staudensellerie würfeln, Knoblauch hacken, die Mettenden in Scheiben schneiden (Ersatz für Andouille).',
       'Speckwürfel und Mettenden in einem Topf anbraten, bis Fett austritt. Zwiebel, Paprika und Sellerie darin weich dünsten, Knoblauch und Cajun-Gewürz kurz mitrösten.',
       'Bohnen, Brühe, Lorbeer und Thymian zugeben und offen 30 Minuten köcheln. Ein Drittel der Bohnen am Topfrand zerdrücken – so wird es cremig, ganz ohne Sahne.',
-      'Inzwischen den Reis in Salzwasser garen.',
+      'Inzwischen den Reis in Salzwasser 15 Minuten garen.',
       'Mit Apfelessig, Salz und Pfeffer abschmecken, auf dem Reis anrichten und mit Frühlingszwiebeln bestreuen. In New Orleans ist das das traditionelle Montagsessen; am Tisch kommt Hot Sauce dazu.',
     ], 'red beans and rice'),
 
   r('shrimp-and-grits', 'Shrimp & Grits mit Cheddar-Polenta', 'us', 'haupt', 35,
     '250 g Garnelen roh TK | 1 TL Cajun-Gewürz | 2 Zehe Knoblauch | 3 Stk Frühlingszwiebel | 300 ml Milch | 100 g Polenta | 50 g Speckwürfel | 100 ml Hühnerbrühe | 0.5 Stk Zitrone | 50 g Cheddar gerieben | 15 g Butter | Salz | Pfeffer',
     [
-      'Die Garnelen im Kühlschrank auftauen lassen, trocken tupfen und mit dem Cajun-Gewürz mischen. Knoblauch fein hacken, Frühlingszwiebeln in Ringe schneiden.',
+      'Die Garnelen über Nacht im Kühlschrank auftauen lassen, trocken tupfen und mit dem Cajun-Gewürz mischen. Knoblauch fein hacken, Frühlingszwiebeln in Ringe schneiden.',
       'Für die Grits die Milch mit 300 ml Wasser und 1 TL Salz aufkochen, die Polenta einrieseln lassen und bei kleiner Hitze nach Packungsangabe quellen lassen, öfter umrühren. Grits sind grob gemahlener weißer Mais aus den Südstaaten – Polenta kommt dem am nächsten.',
       'Die Speckwürfel in einer Pfanne knusprig auslassen und herausnehmen. Die Garnelen im Speckfett bei starker Hitze 1 Minute je Seite braten, bis sie rosa sind, den Knoblauch kurz mitbraten.',
       'Mit Brühe und Zitronensaft ablöschen, 1 Minute einkochen, Speck und die Hälfte der Frühlingszwiebeln zurückgeben.',
-      'Cheddar und Butter unter die Grits rühren, abschmecken, in tiefe Teller geben, die Garnelen mit der Sauce darauf verteilen und mit den restlichen Frühlingszwiebeln bestreuen.',
+      'Cheddar und Butter unter die Grits rühren, mit Salz und Pfeffer abschmecken, in tiefe Teller geben, die Garnelen mit der Sauce darauf verteilen und mit den restlichen Frühlingszwiebeln bestreuen.',
     ], 'shrimp and grits'),
 
   // ───────────── Südstaaten & Diner-Klassiker ─────────────

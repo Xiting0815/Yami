@@ -135,7 +135,7 @@ export const breakfasts = [
     '3 Stk Ei | 40 g Hüttenkäse | 100 g Blattspinat TK | 20 g Feta | 0.25 Stk Paprika rot | 1 Scheibe Vollkornbrot | 1 Stk Möhre | Salz | Pfeffer',
     [
       'Ofen auf 180 °C vorheizen, Muffinform fetten oder Silikonförmchen nehmen.',
-      'Spinat auftauen und gut ausdrücken. Paprika klein würfeln.',
+      'Spinat über Nacht im Kühlschrank auftauen lassen und gut ausdrücken. Paprika klein würfeln.',
       'Eier und Hüttenkäse verquirlen, salzen und pfeffern. Spinat, Paprika und zerbröselten Feta unterrühren.',
       'In 3 Mulden pro Portion füllen und 20 Minuten backen, bis sie gestockt sind. Abkühlen lassen.',
       'Möhre in Sticks schneiden. Muffins, Möhrensticks und Brot zusammen in eine Dose packen.',
@@ -275,7 +275,7 @@ export const breakfasts = [
   b('boerek-schnecken', 'Börek-Schnecken mit Spinat und Feta (2 Stück)', 'herzhaft', 50, 4, true, 'Dose',
     '70 g Blätterteig | 80 g Blattspinat TK | 40 g Feta | 0.5 Stk Ei | 0.25 Stk Zwiebel | 1 TL Olivenöl | 1 Prise Muskatnuss | Salz | Pfeffer',
     [
-      'Spinat auftauen und sehr gut ausdrücken. Zwiebel fein würfeln und im Öl glasig dünsten.',
+      'Spinat über Nacht im Kühlschrank auftauen lassen und sehr gut ausdrücken. Zwiebel fein würfeln und im Öl glasig dünsten.',
       'Spinat, Zwiebel, zerbröselten Feta und die Hälfte des Eis verrühren, mit Muskat, Salz und Pfeffer würzen.',
       'Blätterteig ausrollen, Füllung bis auf einen schmalen Rand verstreichen und von der langen Seite her aufrollen. Rolle in 2 Scheiben schneiden und mit der Schnittfläche nach oben auf ein Blech mit Backpapier legen.',
       'Mit dem übrigen Ei bestreichen und 20 Minuten goldbraun backen.',

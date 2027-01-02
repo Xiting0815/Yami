@@ -100,7 +100,7 @@ export const breakfastsWe = [
   f('wefr-dutch-baby', 'Dutch Baby (Ofenpfannkuchen aus der Eisenpfanne) mit Himbeeren', { style: 'suess', cuisine: 'us', time: 35 },
     '3 Stk Ei | 160 ml Milch | 70 g Weizenmehl | 1 EL Zucker | 1 Pck Vanillezucker | 1 Prise Salz | 40 g Butter | 200 g Himbeeren TK | 0.5 Stk Zitrone | 1 EL Puderzucker',
     [
-      'Eine Eisenpfanne im Ofen auf 220 °C vorheizen. Himbeeren auftauen lassen.',
+      'Eine Eisenpfanne im Ofen auf 220 °C vorheizen. Himbeeren über Nacht im Kühlschrank auftauen lassen.',
       'Eier, Milch, Weizenmehl, Zucker, Vanillezucker und Salz zu einem glatten Teig mixen.',
       'Butter in der heißen Pfanne schmelzen und den Teig hineingießen.',
       '18–20 Minuten backen, bis der Rand hoch aufgegangen und goldbraun ist.',

@@ -110,7 +110,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [paella('32', 'Sofrito', { level: '4', minutes: 12 }), gross('Sofrito', { level: 'mittel', minutes: 12 })],
     },
     {
-      text: 'Den Fischfond angießen (große Pfanne ca. 2 Liter), die Tintenfischtinte in einer Kelle Fond auflösen und dazugießen. Aufkochen, 5 Minuten köcheln lassen und kräftig abschmecken (leicht übersalzen).',
+      text: 'Den Fischfond angießen (große Pfanne ca. 2 Liter), die Tintenfischtinte in einer Kelle Fond auflösen und dazugießen. Aufkochen, 5 Minuten köcheln lassen und kräftig mit Salz abschmecken (leicht übersalzen).',
       settings: [paella('32', 'Köcheln', { level: '8', minutes: 5 }), gross('Köcheln', { level: 'hoch', minutes: 5 })],
     },
     {
@@ -133,7 +133,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   ],
   fideua: [
     {
-      text: 'Riesengarnelen und Tintenfischringe über Nacht im Kühlschrank auftauen lassen und trocken tupfen. Die Spaghetti in ein Küchentuch wickeln und über der Tischkante in 2 bis 3 cm lange Stücke brechen – Ersatz für die kurzen dünnen „Fideos Nr. 2“ (spanische Feinkost: „Fideos para fideuà“). Knoblauch hacken, die Tomate reiben, die Safranfäden in den Fischfond geben und den Fond erhitzen.',
+      text: 'Riesengarnelen und Tintenfischringe über Nacht im Kühlschrank auftauen lassen und trocken tupfen. Die Spaghetti in ein Küchentuch wickeln und über der Tischkante in 2 bis 3 cm lange Stücke brechen – Ersatz für die kurzen dünnen „Fideos Nr. 2“ (spanische Feinkost: „Fideos para fideuà“). Knoblauch hacken, die Tomate reiben, die Safranfäden in den Fischfond geben und den Fond erhitzen und mit Salz kräftig abschmecken.',
     },
     {
       text: 'Die Paellapfanne (32 cm) auf den BORA setzen und die Brücke einschalten – für Gäste die große Pfanne auf den vorgeheizten Gasgrill, Deckel offen. Das Olivenöl erhitzen, die Garnelen 1 Minute je Seite anbraten und herausnehmen. Die Tintenfischringe 3 Minuten braten, an den Rand schieben und die Nudelstücke in der Mitte unter Wenden 3 Minuten goldbraun rösten – so bleiben sie später bissfest.',
@@ -167,7 +167,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   ],
   'arroz-al-horno': [
     {
-      text: 'Den Combair auf 220 °C Ober-/Unterhitze vorheizen. Die Kichererbsen abspülen. Die Kartoffel schälen und in 5 mm dicke Scheiben schneiden. Den Schweinebauch in 3 cm große Stücke, die Blutwurst in 2 cm dicke Scheiben schneiden (Original: Morcilla de cebolla mit Zwiebeln aus der spanischen Feinkost; Blutwurst ist der übliche Ersatz). Eine Tomate halbieren, die andere reiben. Vom Knoblauch (eine ganze Knolle, etwa 10 Zehen) nur die lose Außenschale abreiben, die Knolle bleibt ganz. Die Safranfäden in die Hühnerbrühe geben und die Brühe erhitzen – traditionell nimmt man die Brühe vom Vortags-Eintopf (Cocido).',
+      text: 'Den Combair auf 220 °C Ober-/Unterhitze vorheizen. Die Kichererbsen abspülen. Die Kartoffel schälen und in 5 mm dicke Scheiben schneiden. Den Schweinebauch in 3 cm große Stücke, die Blutwurst in 2 cm dicke Scheiben schneiden (Original: Morcilla de cebolla mit Zwiebeln aus der spanischen Feinkost; Blutwurst ist der übliche Ersatz). Eine Tomate halbieren, die andere reiben. Vom Knoblauch (eine ganze Knolle, etwa 10 Zehen) nur die lose Außenschale abreiben, die Knolle bleibt ganz. Die Safranfäden in die Hühnerbrühe geben, die Brühe erhitzen und mit Salz kräftig abschmecken – traditionell nimmt man die Brühe vom Vortags-Eintopf (Cocido).',
       settings: [vzug('combair', 'Ober-/Unterhitze', 220, { note: 'vorheizen, Ebene 2' })],
     },
     {
@@ -236,18 +236,18 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   ],
   'suquet-de-peix': [
     {
-      text: 'Die Garnelen im Kühlschrank auftauen lassen. Den Seelachs (die Fischer der Costa Brava nehmen Drachenkopf, Seeteufel oder Knurrhahn; Kabeljau geht auch) in große Stücke schneiden und salzen. Die Kartoffeln schälen und „chascar“: mit dem Messer etwas einschneiden und das Stück abbrechen – die rauen Kanten geben Stärke ab und binden die Brühe. Die Tomate reiben.',
+      text: 'Die Garnelen über Nacht im Kühlschrank auftauen lassen. Den Seelachs (die Fischer der Costa Brava nehmen Drachenkopf, Seeteufel oder Knurrhahn; Kabeljau geht auch) in große Stücke schneiden und salzen. Die Kartoffeln schälen und „chascar“: mit dem Messer etwas einschneiden und das Stück abbrechen – die rauen Kanten geben Stärke ab und binden die Brühe. Die Tomate reiben.',
     },
     {
       text: 'Das Olivenöl in einem breiten Topf erhitzen und 2 ganze Knoblauchzehen, die Mandeln und die Brotscheibe darin 3 Minuten goldbraun rösten. Herausnehmen und mit der Petersilie im Mörser oder Mini-Hacker zur Picada zerreiben.',
       settings: [bora('5', { minutes: 3 })],
     },
     {
-      text: 'Die restliche Knoblauchzehe hacken und mit der geriebenen Tomate im Öl 4 Minuten einkochen, das Paprikapulver nur einige Sekunden anrösten. Die Kartoffeln 2 Minuten darin wenden, den Fischfond angießen, aufkochen und 15 Minuten köcheln lassen, bis die Kartoffeln fast weich sind.',
+      text: 'Die restliche Knoblauchzehe hacken und mit der geriebenen Tomate und dem Tomatenmark im Öl 4 Minuten einkochen, das Paprikapulver nur einige Sekunden anrösten. Die Kartoffeln 2 Minuten darin wenden, den Fischfond angießen, aufkochen und 15 Minuten köcheln lassen, bis die Kartoffeln fast weich sind.',
       settings: [bora('4', { minutes: 6 }), bora('Power', { note: 'aufkochen' }), bora('4', { minutes: 15 })],
     },
     {
-      text: 'Die Picada einrühren und abschmecken. Fisch und Garnelen auf die Kartoffeln legen und zugedeckt 6 Minuten sanft ziehen lassen; den Topf schwenken statt umzurühren, damit der Fisch nicht zerfällt. Garprobe: Der Fisch ist innen gerade weiß.',
+      text: 'Die Picada einrühren und mit Salz abschmecken. Fisch und Garnelen auf die Kartoffeln legen und zugedeckt 6 Minuten sanft ziehen lassen; den Topf schwenken statt umzurühren, damit der Fisch nicht zerfällt. Garprobe: Der Fisch ist innen gerade weiß.',
       settings: [bora('Simmern', { minutes: 6, note: 'Deckel drauf' })],
     },
     {

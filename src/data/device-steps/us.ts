@@ -22,7 +22,7 @@ const reis = (gramm: number, vorher = 'Inzwischen'): DeviceStep => ({
 export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   jambalaya: [
     {
-      text: 'Die Garnelen im Kühlschrank auftauen lassen. Hähnchen in mundgerechte Stücke, die Cabanossi in Scheiben schneiden. Zwiebel, Paprika und Staudensellerie würfeln (die „Holy Trinity“ der Cajun-Küche), Knoblauch hacken.',
+      text: 'Die Garnelen über Nacht im Kühlschrank auftauen lassen. Hähnchen in mundgerechte Stücke, die Cabanossi in Scheiben schneiden. Zwiebel, Paprika und Staudensellerie würfeln (die „Holy Trinity“ der Cajun-Küche), Knoblauch hacken.',
     },
     {
       text: 'Den breiten Topf auf dem BORA 1 Minute vorheizen, Hähnchen und Cabanossi im Sonnenblumenöl kräftig anbraten und herausnehmen.',
@@ -101,7 +101,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   ],
   'shrimp-and-grits': [
     {
-      text: 'Die Garnelen im Kühlschrank auftauen lassen, trocken tupfen und mit dem Cajun-Gewürz mischen. Knoblauch fein hacken, Frühlingszwiebeln in Ringe schneiden.',
+      text: 'Die Garnelen über Nacht im Kühlschrank auftauen lassen, trocken tupfen und mit dem Cajun-Gewürz mischen. Knoblauch fein hacken, Frühlingszwiebeln in Ringe schneiden.',
     },
     {
       text: 'Für die Grits die Milch mit 300 ml Wasser und 1 TL Salz aufkochen, die Polenta unter Rühren einrieseln lassen und bei kleiner Hitze nach Packungsangabe quellen lassen, öfter umrühren. Grits sind grob gemahlener weißer Mais aus den Südstaaten – Polenta kommt dem am nächsten.',
@@ -116,7 +116,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [bora('6', { minutes: 1 })],
     },
     {
-      text: 'Cheddar und Butter unter die Grits rühren, abschmecken, in tiefe Teller geben, die Garnelen mit der Sauce darauf verteilen und mit den restlichen Frühlingszwiebeln bestreuen.',
+      text: 'Cheddar und Butter unter die Grits rühren, mit Salz und Pfeffer abschmecken, in tiefe Teller geben, die Garnelen mit der Sauce darauf verteilen und mit den restlichen Frühlingszwiebeln bestreuen.',
     },
   ],
   'southern-fried-chicken': [

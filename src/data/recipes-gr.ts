@@ -29,7 +29,7 @@ export const recipesGr = [
     [
       'Schweinenacken in 3 cm große Würfel schneiden und mit Olivenöl, Zitronensaft, Knoblauch, Oregano, Salz und Pfeffer mindestens 30 Minuten marinieren.',
       'Fleisch auf Spieße stecken. In einer heißen Grillpfanne oder auf dem Grill rundum 10 bis 12 Minuten braten, bis es gebräunt und saftig gar ist.',
-      'Kartoffeln in Spalten schneiden und in Olivenöl in der Pfanne knusprig braten (Pommes-Ersatz zur Pita).',
+      'Kartoffeln in Spalten schneiden und in Olivenöl in der Pfanne 15 bis 20 Minuten knusprig braten (Pommes-Ersatz zur Pita).',
       'Pita kurz in der Pfanne oder im Toaster erwärmen. Rote Zwiebel in Ringe, Tomaten in Scheiben schneiden.',
       'Fleisch vom Spieß streifen, mit Zwiebel, Tomaten, Kartoffeln und viel Tzatziki in die Pita füllen.',
     ], 'souvlaki pita tzatziki'),
@@ -49,7 +49,7 @@ export const recipesGr = [
     [
       'Nudeln in Salzwasser 2 Minuten kürzer als angegeben kochen, abgießen und mit etwas Olivenöl mischen.',
       'Zwiebel und Knoblauch in Olivenöl anschwitzen, Hack darin krümelig braten, Tomatenmark zugeben, mit Rotwein ablöschen. Passierte Tomaten, Zimtstange und Lorbeer zugeben und 25 Minuten einköcheln. Zimt und Lorbeer entfernen.',
-      'Béchamel aus Butter, Mehl und Milch kochen, mit Salz, Pfeffer und Muskat würzen und etwas abkühlen lassen. Ei und die Hälfte des Käses unterrühren.',
+      'Béchamel aus Butter, Mehl und Milch 5 Minuten unter Rühren köcheln, mit Salz, Pfeffer und Muskat würzen und etwas abkühlen lassen. Ei und die Hälfte des Käses unterrühren.',
       'Die Hälfte der Nudeln in eine Form geben, Hacksoße darauf verteilen, restliche Nudeln darüber schichten und mit Béchamel und dem restlichen Käse abschließen.',
       'Bei 180 °C 35 Minuten backen, bis die Oberfläche goldbraun ist. 10 Minuten ruhen lassen und in Stücken servieren.',
     ], 'pastitsio'),
@@ -68,7 +68,7 @@ export const recipesGr = [
     [
       'Fleisch in Olivenöl rundum anbraten, Zwiebel und Knoblauch zugeben, Tomatenmark mitrösten und mit Rotwein ablöschen.',
       'Passierte Tomaten, Gewürze und 250 ml Brühe zugeben und zugedeckt bei 180 °C im Ofen oder bei kleiner Hitze auf dem Herd ca. 1,5 Stunden schmoren, bis das Fleisch zart ist.',
-      'Zimtstange und Lorbeer entfernen. Kritharaki und die restliche heiße Brühe unterrühren und abgedeckt weitere 20 bis 25 Minuten garen, bis die Nudeln weich sind und die Soße aufgesogen ist.',
+      'Zimtstange und Lorbeer entfernen. Kritharaki und die restliche heiße Brühe unterrühren und abgedeckt weitere 20 bis 25 Minuten garen, bis die Nudeln weich sind und die Soße aufgesogen ist. Mit Salz und Pfeffer abschmecken.',
       'Mit zerbröseltem Feta bestreuen und kurz offen überbacken oder direkt servieren.',
     ], 'giouvetsi kritharaki'),
 
@@ -94,7 +94,7 @@ export const recipesGr = [
     '400 g Hackfleisch gemischt | 1 Stk Zwiebel | 1 Stk Brötchen vom Vortag | 1 Stk Ei | 1 TL Oregano getrocknet | 0.5 Bund Petersilie | 2 EL Weizenmehl | 4 EL Olivenöl | 400 g Passierte Tomaten | 1 Zehe Knoblauch | 1 Prise Zucker | 150 g Langkornreis | Salz | Pfeffer',
     [
       'Brötchen in etwa 150 ml lauwarmem Wasser 10 Minuten einweichen und gut ausdrücken. Hack mit geriebener Zwiebel, Brötchen, Ei, Oregano, gehackter Petersilie, Salz und Pfeffer gut verkneten. Walnussgroße Bällchen formen und leicht in Mehl wenden.',
-      'Den Langkornreis in Salzwasser garen.',
+      'Den Langkornreis in Salzwasser 15 Minuten garen.',
       'Keftedes in Olivenöl rundum goldbraun anbraten und herausnehmen.',
       'Knoblauch im Bratfett kurz anschwitzen, Passierte Tomaten und Zucker zugeben, salzen und 10 Minuten köcheln lassen. Bällchen in der Soße 10 Minuten ziehen lassen.',
       'Die Keftedes mit der Soße servieren.',

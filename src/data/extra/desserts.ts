@@ -33,14 +33,14 @@ const gruetzeSteps = [
   'Die heiße Milch unter Rühren in die Eigelbmasse gießen, zurück in den Topf geben und bei niedriger Hitze ständig rühren, bis die Sauce cremig bindet (nicht kochen, sie gerinnt sonst). Probe („zur Rose abziehen“): einen Kochlöffel eintauchen und kräftig darauf pusten – bilden sich Wellen wie Rosenblätter, ist die Sauce fertig. Kalt oder lauwarm zur gut gekühlten Roten Grütze servieren.',
 ]
 const semiSteps = [
-  'Die Himbeeren TK auftauen lassen, 200 g davon pürieren und durch ein Sieb streichen. Die übrigen 100 g Himbeeren beiseitestellen.',
+  'Die Himbeeren TK etwa 2 Stunden bei Zimmertemperatur auftauen lassen, 200 g davon pürieren und durch ein Sieb streichen. Die übrigen 100 g Himbeeren beiseitestellen.',
   'Die Eigelbe mit Zucker und Vanillezucker in einer Metallschüssel über einem Topf mit knapp siedendem Wasser (Wasserbad, die Schüssel darf das Wasser nicht berühren) mit dem Handrührgerät 5 Minuten aufschlagen, bis die Masse dick ist und etwa 70 °C hat. Dann die Schüssel herausnehmen und weiterschlagen, bis die Masse abgekühlt ist.',
   'Die Mandeln in einer trockenen Pfanne goldbraun rösten, abkühlen lassen und grob hacken.',
   'Die Sahne steif schlagen und mit den Mandeln vorsichtig unter die Eigelbmasse heben (mit dem Teigschaber locker umschlagen, nicht rühren, damit die Luft bleibt). Das Himbeerpüree mit zwei, drei Bewegungen nur grob unterziehen, sodass Marmorstreifen entstehen.',
   'Eine Kastenform (ca. 25 cm) mit Frischhaltefolie auslegen, die Masse einfüllen, die ganzen Himbeeren darauf verteilen und mindestens 6 Stunden, besser über Nacht, einfrieren. Zum Servieren 10 Minuten vorher aus dem Gefrierfach nehmen, stürzen und in Scheiben schneiden.',
 ]
 const zabaioneSteps = [
-  'Die Himbeeren TK auftauen lassen und auf 4 Gläser oder tiefe Teller verteilen.',
+  'Die Himbeeren TK etwa 2 Stunden bei Zimmertemperatur auftauen lassen und auf 4 Gläser oder tiefe Teller verteilen.',
   'Die Eigelbe mit dem Zucker in einer Metallschüssel über einem Topf mit knapp siedendem Wasser (Wasserbad, die Schüssel darf das Wasser nicht berühren) verrühren und den Marsala nach und nach zugeben.',
   'Mit dem Schneebesen 8 bis 10 Minuten kräftig schlagen, bis die Masse dick, hell und schaumig ist und etwa 70 °C hat. Sofort warm über die Beeren geben und servieren.',
 ]

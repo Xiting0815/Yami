@@ -35,6 +35,7 @@ const ALIAS: Record<string, string[]> = {
   schweinehackfleisch: ['hack'],
   lorbeerblatt: ['lorbeer'],
   muskatnuss: ['muskat'],
+  salz: ['gesalzen', 'meersalz'],
 }
 
 /** Oberbegriffe, die in Schritten allein stehen („Käse“, „Brühe“) */

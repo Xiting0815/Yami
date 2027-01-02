@@ -68,7 +68,7 @@ export const beilagen: ExtraGroup = {
       { group: 'beilage', time: 25, portions: 4, eat: 4 },
       '250 g Nudeln | 250 ml Milch | 15 g Butter | 50 g Schmelzkäse | 150 g Cheddar gerieben | 0.5 TL Senf mittelscharf | 1 Prise Cayennepfeffer | Salz',
       [
-        'Die Nudeln (am besten kurze Hörnchennudeln) in Salzwasser bissfest kochen und abgießen.',
+        'Die Nudeln (am besten kurze Hörnchennudeln) in Salzwasser nach Packungsangabe bissfest kochen und abgießen.',
         'Im selben Topf Milch und Butter erwärmen, aber nicht kochen. Bei kleiner Hitze den Schmelzkäse einrühren, bis er sich auflöst.',
         'Den Cheddar nach und nach einrühren, bis eine glatte Sauce entsteht; nicht mehr kochen lassen. Mit Senf, Cayennepfeffer und Salz abschmecken.',
         'Die Nudeln unterheben, kurz durchwärmen und sofort servieren.',

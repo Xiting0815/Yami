@@ -285,7 +285,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   // Blätterteig im Combair, Spinat und Zwiebel in der Pfanne
   'boerek-schnecken': [
     {
-      text: 'Blattspinat auftauen und sehr gut ausdrücken. Zwiebel fein würfeln und im Olivenöl in einer Pfanne glasig dünsten.',
+      text: 'Blattspinat über Nacht im Kühlschrank auftauen lassen und sehr gut ausdrücken. Zwiebel fein würfeln und im Olivenöl in einer Pfanne glasig dünsten.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '4', note: 'Zwiebel glasig' }],
     },
     {

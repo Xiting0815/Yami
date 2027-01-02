@@ -53,7 +53,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Das Hackfleisch im Öl krümelig braten, Zwiebel und Tomatenmark zugeben und mitrösten.', settings: [b('8', 5, 'Hack anbraten'), b('5', 3, 'Zwiebel, Tomatenmark')] },
     { text: 'Den Weißkohl in Streifen, die Möhren und Kartoffeln in Würfel schneiden und zugeben.' },
     { text: 'Mit Brühe aufgießen, Kümmel und Paprikapulver zugeben und 30 Minuten köcheln lassen.', settings: [b('Power', undefined, 'aufkochen'), b('4', 30)] },
-    { text: 'Abschmecken und mit Petersilie servieren.' },
+    { text: 'Mit Salz und Pfeffer abschmecken und mit Petersilie servieren.' },
   ],
   pichelsteiner: [
     { text: 'Rinder-, Schweinegulasch und Lammschulter würfeln und im Butterschmalz anbraten.', settings: [b('7', 6, 'Brücke')] },
@@ -95,7 +95,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Suppenfleisch und Markknochen mit 2 l Wasser, Lorbeer und einer halbierten Zwiebel aufkochen und 2 Stunden leise köcheln lassen. Abschäumen.', settings: [b('Power', undefined, 'aufkochen'), b('3', 120, 'Deckel halb offen')] },
     { text: 'Das Fleisch herausnehmen und würfeln. Die Brühe durch ein Sieb gießen.' },
     { text: 'Möhren, Sellerie, Lauch und Kartoffeln würfeln und in der Brühe 20 Minuten garen. Spätzle und Fleisch zugeben und erhitzen.', settings: [b('4', 20), b('3', 3, 'Spätzle erhitzen')] },
-    { text: 'Die zweite Zwiebel in Ringe schneiden, in Butter schmälzen und über den Eintopf geben. Mit Muskat und Schnittlauch servieren.', settings: [b('5', 6, 'Pfanne')] },
+    { text: 'Die zweite Zwiebel in Ringe schneiden, in Butter schmälzen und über den Eintopf geben. Mit Salz, Pfeffer und Muskat abschmecken und mit Schnittlauch servieren.', settings: [b('5', 6, 'Pfanne')] },
   ],
   'serbische-bohnensuppe': [
     { text: 'Den Speck auslassen, Zwiebel, Knoblauch und Paprikawürfel (rot und grün) darin anbraten.', settings: [b('6', 3, 'Speck'), b('5', 5, 'Gemüse')] },
@@ -113,7 +113,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Das Kasseler würfeln, kurz anbraten und die Zwiebel mitdünsten. Das Tomatenmark kurz mitrösten.', settings: [b('7', 3, 'anbraten'), b('4', 3, 'Zwiebel, Tomatenmark')] },
     { text: 'Möhren, Lauch und Kartoffeln klein schneiden, zugeben und mit Brühe aufgießen. Thymian zugeben.' },
     { text: 'Aufkochen und 25 Minuten köcheln lassen. Die Bohnen abgießen und die letzten 10 Minuten mitgaren.', settings: [b('Power', undefined, 'aufkochen'), b('4', 25)] },
-    { text: 'Abschmecken und mit Petersilie servieren.' },
+    { text: 'Mit Salz und Pfeffer abschmecken und mit Petersilie servieren.' },
   ],
   gulaschsuppe: [
     { text: 'Das Fleisch klein würfeln und im Butterschmalz kräftig anbraten. Die Zwiebeln zugeben und goldbraun schmoren. Dabei die Abzugs-Lüfterstufe eine Stufe höher stellen.', settings: [b('8', 6, 'Fleisch, Brücke'), b('4', 8, 'Zwiebeln')] },
@@ -161,7 +161,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Möhre und Lauch in feine Streifen schneiden und in der Brühe 5 Minuten garen.', settings: [b('Power', undefined, 'aufkochen'), b('4', 5)] },
     { text: 'Die Maultaschen zugeben und 10 Minuten ziehen lassen (nicht kochen).', settings: [b('Simmern', 10)] },
     { text: 'Die Zwiebel in Ringe schneiden und in Butter goldbraun schmälzen.', settings: [b('5', 6, 'Pfanne')] },
-    { text: 'Die Suppe mit Muskat abschmecken und mit Zwiebeln und Schnittlauch servieren.' },
+    { text: 'Die Suppe mit Muskat und Salz abschmecken und mit Zwiebeln und Schnittlauch servieren.' },
   ],
   leberknoedelsuppe: [
     { text: 'Die Brötchen in der warmen Milch 10 Minuten einweichen und ausdrücken.' },
@@ -179,7 +179,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Fleischwurst, Salami, Schinken, Paprika, Gurken und Zwiebel in Streifen schneiden.' },
     { text: 'Zwiebel, Fleischwurst und Salami anbraten, Tomatenmark und Paprikapulver mitrösten.', settings: [b('6', 6, 'anbraten'), b('5', 2, 'mitrösten')] },
     { text: 'Tomaten, Fond, Paprika, Gurken und einen Schuss Gurkenwasser zugeben, aufkochen und 20 Minuten köcheln lassen.', settings: [b('Power', undefined, 'aufkochen'), b('4', 20)] },
-    { text: 'Kräftig abschmecken. Mit einer Zitronenscheibe, einem Klecks saurer Sahne und Dill servieren.' },
+    { text: 'Kräftig mit Salz und Pfeffer abschmecken. Mit einer Zitronenscheibe, einem Klecks saurer Sahne und Dill servieren.' },
   ],
 
   // ───────────── Gratins und Aufläufe (Combair, Vorgaren im CombiSteamer) ─────────────
@@ -215,44 +215,44 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   ],
   'zucchini-hack-auflauf': [
     { text: 'Die Zucchini in Scheiben schneiden.' },
-    { text: 'Das Hackfleisch mit Zwiebel in Olivenöl anbraten, Tomaten und Oregano zugeben, würzen und 5 Minuten köcheln lassen.', settings: [b('8', 6, 'Hack anbraten'), b('4', 5)] },
+    { text: 'Das Hackfleisch mit Zwiebel in Olivenöl anbraten, Tomaten und Oregano zugeben, mit Salz und Pfeffer würzen und 5 Minuten köcheln lassen.', settings: [b('8', 6, 'Hack anbraten'), b('4', 5)] },
     { text: 'Zucchini und Hacksauce in eine Form schichten, Feta darüber bröseln und mit Gouda bestreuen.' },
     { text: 'Im vorgeheizten Combair backen.', settings: [ca('Heißluft', 180, 30, 'vorheizen, Ebene 2')] },
   ],
   'spaetzle-auflauf': [
-    { text: 'Das Hähnchen in Streifen schneiden, würzen und im Öl anbraten. Gewürfelte Zwiebel und die in Scheiben geschnittenen Champignons zugeben und kurz mitbraten.', settings: [b('7', 5, 'Hähnchen'), b('5', 4, 'Zwiebel, Pilze')] },
+    { text: 'Das Hähnchen in Streifen schneiden, mit Salz, Pfeffer und Paprikapulver würzen und im Öl anbraten. Gewürfelte Zwiebel und die in Scheiben geschnittenen Champignons zugeben und kurz mitbraten.', settings: [b('7', 5, 'Hähnchen'), b('5', 4, 'Zwiebel, Pilze')] },
     { text: 'Mit Sahne ablöschen und abschmecken.', settings: [b('4', 2)] },
     { text: 'Mit den Spätzle mischen, in eine Form füllen und mit Käse bestreuen.' },
     { text: 'Im vorgeheizten Combair überbacken und mit Schnittlauch servieren.', settings: [ca('Heißluft', 180, 20, 'vorheizen, Ebene 2')] },
   ],
   fischauflauf: [
-    { text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln in Scheiben schneiden, auf den gelochten Garbehälter legen und vorgaren. Den Spinat auftauen und ausdrücken.', settings: [cs('Dämpfen', 100, 8, 'Wasserbehälter füllen')] },
+    { text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln in Scheiben schneiden, auf den gelochten Garbehälter legen und vorgaren. Den Spinat über Nacht im Kühlschrank auftauen lassen und ausdrücken.', settings: [cs('Dämpfen', 100, 8, 'Wasserbehälter füllen')] },
     { text: 'Die Zwiebel andünsten, den Spinat zugeben und mit Muskat, Salz und Pfeffer würzen.', settings: [b('4', 5)] },
     { text: 'Kartoffeln, Spinat und den mit Zitrone beträufelten, gesalzenen Fisch (Seelachs) in eine Form schichten. Die Sahne darüber gießen.' },
     { text: 'Mit Käse bestreuen, in den vorgeheizten Combair schieben und backen.', settings: [ca('Heißluft', 180, 25, 'vorheizen, Ebene 2')] },
   ],
   'sauerkraut-auflauf': [
-    { text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln schälen, vierteln und garen. Dann mit Milch und Butter zu Püree stampfen.', settings: [cs('Dämpfen', 100, 25, 'Wasserbehälter füllen')] },
-    { text: 'Die Zwiebel andünsten, Sauerkraut und gewürfelten Kasseler zugeben und 10 Minuten dünsten.', settings: [b('4', 3, 'Zwiebel'), b('4', 10, 'Deckel drauf')] },
+    { text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln schälen, vierteln und garen. Dann mit Milch und Butter zu Püree stampfen und mit Salz und Muskat würzen.', settings: [cs('Dämpfen', 100, 25, 'Wasserbehälter füllen')] },
+    { text: 'Die Zwiebel andünsten, Sauerkraut und gewürfelten Kasseler zugeben und 10 Minuten dünsten. Mit Pfeffer würzen.', settings: [b('4', 3, 'Zwiebel'), b('4', 10, 'Deckel drauf')] },
     { text: 'Das Kraut in eine Form geben, das Püree darauf verstreichen und mit Bergkäse bestreuen.' },
     { text: 'Im vorgeheizten Combair goldbraun backen.', settings: [ca('Heißluft', 180, 25, 'vorheizen, Ebene 2')] },
   ],
   'rosenkohl-gratin': [
     { text: 'Den Wasserbehälter des CombiSteamers füllen. Den Rosenkohl putzen, halbieren und auf den gelochten Garbehälter legen. Die Kartoffeln in Scheiben schneiden und auf ein zweites Blech legen. Beides vorgaren.', settings: [cs('Dämpfen', 100, 10, 'Rosenkohl + Kartoffeln')] },
     { text: 'Den Speck knusprig anbraten.', settings: [b('6', 5, 'Pfanne')] },
-    { text: 'Alles in eine Form geben, gewürzte Sahne darüber gießen und mit Bergkäse bestreuen.' },
+    { text: 'Alles in eine Form geben, die Sahne mit Salz, Pfeffer und Muskat würzen, darüber gießen und mit Bergkäse bestreuen.' },
     { text: 'Im vorgeheizten Combair gratinieren.', settings: [ca('Heißluft', 180, 25, 'vorheizen, Ebene 2')] },
   ],
   'chicoree-gratin': [
     { text: 'Den Wasserbehälter des CombiSteamers füllen. Den Chicorée halbieren, den bitteren Strunk keilförmig herausschneiden, mit Zitronensaft beträufeln und auf dem gelochten Garbehälter vorgaren. Die Kartoffeln (Salzkartoffeln) geschält und halbiert auf ein zweites Blech legen.', settings: [cs('Dämpfen', 100, 5, 'Chicorée'), cs('Dämpfen', 100, 25, 'Kartoffeln')] },
     { text: 'Jede Hälfte in eine halbe Scheibe Schinken wickeln und in eine Form legen.' },
-    { text: 'Béchamel aus Butter, Mehl und Milch kochen, würzen, über den Chicorée gießen und mit Gruyère bestreuen.', settings: [b('Schmelzen', 2, 'Butter'), b('4', 5, 'Béchamel')] },
+    { text: 'Béchamel aus Butter, Mehl und Milch kochen, mit Salz, Pfeffer und Muskat würzen, über den Chicorée gießen und mit Gruyère bestreuen.', settings: [b('Schmelzen', 2, 'Butter'), b('4', 5, 'Béchamel')] },
     { text: 'Im vorgeheizten Combair gratinieren. Dazu die Salzkartoffeln servieren.', settings: [ca('Heißluft', 190, 20, 'vorheizen, Ebene 2')] },
   ],
   'kartoffel-lauch-gratin': [
     { text: 'Die Kartoffeln in dünne Scheiben hobeln, den Lauch in Ringe schneiden.' },
     { text: 'Die Bratwurst aus der Pelle drücken, in kleinen Stücken anbraten und den Lauch kurz mitdünsten.', settings: [b('6', 5, 'Wurst'), b('4', 3, 'Lauch')] },
-    { text: 'Kartoffeln und Lauch-Wurst-Mischung in eine Form schichten. Sahne und Brühe würzen und darüber gießen.' },
+    { text: 'Kartoffeln und Lauch-Wurst-Mischung in eine Form schichten. Sahne und Brühe mit Salz, Pfeffer und Muskat würzen und darüber gießen.' },
     { text: 'Mit Bergkäse bestreuen, in den vorgeheizten Combair schieben und backen.', settings: [ca('Heißluft', 170, 45, 'vorheizen, Ebene 2')] },
   ],
 
@@ -342,7 +342,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Zwiebel, Knoblauch, Paprika und Chili würfeln. Das Rinderhackfleisch in Öl kräftig und krümelig anbraten. Dabei die Abzugs-Lüfterstufe eine Stufe höher stellen.', settings: [b('8', 6, 'Hack anbraten')] },
     { text: 'Zwiebel, Knoblauch und Gewürze (Paprikapulver, Kreuzkümmel) zugeben, das Tomatenmark kurz mitrösten.', settings: [b('5', 3)] },
     { text: 'Tomaten, Brühe und Paprika zugeben, aufkochen und 30 Minuten bei kleiner Hitze köcheln. Kidneybohnen und Mais zufügen und 10 Minuten mitkochen.', settings: [b('Power', undefined, 'aufkochen'), b('3', 30), b('3', 10, 'Bohnen, Mais')] },
-    { text: 'Abschmecken und mit Schmand servieren, dazu passt Brot oder Reis.' },
+    { text: 'Mit Salz und Pfeffer abschmecken und mit Schmand servieren, dazu passt Brot oder Reis.' },
   ],
 
   // ───────────── Gehobene Braten ─────────────

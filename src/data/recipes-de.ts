@@ -11,7 +11,7 @@ export const recipesDe = [
       'Restliche Zwiebel, Möhre und Sellerie gewürfelt anrösten, Tomatenmark kurz mitrösten, mit Rotwein ablöschen und einkochen lassen.',
       'Fond angießen, Rouladen zurück in den Bräter legen und zugedeckt 1,5 Stunden sanft schmoren.',
       'Rotkohl fein hobeln, mit gewürfeltem Apfel, Essig, Zucker, Lorbeer, Nelken und 100 ml Wasser ca. 45 Minuten weich schmoren, mit Salz abschmecken.',
-      'Für die Klöße Kartoffeln kochen, pellen, durchpressen und abkühlen lassen.',
+      'Für die Klöße die Kartoffeln mit Schale 25 bis 30 Minuten kochen, pellen, durchpressen und abkühlen lassen.',
       'Die Kartoffelmasse mit 30 g Stärke, Salz und etwas Muskat verkneten, Klöße formen und 20 Minuten in siedendem Salzwasser ziehen lassen.',
       'Rouladen herausnehmen. Sauce durch ein Sieb passieren, abschmecken und nach Wunsch mit etwas angerührter Stärke binden. Rouladen mit der Sauce anrichten.',
     ], 'Rinderrouladen'),
@@ -44,7 +44,7 @@ export const recipesDe = [
   r('wiener-schnitzel', 'Wiener Schnitzel mit Kartoffel-Gurken-Salat', 'de', 'haupt', 60,
     '2 Stk Kalbsschnitzel | 2 Stk Ei | 60 g Weizenmehl | 100 g Paniermehl | 100 g Butterschmalz | 1 Stk Zitrone | 500 g Kartoffeln festkochend | 0.5 Stk Salatgurke | 1 Stk Zwiebel | 200 ml Gemüsebrühe | 3 EL Weißweinessig | 3 EL Sonnenblumenöl | 1 TL Senf mittelscharf | 0.5 Bund Schnittlauch | Salz | Pfeffer | Zucker',
     [
-      'Kartoffeln als Pellkartoffeln kochen, pellen und noch warm in Scheiben schneiden.',
+      'Kartoffeln als Pellkartoffeln 25 bis 30 Minuten kochen, pellen und noch warm in Scheiben schneiden.',
       'Fein gewürfelte Zwiebel in der Brühe aufkochen, mit Essig, Senf, Salz, Pfeffer und einer Prise Zucker über die Kartoffeln gießen und 30 Minuten ziehen lassen.',
       'Gurke fein hobeln, leicht salzen, ausdrücken und mit Öl und Schnittlauch unter den Salat heben.',
       'Schnitzel zwischen Frischhaltefolie dünn klopfen (ca. 4 mm), salzen und pfeffern. Nacheinander in Mehl, verquirltem Ei und Paniermehl wenden. Die Panade nicht andrücken.',
@@ -57,7 +57,7 @@ export const recipesDe = [
     [
       'Schnitzel flach klopfen, mit Salz, Pfeffer und Paprikapulver würzen und leicht mehlieren. Im heißen Butterschmalz 3 Minuten je Seite braten.',
       'Die Schnitzel im Ofen bei 80 °C warm halten.',
-      'Im Bratfett Speck und Zwiebelwürfel anbraten, dann die in Scheiben geschnittenen Champignons zugeben und kräftig braten.',
+      'Im Bratfett Speck und Zwiebelwürfel anbraten, dann die in Scheiben geschnittenen Champignons zugeben und 5 Minuten kräftig braten.',
       'Mit Fond und Sahne ablöschen, 5 Minuten einköcheln lassen und mit Salz und Pfeffer abschmecken. Petersilie unterrühren.',
       'Spätzle in Butter schwenken.',
       'Schnitzel mit der Pilzsauce servieren.',
@@ -76,7 +76,7 @@ export const recipesDe = [
   r('rahmschnitzel', 'Rahmschnitzel mit Butterspätzle', 'de', 'haupt', 35,
     '2 Stk Schweineschnitzel | 1 Stk Schalotte | 200 ml Sahne | 100 ml Rinderfond | 1 TL Senf mittelscharf | 2 EL Weizenmehl | 2 EL Butterschmalz | 300 g Spätzle frisch | 1 EL Butter | Salz | Pfeffer',
     [
-      'Schnitzel dünn klopfen, salzen, pfeffern, mehlieren und in Butterschmalz goldbraun braten. Herausnehmen.',
+      'Schnitzel dünn klopfen, salzen, pfeffern, mehlieren und in Butterschmalz 3 Minuten je Seite goldbraun braten. Herausnehmen.',
       'Die Schnitzel warm halten.',
       'Schalottenwürfel im Bratfett glasig dünsten, mit Fond ablöschen und den Bratensatz lösen.',
       'Sahne und Senf zugeben und cremig einkochen. Abschmecken und die Schnitzel kurz in der Sauce ziehen lassen.',
@@ -87,10 +87,10 @@ export const recipesDe = [
   r('cordon-bleu', 'Cordon bleu mit Bratkartoffeln', 'de', 'haupt', 50,
     '2 Stk Schweineschnitzel | 2 Scheibe Kochschinken | 2 Scheibe Emmentaler | 2 Stk Ei | 50 g Weizenmehl | 100 g Paniermehl | 80 g Butterschmalz | 500 g Kartoffeln festkochend | 1 Stk Zwiebel | 50 g Speckwürfel | 1 Stk Zitrone | Salz | Pfeffer',
     [
-      'Kartoffeln am Vortag oder vorab als Pellkartoffeln kochen, pellen und in Scheiben schneiden.',
+      'Kartoffeln am Vortag oder vorab als Pellkartoffeln 25 bis 30 Minuten kochen, pellen und in Scheiben schneiden.',
       'Schnitzel seitlich zu einer Tasche einschneiden oder dünn klopfen. Mit Schinken und Käse füllen, zuklappen und die Ränder andrücken. Salzen und pfeffern.',
       'In Mehl, Ei und Paniermehl panieren und in reichlich Butterschmalz bei mittlerer Hitze je Seite 4 bis 5 Minuten goldbraun braten.',
-      'Kartoffeln in einer zweiten Pfanne mit etwas Fett knusprig braten, Speck und Zwiebel zugeben und mit Salz und Pfeffer würzen.',
+      'Kartoffeln in einer zweiten Pfanne mit etwas Fett 8 Minuten knusprig braten, Speck und Zwiebel zugeben, 5 Minuten mitbraten und mit Salz und Pfeffer würzen.',
       'Die Cordons bleus mit Zitrone servieren.',
     ], 'Cordon bleu'),
 
@@ -98,7 +98,7 @@ export const recipesDe = [
     '400 g Hackfleisch gemischt | 1 Stk Brötchen vom Vortag | 1 Stk Ei | 1 Stk Zwiebel | 2 Stk Sardellenfilet | 1 l Gemüsebrühe | 30 g Butter | 30 g Weizenmehl | 100 ml Sahne | 2 EL Kapern | 1 Stk Eigelb | 1 Stk Zitrone | 400 g Kartoffeln festkochend | Salz | Pfeffer',
     [
       'Brötchen in etwa 150 ml lauwarmem Wasser 10 Minuten einweichen und gut ausdrücken. Mit Hack, Ei, fein gewürfelter Zwiebel, gehackten Sardellen, Salz und Pfeffer verkneten und 8 Klopse formen.',
-      'Für die Salzkartoffeln die Kartoffeln schälen, halbieren und in Salzwasser gar kochen.',
+      'Für die Salzkartoffeln die Kartoffeln schälen, halbieren und in Salzwasser 20 bis 25 Minuten gar kochen.',
       'Brühe aufkochen, Klopse hineingeben und bei schwacher Hitze 15 Minuten gar ziehen lassen. Herausnehmen und die Brühe aufbewahren.',
       'Butter schmelzen, Mehl darin anschwitzen und nach und nach 400 ml Brühe einrühren. 5 Minuten köcheln lassen, dann Sahne und Kapern zugeben.',
       'Topf vom Herd nehmen, Eigelb einrühren (nicht mehr kochen) und mit Zitronensaft, Salz und Pfeffer abschmecken. Klopse in der Sauce erwärmen und servieren.',
@@ -109,7 +109,7 @@ export const recipesDe = [
     [
       'Brötchen in etwa 150 ml lauwarmem Wasser 10 Minuten einweichen und gut ausdrücken. Zwiebel fein würfeln und glasig dünsten.',
       'Mit Hack, Ei, Senf, Majoran, Salz, Pfeffer und Paprikapulver verkneten und 6 flache Frikadellen formen.',
-      'Kartoffeln schälen und in Salzwasser weich kochen.',
+      'Kartoffeln schälen und in Salzwasser 20 bis 25 Minuten weich kochen.',
       'Frikadellen im Butterschmalz bei mittlerer Hitze 5 bis 6 Minuten je Seite braten.',
       'Erbsen und Möhren mit 10 g Butter und wenig Wasser 5 Minuten dünsten und salzen.',
       'Kartoffeln abgießen und mit heißer Milch und 30 g Butter stampfen. Mit Muskat und Salz abschmecken.',
@@ -124,8 +124,8 @@ export const recipesDe = [
       'Mit Rotwein ablöschen, Fleisch, Fond, Kümmel, Majoran und gehackten Knoblauch zugeben.',
       'Zugedeckt 1,5 bis 2 Stunden schmoren lassen, bis das Fleisch zart ist.',
       'Paprika würfeln und 20 Minuten vor Schluss zugeben.',
-      'Bandnudeln in reichlich Salzwasser bissfest kochen und abgießen.',
-      'Das Gulasch abschmecken und servieren.',
+      'Bandnudeln in reichlich Salzwasser nach Packungsangabe bissfest kochen und abgießen.',
+      'Das Gulasch mit Salz und Pfeffer abschmecken und servieren.',
     ], 'Rindergulasch'),
 
   r('szegediner-gulasch', 'Szegediner Gulasch mit Salzkartoffeln', 'de', 'haupt', 100,
@@ -134,7 +134,7 @@ export const recipesDe = [
       'Fleisch im Öl anbraten, gewürfelte Zwiebeln zugeben und glasig schmoren.',
       'Tomatenmark und Paprikapulver kurz mitrösten und mit Brühe ablöschen. Kümmel zugeben und 40 Minuten schmoren lassen.',
       'Sauerkraut kurz abspülen, zugeben und weitere 30 Minuten garen.',
-      'Für die Salzkartoffeln die Kartoffeln schälen, halbieren und in Salzwasser gar kochen.',
+      'Für die Salzkartoffeln die Kartoffeln schälen, halbieren und in Salzwasser 20 bis 25 Minuten gar kochen.',
       'Mit Salz und Pfeffer abschmecken. Mit einem Klecks Schmand servieren.',
     ], 'Szegediner Gulasch'),
 
@@ -143,7 +143,7 @@ export const recipesDe = [
     [
       'Zwiebel würfeln und in Butterschmalz andünsten. Sauerkraut, gewürfelten Apfel, Wein, Lorbeer, Wacholder und 100 ml Wasser zugeben.',
       'Kasseler auf das Kraut legen und alles zugedeckt 40 Minuten sanft garen. Mit einer Prise Zucker abschmecken.',
-      'Kartoffeln schälen und weich kochen.',
+      'Kartoffeln schälen und in Salzwasser 20 bis 25 Minuten weich kochen.',
       'Die Kartoffeln mit heißer Milch und Butter zu Püree stampfen. Mit Muskat und Salz würzen.',
       'Kasseler in Scheiben schneiden und mit dem Kraut servieren.',
     ], 'Kassler mit Sauerkraut'),
@@ -151,10 +151,10 @@ export const recipesDe = [
   r('leberkaese', 'Leberkäse mit Spiegelei und Bratkartoffeln', 'de', 'haupt', 35,
     '2 Scheibe Leberkäse | 2 Stk Ei | 500 g Kartoffeln festkochend | 1 Stk Zwiebel | 3 EL Butterschmalz | 2 EL Senf süß | Salz | Pfeffer | Kümmel',
     [
-      'Kartoffeln als Pellkartoffeln vorkochen, pellen und in Scheiben schneiden.',
+      'Kartoffeln als Pellkartoffeln 25 bis 30 Minuten vorkochen, pellen und in Scheiben schneiden.',
       'Die Kartoffelscheiben in 2 EL Butterschmalz ohne zu wenden 5 Minuten anbraten, dann wenden und knusprig braten. Zwiebelwürfel zugeben und mit Salz, Pfeffer und etwas Kümmel würzen.',
-      'Leberkäse-Scheiben in einer Pfanne von beiden Seiten knusprig braten.',
-      'Daneben die Eier als Spiegeleier braten.',
+      'Leberkäse-Scheiben in einer Pfanne 3 bis 4 Minuten je Seite knusprig braten.',
+      'Daneben die Eier 4 Minuten als Spiegeleier braten.',
       'Mit süßem Senf servieren.',
     ], 'Leberkäse Spiegelei'),
 
@@ -162,9 +162,9 @@ export const recipesDe = [
     '8 Stk Nürnberger Rostbratwürstchen | 500 g Sauerkraut | 1 Stk Zwiebel | 50 g Speckwürfel | 1 TL Kümmel | 1 Blatt Lorbeerblatt | 600 g Kartoffeln mehligkochend | 150 ml Milch | 40 g Butter | 1 EL Butterschmalz | Muskatnuss | Salz | Senf mittelscharf',
     [
       'Speck und Zwiebel anbraten, Sauerkraut, Kümmel, Lorbeer und 100 ml Wasser zugeben und 30 Minuten schmoren.',
-      'Kartoffeln schälen und weich kochen.',
+      'Kartoffeln schälen und in Salzwasser 20 bis 25 Minuten weich kochen.',
       'Die Kartoffeln mit heißer Milch und Butter zu Püree stampfen. Mit Muskat und Salz würzen.',
-      'Würstchen im Butterschmalz rundum braun braten.',
+      'Würstchen im Butterschmalz 8 Minuten rundum braun braten.',
       'Die Würstchen mit Senf servieren.',
     ], 'Nürnberger Rostbratwurst'),
 
@@ -172,9 +172,9 @@ export const recipesDe = [
     '4 Stk Bratwurst | 1 Stk Zwiebel | 1 EL Tomatenmark | 300 g Passierte Tomaten | 2 EL Currypulver | 1 TL Paprikapulver edelsüß | 2 EL Apfelessig | 2 EL Zucker | 1 EL Worcestersauce | 400 g Pommes frites TK | 1 EL Sonnenblumenöl | Salz',
     [
       'Für die Sauce die Zwiebel fein würfeln und in Öl anschwitzen. Tomatenmark, Currypulver und Paprikapulver kurz mitrösten.',
-      'Passierte Tomaten, Essig, Zucker und Worcestersauce zugeben und 10 Minuten köcheln lassen. Fein pürieren und abschmecken.',
+      'Passierte Tomaten, Essig, Zucker und Worcestersauce zugeben und 10 Minuten köcheln lassen. Fein pürieren und mit Salz abschmecken.',
       'Während die Sauce köchelt, die Pommes nach Packungsanweisung backen.',
-      'Würste braten, in Scheiben schneiden, mit Sauce übergießen und mit Currypulver bestäuben.',
+      'Würste in einer Pfanne 8 Minuten rundum braun braten, in Scheiben schneiden, mit Sauce übergießen und mit Currypulver bestäuben.',
     ], 'Currywurst'),
 
   r('kaesespaetzle', 'Allgäuer Käsespätzle mit Röstzwiebeln', 'de', 'haupt', 40,
@@ -191,15 +191,15 @@ export const recipesDe = [
     [
       'Speck im Butterschmalz knusprig auslassen, Zwiebelwürfel zugeben und glasig dünsten.',
       'Sauerkraut, Kümmel und Brühe zugeben und 10 Minuten dünsten.',
-      'Schupfnudeln in einer zweiten Pfanne goldbraun braten.',
-      'Alles vermengen, kurz zusammen braten und mit Pfeffer abschmecken.',
+      'Schupfnudeln in einer zweiten Pfanne 8 Minuten goldbraun braten.',
+      'Alles vermengen, kurz zusammen braten und mit Salz und Pfeffer abschmecken.',
     ], 'Schupfnudeln Sauerkraut'),
 
   r('geschmaelzte-maultaschen', 'Geschmälzte Maultaschen mit Zwiebeln und Ei', 'de', 'haupt', 25,
     '6 Stk Maultaschen | 2 Stk Zwiebel | 3 Stk Ei | 30 g Butter | 0.5 Bund Schnittlauch | 200 g Kartoffelsalat | Salz | Pfeffer',
     [
       'Maultaschen in Streifen schneiden.',
-      'Zwiebeln in Ringe schneiden und in Butter goldbraun braten.',
+      'Zwiebeln in Ringe schneiden und in Butter 8 Minuten goldbraun braten.',
       'Maultaschen zugeben und anbraten. Eier verquirlen, salzen, pfeffern und darüber gießen, dann stocken lassen.',
       'Mit Schnittlauch bestreuen und nach schwäbischer Art mit Kartoffelsalat servieren.',
     ], 'Maultaschen'),
@@ -216,28 +216,28 @@ export const recipesDe = [
   r('himmel-und-erde', 'Himmel und Erde mit gebratener Blutwurst', 'de', 'haupt', 40,
     '600 g Kartoffeln mehligkochend | 3 Stk Apfel säuerlich | 300 g Blutwurst | 2 Stk Zwiebel | 40 g Butter | 100 ml Milch | 1 EL Zucker | 1 EL Butterschmalz | Muskatnuss | Salz',
     [
-      'Kartoffeln schälen, kochen und mit Milch und Butter stampfen. Mit Salz und Muskat würzen.',
+      'Kartoffeln schälen, in Salzwasser 20 bis 25 Minuten weich kochen und mit Milch und Butter stampfen. Mit Salz und Muskat würzen.',
       'Äpfel schälen, entkernen, würfeln und mit Zucker und etwas Wasser zu stückigem Kompott dünsten. Unter das Püree heben.',
-      'Zwiebeln in Ringe schneiden und in Butterschmalz goldbraun braten.',
+      'Zwiebeln in Ringe schneiden und in Butterschmalz 8 Minuten goldbraun braten.',
       'Blutwurst in dicke Scheiben schneiden und von beiden Seiten kurz anbraten. Mit Zwiebeln auf dem Püree anrichten.',
     ], 'Himmel un Ääd'),
 
   r('labskaus', 'Labskaus mit Spiegelei und Rollmops', 'de', 'haupt', 50,
     '300 g Corned Beef | 500 g Kartoffeln mehligkochend | 1 Stk Zwiebel | 150 g Rote Bete gekocht | 2 Stk Gewürzgurke | 2 Stk Rollmops | 2 Stk Ei | 1 EL Butterschmalz | Salz | Pfeffer',
     [
-      'Kartoffeln schälen, weich kochen und grob stampfen.',
+      'Kartoffeln schälen, in Salzwasser 20 bis 25 Minuten weich kochen und grob stampfen.',
       'Zwiebel würfeln und im Butterschmalz glasig dünsten. Corned Beef zerpflücken, zugeben und mit etwas Gurkenwasser und Rote-Bete-Saft mischen.',
-      'Kartoffeln und die Hälfte der gewürfelten Rote Bete unterrühren, bis alles rosa ist. Mit Pfeffer abschmecken.',
+      'Kartoffeln und die Hälfte der gewürfelten Rote Bete unterrühren, bis alles rosa ist. Mit Pfeffer und wenig Salz abschmecken, Corned Beef ist schon salzig.',
       'Mit Spiegelei, Rollmops, Gewürzgurke und restlicher Rote Bete servieren.',
     ], 'Labskaus'),
 
   r('senfeier', 'Senfeier mit Kartoffelpüree', 'de', 'haupt', 30,
     '6 Stk Ei | 30 g Butter | 30 g Weizenmehl | 300 ml Gemüsebrühe | 150 ml Sahne | 3 EL Senf mittelscharf | 1 EL Senf grobkörnig | 600 g Kartoffeln mehligkochend | 150 ml Milch | 0.5 Bund Schnittlauch | Muskatnuss | Salz | Zucker',
     [
-      'Kartoffeln schälen und weich kochen.',
+      'Kartoffeln schälen und in Salzwasser 20 bis 25 Minuten weich kochen.',
       'Eier 8 Minuten wachsweich kochen, abschrecken und pellen.',
       'Butter schmelzen, Mehl anschwitzen, mit Brühe und Sahne aufgießen und 5 Minuten köcheln lassen. Beide Senfsorten einrühren und mit Salz und einer Prise Zucker abschmecken.',
-      'Die Kartoffeln mit Milch und Butter zu Püree stampfen.',
+      'Die Kartoffeln mit Milch und Butter zu Püree stampfen und mit Muskat und Salz würzen.',
       'Eier halbieren, in die Sauce legen und mit Schnittlauch servieren.',
     ], 'Senfeier'),
 
@@ -246,7 +246,7 @@ export const recipesDe = [
     [
       'Kartoffeln schälen und in Salzwasser ca. 20 Minuten gar kochen.',
       'Rahmspinat nach Packungsanweisung erhitzen und mit Muskat und Pfeffer abschmecken.',
-      'Spiegeleier in Butter braten.',
+      'Spiegeleier in Butter 4 Minuten braten.',
       'Die Spiegeleier auf dem Rahmspinat anrichten.',
     ], 'Spinat Spiegelei Kartoffeln'),
 
@@ -273,11 +273,11 @@ export const recipesDe = [
   r('zuercher-geschnetzeltes', 'Zürcher Geschnetzeltes mit Rösti', 'de', 'haupt', 45,
     '400 g Kalbsschnitzel | 200 g Champignons | 1 Stk Schalotte | 100 ml Weißwein | 200 ml Sahne | 100 ml Kalbsfond | 1 EL Weizenmehl | 2 EL Butterschmalz | 600 g Kartoffeln festkochend | 0.5 Bund Petersilie | Salz | Pfeffer',
     [
-      'Kartoffeln vorab als Pellkartoffeln kochen, auskühlen lassen und grob raspeln.',
+      'Kartoffeln vorab als Pellkartoffeln 25 bis 30 Minuten kochen, auskühlen lassen und grob raspeln.',
       'Die Kartoffelraspel salzen, in 1 EL Butterschmalz zu 2 Rösti formen und von jeder Seite 8 Minuten knusprig braten.',
       'Fleisch in feine Streifen schneiden, leicht mehlieren und portionsweise im restlichen Butterschmalz scharf anbraten. Herausnehmen.',
       'Schalotte und Champignons im Bratfett andünsten, mit Wein ablöschen, dann Fond und Sahne zugeben und sämig einkochen.',
-      'Das Fleisch nur noch erwärmen, nicht mehr kochen. Abschmecken, mit Petersilie bestreuen und servieren.',
+      'Das Fleisch nur noch erwärmen, nicht mehr kochen. Mit Salz und Pfeffer abschmecken, mit Petersilie bestreuen und servieren.',
     ], 'Zürcher Geschnetzeltes'),
 
   r('schweinemedaillons-pfefferrahm', 'Schweinemedaillons in Pfefferrahm mit Spätzle', 'de', 'haupt', 35,
@@ -294,22 +294,22 @@ export const recipesDe = [
   r('kohlrouladen', 'Kohlrouladen in Tomatensauce', 'de', 'haupt', 90,
     '1 Stk Weißkohl | 400 g Hackfleisch gemischt | 1 Stk Brötchen vom Vortag | 1 Stk Ei | 1 Stk Zwiebel | 2 EL Tomatenmark | 400 ml Rinderfond | 100 g Schmand | 2 EL Butterschmalz | 500 g Kartoffeln festkochend | Kümmel | Salz | Pfeffer | Paprikapulver edelsüß',
     [
-      'Den Strunk des Kohls herausschneiden und den Kohl in Salzwasser kochen.',
+      'Den Strunk des Kohls herausschneiden und den Kohl in Salzwasser etwa 10 Minuten kochen.',
       '8 große Blätter nach und nach ablösen. Die dicken Blattrippen flach schneiden.',
       'Das Brötchen in etwa 150 ml lauwarmem Wasser 10 Minuten einweichen und gut ausdrücken. Hack mit Brötchen, Ei, Zwiebelwürfeln, Salz, Pfeffer, Paprikapulver und Kümmel verkneten.',
       'Auf die Blätter verteilen, einrollen und mit Garn binden.',
       'Rouladen im Butterschmalz rundum anbraten, Tomatenmark mitrösten und mit Fond ablöschen.',
       'Zugedeckt 45 Minuten schmoren lassen.',
-      'Für die Salzkartoffeln die Kartoffeln schälen, in gleich große Stücke schneiden und in Salzwasser gar kochen.',
+      'Für die Salzkartoffeln die Kartoffeln schälen, in gleich große Stücke schneiden und in Salzwasser 20 bis 25 Minuten gar kochen.',
       'Die Sauce mit Schmand verfeinern und die Rouladen damit servieren.',
     ], 'Kohlrouladen'),
 
   r('gefuellte-paprika', 'Gefüllte Paprika mit Tomatensauce und Reis', 'de', 'haupt', 60,
     '4 Stk Paprika rot | 300 g Hackfleisch gemischt | 80 g Langkornreis | 1 Stk Zwiebel | 1 Stk Ei | 400 g Passierte Tomaten | 1 EL Tomatenmark | 100 ml Gemüsebrühe | 50 g Schmand | 1 TL Paprikapulver edelsüß | Salz | Pfeffer | Zucker',
     [
-      'Reis halb gar kochen. Paprika köpfen und entkernen.',
+      'Reis in Salzwasser 8 Minuten halb gar kochen. Paprika köpfen und entkernen.',
       'Hack, Reis, Ei, Zwiebelwürfel, Salz, Pfeffer und Paprikapulver vermengen und in die Schoten füllen. Deckel aufsetzen.',
-      'Passierte Tomaten, Tomatenmark und Brühe in einem Topf aufkochen und würzen. Paprika hineinsetzen und zugedeckt 40 Minuten schmoren lassen.',
+      'Passierte Tomaten, Tomatenmark und Brühe in einem Topf aufkochen und mit Salz, Pfeffer und einer Prise Zucker würzen. Paprika hineinsetzen und zugedeckt 40 Minuten schmoren lassen.',
       'Die Sauce mit Schmand verfeinern und mit restlichem Reis servieren.',
     ], 'Gefüllte Paprika'),
 
@@ -320,7 +320,7 @@ export const recipesDe = [
       'Die hart gekochten Eier pellen.',
       'Die Hälfte der Masse zu einem flachen Laib formen, die Eier darauflegen, mit der restlichen Masse umhüllen und mit Bacon belegen.',
       'In einer Form bei 180 °C 50 Minuten backen. Nach 20 Minuten den Fond angießen.',
-      'Kartoffeln schälen, weich kochen und mit heißer Milch und Butter zu Püree stampfen. Mit Salz und Muskat abschmecken.',
+      'Kartoffeln schälen, in Salzwasser 20 bis 25 Minuten weich kochen und mit heißer Milch und Butter zu Püree stampfen. Mit Salz und Muskat abschmecken.',
       'Bratensaft mit Sahne aufkochen und abschmecken. Zum Hackbraten servieren.',
     ], 'Hackbraten'),
 
@@ -328,7 +328,7 @@ export const recipesDe = [
     '150 g Weizenmehl | 3 Stk Ei | 300 ml Milch | 150 g Bacon | 1 EL Butterschmalz | 100 g Feldsalat | 1 Stk Schalotte | 2 EL Weißweinessig | 3 EL Sonnenblumenöl | 1 TL Senf mittelscharf | Salz | Pfeffer',
     [
       'Mehl, Eier, Milch und eine Prise Salz glatt rühren und 10 Minuten quellen lassen.',
-      'Bacon in einer Pfanne knusprig braten, Teig für einen Pfannkuchen darüber gießen und von beiden Seiten goldbraun backen. So 3 bis 4 Pfannkuchen backen.',
+      'Bacon in einer Pfanne 4 Minuten knusprig braten, Teig für einen Pfannkuchen darüber gießen und 2 bis 3 Minuten je Seite goldbraun backen. So 3 bis 4 Pfannkuchen backen.',
       'Feldsalat waschen. Aus Schalotte, Essig, Öl, Senf, Salz und Pfeffer ein Dressing rühren.',
       'Pfannkuchen mit dem Salat servieren.',
     ], 'Pfannkuchen Speck'),
@@ -337,7 +337,7 @@ export const recipesDe = [
     '1 Pck Flammkuchenteig | 200 g Schmand | 150 g Speckwürfel | 1 Stk Zwiebel | Muskatnuss | Salz | Pfeffer',
     [
       'Ofen mit Blech auf höchste Stufe (250 °C) vorheizen.',
-      'Teig ausrollen und mit gewürztem Schmand dünn bestreichen.',
+      'Teig ausrollen, den Schmand mit Salz, Pfeffer und Muskat würzen und den Teig damit dünn bestreichen.',
       'Zwiebel in hauchdünne Ringe schneiden und mit dem Speck auf dem Teig verteilen.',
       'Auf dem heißen Blech 10 bis 12 Minuten knusprig backen.',
     ], 'Flammkuchen'),
@@ -345,8 +345,8 @@ export const recipesDe = [
   r('bauernfruehstueck', 'Bauernfrühstück mit Gewürzgurke', 'de', 'haupt', 45,
     '500 g Kartoffeln festkochend | 4 Stk Ei | 100 g Speckwürfel | 1 Stk Zwiebel | 2 EL Milch | 0.5 Bund Schnittlauch | 2 Stk Gewürzgurke | 1 EL Butterschmalz | Salz | Pfeffer',
     [
-      'Kartoffeln als Pellkartoffeln vorkochen, pellen und in Scheiben schneiden.',
-      'Im Butterschmalz knusprig braten, dann Speck und Zwiebel zugeben.',
+      'Kartoffeln als Pellkartoffeln 25 bis 30 Minuten vorkochen, pellen und in Scheiben schneiden.',
+      'Im Butterschmalz 8 Minuten knusprig braten, dann Speck und Zwiebel zugeben und 5 Minuten mitbraten.',
       'Eier mit Milch, Salz und Pfeffer verquirlen, darüber gießen und bei kleiner Hitze stocken lassen.',
       'Mit Schnittlauch bestreuen und mit Gewürzgurken servieren.',
     ], 'Bauernfrühstück'),
@@ -354,7 +354,7 @@ export const recipesDe = [
   r('matjes-hausfrauenart', 'Matjes nach Hausfrauenart mit Pellkartoffeln', 'de', 'haupt', 40,
     '4 Stk Matjesfilet | 1 Stk Apfel säuerlich | 1 Stk Zwiebel rot | 2 Stk Gewürzgurke | 150 g Saure Sahne | 100 g Joghurt natur | 0.5 Bund Dill | 600 g Kartoffeln festkochend | Salz | Pfeffer | Zucker',
     [
-      'Kartoffeln mit Schale kochen.',
+      'Kartoffeln mit Schale 25 bis 30 Minuten kochen.',
       'Apfel, Zwiebel und Gurke in feine Streifen schneiden.',
       'Saure Sahne und Joghurt verrühren, mit Salz, Pfeffer und einer Prise Zucker würzen. Apfel, Zwiebel, Gurke und gehackten Dill unterheben.',
       'Matjes in mundgerechte Stücke schneiden, unter die Sauce ziehen und servieren.',
@@ -363,7 +363,7 @@ export const recipesDe = [
   r('backfisch', 'Backfisch mit Remoulade und Kartoffelsalat', 'de', 'haupt', 45,
     '400 g Kabeljaufilet | 100 g Weizenmehl | 150 ml Bier hell | 1 Stk Ei | 500 ml Frittieröl | 100 g Mayonnaise | 1 Stk Gewürzgurke | 1 TL Kapern | 0.5 Bund Petersilie | 500 g Kartoffeln festkochend | 1 Stk Zwiebel | 200 ml Gemüsebrühe | 3 EL Weißweinessig | 1 Stk Zitrone | Salz | Pfeffer',
     [
-      'Kartoffeln als Pellkartoffeln kochen, pellen und in Scheiben schneiden.',
+      'Kartoffeln als Pellkartoffeln 25 bis 30 Minuten kochen, pellen und in Scheiben schneiden.',
       'Die Kartoffeln mit heißer Brühe, Zwiebelwürfeln, Essig, Salz und Pfeffer zu Kartoffelsalat anmachen.',
       'Für die Remoulade die Mayonnaise mit fein gehackter Gurke, Kapern und Petersilie verrühren.',
       'Mehl, Bier, Ei und Salz zu einem dickflüssigen Bierteig verrühren. Fisch in Stücke schneiden, salzen und mit Zitrone beträufeln.',
@@ -382,7 +382,7 @@ export const recipesDe = [
   r('gruene-sosse', 'Frankfurter Grüne Soße mit Eiern und Kartoffeln', 'de', 'haupt', 40,
     '1 Bund Kräuter für Grüne Soße | 200 g Schmand | 150 g Saure Sahne | 100 g Joghurt natur | 1 TL Senf mittelscharf | 6 Stk Ei | 600 g Kartoffeln festkochend | Salz | Pfeffer | Zucker',
     [
-      'Kartoffeln mit Schale kochen.',
+      'Kartoffeln mit Schale 25 bis 30 Minuten kochen.',
       '4 Eier 10 Minuten hart kochen.',
       'Die sieben Kräuter (Borretsch, Kerbel, Kresse, Petersilie, Pimpinelle, Sauerampfer, Schnittlauch) waschen, grob schneiden und sehr fein pürieren oder wiegen.',
       'Schmand, saure Sahne, Joghurt und Senf unterrühren. 2 hart gekochte Eigelbe zerdrücken und einrühren. Mit Salz, Pfeffer und einer Prise Zucker abschmecken und 30 Minuten ziehen lassen.',
@@ -395,7 +395,7 @@ export const recipesDe = [
       'Zwiebel halbieren und in einem Topf ohne Fett dunkel anrösten. Mit 2,5 l Wasser aufgießen, Fleisch, Lorbeer und Pfefferkörner zugeben und aufkochen.',
       'Bei kleinster Hitze 2,5 Stunden simmern lassen und den Schaum abschöpfen.',
       'Die letzten 30 Minuten Möhren, Sellerie und Lauch in Stücken mitgaren und salzen.',
-      'Für die Salzkartoffeln die Kartoffeln schälen, halbieren und in Salzwasser gar kochen.',
+      'Für die Salzkartoffeln die Kartoffeln schälen, halbieren und in Salzwasser 20 bis 25 Minuten gar kochen.',
       'Für die Sauce Butter schmelzen, Mehl anschwitzen, mit 300 ml Brühe und Sahne aufgießen, 5 Minuten köcheln lassen und Meerrettich einrühren.',
       'Fleisch gegen die Faser aufschneiden und mit Gemüse, Sauce und Schnittlauch servieren. Die Brühe ergibt eine Suppe als Vorspeise.',
     ], 'Tafelspitz'),
@@ -414,8 +414,8 @@ export const recipesDe = [
   r('leber-berliner-art', 'Leber Berliner Art mit Apfel, Zwiebeln und Püree', 'de', 'haupt', 35,
     '400 g Kalbsleber | 2 Stk Zwiebel | 2 Stk Apfel | 2 EL Weizenmehl | 2 EL Butterschmalz | 600 g Kartoffeln mehligkochend | 150 ml Milch | 40 g Butter | Muskatnuss | Salz | Pfeffer',
     [
-      'Kartoffeln kochen und mit Milch und Butter zu Püree stampfen.',
-      'Zwiebeln in Ringe schneiden und goldbraun braten. Äpfel in Ringe schneiden und in Butter kurz von beiden Seiten braten.',
+      'Kartoffeln schälen, in Salzwasser 20 bis 25 Minuten weich kochen und mit Milch und Butter zu Püree stampfen. Mit Muskat und Salz würzen.',
+      'Zwiebeln in Ringe schneiden und 8 Minuten goldbraun braten. Äpfel in Ringe schneiden und in Butter 2 Minuten je Seite braten.',
       'Leber in Scheiben schneiden, mehlieren und in heißem Butterschmalz 2 Minuten je Seite braten. Erst danach salzen und pfeffern.',
       'Leber mit Apfel- und Zwiebelringen anrichten.',
     ], 'Leber Berliner Art'),
@@ -423,7 +423,7 @@ export const recipesDe = [
   r('spargel-hollandaise', 'Spargel mit Sauce Hollandaise, Schinken und Kartoffeln', 'de', 'haupt', 40,
     '1 kg Spargel weiß | 150 g Katenschinken | 500 g Kartoffeln festkochend | 150 g Butter | 2 Stk Eigelb | 2 EL Weißwein | 1 Stk Zitrone | 1 TL Zucker | Salz | Pfeffer',
     [
-      'Kartoffeln schälen und kochen.',
+      'Kartoffeln schälen und in Salzwasser 20 bis 25 Minuten kochen.',
       'Spargel schälen und die Enden abschneiden. In Salzwasser mit Zucker und einem Stück Butter 12 bis 15 Minuten garen.',
       'Für die Hollandaise die Butter schmelzen.',
       'Eigelbe mit Weißwein über einem warmen Wasserbad cremig aufschlagen, dann die Butter langsam einlaufen lassen. Mit Zitrone, Salz und Pfeffer abschmecken.',
@@ -452,7 +452,7 @@ export const recipesDe = [
   r('zwiebelrostbraten', 'Schwäbischer Zwiebelrostbraten mit Spätzle', 'de', 'haupt', 45,
     '2 Stk Rumpsteak | 3 Stk Zwiebel | 2 EL Weizenmehl | 200 ml Rinderfond | 50 ml Rotwein | 1 TL Paprikapulver edelsüß | 2 EL Butterschmalz | 300 g Spätzle frisch | 1 EL Butter | Salz | Pfeffer',
     [
-      'Zwiebeln in feine Ringe schneiden, in Mehl mit Paprika wenden und im Butterschmalz knusprig frittieren. Abtropfen lassen.',
+      'Zwiebeln in feine Ringe schneiden, in Mehl mit Paprikapulver wenden und im Butterschmalz portionsweise 2 bis 3 Minuten knusprig frittieren. Abtropfen lassen.',
       'Den Fettrand der Steaks einschneiden. Steaks pfeffern und im heißen Fett je Seite 2 bis 3 Minuten braten. Salzen.',
       'Die Steaks warm stellen.',
       'Bratensatz mit Wein und Fond ablöschen und kräftig einkochen.',
@@ -472,9 +472,9 @@ export const recipesDe = [
   r('pannfisch', 'Hamburger Pannfisch mit Senfsauce und Bratkartoffeln', 'de', 'haupt', 40,
     '400 g Seelachsfilet | 500 g Kartoffeln festkochend | 1 Stk Zwiebel | 2 EL Senf mittelscharf | 150 ml Sahne | 100 ml Fischfond | 2 EL Weizenmehl | 2 EL Butterschmalz | 0.5 Bund Dill | 1 Stk Zitrone | Salz | Pfeffer',
     [
-      'Die Kartoffeln mit Schale garen, pellen und in Scheiben schneiden.',
-      'Die Kartoffelscheiben mit Zwiebeln in 1 EL Butterschmalz zu Bratkartoffeln braten.',
-      'Fisch in Stücke schneiden, mit Zitrone beträufeln, salzen, mehlieren und in 1 EL Butterschmalz goldbraun braten.',
+      'Die Kartoffeln mit Schale 25 bis 30 Minuten kochen, pellen und in Scheiben schneiden.',
+      'Die Kartoffelscheiben mit Zwiebeln in 1 EL Butterschmalz 12 Minuten zu Bratkartoffeln braten.',
+      'Fisch in Stücke schneiden, mit Zitrone beträufeln, salzen, pfeffern, mehlieren und in 1 EL Butterschmalz 3 Minuten je Seite goldbraun braten.',
       'Fond, Sahne und Senf aufkochen, sämig einkochen und Dill einrühren.',
       'Fisch in der Pfanne anrichten und mit Senfsauce servieren.',
     ], 'Pannfisch'),
@@ -482,10 +482,10 @@ export const recipesDe = [
   r('gruenkohl', 'Grünkohl mit Kasseler und Mettenden', 'de', 'haupt', 120,
     '800 g Grünkohl | 2 Stk Zwiebel | 2 EL Schweineschmalz | 2 Stk Mettenden | 300 g Kasseler Nacken | 2 EL Haferflocken | 500 ml Gemüsebrühe | 1 EL Senf mittelscharf | 600 g Kartoffeln festkochend | 1 EL Butter | 1 EL Zucker | Salz | Pfeffer',
     [
-      'Grünkohl von den Strünken zupfen, waschen, kurz blanchieren und grob hacken.',
+      'Grünkohl von den Strünken zupfen, waschen, 2 Minuten in kochendem Wasser blanchieren und grob hacken.',
       'Zwiebeln im Schmalz andünsten, Grünkohl und Brühe zugeben und 1 Stunde zugedeckt schmoren.',
       'Kasseler und Mettenden auf den Kohl legen und weitere 45 Minuten mitgaren. Mit Haferflocken binden und mit Senf, Salz, Pfeffer und einer Prise Zucker abschmecken.',
-      'Kartoffeln kochen und in Butter und dem restlichen Zucker karamellisieren.',
+      'Kartoffeln mit Schale 20 bis 25 Minuten kochen, pellen und in Butter und dem restlichen Zucker karamellisieren.',
       'Den Grünkohl mit Kasseler und Mettenden servieren.',
     ], 'Grünkohl Mettenden'),
 
@@ -494,9 +494,9 @@ export const recipesDe = [
     [
       'Fleisch, Paprika, Zwiebeln und Bacon in mundgerechte Stücke schneiden.',
       'Fleisch und Bacon im Öl scharf anbraten, Gemüse zugeben und 5 Minuten mitbraten.',
-      'Tomatenmark und Paprika anrösten, dann passierte Tomaten, Brühe, Ketchup und Worcestersauce zugeben. 30 Minuten schmoren lassen.',
+      'Tomatenmark und Paprikapulver anrösten, dann passierte Tomaten, Brühe, Ketchup und Worcestersauce zugeben. 30 Minuten schmoren lassen.',
       'Den Reis nach Packungsanweisung kochen.',
-      'Kräftig abschmecken und servieren.',
+      'Kräftig mit Salz und Pfeffer abschmecken und servieren.',
     ], 'Schaschlik'),
 
   r('ragout-fin', 'Ragout fin mit Toast und Zitrone', 'de', 'haupt', 45,
@@ -505,13 +505,13 @@ export const recipesDe = [
       'Hähnchen in Brühe 15 Minuten gar ziehen lassen und klein würfeln.',
       'Butter schmelzen, Mehl anschwitzen, mit Brühe, Wein und Sahne aufgießen und 5 Minuten köcheln lassen. Champignons fein würfeln und mitgaren.',
       'Vom Herd nehmen, Eigelb einrühren und mit Zitrone, Worcestersauce, Salz und Pfeffer abschmecken. Fleisch zugeben.',
-      'In ofenfeste Förmchen füllen, mit Käse bestreuen, kurz gratinieren und mit Toast und Zitronenspalten servieren.',
+      'In ofenfeste Förmchen füllen, mit Käse bestreuen, unter dem Backofengrill 4 Minuten gratinieren und mit Toast und Zitronenspalten servieren.',
     ], 'Ragout fin'),
 
   r('kotelett-rahmkohlrabi', 'Schweinekotelett mit Rahmkohlrabi und Salzkartoffeln', 'de', 'haupt', 40,
     '2 Stk Schweinekotelett | 2 Stk Kohlrabi | 150 ml Sahne | 100 ml Gemüsebrühe | 1 EL Butter | 1 EL Weizenmehl | 0.5 Bund Petersilie | 500 g Kartoffeln festkochend | 1 EL Butterschmalz | Muskatnuss | Salz | Pfeffer',
     [
-      'Kartoffeln schälen und in Salzwasser kochen.',
+      'Kartoffeln schälen und in Salzwasser 20 bis 25 Minuten kochen.',
       'Kohlrabi schälen, in Stifte schneiden und in Butter andünsten. Mehl darüber stäuben, mit Brühe und Sahne aufgießen und 10 Minuten garen. Mit Muskat und Petersilie abschmecken.',
       'Koteletts pfeffern, im Butterschmalz 4 Minuten je Seite braten und salzen.',
       'Die Koteletts mit dem Bratensaft anrichten.',
@@ -557,10 +557,10 @@ export const recipesDe = [
   r('weisskohleintopf', 'Weißkohleintopf mit Hackfleisch', 'de', 'eintopf', 50,
     '500 g Weißkohl | 300 g Hackfleisch gemischt | 1 Stk Zwiebel | 2 Stk Möhre | 300 g Kartoffeln festkochend | 1 EL Tomatenmark | 1 l Gemüsebrühe | 1 TL Kümmel | 1 EL Sonnenblumenöl | 0.5 Bund Petersilie | Salz | Pfeffer | Paprikapulver edelsüß',
     [
-      'Hack im Öl krümelig braten, Zwiebel und Tomatenmark zugeben und mitrösten.',
+      'Hack im Öl 5 Minuten krümelig braten, Zwiebel und Tomatenmark zugeben und mitrösten.',
       'Kohl in Streifen, Möhren und Kartoffeln in Würfel schneiden und zugeben.',
-      'Mit Brühe aufgießen, Kümmel und Paprika zugeben und 30 Minuten köcheln lassen.',
-      'Abschmecken und mit Petersilie servieren.',
+      'Mit Brühe aufgießen, Kümmel und Paprikapulver zugeben und 30 Minuten köcheln lassen.',
+      'Mit Salz und Pfeffer abschmecken und mit Petersilie servieren.',
     ], 'Weißkohleintopf'),
 
   r('pichelsteiner', 'Pichelsteiner Eintopf', 'de', 'eintopf', 90,
@@ -623,7 +623,7 @@ export const recipesDe = [
       'Fleisch und Knochen mit 2 l Wasser, Lorbeer und einer halbierten Zwiebel aufkochen und 2 Stunden leise köcheln lassen. Abschäumen.',
       'Fleisch herausnehmen und würfeln. Die Brühe durch ein Sieb gießen.',
       'Gemüse und Kartoffeln würfeln und in der Brühe 20 Minuten garen. Spätzle und Fleisch zugeben.',
-      'Die zweite Zwiebel in Ringe schneiden, in Butter schmälzen und über den Eintopf geben. Mit Muskat und Schnittlauch servieren.',
+      'Die zweite Zwiebel in Ringe schneiden, in Butter schmälzen und über den Eintopf geben. Mit Salz, Pfeffer und Muskat abschmecken und mit Schnittlauch servieren.',
     ], 'Gaisburger Marsch'),
 
   r('serbische-bohnensuppe', 'Serbische Bohnensuppe', 'de', 'eintopf', 50,
@@ -650,7 +650,7 @@ export const recipesDe = [
       'Kasseler würfeln, kurz anbraten und Zwiebel mitdünsten. Tomatenmark kurz mitrösten.',
       'Möhren, Lauch und Kartoffeln klein schneiden, zugeben und mit Brühe aufgießen. Thymian zugeben.',
       '25 Minuten köcheln lassen. Bohnen abgießen und die letzten 10 Minuten mitgaren.',
-      'Abschmecken und mit Petersilie servieren.',
+      'Mit Salz und Pfeffer abschmecken und mit Petersilie servieren.',
     ], 'Bohneneintopf weiße Bohnen'),
 
   // ───────────── Suppen ─────────────
@@ -660,13 +660,13 @@ export const recipesDe = [
       'Zwiebel und Gemüse würfeln und in etwas Fett andünsten.',
       'Kartoffeln würfeln, zugeben, mit Brühe aufgießen und 20 Minuten weich kochen.',
       'Grob pürieren, so dass noch Stücke bleiben. Sahne einrühren und mit Majoran, Muskat, Salz und Pfeffer abschmecken.',
-      'Speck knusprig braten und mit Petersilie über die Suppe streuen.',
+      'Speck 6 Minuten knusprig braten und mit Petersilie über die Suppe streuen.',
     ], 'Kartoffelsuppe'),
 
   r('gulaschsuppe', 'Deftige Gulaschsuppe', 'de', 'suppe', 100,
     '400 g Rindergulasch | 2 Stk Zwiebel | 1 Stk Paprika rot | 300 g Kartoffeln festkochend | 2 EL Tomatenmark | 2 EL Paprikapulver edelsüß | 1 TL Paprikapulver rosenscharf | 1 TL Kümmel gemahlen | 2 Zehe Knoblauch | 1 l Rinderfond | 2 EL Butterschmalz | Salz | Pfeffer | Majoran',
     [
-      'Fleisch klein würfeln und im Butterschmalz anbraten. Zwiebeln zugeben und goldbraun schmoren.',
+      'Fleisch klein würfeln und im Butterschmalz anbraten. Zwiebeln zugeben und 8 Minuten goldbraun schmoren.',
       'Tomatenmark und Paprikapulver kurz mitrösten und mit Fond ablöschen. Kümmel und Knoblauch zugeben und 60 Minuten köcheln lassen.',
       'Kartoffeln und Paprika würfeln, zugeben und weitere 25 Minuten garen.',
       'Mit Majoran, Salz und Pfeffer kräftig abschmecken.',
@@ -693,7 +693,7 @@ export const recipesDe = [
   r('tomatensuppe', 'Tomatensuppe mit Reis', 'de', 'suppe', 35,
     '2 Dose Geschälte Tomaten | 1 Stk Zwiebel | 2 Zehe Knoblauch | 1 EL Tomatenmark | 500 ml Gemüsebrühe | 100 ml Sahne | 60 g Langkornreis | 1 EL Butter | 0.5 Bund Basilikum | Salz | Pfeffer | Zucker',
     [
-      'Reis separat garen.',
+      'Reis separat in Salzwasser 15 Minuten garen.',
       'Zwiebel und Knoblauch in Butter andünsten und Tomatenmark kurz mitrösten.',
       'Tomaten und Brühe zugeben, 20 Minuten köcheln lassen und fein pürieren.',
       'Mit Sahne, Salz, Pfeffer und etwas Zucker abschmecken. Reis einrühren und mit Basilikum servieren.',
@@ -721,7 +721,7 @@ export const recipesDe = [
     '80 g Weizenmehl | 1 Stk Ei | 150 ml Milch | 1 EL Butter | 800 ml Rinderbrühe | 1 Bund Schnittlauch | Muskatnuss | Salz',
     [
       'Mehl, Ei, Milch und eine Prise Salz zu einem dünnen Pfannkuchenteig verrühren und 10 Minuten ruhen lassen.',
-      'In Butter hauchdünne Pfannkuchen ausbacken, auskühlen lassen und aufrollen.',
+      'In Butter hauchdünne Pfannkuchen 1 bis 2 Minuten je Seite ausbacken, auskühlen lassen und aufrollen.',
       'Die Rollen in feine Streifen (Flädle) schneiden.',
       'Brühe aufkochen, mit Muskat würzen, über die Flädle gießen und mit Schnittlauch servieren.',
     ], 'Flädlesuppe'),
@@ -732,7 +732,7 @@ export const recipesDe = [
       'Möhre und Lauch in feine Streifen schneiden und in der Brühe 5 Minuten garen.',
       'Maultaschen zugeben und 10 Minuten ziehen lassen (nicht kochen).',
       'Zwiebel in Ringe schneiden und in Butter goldbraun schmälzen.',
-      'Suppe mit Muskat abschmecken und mit Zwiebeln und Schnittlauch servieren.',
+      'Suppe mit Muskat und Salz abschmecken und mit Zwiebeln und Schnittlauch servieren.',
     ], 'Maultaschensuppe'),
 
   r('leberknoedelsuppe', 'Leberknödelsuppe', 'de', 'suppe', 50,
@@ -759,7 +759,7 @@ export const recipesDe = [
       'Wurst, Schinken, Paprika, Gurken und Zwiebel in Streifen schneiden.',
       'Zwiebel und Wurst anbraten, Tomatenmark und Paprikapulver mitrösten.',
       'Tomaten, Fond, Paprika, Gurken und einen Schuss Gurkenwasser zugeben und 20 Minuten köcheln lassen.',
-      'Kräftig abschmecken. Mit einer Zitronenscheibe, einem Klecks saurer Sahne und Dill servieren.',
+      'Kräftig mit Salz und Pfeffer abschmecken. Mit einer Zitronenscheibe, einem Klecks saurer Sahne und Dill servieren.',
     ], 'Soljanka'),
 
   // ───────────── Aufläufe & Gratins ─────────────
@@ -784,7 +784,7 @@ export const recipesDe = [
   r('schinkennudel-auflauf', 'Nudelauflauf mit Schinken und Käse', 'de', 'auflauf', 45,
     '250 g Penne | 200 g Kochschinken | 1 Stk Zwiebel | 3 Stk Ei | 200 ml Sahne | 100 ml Milch | 150 g Emmentaler gerieben | 100 g Erbsen TK | Muskatnuss | Salz | Pfeffer',
     [
-      'Nudeln bissfest kochen.',
+      'Nudeln in Salzwasser nach Packungsangabe bissfest kochen.',
       'Schinken würfeln und mit der Zwiebel kurz anbraten.',
       'Nudeln, Schinken und Erbsen in eine Form geben. Eier mit Sahne, Milch, Salz, Pfeffer und Muskat verquirlen und darüber gießen.',
       'Mit Käse bestreuen und bei 200 °C 25 Minuten goldbraun backen.',
@@ -812,7 +812,7 @@ export const recipesDe = [
     '2 Stk Zucchini | 300 g Hackfleisch gemischt | 1 Stk Zwiebel | 1 Dose Gehackte Tomaten | 150 g Feta | 100 g Gouda gerieben | 1 TL Oregano getrocknet | 1 EL Olivenöl | Salz | Pfeffer',
     [
       'Zucchini in Scheiben schneiden.',
-      'Hack mit Zwiebel in Olivenöl anbraten, Tomaten und Oregano zugeben, würzen und 5 Minuten köcheln lassen.',
+      'Hack mit Zwiebel in Olivenöl anbraten, Tomaten und Oregano zugeben, mit Salz und Pfeffer würzen und 5 Minuten köcheln lassen.',
       'Zucchini und Hacksauce in eine Form schichten, Feta darüber bröseln und mit Gouda bestreuen.',
       'Bei 200 °C 30 Minuten backen.',
     ], 'Zucchiniauflauf'),
@@ -820,7 +820,7 @@ export const recipesDe = [
   r('spaetzle-auflauf', 'Spätzle-Hähnchen-Auflauf mit Champignons', 'de', 'auflauf', 45,
     '400 g Spätzle frisch | 250 g Hähnchenbrustfilet | 200 g Champignons | 1 Stk Zwiebel | 200 ml Sahne | 150 g Emmentaler gerieben | 1 EL Sonnenblumenöl | 0.5 Bund Schnittlauch | Paprikapulver edelsüß | Salz | Pfeffer',
     [
-      'Hähnchen in Streifen schneiden, würzen und im Öl anbraten. Zwiebel und Pilze zugeben und kurz mitbraten.',
+      'Hähnchen in Streifen schneiden, mit Salz, Pfeffer und Paprikapulver würzen und im Öl anbraten. Zwiebel und Pilze zugeben und kurz mitbraten.',
       'Mit Sahne ablöschen und abschmecken.',
       'Mit den Spätzle mischen, in eine Form füllen und mit Käse bestreuen.',
       'Bei 200 °C 20 Minuten überbacken und mit Schnittlauch servieren.',
@@ -829,7 +829,7 @@ export const recipesDe = [
   r('fischauflauf', 'Fischauflauf mit Spinat und Kartoffeln', 'de', 'auflauf', 55,
     '400 g Seelachsfilet | 450 g Blattspinat TK | 500 g Kartoffeln festkochend | 1 Stk Zwiebel | 200 ml Sahne | 100 g Gouda gerieben | 1 Stk Zitrone | Muskatnuss | Salz | Pfeffer',
     [
-      'Kartoffeln in Scheiben schneiden und 8 Minuten vorkochen. Spinat auftauen und ausdrücken.',
+      'Kartoffeln in Scheiben schneiden und 8 Minuten vorkochen. Spinat über Nacht im Kühlschrank auftauen lassen und ausdrücken.',
       'Zwiebel andünsten, Spinat zugeben und mit Muskat, Salz und Pfeffer würzen.',
       'Kartoffeln, Spinat und den mit Zitrone beträufelten, gesalzenen Fisch in eine Form schichten. Sahne darüber gießen.',
       'Mit Käse bestreuen und bei 200 °C 25 Minuten backen.',
@@ -838,8 +838,8 @@ export const recipesDe = [
   r('sauerkraut-auflauf', 'Sauerkraut-Kartoffel-Auflauf mit Kasseler', 'de', 'auflauf', 60,
     '600 g Kartoffeln mehligkochend | 400 g Sauerkraut | 250 g Kasseler Nacken | 1 Stk Zwiebel | 150 ml Milch | 150 g Bergkäse | 1 EL Butter | Muskatnuss | Salz | Pfeffer',
     [
-      'Kartoffeln kochen und mit Milch und Butter zu Püree stampfen.',
-      'Zwiebel andünsten, Sauerkraut und gewürfelten Kasseler zugeben und 10 Minuten dünsten.',
+      'Kartoffeln schälen, vierteln und in Salzwasser 20 Minuten weich kochen. Mit Milch und Butter zu Püree stampfen und mit Muskat würzen.',
+      'Zwiebel andünsten, Sauerkraut und gewürfelten Kasseler zugeben und 10 Minuten dünsten. Mit Pfeffer würzen.',
       'Kraut in eine Form geben, das Püree darauf verstreichen und mit Käse bestreuen.',
       'Bei 200 °C 25 Minuten goldbraun backen.',
     ], 'Sauerkraut Auflauf'),
@@ -849,7 +849,7 @@ export const recipesDe = [
     [
       'Rosenkohl putzen, halbieren und 6 Minuten blanchieren. Kartoffeln in Scheiben schneiden und vorkochen.',
       'Speck knusprig anbraten.',
-      'Alles in eine Form geben, gewürzte Sahne darüber gießen und mit Käse bestreuen.',
+      'Alles in eine Form geben, die Sahne mit Salz, Pfeffer und Muskat würzen, darüber gießen und mit Käse bestreuen.',
       'Bei 200 °C 25 Minuten gratinieren.',
     ], 'Rosenkohl Gratin'),
 
@@ -858,8 +858,8 @@ export const recipesDe = [
     [
       'Chicorée halbieren, den bitteren Strunk keilförmig herausschneiden und 5 Minuten in Salzwasser mit Zitronensaft vorgaren.',
       'Jede Hälfte in eine halbe Scheibe Schinken wickeln und in eine Form legen.',
-      'Béchamel aus Butter, Mehl und Milch kochen, würzen, über den Chicorée gießen und mit Käse bestreuen.',
-      'Bei 200 °C 20 Minuten gratinieren. Dazu Salzkartoffeln servieren.',
+      'Béchamel aus Butter, Mehl und Milch 5 Minuten unter Rühren köcheln, mit Salz, Pfeffer und Muskat würzen, über den Chicorée gießen und mit Käse bestreuen.',
+      'Bei 200 °C 20 Minuten gratinieren. Dazu Salzkartoffeln (geschält und halbiert 20 bis 25 Minuten gekocht) servieren.',
     ], 'Chicorée überbacken'),
 
   r('kartoffel-lauch-gratin', 'Kartoffel-Lauch-Gratin mit Bratwurst', 'de', 'auflauf', 60,
@@ -867,7 +867,7 @@ export const recipesDe = [
     [
       'Kartoffeln in dünne Scheiben hobeln, Lauch in Ringe schneiden.',
       'Bratwurst aus der Pelle drücken, in kleinen Stücken anbraten und den Lauch kurz mitdünsten.',
-      'Kartoffeln und Lauch-Wurst-Mischung in eine Form schichten. Sahne und Brühe würzen und darüber gießen.',
+      'Kartoffeln und Lauch-Wurst-Mischung in eine Form schichten. Sahne und Brühe mit Salz, Pfeffer und Muskat würzen und darüber gießen.',
       'Mit Käse bestreuen und bei 190 °C 45 Minuten backen.',
     ], 'Kartoffel-Lauch-Auflauf'),
 
@@ -943,7 +943,7 @@ export const recipesDe = [
       'Die Masse zu einer Rolle (ca. 7 cm dick) formen, fest in gebutterte Frischhaltefolie oder ein Tuch wickeln, die Enden abbinden und 35 Minuten über Dampf garen.',
       'Den Rotkohl fein hobeln und mit gewürfeltem Apfel, Essig, Zucker, Nelken, Salz und 100 ml Wasser zugedeckt 45 Minuten weich schmoren.',
       'Den Braten herausnehmen, die Sauce durch ein Sieb passieren, auf ca. 300 ml einkochen und 20 g kalte Butter einschwenken.',
-      'Die Serviettenknödel in Scheiben schneiden und in der restlichen Butter goldbraun braten.',
+      'Die Serviettenknödel in Scheiben schneiden und in der restlichen Butter 2 Minuten je Seite goldbraun braten.',
       'Den Braten aufschneiden und mit der Sauce anrichten.',
     ], 'braised beef red wine sauce bread dumpling'),
 
@@ -952,10 +952,10 @@ export const recipesDe = [
     [
       'Das Rinderfilet 1 Stunde vorher aus dem Kühlschrank nehmen, parieren und mit Küchengarn in Form binden. Direkt vor dem Anbraten salzen und im Butterschmalz rundum höchstens 5 Minuten anbraten, den Thymian kurz mitbraten.',
       'Das Filet bei 80 °C mit Bratenthermometer garen, bis die Kerntemperatur 54 °C erreicht (ca. 1,5 Stunden). Pfeffern und kurz ruhen lassen.',
-      'Die Kartoffeln schälen und weich garen.',
+      'Die Kartoffeln schälen und in Salzwasser 20 bis 25 Minuten weich garen.',
       'Die Bohnen putzen und 7 Minuten garen, dann kalt abschrecken.',
       'Die Kartoffeln ausdampfen lassen, durchpressen und mit Eigelb, 30 g Butter, Salz und Muskat glatt rühren. Mit einem Spritzbeutel Rosetten auf ein Blech spritzen und bei 200 °C ca. 15 Minuten goldbraun backen.',
-      'Die Bohnen zu 6 Bündeln mit je einer Scheibe Bacon umwickeln und in der Pfanne rundum knusprig braten.',
+      'Die Bohnen zu 6 Bündeln mit je einer Scheibe Bacon umwickeln und in der Pfanne 6 Minuten rundum knusprig braten.',
       'Für den Jus die Schalotten fein würfeln und im Bratensatz anschwitzen. Mit Rotwein ablöschen und fast ganz einkochen, Rinderfond zugeben und auf ein Drittel reduzieren. Durch ein Sieb gießen und 40 g kalte Butter einschwenken.',
       'Das Filet in Scheiben schneiden und mit dem Jus anrichten.',
     ], 'beef tenderloin medium rare red wine jus duchess potatoes'),
@@ -965,7 +965,7 @@ export const recipesDe = [
     [
       'Das Roastbeef 1 Stunde vorher aus dem Kühlschrank nehmen und den Fettdeckel rautenförmig einritzen. Direkt vor dem Anbraten salzen und in 1 EL Butterschmalz rundum höchstens 5 Minuten anbraten, die Fettseite zuerst.',
       'Bei 80 °C mit Bratenthermometer garen, bis die Kerntemperatur 55 °C erreicht (ca. 2 Stunden). Mit grobem Pfeffer einreiben, ruhen lassen und lauwarm oder kalt hauchdünn aufschneiden.',
-      'Die Kartoffeln mit Schale garen (gern schon am Vortag), pellen und in Scheiben schneiden.',
+      'Die Kartoffeln mit Schale 25 bis 30 Minuten garen (gern schon am Vortag), pellen und in Scheiben schneiden.',
       'Für die Remoulade Gewürzgurken, Kapern, Petersilie und Schnittlauch fein hacken und mit Mayonnaise, Joghurt und Senf verrühren. Mit Salz, Pfeffer und etwas Gurkenwasser abschmecken.',
       'Die Speckwürfel in der Pfanne auslassen, die Kartoffeln im restlichen Butterschmalz goldbraun braten und die gewürfelte Zwiebel die letzten Minuten mitbraten. Salzen und pfeffern.',
       'Das Roastbeef mit der Remoulade servieren.',
@@ -977,7 +977,7 @@ export const recipesDe = [
       'Die Schwarte des Schäufele rautenförmig einschneiden, ohne ins Fleisch zu schneiden. Das Fleisch mit Salz, Pfeffer und Kümmel einreiben und mit der Schwarte nach unten in einen Bräter mit 2 cm Wasser legen. Bei 180 °C 30 Minuten garen.',
       'Das Schäufele umdrehen, Zwiebeln, Möhre und Sellerie grob geschnitten zugeben, das Dunkelbier angießen und bei 170 °C 2 Stunden garen. Dabei immer wieder mit dem Sud übergießen.',
       'Zum Schluss bei 220 °C 20 Minuten weiterbraten, bis die Schwarte knusprig aufpoppt.',
-      'Für die Klöße 300 g Kartoffeln mit Schale garen, pellen und fein stampfen.',
+      'Für die Klöße 300 g Kartoffeln mit Schale 25 bis 30 Minuten garen, pellen und fein stampfen.',
       'Die übrigen Kartoffeln schälen, fein reiben und in einem Tuch kräftig ausdrücken, die abgesetzte Stärke aus dem Saft wieder zugeben. Alles mit Salz zu einem Teig verkneten. Das Brötchen würfeln und in Butter rösten, 6 Klöße formen und je einige Croutons in die Mitte drücken.',
       'Die Klöße 25 Minuten über Dampf oder in siedendem Salzwasser garen, ohne dass das Wasser sprudelt.',
       'Für den Krautsalat den Weißkohl fein hobeln und mit Salz kräftig durchkneten. Die Speckwürfel knusprig auslassen und mit Essig, Öl und Zucker unter den Kohl mischen.',
@@ -1002,7 +1002,7 @@ export const recipesDe = [
       'Das Schweinefilet parieren, pfeffern und dünn mit Senf bestreichen. Thymian, Rosmarin und Petersilie fein hacken, das Filet darin wälzen und mit den Baconscheiben überlappend umwickeln.',
       'Im Butterschmalz rundum 4 Minuten anbraten und bei 180 °C ca. 18 Minuten garen, bis der Kern 62 °C erreicht. 5 Minuten ruhen lassen.',
       'Den Wirsing in feine Streifen schneiden, die Zwiebel würfeln und in 10 g Butter glasig dünsten. Wirsing zugeben, mit Kalbsfond und Sahne aufgießen und 10 Minuten sämig garen. Mit Salz, Pfeffer und Muskat abschmecken.',
-      'Die Schupfnudeln in 10 g Butter goldbraun braten.',
+      'Die Schupfnudeln in 10 g Butter 8 Minuten goldbraun braten.',
       'Das Filet in dicke Scheiben schneiden und anrichten.',
     ], 'pork tenderloin wrapped bacon savoy cabbage'),
 
@@ -1089,14 +1089,14 @@ export const recipesDe = [
       'Zwiebel, Knoblauch, Paprika und Chili würfeln. Hack in Öl kräftig und krümelig anbraten.',
       'Zwiebel, Knoblauch und Gewürze zugeben, Tomatenmark kurz mitrösten.',
       'Tomaten, Brühe und Paprika zugeben und 30 Minuten bei kleiner Hitze köcheln. Bohnen und Mais zufügen und 10 Minuten mitkochen.',
-      'Abschmecken und mit Schmand servieren, dazu passt Brot oder Reis.',
+      'Mit Salz und Pfeffer abschmecken und mit Schmand servieren, dazu passt Brot oder Reis.',
     ], 'chili con carne bowl'),
 
   // ───────────── Leicht & sättigend ─────────────
   r('haehnchen-paprika-pfanne', 'Hähnchen-Paprika-Pfanne mit Kartoffelspalten', 'de', 'haupt', 35,
     '300 g Hähnchenbrustfilet | 2 Stk Paprika rot | 1 Stk Paprika gelb | 2 Stk Zwiebel | 200 g Champignons | 1 TL Paprikapulver edelsüß | 1 EL Tomatenmark | 150 ml Hühnerbrühe | 2 EL Sonnenblumenöl | 300 g Kartoffeln festkochend | 0.5 Bund Petersilie | Salz | Pfeffer',
     [
-      'Kartoffeln mit Schale in Spalten schneiden, mit 1 EL Öl, Salz und Paprikapulver mischen und im Airfryer knusprig garen.',
+      'Kartoffeln mit Schale in Spalten schneiden, mit 1 EL Öl, Salz und Paprikapulver mischen und im Airfryer bei 200 °C 20 Minuten knusprig garen.',
       'Hähnchen in mundgerechte Streifen schneiden, salzen und pfeffern. Paprika und Zwiebeln in Streifen, Champignons in Scheiben schneiden.',
       'Restliches Öl in einer großen Pfanne erhitzen und das Hähnchen 5 Minuten kräftig anbraten, herausnehmen.',
       'Zwiebeln, Paprika und Champignons im Bratfett 6 Minuten braten. Tomatenmark kurz mitrösten und mit der Brühe ablöschen.',
@@ -1124,7 +1124,7 @@ export const recipesDe = [
   r('seelachs-gemuesebett', 'Seelachs auf Lauch-Möhren-Gemüsebett mit Dillkartoffeln', 'de', 'haupt', 35,
     '320 g Seelachsfilet | 1 Stk Lauch | 2 Stk Möhre | 1 Stk Zwiebel | 300 g Kartoffeln festkochend | 100 ml Weißwein | 1 EL Senf mittelscharf | 1 EL Crème fraîche | 1 EL Butter | 0.5 Bund Dill | 1 Stk Zitrone | Salz | Pfeffer',
     [
-      'Kartoffeln schälen, halbieren, salzen und garen.',
+      'Kartoffeln schälen, halbieren und in Salzwasser 20 bis 25 Minuten garen.',
       'Lauch in Ringe, Möhren in dünne Scheiben, Zwiebel in feine Würfel schneiden.',
       'Butter in einer weiten Pfanne erhitzen, Zwiebel, Lauch und Möhren 5 Minuten dünsten. Mit Weißwein ablöschen, Senf einrühren und salzen.',
       'Seelachs mit Zitronensaft, Salz und Pfeffer würzen, auf das Gemüse legen und zugedeckt 10 Minuten sanft garen.',
@@ -1135,7 +1135,7 @@ export const recipesDe = [
   r('zander-gurkengemuese', 'Zanderfilet mit Gurkengemüse und Dillkartoffeln', 'de', 'haupt', 35,
     '320 g Zanderfilet | 1 Stk Salatgurke | 1 Stk Zwiebel | 300 g Kartoffeln festkochend | 100 ml Gemüsebrühe | 50 g Crème fraîche | 1 EL Weizenmehl | 1 EL Butter | 0.5 Bund Dill | 1 Stk Zitrone | Salz | Pfeffer',
     [
-      'Kartoffeln schälen, halbieren und in Salzwasser garen.',
+      'Kartoffeln schälen, halbieren und in Salzwasser 20 bis 25 Minuten garen.',
       'Gurke schälen, entkernen und in Stücke schneiden, Zwiebel fein würfeln.',
       'Die Hälfte der Butter erhitzen, Zwiebel und Gurke 3 Minuten dünsten, mit Mehl bestäuben, mit Brühe aufgießen und 5 Minuten köcheln. Crème fraîche und die Hälfte des Dills einrühren, salzen und pfeffern.',
       'Den Zander salzen, pfeffern, mit Zitronensaft beträufeln und in der restlichen Butter 3 bis 4 Minuten je Seite braten.',
@@ -1168,14 +1168,14 @@ export const recipesDe = [
     [
       'Senf mit Essig, Öl, Salz und Pfeffer verrühren. Salat, Tomate und Gurke klein schneiden und mit der Vinaigrette mischen.',
       'Brot mit Schinken belegen.',
-      'Butter in einer Pfanne erhitzen und die Eier als Spiegeleier braten, salzen und pfeffern.',
+      'Butter in einer Pfanne erhitzen und die Eier 4 Minuten als Spiegeleier braten, salzen und pfeffern.',
       'Je zwei Spiegeleier auf das Brot legen, mit Schnittlauch bestreuen und mit Gewürzgurken und Salat servieren.',
     ], 'Strammer Max ham fried egg bread'),
 
   r('bauernsalat-speck', 'Deftiger Bauernsalat mit Speck, Ei und Vollkornbrot', 'de', 'brotzeit', 20,
     '60 g Speckwürfel | 3 Stk Tomate | 1 Stk Salatgurke | 1 Stk Paprika rot | 1 Stk Zwiebel rot | 2 Stk Ei | 4 Scheibe Vollkornbrot | 2 EL Rotweinessig | 2 EL Sonnenblumenöl | 1 TL Senf mittelscharf | 0.5 Bund Schnittlauch | Salz | Pfeffer',
     [
-      'Eier hart kochen, abschrecken und pellen.',
+      'Eier 10 Minuten hart kochen, abschrecken und pellen.',
       'Speckwürfel ohne Fett knusprig auslassen und auf Küchenpapier abtropfen lassen.',
       'Tomaten, Gurke, Paprika in Stücke, Zwiebel in feine Ringe schneiden. Essig, Öl, Senf, Salz und Pfeffer verrühren und mit dem Gemüse mischen.',
       'Eier vierteln, mit Speck und Schnittlauch auf den Salat geben und mit dem Vollkornbrot servieren.',
@@ -1245,7 +1245,7 @@ export const recipesDe = [
     '360 g Rinderhackfleisch | 2 Stk Burger-Brötchen | 6 Scheibe Bacon | 2 Scheibe Cheddar | 3 EL BBQ-Sauce | 2 EL Röstzwiebeln | 40 g Kopfsalat | 1 EL Butter | 1 EL Sonnenblumenöl | 250 g Weißkohl | 1 Stk Möhre | 2 EL Mayonnaise | 50 g Joghurt natur | 1 EL Apfelessig | 1 TL Zucker | Salz | Pfeffer',
     [
       'Für den Coleslaw den Weißkohl fein hobeln, die Möhre raspeln. Mit Salz und Zucker kräftig durchkneten. Mayonnaise, Joghurt und Essig verrühren, untermischen und 20 Minuten durchziehen lassen.',
-      'Das Hack in 2 Patties à 180 g formen, salzen und pfeffern. Den Bacon in einer Pfanne knusprig braten und auf Küchenpapier legen.',
+      'Das Hack in 2 Patties à 180 g formen, salzen und pfeffern. Den Bacon in einer Pfanne 6 Minuten knusprig braten und auf Küchenpapier legen.',
       'Die Patties im restlichen Öl bei starker Hitze 4 Minuten braten, wenden, mit je 1 EL BBQ-Sauce bestreichen, Cheddar auflegen und 3 Minuten fertig braten.',
       'Die Brötchen aufschneiden, in der Butter anrösten und mit Salat belegen. Patty, Bacon, Röstzwiebeln und die restliche BBQ-Sauce daraufgeben, Deckel auflegen.',
     ], 'Bacon BBQ burger coleslaw'),
@@ -1275,7 +1275,7 @@ export const recipesDe = [
     '400 g Schweinenacken | 2 Stk Zwiebel | 2 Zehe Knoblauch | 150 ml Bier hell | 2 EL Senf mittelscharf | 1 TL Paprikapulver edelsüß | 1 TL Majoran | 2 EL Sonnenblumenöl | 600 g Kartoffeln festkochend | 50 g Speckwürfel | 1 EL Butterschmalz | 0.5 Bund Petersilie | Salz | Pfeffer',
     [
       'Den Schweinenacken in 4 Scheiben von 1,5 cm schneiden. Die Zwiebeln in Ringe schneiden, den Knoblauch pressen. Beides mit Bier, Senf, Paprikapulver, Majoran, Öl und Pfeffer mischen, die Scheiben darin wenden und mindestens 4 Stunden, besser über Nacht, zugedeckt kühl stellen.',
-      'Die Kartoffeln mit Schale garen, pellen und in Scheiben schneiden.',
+      'Die Kartoffeln mit Schale 25 bis 30 Minuten garen, pellen und in Scheiben schneiden.',
       'Die Speckwürfel im Butterschmalz auslassen, die Kartoffeln zugeben und 12 Minuten braun braten. Mit Salz, Pfeffer und Petersilie abschmecken.',
       'Die Fleischscheiben abtupfen, die Zwiebelringe abstreifen. Das Fleisch in einer sehr heißen Pfanne 4 Minuten je Seite braten, die Zwiebelringe in den letzten 3 Minuten mitbraten. Salzen und servieren.',
     ], 'Thüringer Rostbrätel Zwiebeln'),
@@ -1287,7 +1287,7 @@ export const recipesDe = [
       'Die gewürfelten Zwiebeln im Bratfett glasig dünsten, Tomatenmark und Paprikapulver kurz mitrösten und mit Weißwein ablöschen. Fast ganz einkochen lassen.',
       'Fleisch, Kalbsfond und Majoran zugeben und zugedeckt 40 Minuten sanft schmoren. Die Champignons in Scheiben schneiden, zugeben und weitere 10 Minuten garen.',
       'Die Sahne einrühren und 5 Minuten offen einkochen.',
-      'Die Bandnudeln in reichlich Salzwasser bissfest kochen.',
+      'Die Bandnudeln in reichlich Salzwasser nach Packungsangabe bissfest kochen.',
       'Das Gulasch mit Salz und Pfeffer abschmecken und servieren.',
     ], 'Kalbsrahmgulasch Bandnudeln'),
 
@@ -1337,7 +1337,7 @@ export const recipesDe = [
   r('brathering-bratkartoffeln', 'Gebratene Heringe mit Bratkartoffeln und Gurkensalat', 'de', 'haupt', 45,
     '400 g Heringsfilet frisch | 60 g Weizenmehl | 3 EL Butterschmalz | 600 g Kartoffeln festkochend | 1 Stk Zwiebel | 50 g Speckwürfel | 3 Stk Gewürzgurke | 1 Stk Zwiebel rot | 100 g Saure Sahne | 0.5 Bund Dill | 1 Stk Zitrone | Salz | Pfeffer',
     [
-      'Die Kartoffeln mit Schale garen, pellen und in Scheiben schneiden.',
+      'Die Kartoffeln mit Schale 25 bis 30 Minuten garen, pellen und in Scheiben schneiden.',
       'Gewürzgurken in Scheiben, die rote Zwiebel in feine Ringe schneiden. Mit saurer Sahne und gehacktem Dill mischen und mit Salz und Pfeffer abschmecken.',
       'Die Speckwürfel in 1 EL Butterschmalz auslassen, die Kartoffeln und die gewürfelte Zwiebel zugeben und 12 Minuten braun braten.',
       'Die Heringsfilets mit Küchenpapier trocken tupfen, salzen, pfeffern und im Mehl wenden. Im restlichen Butterschmalz bei mittlerer Hitze 3 Minuten je Seite braten, bis die Haut knusprig ist und das Fleisch sich an der dicksten Stelle leicht teilen lässt.',

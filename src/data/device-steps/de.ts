@@ -351,7 +351,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       ],
     },
     {
-      text: 'Das Gulasch abschmecken und servieren.',
+      text: 'Das Gulasch mit Salz und Pfeffer abschmecken und servieren.',
     },
   ],
 
@@ -468,7 +468,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       ],
     },
     {
-      text: 'Passierte Tomaten, Essig, Zucker und Worcestersauce zugeben und 10 Minuten köcheln lassen. Fein pürieren und abschmecken.',
+      text: 'Passierte Tomaten, Essig, Zucker und Worcestersauce zugeben und 10 Minuten köcheln lassen. Fein pürieren und mit Salz abschmecken.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '4', minutes: 10 }],
     },
     {
@@ -523,7 +523,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: '6', minutes: 8, note: 'zweite Zone' }],
     },
     {
-      text: 'Alles vermengen, kurz zusammen braten und mit Pfeffer abschmecken.',
+      text: 'Alles vermengen, kurz zusammen braten und mit Salz und Pfeffer abschmecken.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '5', minutes: 3 }],
     },
   ],
@@ -597,7 +597,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: '4', minutes: 8 }],
     },
     {
-      text: 'Kartoffeln und die Hälfte der gewürfelten Rote Bete unterrühren, bis alles rosa ist. Mit Pfeffer abschmecken.',
+      text: 'Kartoffeln und die Hälfte der gewürfelten Rote Bete unterrühren, bis alles rosa ist. Mit Pfeffer und wenig Salz abschmecken, Corned Beef ist schon salzig.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '3', minutes: 4, note: 'durchrühren' }],
     },
     {
@@ -720,7 +720,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: '5', minutes: 10 }],
     },
     {
-      text: 'Das Fleisch nur noch erwärmen, nicht mehr kochen. Abschmecken, mit Petersilie bestreuen und servieren.',
+      text: 'Das Fleisch nur noch erwärmen, nicht mehr kochen. Mit Salz und Pfeffer abschmecken, mit Petersilie bestreuen und servieren.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: 'Simmern', minutes: 2, note: 'nicht kochen' }],
     },
   ],
@@ -1188,7 +1188,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'bora', mode: 'Kochzone', level: '6', minutes: 12, note: 'Pfanne vorheizen' }],
     },
     {
-      text: 'Den Seelachs in Stücke schneiden, mit Zitrone beträufeln, salzen, mehlieren (in Mehl wenden, überschüssiges abklopfen) und in einer Pfanne in 1 EL Butterschmalz goldbraun braten.',
+      text: 'Den Seelachs in Stücke schneiden, mit Zitrone beträufeln, salzen, pfeffern, mehlieren (in Mehl wenden, überschüssiges abklopfen) und in einer Pfanne in 1 EL Butterschmalz goldbraun braten.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '6', minutes: 6, note: 'zweite Zone' }],
     },
     {
@@ -1252,7 +1252,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [{ device: 'steamer', mode: 'Dämpfen', temp: 100, minutes: 22, note: 'Schale' }],
     },
     {
-      text: 'Kräftig abschmecken und servieren.',
+      text: 'Kräftig mit Salz und Pfeffer abschmecken und servieren.',
     },
   ],
 

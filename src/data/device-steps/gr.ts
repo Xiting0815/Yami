@@ -181,7 +181,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [combair('Heißluft', 170, 90, 'vorheizen, Ebene 2')],
     },
     {
-      text: 'Zimtstange und Lorbeer entfernen. Das Kritharaki (griechische Nudeln in Reiskornform) und die restliche heiße Rinderbrühe unterrühren und abgedeckt weitergaren, bis die Nudeln weich sind und die Soße aufgesogen ist.',
+      text: 'Zimtstange und Lorbeer entfernen. Das Kritharaki (griechische Nudeln in Reiskornform) und die restliche heiße Rinderbrühe unterrühren und abgedeckt weitergaren, bis die Nudeln weich sind und die Soße aufgesogen ist. Mit Salz und Pfeffer abschmecken.',
       settings: [combair('Heißluft', 170, 25, 'abgedeckt')],
     },
     {

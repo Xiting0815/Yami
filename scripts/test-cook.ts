@@ -33,6 +33,18 @@ const rosenkohl = RECIPE_BY_ID['rahm-rosenkohl-frikadellen']
 ok(names(rosenkohl, 0).includes('Paprikapulver edelsüß'), 'Rahm-Rosenkohl Schritt 1 zeigt Paprikapulver')
 ok(names(rosenkohl, 2).includes('Muskatnuss'), 'Rahm-Rosenkohl Schritt 3 zeigt Muskatnuss')
 
+// Gewürze aus der Liste nennt auch ein Schritt (beide Fassungen)
+const silent = RECIPES.flatMap((r) => [r.steps, r.classicSteps ?? r.steps].flatMap((steps) => {
+  const shown = new Set(steps.flatMap((_, i) => ingredientsForStep({ ...r, steps }, i).map((x) => x.name)))
+  return r.ingredients.filter((i) => i.amount == null && !shown.has(i.name)).map((i) => `${r.id}: ${i.name}`)
+}))
+ok(silent.length === 0, `Salz, Pfeffer und Gewürze stehen in einem Schritt ${[...new Set(silent)].join(', ')}`)
+// Auftauen nennt die Dauer, Kartoffeln und Nudeln die Kochzeit
+const vague = [...RECIPES, ...BREAKFASTS, ...BASICS].flatMap((r) => [...r.steps.map((t) => [t, true] as const), ...(r.classicSteps ?? []).map((t) => [t, false] as const)]
+  .flatMap(([t, device]) => t.split(/(?<=[.!?])\s+/).filter((x) => !/Minute|Stunde|über Nacht|Vortag|Vorabend|Packung/.test(x)
+    && (/auftauen/.test(x) || (!device && /(Salzwasser (weich|gar|bissfest)? ?(kochen|garen)|als Pellkartoffeln (vor)?kochen|bissfest kochen|mit Schale (kochen|garen))/.test(x)))).map((x) => `${r.id}: ${x}`)))
+ok(vague.length === 0, `Auftau- und Kochzeiten stehen dabei ${vague.join(' | ')}`)
+
 // Jede Zutat nur im ersten Schritt, der sie nennt
 const dupes = [...RECIPES, ...BREAKFASTS].filter((r) => {
   const seen = new Set<Ingredient>()
