@@ -23,19 +23,23 @@ const THRESHOLD = 90
 export function InsightBadges({ ins, pantryMode }: { ins?: Insight; pantryMode?: boolean }) {
   if (!ins) return null
   const others = ins.fromPantry.filter((n) => !ins.urgent.includes(n))
+  const showPercent = ins.needCount > 0 && (pantryMode || ins.haveCount > 0)
   return (
     <div className="badges">
-      {pantryMode && ins.needCount > 0 && (
+      {showPercent && (
         <span className="badge pantry-fit">
-          {ins.haveCount} von {ins.needCount} Zutaten da · Zukauf ≈ {formatEuro(ins.buyCost)}
+          {Math.round((100 * ins.haveCount) / ins.needCount)} % da: {ins.haveCount} von {ins.needCount} Zutaten
         </span>
       )}
       {ins.substitutes.map((s) => (
         <span key={s.need} className="badge eco">{s.with.join(', ')} aus dem Vorrat statt {s.need}</span>
       ))}
+      {ins.standIns.slice(0, 2).map((s) => (
+        <span key={s.need} className="badge">{s.with} geht statt {s.need}</span>
+      ))}
       {ins.taste && <span className="badge love">{ins.taste}</span>}
       {ins.urgent.length > 0 && <span className="badge warn">verbraucht {ins.urgent.slice(0, 2).join(', ')}{ins.urgent.length > 2 ? ' …' : ''}</span>}
-      {others.length > 0 && (
+      {!showPercent && others.length > 0 && (
         <span className="badge eco">{others.length === 1 ? others[0] : `${others.length} Zutaten`} aus dem Vorrat</span>
       )}
       <span className="badge">{ins.buyCost < 0.01 ? 'nichts einkaufen' : `Zukauf ${formatEuro(ins.buyCost)}`}</span>

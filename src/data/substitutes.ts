@@ -66,8 +66,23 @@ export const SUBSTITUTE_STRENGTH: Record<string, number> = {
 
 /** Bedarfs-Einheiten von `need`, die 1 Vorrats-Einheit von `lot` deckt (Hefe frisch ← Trockenhefe: 3, umgekehrt ⅓, sonst 1) */
 export function subFactor(need: string, lot: string): number {
-  return need === lot ? 1 : (SUBSTITUTE_STRENGTH[lot] ?? 1) / (SUBSTITUTE_STRENGTH[need] ?? 1)
+  return need === lot ? 1 : strengthOf(lot) / strengthOf(need)
 }
+
+// ───────────── eigene Zutaten, die einer bekannten entsprechen ─────────────
+
+/** eigene Zutat → bekannte Zutat; `factor` = Einheiten der bekannten je Einheit der eigenen (1 Stk Garnele = 20 g) */
+export type CustomLinks = Record<string, { to: string; factor: number }>
+let links: CustomLinks = {}
+/** setzt `registerCustomIngredients` (custom-registry.ts), ersetzt die vorigen */
+export const setCustomLinks = (l: CustomLinks) => { links = l }
+
+const rootOf = (name: string) => links[name]?.to ?? name
+const strengthOf = (name: string): number => (links[name]?.factor ?? 1) * (SUBSTITUTE_STRENGTH[rootOf(name)] ?? 1)
+/** dazu die eigenen Zutaten, die einer dieser Zutaten entsprechen */
+const withLinked = (names: string[]) => [...names, ...Object.keys(links).filter((c) => names.includes(links[c].to))]
+/** Ist eine der beiden die eigene Fassung der anderen? Dann rechnet `subFactor` auch verschiedene Einheiten um. */
+export const isLinked = (a: string, b: string) => a !== b && (!!links[a] || !!links[b]) && rootOf(a) === rootOf(b)
 
 const GROUP_OF = new Map<string, string>()
 for (const [g, names] of Object.entries(SUBSTITUTE_GROUPS)) for (const n of names) GROUP_OF.set(n, g)
@@ -77,10 +92,11 @@ for (const [g, names] of Object.entries(SUBSTITUTE_GROUPS)) for (const n of name
  * Innerhalb einer Stufe zählt das früheste Ablaufdatum.
  */
 export function substituteTiers(name: string): string[][] {
-  const g = GROUP_OF.get(name)
-  if (!g) return []
-  const own = SUBSTITUTE_GROUPS[g].filter((n) => n !== name)
-  return [own, ...(FALLBACK_GROUPS[g] ?? []).map((f) => SUBSTITUTE_GROUPS[f])].filter((t) => t.length)
+  const root = rootOf(name)
+  const same = withLinked([root]).filter((n) => n !== name)
+  const g = GROUP_OF.get(root)
+  const group = g ? withLinked(SUBSTITUTE_GROUPS[g]).filter((n) => n !== name && !same.includes(n)) : []
+  return [same, group, ...(g ? FALLBACK_GROUPS[g] ?? [] : []).map((f) => withLinked(SUBSTITUTE_GROUPS[f]))].filter((t) => t.length)
 }
 
 /**
@@ -99,7 +115,9 @@ export function substitutesFor(name: string): string[] {
 
 /** Gehören beide Zutaten zur selben Austausch-Gruppe (oder sind gleich)? */
 export function interchangeable(a: string, b: string): boolean {
-  return a === b || (GROUP_OF.has(a) && GROUP_OF.get(a) === GROUP_OF.get(b))
+  const x = rootOf(a)
+  const y = rootOf(b)
+  return x === y || (GROUP_OF.has(x) && GROUP_OF.get(x) === GROUP_OF.get(y))
 }
 
 /**

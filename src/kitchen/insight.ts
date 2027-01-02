@@ -1,10 +1,11 @@
 /** Küchenlogik – Empfehlungen: Bewertung eines Rezepts nach Vorrat, Preis, Saison und Abwechslung. */
 import { festiveWindow, seasonOf } from '../data/season'
 import type { Cuisine, Festive, Recipe, WeekPlan } from '../types'
-import { type PantryLot, type PriceOverrides, daysUntil, minIso, productFor, needsOf, recipeCost } from './base'
+import { type Need, type PantryLot, type PriceOverrides, daysUntil, minIso, productFor, needsOf, recipeCost } from './base'
 import { lotsFor } from './pantry'
 import { avoidApplied } from './swap'
-import { subFactor } from '../data/substitutes'
+import { convertAmount } from './swap'
+import { isLinked, standInsFor, subFactor } from '../data/substitutes'
 
 export interface Insight {
   /** Festtagsgericht: im Fenster (mit Badge-Text) oder außerhalb */
@@ -17,6 +18,8 @@ export interface Insight {
   urgent: string[]
   /** Zutaten, die ein austauschbarer Vorratsposten deckt (z. B. Spaghetti ← Penne) */
   substitutes: { need: string; with: string[] }[]
+  /** ähnliche Zutat aus dem Vorrat, die als Notlösung ginge (Butter für Butterschmalz): zählt halb fürs Ranking, der Zukauf bleibt */
+  standIns: { need: string; with: string }[]
   /** Anzahl mengenmäßig geführter Zutaten des Gerichts (ohne Gewürze/Grundzutaten) */
   needCount: number
   /** davon mindestens zur Hälfte aus dem Vorrat gedeckt */
@@ -45,8 +48,17 @@ export interface Insight {
   score: number
 }
 
-/** Gewicht des Vorrats in der normalen Sortierung (Aufbrauchen vor Zukaufen) */
-export const PANTRY_WEIGHT = 4
+/** so viel zählt eine Notlösung (Butter für Butterschmalz) gegenüber der Zutat selbst */
+const STAND_IN_SHARE = 0.5
+/**
+ * Nutzer-Entscheidung 02.01.2027: die Reihenfolge richtet sich danach, wie viel Prozent der Zutaten schon da sind.
+ * Punkte für 100 % – 10 % mehr wiegen 4 Punkte (zum Vergleich: Vorliebe bis ±6, Wiederholung −12). Die bloße Zahl
+ * der Treffer zählt nicht, sonst gewinnen lange Zutatenlisten.
+ */
+export const PERCENT_WEIGHT = 40
+/** Bald Ablaufendes: Punkte je Dringlichkeit, gedeckelt, damit es den Prozentwert ergänzt und nicht ersetzt */
+const URGENT_WEIGHT = 1.5
+const URGENT_MAX = 8
 
 /** gilt als verderblich, wenn eine angebrochene Packung höchstens so viele Tage hält */
 const PERISHABLE_DAYS = 7
@@ -113,11 +125,10 @@ function vegPenalty(recipe: Recipe, weekRecipes: Recipe[]): number {
 }
 
 function urgencyWeight(daysLeft: number): number {
-  if (daysLeft <= 1) return 4
-  if (daysLeft <= 3) return 2.5
-  if (daysLeft <= 7) return 1.5
-  if (daysLeft <= 30) return 1
-  return 0.3
+  if (daysLeft <= 1) return 3
+  if (daysLeft <= 3) return 1.5
+  if (daysLeft <= 7) return 0.5
+  return 0
 }
 
 export function insight(
@@ -136,12 +147,15 @@ export function insight(
   const urgent: string[] = []
   const waste: Insight['waste'] = []
   const stale: string[] = []
-  let pantryScore = 0
+  /** Dringlichkeit des Verwendeten (nur, was in den nächsten 7 Tagen abläuft) */
+  let urgency = 0
   let coveredValue = 0
   let totalValue = 0
   let urgentValue = 0
   let haveCount = 0
   const substitutes: Insight['substitutes'] = []
+  const standIns: Insight['standIns'] = []
+  const short: { need: Need; missing: number; value: number }[] = []
   // „Esse ich nicht“: gemiedene Nebenzutat zählt als ihr Ersatz
   const needs = needsOf(avoidApplied(recipe), servings)
   // jeder Vorratsposten wird nur einmal angerechnet (Spaghetti und Penne im selben Gericht teilen sich ihn)
@@ -153,7 +167,7 @@ export function insight(
   for (const n of needs) {
     const prod = productFor(n.name, overrides, opts.month)!
     // gleiche Reihenfolge wie beim Abziehen; am Kochtag Abgelaufenes zählt nicht
-    const cand = lotsFor(leftovers, n.name, opts.day ?? today).filter((l) => l.name === n.name || l.unit === prod.unit)
+    const cand = lotsFor(leftovers, n.name, opts.day ?? today).filter((l) => l.name === n.name || l.unit === prod.unit || isLinked(n.name, l.name))
     let rest = n.amount
     let have = 0
     const used: PantryLot[] = []
@@ -173,7 +187,7 @@ export function insight(
       const coverage = Math.min(1, have / n.amount)
       const soonest = used.reduce((m, l) => minIso(m, l.expires), used[0].expires)
       const left = daysUntil(soonest, today)
-      pantryScore += coverage * urgencyWeight(left)
+      urgency += coverage * urgencyWeight(left)
       coveredValue += coverage * value
       if (coverage >= 0.5) haveCount++
       const names = [...new Set(used.map((l) => l.name))]
@@ -187,6 +201,7 @@ export function insight(
     }
     const missing = Math.max(0, n.amount - have)
     if (missing > 1e-6) {
+      short.push({ need: n, missing, value })
       const packs = Math.ceil(missing / prod.pack - 1e-6)
       buyCost += packs * prod.price
       if (prod.shelf < 14) longLasting = false
@@ -199,6 +214,30 @@ export function insight(
         waste.push({ name: n.name, amount: surplus, unit: prod.unit })
         wasteEuro += (surplus / prod.pack) * prod.price
       }
+    }
+  }
+  // Notlösungen zuletzt: nur, was das Gericht nicht selbst braucht, und nur, wenn es für alles Fehlende reicht
+  let standInCount = 0
+  const own = new Set(needs.map((n) => n.name))
+  for (const { need, missing, value } of short) {
+    for (const sub of standInsFor(need.name)) {
+      if (own.has(sub)) continue
+      const amount = convertAmount(need.name, missing, sub)
+      if (amount == null) continue
+      const lots = lotsFor(leftovers, sub, opts.day ?? today, true).filter((l) => l.name === sub)
+      if (lots.reduce((s, l) => s + left0(l), 0) < amount * 0.95) continue
+      let rest = amount
+      for (const l of lots) {
+        const t = Math.min(left0(l), rest)
+        poolLeft.set(l.id, left0(l) - t)
+        rest -= t
+      }
+      const share = (missing / need.amount) * STAND_IN_SHARE
+      urgency += share * urgencyWeight(daysUntil(lots[0].expires, today))
+      coveredValue += share * value
+      if (missing / need.amount > 0.5) standInCount += STAND_IN_SHARE
+      standIns.push({ need: need.name, with: sub })
+      break
     }
   }
   const seen = lastSeen.get(recipe.id)
@@ -226,28 +265,29 @@ export function insight(
   const festive = festiveOf(recipe, opts.day ?? today)
   // im Fenster: der Preis des Festessens zählt nur noch halb – es kommt nach vorn, ohne den Stapel zu dominieren
   const festiveScore = festive ? (festive.active ? FESTIVE_BOOST + buyCost * 0.18 : -FESTIVE_PENALTY) : 0
-  // Vorrat aufbrauchen: Zahl der gedeckten Zutaten (Dringlichkeit) plus Anteil am Warenwert
+  // Vorrat aufbrauchen: Anteil der Zutaten, die da sind, plus bald Ablaufendes und Anteil am Warenwert
   const pantryShare = totalValue > 1e-6 ? coveredValue / totalValue : 0
   const urgentShare = totalValue > 1e-6 ? urgentValue / totalValue : 0
-  const countShare = needs.length ? haveCount / needs.length : 0
-  const modeScore =
-    (fromPantry.length ? 6 : -50) + 12 * pantryShare + 16 * countShare + 8 * urgentShare + pantryScore * 1.5 - buyCost * 0.6 - repeatPenalty * 0.5 + jitter
+  const countShare = needs.length ? (haveCount + standInCount) / needs.length : 0
+  const pantryFit = countShare * PERCENT_WEIGHT + Math.min(URGENT_MAX, urgency * URGENT_WEIGHT)
+  const modeScore = (fromPantry.length ? 6 : -50) + pantryFit + 4 * pantryShare + 4 * urgentShare - buyCost * 0.25 - repeatPenalty * 0.5 + jitter
   const score =
     seasonScore +
     festiveScore +
-    pantryScore * PANTRY_WEIGHT +
+    pantryFit +
     pantryShare * 4 -
     buyCost * 0.25 +
     jitter * 4 -
     repeatPenalty -
     mixPenalty -
     (isBreakfast ? 0 : vegPenalty(recipe, weekRecipes)) -
-    wastePenalty -
+    // je mehr schon da ist, desto weniger zählt der Rest des Zukaufs (sonst fiele die Bolognese durch, der nur das Hack fehlt)
+    wastePenalty * (1 - countShare) -
     freshPenalty +
     longBonus +
     rotationScore
   const cost = recipeCost(recipe, servings, overrides)
-  return { season, festive, fromPantry, urgent, substitutes, needCount: needs.length, haveCount, pantryShare, modeScore, buyCost, cost, perPortion: cost / servings, lastSeenDays, waste, wasteEuro, stale, longLasting, score }
+  return { season, festive, fromPantry, urgent, substitutes, standIns, needCount: needs.length, haveCount, pantryShare, modeScore, buyCost, cost, perPortion: cost / servings, lastSeenDays, waste, wasteEuro, stale, longLasting, score }
 }
 
 /** Wann wurde ein Rezept zuletzt geplant (vor dem angegebenen Datum)? */

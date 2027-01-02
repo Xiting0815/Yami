@@ -15,6 +15,8 @@ import { tripsOf, haTripItems } from '../src/tripState'
 import { activeShifts, autoShift, commitBuy, findShift, pushAlerts, shiftText, standInsOf, undoShift, warningsOf } from '../src/shortage'
 import { forgotLabel, forgotScores, forgottenItems } from '../src/forgot'
 import { applyRemovalReason } from '../src/app/actions/pantry'
+import { haveIngredient } from '../src/haveIngredient'
+import { registerCustomIngredients } from '../src/data/custom-registry'
 import { isStaple, removalUseEvents } from '../src/staples'
 import { plannedReminders, todoSummary } from '../src/haSync'
 import { extract, rebuild } from '../src/sync'
@@ -136,9 +138,54 @@ print('Beispiel – Vorrats-Modus', em)
 print('Beispiel – normal', en)
 const uses = (x: (typeof em)[0]) => ['Rinderhackfleisch', 'Paprika rot', 'Penne', 'Kartoffeln festkochend'].some((k) => x.i.fromPantry.includes(k))
 ok(em.slice(0, 10).filter(uses).length >= 8, `Beispiel/Modus: ≥ 8 der Top 10 nutzen Hack/Paprika/Penne/Kartoffeln (${em.slice(0, 10).filter(uses).length})`)
-ok(em[0].i.fromPantry.includes('Rinderhackfleisch'), 'Beispiel/Modus: Platz 1 nutzt das Hack')
+ok(em[0].i.fromPantry.includes('Rinderhackfleisch') || em[0].i.standIns.some((x) => x.with === 'Rinderhackfleisch'), 'Beispiel/Modus: Platz 1 nutzt das Hack (auch statt gemischtem)')
 ok(en.slice(0, 30).filter(uses).length >= 12, `Beispiel/normal: ≥ 12 der Top 30 nutzen den Vorrat (${en.slice(0, 30).filter(uses).length})`)
 ok(!en.slice(0, 3).some((x) => x.r.title.includes('Rahmspinat') && !uses(x)), 'Beispiel/normal: keine Gerichte ohne Vorrat ganz oben')
+
+// ───── Reihenfolge nach Prozent der vorhandenen Zutaten ─────
+{
+  // Bolognese: alles da außer dem Fleisch → ganz vorn, obwohl das Fleisch das Teuerste ist
+  const bolo = RECIPE_BY_ID['ragu-bolognese']
+  const meat = (x: string) => /hack|pancetta/i.test(x)
+  const home = needsOf(bolo, 2).filter((x) => !meat(x.name)).map((x) => lot(x.name, x.amount * 1.1, x.unit, 60))
+  const list = rank(home, false)
+  const at = list.findIndex((x) => x.r.id === bolo.id)
+  ok(at >= 0 && at < 3, `Prozent: Bolognese ohne Fleisch im Haus steht auf Platz ${at + 1} (${list[at].i.haveCount}/${list[at].i.needCount} da)`)
+  const share = (x: (typeof list)[0]) => x.i.haveCount / x.i.needCount
+  const avg = (l: typeof list) => l.reduce((s, x) => s + share(x), 0) / l.length
+  const all = rank(real, false)
+  ok(avg(all.slice(0, 20)) > avg(all.slice(100, 120)) + 0.2, `Prozent: vorn deutlich mehr da als hinten (${avg(all.slice(0, 20)).toFixed(2)} gegen ${avg(all.slice(100, 120)).toFixed(2)})`)
+  ok(all.slice(0, 20).every((x) => x.i.haveCount > 0), 'Prozent: kein Gericht ohne vorhandene Zutat unter den ersten 20')
+}
+
+// ───── Ähnliche Zutat als Notlösung: zählt fürs Ranking, nicht als „da“, und der Zukauf bleibt ─────
+{
+  const r = RECIPES.find((x) => needsOf(x, 2).some((n) => n.name === 'Butterschmalz') && !needsOf(x, 2).some((n) => n.name === 'Butter'))!
+  const none = ins(r.id, [])
+  const butter = ins(r.id, [lot('Butter', 250, 'g', 30)])
+  ok(butter.standIns.some((x) => x.need === 'Butterschmalz' && x.with === 'Butter') && butter.score > none.score, `Notlösung: Butter hebt „${r.title}“`)
+  ok(butter.haveCount === none.haveCount && butter.buyCost === none.buyCost, 'Notlösung: gilt nicht als vorhanden, Zukauf unverändert')
+}
+
+// ───── Eigene Zutat entspricht einer bekannten ─────
+{
+  const own = (name: string, unit: string, gramsPerPiece?: number) => ({ name, cat: 'fisch' as const, kcal: 100, protein: 19, unit, gramsPerPiece })
+  registerCustomIngredients([own('Tiger Garnelen', 'Stk', 100), own('Drachenkraut', 'g')])
+  const r = RECIPES.find((x) => needsOf(x, 2).some((n) => n.name === 'Garnelen roh TK'))!
+  const need = needsOf(r, 2).find((n) => n.name === 'Garnelen roh TK')!
+  const pantry = [lot('Tiger Garnelen', 30, 'Stk', 3)]
+  const i = ins(r.id, pantry)
+  ok(i.fromPantry.includes('Tiger Garnelen') && i.substitutes.some((x) => x.need === 'Garnelen roh TK'), `eigene Zutat: Tiger Garnelen zählen für „${r.title}“`)
+  ok(Math.abs(pantryCovering(pantry, 'Garnelen roh TK') - 600) < 1e-6, 'eigene Zutat: 30 Stück = 600 g')
+  const plan: WeekPlan = { [days[0]]: { recipeId: r.id, servings: 2 } }
+  ok(!planWeek(plan, days, pantry, {}, today, {}, formatAmount).buy.some((b) => b.name === 'Garnelen roh TK'), 'eigene Zutat: keine Garnelen auf der Einkaufsliste')
+  const left = cookDue(plan, pantry, addDaysIso(days[0], 1)).pantry.find((l) => l.name === 'Tiger Garnelen')!
+  ok(Math.abs(left.amount - (30 - need.amount / 20)) < 1e-6, `eigene Zutat: Kochen zieht Stücke ab (${left.amount} übrig)`)
+  ok(haveIngredient('Garnelen roh TK', need.amount, 'g', pantry) === 'da', 'eigene Zutat: im Rezept als vorhanden angezeigt')
+  ok(!interchangeable('Drachenkraut', 'Petersilie') && substitutesFor('Drachenkraut').length === 0, 'unbekannte eigene Zutat bleibt ohne Zuordnung')
+  registerCustomIngredients([])
+  ok(!substitutesFor('Garnelen roh TK').includes('Tiger Garnelen'), 'eigene Zutat gelöscht → Zuordnung weg')
+}
 
 // ───── Vorbereitetes Frühstück: cookDue nimmt 1 Portion aus dem Glas-Posten statt der Zutaten ─────
 {

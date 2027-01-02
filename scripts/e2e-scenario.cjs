@@ -73,7 +73,7 @@ const amt = (s, name) => s.pantry.filter((l) => l.name === name).reduce((a, l) =
     const top = await page.locator('.swipe-screen h2').first().textContent()
     ok(/Hähnchen-Champignon-Rahm/.test(top), `oberste Karte: ${top}`)
     const chip = await page.locator('.swipe-screen').innerText()
-    ok(/4 von 6 Zutaten da · Zukauf ≈ 2,18/.test(chip), 'Karte: 4 von 6 Zutaten da, Zukauf ≈ 2,18 € (echter Vorrat)')
+    ok(/67 % da: 4 von 6 Zutaten/.test(chip), 'Karte: 67 % da, 4 von 6 Zutaten (echter Vorrat)')
     await page.getByRole('button', { name: 'Nehmen' }).click()
     await page.waitForTimeout(400)
     const s = await st()

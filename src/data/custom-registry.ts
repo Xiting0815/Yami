@@ -1,7 +1,9 @@
 import type { CustomIngredient, ShopCat } from '../types'
-import { CATALOG } from './catalog'
+import { CATALOG, QTY_STAPLES, SPICES } from './catalog'
 import { NUTRI, GRAMS } from './nutrition'
 import { CONVERT, PRODUCTS } from './products'
+import { knownFor } from './ingredient-links'
+import { type CustomLinks, setCustomLinks } from './substitutes'
 
 /** Richtwerte für neue Zutaten je Einkaufslisten-Abschnitt */
 export const CAT_DEFAULTS: Record<ShopCat, { kcal: number; protein: number; fiber: number; price: number; shelf: number; fatShare: number }> = {
@@ -65,6 +67,36 @@ export function registerCustomIngredients(list: CustomIngredient[]): void {
     }
     registered.add(c.name)
   }
+  setCustomLinks(linksOf(list.filter((c) => registered.has(c.name))))
+}
+
+/** Grundzutaten (Öl, Mehl, Gewürze) laufen über eigene Regeln (staples.ts) und werden nicht zugeordnet */
+const isStaple = (n: string) => CATALOG[n] === 'vorrat' || QTY_STAPLES.has(n) || SPICES.has(n)
+
+/** Gewicht, das das Anlegen ohne Rückfrage einträgt – sagt nichts über das echte Stück */
+const DEFAULT_PIECE = 100
+
+/** Eigene Zutaten, die einer eingebauten entsprechen, samt Umrechnung; ohne sichere Umrechnung keine Zuordnung */
+function linksOf(own: CustomIngredient[]): CustomLinks {
+  const out: CustomLinks = {}
+  const known = Object.keys(PRODUCTS).filter((n) => CATALOG[n] && !registered.has(n) && !isStaple(n))
+  const mass = (u: string) => u === 'g' || u === 'ml'
+  for (const c of own) {
+    if (!PRODUCTS[c.name]) continue
+    const k = knownFor(c.name, known)
+    if (!k) continue
+    const unit = PRODUCTS[k.to].unit
+    const perPiece = GRAMS[k.to]?.Stk
+    const own1 = c.gramsPerPiece && c.gramsPerPiece !== DEFAULT_PIECE ? c.gramsPerPiece : k.piece ?? perPiece
+    const factor =
+      c.unit === unit ? 1
+      : mass(c.unit) && mass(unit) ? 1
+      : c.unit === 'Stk' && mass(unit) ? own1
+      : mass(c.unit) && unit === 'Stk' ? (perPiece ? 1 / perPiece : undefined)
+      : undefined
+    if (factor) out[c.name] = { to: k.to, factor }
+  }
+  return out
 }
 
 /** Ergebnis einer eigenen Nachspeise im Vorrat, z. B. „Lotus-Dessert (selbstgemacht)“ */
