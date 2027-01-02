@@ -164,7 +164,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Die Suppe mit Muskat abschmecken und mit Zwiebeln und Schnittlauch servieren.' },
   ],
   leberknoedelsuppe: [
-    { text: 'Die Brötchen in warmer Milch einweichen und ausdrücken.' },
+    { text: 'Die Brötchen in der warmen Milch 10 Minuten einweichen und ausdrücken.' },
     { text: 'Die Rinderleber fein hacken oder wolfen. Mit Brötchen, Ei, angedünsteter Zwiebel, Petersilie, Majoran, Paniermehl, Salz und Pfeffer zu einer formbaren Masse mischen.', settings: [b('4', 3, 'Zwiebel andünsten')] },
     { text: 'Mit nassen Händen 4 Knödel formen und in leicht siedender Brühe 20 Minuten ziehen lassen.', settings: [b('Power', undefined, 'aufkochen'), b('Simmern', 20, 'nicht kochen')] },
     { text: 'Mit Schnittlauch in der Brühe servieren.' },
@@ -191,7 +191,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   ],
   'kartoffel-hack-auflauf': [
     { text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln schälen, in Scheiben schneiden, auf den gelochten Garbehälter legen und vorgaren.', settings: [cs('Dämpfen', 100, 8, 'Wasserbehälter füllen')] },
-    { text: 'Die Zwiebel würfeln. Das Hackfleisch im Öl krümelig anbraten, die Zwiebel zugeben, Tomatenmark mitrösten und Tomaten zugeben. Mit Oregano, Paprika, Salz und Pfeffer würzen.', settings: [b('8', 6, 'Hack anbraten'), b('4', 5, 'Sauce')] },
+    { text: 'Die Zwiebel würfeln. Das Hackfleisch im Öl krümelig anbraten, die Zwiebel zugeben, Tomatenmark mitrösten und Tomaten zugeben. Mit Oregano, Paprikapulver, Salz und Pfeffer würzen.', settings: [b('8', 6, 'Hack anbraten'), b('4', 5, 'Sauce')] },
     { text: 'Kartoffeln und Hacksauce in eine Form schichten, mit gewürzter Sahne übergießen und mit Gouda bestreuen.' },
     { text: 'Im vorgeheizten Combair backen.', settings: [ca('Heißluft', 180, 30, 'vorheizen, Ebene 2')] },
   ],
@@ -516,7 +516,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Die Bratwürste im Butterschmalz bei mittlerer Hitze rundum braun braten und anrichten.', settings: [b('5', 12, 'Pfanne')] },
   ],
   'rahm-rosenkohl-frikadellen': [
-    { text: 'Das Brötchen einweichen und ausdrücken. Die Zwiebel fein würfeln und mit dem Hack, Ei, Senf, Majoran, Salz, Pfeffer und Paprika verkneten. Daraus 4 flache Frikadellen formen.' },
+    { text: 'Das Brötchen in etwa 150 ml lauwarmem Wasser 10 Minuten einweichen und gut ausdrücken. Die Zwiebel fein würfeln und mit dem Hack, Ei, Senf, Majoran, Salz, Pfeffer und Paprikapulver verkneten. Daraus 4 flache Frikadellen formen.' },
     { text: 'Den Wasserbehälter des CombiSteamers füllen. Die Kartoffeln schälen, halbieren, mit Salz bestreuen, auf den gelochten Garbehälter legen und dämpfen. Danach mit gehackter Petersilie bestreuen.', settings: [cs('Dämpfen', 100, 25, 'Wasserbehälter füllen')] },
     { text: 'Den Rosenkohl putzen und halbieren. In der Butter andünsten, die Brühe und die Sahne zugießen und zugedeckt köcheln lassen. Mit Muskat, Salz und Pfeffer abschmecken.', settings: [b('4', 3, 'andünsten'), b('3', 12, 'köcheln, Deckel drauf')] },
     { text: 'Die Frikadellen im heißen Butterschmalz bei mittlerer Hitze 6 Minuten je Seite braten und servieren.', settings: [b('5', 12, 'Pfanne')] },

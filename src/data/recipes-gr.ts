@@ -6,7 +6,7 @@ export const recipesGr = [
     '400 g Hackfleisch gemischt | 1 Stk Zwiebel | 1 Zehe Knoblauch | 1 Stk Brötchen vom Vortag | 1 Stk Ei | 1 TL Oregano getrocknet | 0.5 Bund Petersilie | 120 g Feta | 600 g Kartoffeln festkochend | 2 EL Olivenöl | 1 Stk Zitrone | 150 g Tzatziki | 1 Stk Tomate | Salz | Pfeffer',
     [
       'Kartoffeln schälen, in Spalten schneiden, mit Olivenöl, Salz, Oregano und Zitronensaft mischen und bei 200 °C ca. 40 Minuten im Ofen backen, dabei einmal wenden.',
-      'Brötchen in Wasser einweichen und gut ausdrücken. Zwiebel und Knoblauch fein hacken. Hack mit Brötchen, Ei, Zwiebel, Knoblauch, gehackter Petersilie, Salz und Pfeffer kräftig verkneten.',
+      'Brötchen in etwa 150 ml lauwarmem Wasser 10 Minuten einweichen und gut ausdrücken. Zwiebel und Knoblauch fein hacken. Hack mit Brötchen, Ei, Zwiebel, Knoblauch, gehackter Petersilie, Salz und Pfeffer kräftig verkneten.',
       'Die Hackmasse in vier Portionen teilen und flach drücken. Auf zwei Fladen je 60 g Feta legen, mit den übrigen Fladen abdecken und die Ränder fest zusammendrücken, sodass der Käse eingeschlossen ist.',
       'Die Bifteki in einer Pfanne in etwas Olivenöl von jeder Seite 5 bis 6 Minuten braten, bis sie durchgegart sind und der Feta weich ist.',
       'Mit Tomatenspalten und Tzatziki servieren.',
@@ -93,7 +93,7 @@ export const recipesGr = [
   r('keftedes-reis', 'Keftedes (Hackbällchen) mit Reis und Tomatensoße', 'gr', 'haupt', 50,
     '400 g Hackfleisch gemischt | 1 Stk Zwiebel | 1 Stk Brötchen vom Vortag | 1 Stk Ei | 1 TL Oregano getrocknet | 0.5 Bund Petersilie | 2 EL Weizenmehl | 4 EL Olivenöl | 400 g Passierte Tomaten | 1 Zehe Knoblauch | 1 Prise Zucker | 150 g Langkornreis | Salz | Pfeffer',
     [
-      'Brötchen einweichen und ausdrücken. Hack mit geriebener Zwiebel, Brötchen, Ei, Oregano, gehackter Petersilie, Salz und Pfeffer gut verkneten. Walnussgroße Bällchen formen und leicht in Mehl wenden.',
+      'Brötchen in etwa 150 ml lauwarmem Wasser 10 Minuten einweichen und gut ausdrücken. Hack mit geriebener Zwiebel, Brötchen, Ei, Oregano, gehackter Petersilie, Salz und Pfeffer gut verkneten. Walnussgroße Bällchen formen und leicht in Mehl wenden.',
       'Den Langkornreis in Salzwasser garen.',
       'Keftedes in Olivenöl rundum goldbraun anbraten und herausnehmen.',
       'Knoblauch im Bratfett kurz anschwitzen, Passierte Tomaten und Zucker zugeben, salzen und 10 Minuten köcheln lassen. Bällchen in der Soße 10 Minuten ziehen lassen.',
@@ -103,7 +103,7 @@ export const recipesGr = [
   r('soutzoukakia', 'Soutzoukakia – Hackröllchen in Kreuzkümmel-Tomatensoße', 'gr', 'haupt', 55,
     '450 g Hackfleisch gemischt | 1 Stk Brötchen vom Vortag | 3 Zehe Knoblauch | 2 TL Kreuzkümmel | 1 Stk Ei | 2 EL Rotwein | 400 g Gehackte Tomaten | 1 EL Tomatenmark | 1 Stk Zimtstange | 3 EL Olivenöl | 150 g Langkornreis | Salz | Pfeffer',
     [
-      'Brötchen einweichen und ausdrücken. Mit Hack, 2 Zehen gepresstem Knoblauch, 1 TL Kreuzkümmel, Ei, Wein, Salz und Pfeffer gut verkneten. Zu daumendicken Röllchen formen.',
+      'Brötchen in etwa 150 ml lauwarmem Wasser 10 Minuten einweichen und gut ausdrücken. Mit Hack, 2 Zehen gepresstem Knoblauch, 1 TL Kreuzkümmel, Ei, Wein, Salz und Pfeffer gut verkneten. Zu daumendicken Röllchen formen.',
       'Den Langkornreis nach Packungsangabe in Salzwasser garen.',
       'Röllchen in Olivenöl von allen Seiten anbraten und herausnehmen.',
       'Restlichen Knoblauch und Tomatenmark im Bratfett anrösten, Tomaten, Zimtstange, restlichen Kreuzkümmel und 100 ml Wasser zugeben und 10 Minuten köcheln.',

@@ -222,7 +222,7 @@ export const recipesIt = [
   r('spaghetti-polpette', 'Spaghetti con Polpette al Sugo', 'it', 'pasta', 60,
     '250 g Spaghetti | 300 g Hackfleisch gemischt | 1 Scheibe Weißbrot | 1 Stk Ei | 30 g Parmigiano Reggiano | 0.5 Bund Petersilie | 1 Zehe Knoblauch | 1 Stk Zwiebel | 1 Dose Geschälte Tomaten | 200 g Passierte Tomaten | 0.5 Bund Basilikum | 3 EL Olivenöl | Salz | Pfeffer',
     [
-      'Weißbrot einweichen und ausdrücken. Mit Hack, Ei, Parmesan, Petersilie, Knoblauch, Salz und Pfeffer verkneten und walnussgroße Bällchen formen.',
+      'Weißbrot in lauwarmem Wasser 5 Minuten einweichen und gut ausdrücken. Mit Hack, Ei, Parmesan, Petersilie, Knoblauch, Salz und Pfeffer verkneten und walnussgroße Bällchen formen.',
       'Bällchen im Olivenöl rundum anbraten.',
       'Zwiebel zugeben, Tomaten und passierte Tomaten zugeben und die Polpette darin 30 Minuten sanft schmoren.',
       'Mit Spaghetti und Basilikum servieren.',
@@ -277,7 +277,7 @@ export const recipesIt = [
   r('risotto-funghi', 'Risotto ai Funghi', 'it', 'haupt', 40,
     '180 g Risottoreis | 15 g Steinpilze getrocknet | 250 g Champignons braun | 1 Stk Schalotte | 100 ml Weißwein | 800 ml Gemüsebrühe | 40 g Butter | 50 g Parmigiano Reggiano | 0.5 Bund Petersilie | 1 EL Olivenöl | Salz | Pfeffer',
     [
-      'Steinpilze in warmem Wasser einweichen, hacken und das Wasser zur Brühe geben. Brühe heiß halten.',
+      'Steinpilze in 150 ml warmem Wasser 20 Minuten einweichen, hacken und das Wasser zur Brühe geben. Brühe heiß halten.',
       'Schalotte in Olivenöl glasig dünsten, Reis zugeben und glasig rösten. Mit Wein ablöschen.',
       'Unter Rühren nach und nach Brühe angießen, 18 Minuten. Zwischendurch die angebratenen Champignons und Steinpilze zugeben.',
       'Vom Herd nehmen und kalte Butter und Parmesan kräftig unterrühren (mantecare). 2 Minuten ruhen lassen und mit Petersilie servieren.',
@@ -423,7 +423,7 @@ export const recipesIt = [
   r('polpette-sugo', 'Polpette al Sugo mit Weißbrot', 'it', 'haupt', 50,
     '400 g Hackfleisch gemischt | 2 Scheibe Weißbrot | 1 Stk Ei | 40 g Parmigiano Reggiano | 1 Zehe Knoblauch | 0.5 Bund Petersilie | 1 Stk Zwiebel | 400 g Passierte Tomaten | 0.5 Bund Basilikum | 3 EL Olivenöl | 1 Stk Ciabatta | Salz | Pfeffer',
     [
-      'Weißbrot einweichen, ausdrücken und mit Hack, Ei, Parmesan, Knoblauch, Petersilie, Salz und Pfeffer zu Bällchen formen.',
+      'Weißbrot in lauwarmem Wasser 5 Minuten einweichen, gut ausdrücken und mit Hack, Ei, Parmesan, Knoblauch, Petersilie, Salz und Pfeffer zu Bällchen formen.',
       'Im Olivenöl anbraten.',
       'Zwiebel zugeben, Tomaten zugeben und 25 Minuten sanft köcheln lassen.',
       'Mit Basilikum und Ciabatta zum Stippen servieren.',
@@ -739,7 +739,7 @@ export const recipesIt = [
   r('polpettone-ripieno', 'Polpettone Ripieno mit Schinken und Provolone', 'it', 'haupt', 80,
     '400 g Hackfleisch gemischt | 2 Scheibe Weißbrot | 80 ml Milch | 1 Stk Ei | 30 g Parmigiano Reggiano | 1 Zehe Knoblauch | 0.5 Bund Petersilie | 4 Scheibe Kochschinken | 80 g Provolone | 1 Stk Zwiebel | 400 g Passierte Tomaten | 1 EL Olivenöl | 2 EL Paniermehl | Salz | Pfeffer',
     [
-      'Das Weißbrot in der Milch einweichen und ausdrücken. Mit Hackfleisch, Ei, Parmigiano, gepresstem Knoblauch, gehackter Petersilie, Salz und Pfeffer gut verkneten.',
+      'Das Weißbrot in der Milch 5 Minuten einweichen und ausdrücken. Mit Hackfleisch, Ei, Parmigiano, gepresstem Knoblauch, gehackter Petersilie, Salz und Pfeffer gut verkneten.',
       'Die Hackmasse auf Backpapier zu einem Rechteck von etwa 1,5 cm Dicke formen. Mit Kochschinken belegen, den Provolone in Streifen darauflegen und mit Hilfe des Papiers fest zu einer Rolle aufrollen. Die Enden zudrücken und die Rolle im Paniermehl wenden.',
       'Zwiebel fein würfeln und im Olivenöl in einer Auflaufform glasig dünsten. Passierte Tomaten und etwas Salz zugeben. Den Polpettone hineinlegen.',
       'Bei 180 °C Heißluft etwa 50 Minuten garen (Kerntemperatur 72 °C). 10 Minuten ruhen lassen, in dicke Scheiben schneiden und mit der Tomatensauce servieren.',

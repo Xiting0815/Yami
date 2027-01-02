@@ -111,7 +111,7 @@ export const breakfastsWe = [
     '400 g Kartoffeln mehligkochend | 250 g Magerquark | 1 Stk Ei | 80 g Weizenmehl | 50 g Zucker | 1 Pck Vanillezucker | 40 g Rosinen | 0.5 Stk Zitrone unbehandelt | 1 Prise Salz | 3 EL Butterschmalz | 1 TL Zimt gemahlen | 0.5 Glas Apfelmus',
     [
       'Kartoffeln mit Schale garen (am besten am Vortag), pellen, durch die Presse drücken und abkühlen lassen.',
-      'Rosinen einweichen, Zitronenschale abreiben.',
+      'Rosinen in warmem Wasser 10 Minuten einweichen und abgießen, Zitronenschale abreiben.',
       'Kartoffeln mit Magerquark, Ei, Weizenmehl, Zucker, Vanillezucker, Zitrone und Salz verkneten, Rosinen unterarbeiten und flache Taler formen.',
       'In Butterschmalz je Seite 4 Minuten goldbraun braten.',
       'Mit Zimt bestreuen und mit Apfelmus servieren.',

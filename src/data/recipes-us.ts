@@ -100,7 +100,7 @@ export const recipesUs = [
   r('meatloaf-mashed-potatoes', 'Meatloaf mit Ketchup-Glasur, Mashed Potatoes und Bohnen', 'us', 'haupt', 75,
     '1 Stk Zwiebel | 1 Zehe Knoblauch | 30 g Paniermehl | 150 ml Milch | 250 g Hackfleisch gemischt | 1 Stk Ei | 1 TL Worcestersauce | 1 TL Senf mittelscharf | 2 Zweig Thymian | 3 EL Tomatenketchup | 1 EL Brauner Zucker | 1 TL Apfelessig | 400 g Kartoffeln mehligkochend | 300 g Grüne Bohnen | 10 g Butter | Salz | Pfeffer',
     [
-      'Den Backofen auf 180 °C Umluft vorheizen. Zwiebel und Knoblauch sehr fein würfeln, das Paniermehl in 50 ml Milch einweichen.',
+      'Den Backofen auf 180 °C Umluft vorheizen. Zwiebel und Knoblauch sehr fein würfeln, das Paniermehl 5 Minuten in 50 ml Milch einweichen.',
       'Hackfleisch, Ei, eingeweichtes Paniermehl, Zwiebel, Knoblauch, Worcestersauce, Senf, abgezupften Thymian, Salz und Pfeffer locker vermengen – nicht zu lange kneten, sonst wird der Meatloaf fest. Auf einem Blech mit Backpapier zu einem flachen Laib formen und 25 Minuten backen.',
       'Inzwischen die Kartoffeln schälen, vierteln und in Salzwasser 20 Minuten weich kochen.',
       'Die Grünen Bohnen putzen und 8 Minuten in Salzwasser garen. Kocht schon ein Topf mit Salzwasser, die Bohnen für die letzten 8 Minuten dazugeben.',

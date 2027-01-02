@@ -155,7 +155,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       text: 'Den Wasserbehälter des CombiSteamers füllen und die Kartoffeln mit Schale bei 100 °C 35 Minuten dämpfen (am besten schon am Vortag). Pellen, noch warm durch die Kartoffelpresse drücken und ganz abkühlen lassen.',
       settings: [vzug('steamer', 'Dämpfen', 100, { minutes: 35 })],
     },
-    { text: 'Rosinen in warmem Wasser einweichen. Von der Zitrone die Schale fein abreiben.' },
+    { text: 'Rosinen in warmem Wasser 10 Minuten einweichen und abgießen. Von der Zitrone die Schale fein abreiben.' },
     { text: 'Kartoffeln mit Magerquark, Ei, Weizenmehl, Zucker, Vanillezucker, Zitronenschale und Salz zu einem glatten Teig verkneten, die abgetropften Rosinen unterarbeiten. Mit bemehlten Händen 8–10 flache Taler formen.' },
     {
       text: 'Butterschmalz in einer großen Pfanne erhitzen und die Quarkkeulchen bei mittlerer Hitze je Seite 4 Minuten goldbraun braten.',

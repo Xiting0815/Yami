@@ -28,7 +28,7 @@ export const tapasFleisch: ExtraGroup = {
       },
       '100 g Hackfleisch gemischt | 0.5 Scheibe Weißbrot | 1 EL Milch | 0.5 Stk Ei | 1 Zehe Knoblauch | 0.25 Bund Petersilie | 1 TL Weizenmehl | 2 TL Olivenöl | 0.25 Stk Zwiebel | 0.5 TL Paprikapulver edelsüß | 30 ml Weißwein | 120 g Passierte Tomaten | Salz | Pfeffer',
       [
-        'Das Weißbrot ohne Rinde in der Milch einweichen. Knoblauch und die Hälfte der Petersilie fein hacken. Mit dem Hackfleisch, dem ausgedrückten Brot, dem verquirlten halben Ei, Salz und Pfeffer gut verkneten und mit nassen Händen 6 walnussgroße Bällchen formen. Rundherum dünn im Weizenmehl wälzen – so bekommen sie Farbe und binden später die Sauce.',
+        'Das Weißbrot ohne Rinde in der Milch 5 Minuten einweichen. Knoblauch und die Hälfte der Petersilie fein hacken. Mit dem Hackfleisch, dem ausgedrückten Brot, dem verquirlten halben Ei, Salz und Pfeffer gut verkneten und mit nassen Händen 6 walnussgroße Bällchen formen. Rundherum dünn im Weizenmehl wälzen – so bekommen sie Farbe und binden später die Sauce.',
         'Das Olivenöl in einer kleinen Pfanne erhitzen und die Bällchen bei mittlerer Hitze 5 Minuten rundum braun anbraten (innen dürfen sie noch roh sein). Herausnehmen.',
         'Die Zwiebel fein würfeln und im Bratfett 4 Minuten glasig dünsten. Das Paprikapulver nur wenige Sekunden mitrösten (es verbrennt sofort und wird bitter), dann gleich mit dem Weißwein ablöschen und kurz einkochen lassen.',
         'Die passierten Tomaten zugeben, die Bällchen hineinlegen und mit Deckel bei kleiner Hitze 15 Minuten schmoren, bis sie durchgegart sind (Garprobe: ein Bällchen aufschneiden, innen nicht mehr rosa). Ist die Sauce zu dick, einen Schluck Wasser zugeben.',
@@ -124,7 +124,7 @@ export const tapasFleisch: ExtraGroup = {
       { text: 'Mit Zitronensaft beträufeln, mit Petersilie bestreuen und heiß servieren. Der Name erinnert an die maurische Herkunft – in Andalusien werden sie heute meist mit Schweinefleisch gemacht, ursprünglich mit Lamm.' },
     ],
     'albondigas-tapa': [
-      { text: 'Das Weißbrot ohne Rinde in der Milch einweichen. Knoblauch und die Hälfte der Petersilie fein hacken. Mit dem Hackfleisch, dem ausgedrückten Brot, dem verquirlten halben Ei, Salz und Pfeffer gut verkneten und mit nassen Händen 6 walnussgroße Bällchen formen. Rundherum dünn im Weizenmehl wälzen – so bekommen sie Farbe und binden später die Sauce.' },
+      { text: 'Das Weißbrot ohne Rinde in der Milch 5 Minuten einweichen. Knoblauch und die Hälfte der Petersilie fein hacken. Mit dem Hackfleisch, dem ausgedrückten Brot, dem verquirlten halben Ei, Salz und Pfeffer gut verkneten und mit nassen Händen 6 walnussgroße Bällchen formen. Rundherum dünn im Weizenmehl wälzen – so bekommen sie Farbe und binden später die Sauce.' },
       {
         text: 'Das Olivenöl in einer kleinen Pfanne auf dem BORA erhitzen und die Bällchen 5 Minuten rundum braun anbraten (innen dürfen sie noch roh sein). Herausnehmen.',
         settings: [bora('6', { minutes: 5 })],

@@ -107,7 +107,7 @@ export const recipesAs = [
     [
       'Zwiebel und Ingwer halbieren und in einer Pfanne ohne Fett schwarz rösten. Gewürze kurz anrösten.',
       'Suppenfleisch und Knochen blanchieren, abspülen und mit 2,5 l Wasser, Zwiebel, Ingwer und Gewürzen 2,5 Stunden leise köcheln lassen. Abseihen und mit Fischsauce und Zucker abschmecken.',
-      'Nudeln einweichen und kurz kochen. Die rohe Hüfte hauchdünn schneiden.',
+      'Nudeln 20 Minuten in lauwarmem Wasser einweichen und kurz kochen. Die rohe Hüfte hauchdünn schneiden.',
       'Nudeln, gekochtes und rohes Fleisch in Schüsseln geben und mit kochender Brühe übergießen. Mit Sprossen, Kräutern, Limette und Chili servieren.',
     ], 'Pho bo'),
 

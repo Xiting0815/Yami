@@ -44,7 +44,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       settings: [combair('Heißluft', 180, 40, 'vorheizen, Ebene 2')],
     },
     {
-      text: 'Das Brötchen in Wasser einweichen und gut ausdrücken. Zwiebel und Knoblauch fein hacken. Das Hackfleisch mit Brötchen, Ei, Zwiebel, Knoblauch, gehackter Petersilie, Salz und Pfeffer kräftig verkneten.',
+      text: 'Das Brötchen in etwa 150 ml lauwarmem Wasser 10 Minuten einweichen und gut ausdrücken. Zwiebel und Knoblauch fein hacken. Das Hackfleisch mit Brötchen, Ei, Zwiebel, Knoblauch, gehackter Petersilie, Salz und Pfeffer kräftig verkneten.',
     },
     {
       text: 'Die Hackmasse in vier Portionen teilen und flach drücken. Auf zwei Fladen je 60 g Feta legen, mit den übrigen Fladen abdecken und die Ränder fest zusammendrücken, sodass der Käse eingeschlossen ist.',
@@ -230,7 +230,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
 
   'keftedes-reis': [
     {
-      text: 'Das Brötchen einweichen und ausdrücken. Das Hackfleisch mit geriebener Zwiebel, Brötchen, Ei, Oregano, gehackter Petersilie, Salz und Pfeffer gut verkneten. Walnussgroße Bällchen formen und leicht in Weizenmehl wenden.',
+      text: 'Das Brötchen in etwa 150 ml lauwarmem Wasser 10 Minuten einweichen und gut ausdrücken. Das Hackfleisch mit geriebener Zwiebel, Brötchen, Ei, Oregano, gehackter Petersilie, Salz und Pfeffer gut verkneten. Walnussgroße Bällchen formen und leicht in Weizenmehl wenden.',
     },
     rice(150),
     {
@@ -248,7 +248,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
 
   soutzoukakia: [
     {
-      text: 'Das Brötchen einweichen und ausdrücken. Mit Hackfleisch, 2 Zehen gepresstem Knoblauch, 1 TL Kreuzkümmel, Ei, Rotwein, Salz und Pfeffer gut verkneten. Zu daumendicken Röllchen formen.',
+      text: 'Das Brötchen in etwa 150 ml lauwarmem Wasser 10 Minuten einweichen und gut ausdrücken. Mit Hackfleisch, 2 Zehen gepresstem Knoblauch, 1 TL Kreuzkümmel, Ei, Rotwein, Salz und Pfeffer gut verkneten. Zu daumendicken Röllchen formen.',
     },
     rice(150),
     {

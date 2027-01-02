@@ -55,7 +55,7 @@ export const recipesDe = [
   r('jaegerschnitzel', 'Jägerschnitzel mit Spätzle', 'de', 'haupt', 45,
     '2 Stk Schweineschnitzel | 250 g Champignons | 1 Stk Zwiebel | 50 g Speckwürfel | 150 ml Sahne | 150 ml Rinderfond | 2 EL Weizenmehl | 2 EL Butterschmalz | 300 g Spätzle frisch | 1 EL Butter | 0.5 Bund Petersilie | Salz | Pfeffer | Paprikapulver edelsüß',
     [
-      'Schnitzel flach klopfen, mit Salz, Pfeffer und Paprika würzen und leicht mehlieren. Im heißen Butterschmalz 3 Minuten je Seite braten.',
+      'Schnitzel flach klopfen, mit Salz, Pfeffer und Paprikapulver würzen und leicht mehlieren. Im heißen Butterschmalz 3 Minuten je Seite braten.',
       'Die Schnitzel im Ofen bei 80 °C warm halten.',
       'Im Bratfett Speck und Zwiebelwürfel anbraten, dann die in Scheiben geschnittenen Champignons zugeben und kräftig braten.',
       'Mit Fond und Sahne ablöschen, 5 Minuten einköcheln lassen und mit Salz und Pfeffer abschmecken. Petersilie unterrühren.',
@@ -97,7 +97,7 @@ export const recipesDe = [
   r('koenigsberger-klopse', 'Königsberger Klopse mit Kapernsauce', 'de', 'haupt', 50,
     '400 g Hackfleisch gemischt | 1 Stk Brötchen vom Vortag | 1 Stk Ei | 1 Stk Zwiebel | 2 Stk Sardellenfilet | 1 l Gemüsebrühe | 30 g Butter | 30 g Weizenmehl | 100 ml Sahne | 2 EL Kapern | 1 Stk Eigelb | 1 Stk Zitrone | 400 g Kartoffeln festkochend | Salz | Pfeffer',
     [
-      'Brötchen einweichen und gut ausdrücken. Mit Hack, Ei, fein gewürfelter Zwiebel, gehackten Sardellen, Salz und Pfeffer verkneten und 8 Klopse formen.',
+      'Brötchen in etwa 150 ml lauwarmem Wasser 10 Minuten einweichen und gut ausdrücken. Mit Hack, Ei, fein gewürfelter Zwiebel, gehackten Sardellen, Salz und Pfeffer verkneten und 8 Klopse formen.',
       'Für die Salzkartoffeln die Kartoffeln schälen, halbieren und in Salzwasser gar kochen.',
       'Brühe aufkochen, Klopse hineingeben und bei schwacher Hitze 15 Minuten gar ziehen lassen. Herausnehmen und die Brühe aufbewahren.',
       'Butter schmelzen, Mehl darin anschwitzen und nach und nach 400 ml Brühe einrühren. 5 Minuten köcheln lassen, dann Sahne und Kapern zugeben.',
@@ -105,10 +105,10 @@ export const recipesDe = [
     ], 'Königsberger Klopse'),
 
   r('frikadellen', 'Frikadellen mit Kartoffelpüree und Erbsen-Möhren', 'de', 'haupt', 45,
-    '400 g Hackfleisch gemischt | 1 Stk Brötchen vom Vortag | 1 Stk Ei | 1 Stk Zwiebel | 1 TL Senf mittelscharf | 0.5 TL Majoran | 2 EL Butterschmalz | 600 g Kartoffeln mehligkochend | 150 ml Milch | 40 g Butter | 300 g Erbsen und Möhren TK | Muskatnuss | Salz | Pfeffer | Paprikapulver edelsüß',
+    '400 g Hackfleisch gemischt | 1 Stk Brötchen vom Vortag | 1 Stk Ei | 1 Stk Zwiebel | 1 TL Senf mittelscharf | 0.5 TL Majoran | 2 EL Butterschmalz | 600 g Kartoffeln mehligkochend | 150 ml Milch | 40 g Butter | 300 g Erbsen und Möhren TK | Muskatnuss | Salz | Pfeffer | 0.5 TL Paprikapulver edelsüß',
     [
-      'Brötchen einweichen und ausdrücken. Zwiebel fein würfeln und glasig dünsten.',
-      'Mit Hack, Ei, Senf, Majoran, Salz, Pfeffer und Paprika verkneten und 6 flache Frikadellen formen.',
+      'Brötchen in etwa 150 ml lauwarmem Wasser 10 Minuten einweichen und gut ausdrücken. Zwiebel fein würfeln und glasig dünsten.',
+      'Mit Hack, Ei, Senf, Majoran, Salz, Pfeffer und Paprikapulver verkneten und 6 flache Frikadellen formen.',
       'Kartoffeln schälen und in Salzwasser weich kochen.',
       'Frikadellen im Butterschmalz bei mittlerer Hitze 5 bis 6 Minuten je Seite braten.',
       'Erbsen und Möhren mit 10 g Butter und wenig Wasser 5 Minuten dünsten und salzen.',
@@ -171,7 +171,7 @@ export const recipesDe = [
   r('currywurst', 'Currywurst mit Pommes', 'de', 'haupt', 35,
     '4 Stk Bratwurst | 1 Stk Zwiebel | 1 EL Tomatenmark | 300 g Passierte Tomaten | 2 EL Currypulver | 1 TL Paprikapulver edelsüß | 2 EL Apfelessig | 2 EL Zucker | 1 EL Worcestersauce | 400 g Pommes frites TK | 1 EL Sonnenblumenöl | Salz',
     [
-      'Für die Sauce die Zwiebel fein würfeln und in Öl anschwitzen. Tomatenmark, Curry und Paprika kurz mitrösten.',
+      'Für die Sauce die Zwiebel fein würfeln und in Öl anschwitzen. Tomatenmark, Currypulver und Paprikapulver kurz mitrösten.',
       'Passierte Tomaten, Essig, Zucker und Worcestersauce zugeben und 10 Minuten köcheln lassen. Fein pürieren und abschmecken.',
       'Während die Sauce köchelt, die Pommes nach Packungsanweisung backen.',
       'Würste braten, in Scheiben schneiden, mit Sauce übergießen und mit Currypulver bestäuben.',
@@ -296,7 +296,7 @@ export const recipesDe = [
     [
       'Den Strunk des Kohls herausschneiden und den Kohl in Salzwasser kochen.',
       '8 große Blätter nach und nach ablösen. Die dicken Blattrippen flach schneiden.',
-      'Hack mit eingeweichtem Brötchen, Ei, Zwiebelwürfeln, Salz, Pfeffer, Paprika und Kümmel verkneten.',
+      'Das Brötchen in etwa 150 ml lauwarmem Wasser 10 Minuten einweichen und gut ausdrücken. Hack mit Brötchen, Ei, Zwiebelwürfeln, Salz, Pfeffer, Paprikapulver und Kümmel verkneten.',
       'Auf die Blätter verteilen, einrollen und mit Garn binden.',
       'Rouladen im Butterschmalz rundum anbraten, Tomatenmark mitrösten und mit Fond ablöschen.',
       'Zugedeckt 45 Minuten schmoren lassen.',
@@ -316,7 +316,7 @@ export const recipesDe = [
   r('hackbraten', 'Hackbraten mit Bratensauce und Kartoffelpüree', 'de', 'haupt', 80,
     '500 g Hackfleisch gemischt | 1 Stk Brötchen vom Vortag | 1 Stk Ei | 2 Stk Ei hart gekocht | 1 Stk Zwiebel | 1 TL Senf mittelscharf | 4 Scheibe Bacon | 300 ml Rinderfond | 50 ml Sahne | 600 g Kartoffeln mehligkochend | 150 ml Milch | 40 g Butter | Salz | Pfeffer | Muskatnuss',
     [
-      'Hack mit eingeweichtem Brötchen, rohem Ei, Zwiebelwürfeln, Senf, Salz und Pfeffer verkneten.',
+      'Das Brötchen in etwa 150 ml lauwarmem Wasser 10 Minuten einweichen und gut ausdrücken. Hack mit Brötchen, rohem Ei, Zwiebelwürfeln, Senf, Salz und Pfeffer verkneten.',
       'Die hart gekochten Eier pellen.',
       'Die Hälfte der Masse zu einem flachen Laib formen, die Eier darauflegen, mit der restlichen Masse umhüllen und mit Bacon belegen.',
       'In einer Form bei 180 °C 50 Minuten backen. Nach 20 Minuten den Fond angießen.',
@@ -738,7 +738,7 @@ export const recipesDe = [
   r('leberknoedelsuppe', 'Leberknödelsuppe', 'de', 'suppe', 50,
     '150 g Rinderleber | 2 Stk Brötchen vom Vortag | 100 ml Milch | 1 Stk Ei | 1 Stk Zwiebel | 0.5 Bund Petersilie | 0.5 TL Majoran | 1 EL Paniermehl | 1 l Rinderbrühe | 1 Bund Schnittlauch | Salz | Pfeffer',
     [
-      'Brötchen in warmer Milch einweichen und ausdrücken.',
+      'Brötchen in der warmen Milch 10 Minuten einweichen und ausdrücken.',
       'Leber fein hacken oder wolfen. Mit Brötchen, Ei, angedünsteter Zwiebel, Petersilie, Majoran, Paniermehl, Salz und Pfeffer zu einer formbaren Masse mischen.',
       'Mit nassen Händen 4 Knödel formen und in leicht siedender Brühe 20 Minuten ziehen lassen.',
       'Mit Schnittlauch in der Brühe servieren.',
@@ -776,7 +776,7 @@ export const recipesDe = [
     '700 g Kartoffeln festkochend | 400 g Hackfleisch gemischt | 1 Stk Zwiebel | 1 EL Tomatenmark | 1 Dose Gehackte Tomaten | 200 ml Sahne | 150 g Gouda gerieben | 1 EL Sonnenblumenöl | 1 TL Oregano getrocknet | Salz | Pfeffer | Paprikapulver edelsüß',
     [
       'Kartoffeln schälen, in Scheiben schneiden und 8 Minuten in Salzwasser vorkochen.',
-      'Hack mit Zwiebel anbraten, Tomatenmark mitrösten und Tomaten zugeben. Mit Oregano, Paprika, Salz und Pfeffer würzen.',
+      'Hack mit Zwiebel anbraten, Tomatenmark mitrösten und Tomaten zugeben. Mit Oregano, Paprikapulver, Salz und Pfeffer würzen.',
       'Kartoffeln und Hacksauce in eine Form schichten, mit gewürzter Sahne übergießen und mit Käse bestreuen.',
       'Bei 200 °C 30 Minuten backen.',
     ], 'Kartoffelauflauf Hackfleisch'),
@@ -1060,7 +1060,7 @@ export const recipesDe = [
     '400 g Hackfleisch gemischt | 600 g Hokkaido-Kürbis | 300 g Kartoffeln festkochend | 1 Stk Zwiebel | 1 Stk Paprika rot | 2 EL Tomatenmark | 700 ml Rinderbrühe | 1 TL Paprikapulver edelsüß | 1 TL Majoran | 100 g Schmand | 1 EL Sonnenblumenöl | Salz | Pfeffer',
     [
       'Kürbis entkernen und mit Schale (Hokkaido) würfeln. Kartoffeln, Zwiebel und Paprika würfeln.',
-      'Hack in Öl krümelig anbraten, Zwiebel zugeben und Tomatenmark mitrösten. Mit Paprika und Majoran würzen.',
+      'Hack in Öl krümelig anbraten, Zwiebel zugeben und Tomatenmark mitrösten. Mit Paprikapulver und Majoran würzen.',
       'Kürbis, Kartoffeln und Paprika zugeben, Brühe angießen und 20 Minuten köcheln, bis alles weich ist.',
       'Einen Teil des Kürbisses zerdrücken, damit der Eintopf sämig wird. Mit Schmand, Salz und Pfeffer abschmecken.',
     ], 'pumpkin minced meat stew'),
@@ -1201,9 +1201,9 @@ export const recipesDe = [
     ], 'Rosenkohl Speck Bratwurst Kartoffelpüree'),
 
   r('rahm-rosenkohl-frikadellen', 'Rahm-Rosenkohl mit Muskat, Frikadellen und Salzkartoffeln', 'de', 'haupt', 45,
-    '500 g Rosenkohl | 1 EL Butter | 120 ml Sahne | 100 ml Gemüsebrühe | Muskatnuss | 300 g Hackfleisch gemischt | 1 Stk Brötchen vom Vortag | 1 Stk Ei | 1 Stk Zwiebel | 1 TL Senf mittelscharf | 0.5 TL Majoran | 1 EL Butterschmalz | 700 g Kartoffeln festkochend | 0.5 Bund Petersilie | Salz | Pfeffer | Paprikapulver edelsüß',
+    '500 g Rosenkohl | 1 EL Butter | 120 ml Sahne | 100 ml Gemüsebrühe | Muskatnuss | 300 g Hackfleisch gemischt | 1 Stk Brötchen vom Vortag | 1 Stk Ei | 1 Stk Zwiebel | 1 TL Senf mittelscharf | 0.5 TL Majoran | 1 EL Butterschmalz | 700 g Kartoffeln festkochend | 0.5 Bund Petersilie | Salz | Pfeffer | 0.5 TL Paprikapulver edelsüß',
     [
-      'Brötchen einweichen und ausdrücken. Zwiebel fein würfeln und mit Hack, Ei, Senf, Majoran, Salz, Pfeffer und Paprika verkneten. Daraus 4 flache Frikadellen formen.',
+      'Brötchen in etwa 150 ml lauwarmem Wasser 10 Minuten einweichen und gut ausdrücken. Zwiebel fein würfeln und mit Hack, Ei, Senf, Majoran, Salz, Pfeffer und Paprikapulver verkneten. Daraus 4 flache Frikadellen formen.',
       'Kartoffeln schälen, halbieren und in Salzwasser 20 bis 25 Minuten weich kochen. Abgießen und mit gehackter Petersilie bestreuen.',
       'Rosenkohl putzen und halbieren. In der Butter 3 Minuten andünsten, Brühe und Sahne zugießen und zugedeckt 12 Minuten köcheln lassen. Mit Muskat, Salz und Pfeffer abschmecken.',
       'Frikadellen im Butterschmalz bei mittlerer Hitze 5 bis 6 Minuten je Seite braten und servieren.',

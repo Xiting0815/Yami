@@ -162,7 +162,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Mit Parmigiano Reggiano servieren.' },
   ],
   'spaghetti-polpette': [
-    { text: 'Weißbrot 5 Minuten in Wasser einweichen und gut ausdrücken. Petersilie und Knoblauch fein hacken. Mit Hackfleisch, Ei, Parmigiano Reggiano, Salz und Pfeffer verkneten und walnussgroße Bällchen formen.' },
+    { text: 'Weißbrot in lauwarmem Wasser 5 Minuten einweichen und gut ausdrücken. Petersilie und Knoblauch fein hacken. Mit Hackfleisch, Ei, Parmigiano Reggiano, Salz und Pfeffer verkneten und walnussgroße Bällchen formen.' },
     { text: 'Bällchen im Olivenöl rundum anbraten.', settings: [bora('6', { minutes: 8 })] },
     { text: 'Zwiebel fein würfeln und kurz mitdünsten, Geschälte Tomaten und Passierte Tomaten zugeben und die Polpette darin 30 Minuten sanft schmoren.', settings: [bora('3', { minutes: 30, note: 'Deckel drauf' })] },
     { text: 'In den letzten 15 Minuten der Schmorzeit Salzwasser aufkochen und die Spaghetti darin bissfest kochen. Abgießen, mit etwas Sauce vermengen und mit den Polpette und gezupftem Basilikum servieren.', settings: pasta(9) },
@@ -301,7 +301,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Die Majoranblättchen abzupfen, unterrühren und mit Salz und Pfeffer abschmecken.' },
   ],
   'polpette-sugo': [
-    { text: 'Weißbrot 5 Minuten in Wasser einweichen und gut ausdrücken. Knoblauch und Petersilie fein hacken. Alles mit Hackfleisch, Ei, Parmigiano Reggiano, Salz und Pfeffer verkneten und zu walnussgroßen Bällchen formen.' },
+    { text: 'Weißbrot in lauwarmem Wasser 5 Minuten einweichen und gut ausdrücken. Knoblauch und Petersilie fein hacken. Alles mit Hackfleisch, Ei, Parmigiano Reggiano, Salz und Pfeffer verkneten und zu walnussgroßen Bällchen formen.' },
     { text: 'Im Olivenöl anbraten.', settings: [bora('6', { minutes: 8 })] },
     { text: 'Zwiebel fein würfeln und kurz mitdünsten, Passierte Tomaten zugeben und die Bällchen darin 25 Minuten sanft köcheln lassen.', settings: [bora('3', { minutes: 25 })] },
     { text: 'Mit Basilikum und Ciabatta zum Stippen servieren.' },
@@ -521,7 +521,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
     { text: 'Das Fleisch in Scheiben schneiden, mit Gemüse, etwas Brühe und der Salsa verde anrichten.' },
   ],
   'polpettone-ripieno': [
-    { text: 'Das Weißbrot in der Milch einweichen und ausdrücken. Mit Hackfleisch, Ei, Parmigiano, gepresstem Knoblauch, gehackter Petersilie, Salz und Pfeffer gut verkneten.' },
+    { text: 'Das Weißbrot in der Milch 5 Minuten einweichen und ausdrücken. Mit Hackfleisch, Ei, Parmigiano, gepresstem Knoblauch, gehackter Petersilie, Salz und Pfeffer gut verkneten.' },
     { text: 'Die Hackmasse auf Backpapier zu einem Rechteck von etwa 1,5 cm Dicke formen. Mit Kochschinken belegen, den Provolone in Streifen darauflegen und mit Hilfe des Papiers fest zu einer Rolle aufrollen. Die Enden zudrücken und die Rolle im Paniermehl wenden.' },
     { text: 'Den Combair auf 180 °C Heißluft vorheizen. Die Zwiebel fein würfeln und im Olivenöl in einer Auflaufform glasig dünsten. Passierte Tomaten und etwas Salz zugeben, den Polpettone hineinlegen.', settings: [bora('4', { minutes: 4, note: 'Zwiebel' }), dev('combair', 'Heißluft', 180, { note: 'vorheizen' })] },
     { text: 'Die Form auf Ebene 2 in den vorgeheizten Combair schieben und etwa 50 Minuten garen, bis der Kern 72 °C hat. 10 Minuten ruhen lassen, in dicke Scheiben schneiden und mit der Tomatensauce servieren.', settings: [dev('combair', 'Heißluft', 180, { minutes: 50, core: 72, note: 'Ebene 2' })] },

@@ -183,7 +183,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
   ],
   'meatloaf-mashed-potatoes': [
     {
-      text: 'Den Combair auf 180 °C Heißluft vorheizen. Zwiebel und Knoblauch sehr fein würfeln, das Paniermehl in 50 ml Milch einweichen.',
+      text: 'Den Combair auf 180 °C Heißluft vorheizen. Zwiebel und Knoblauch sehr fein würfeln, das Paniermehl 5 Minuten in 50 ml Milch einweichen.',
       settings: [vzug('combair', 'Heißluft', 180, { note: 'vorheizen, Ebene 2' })],
     },
     {

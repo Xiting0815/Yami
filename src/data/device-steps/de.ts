@@ -156,7 +156,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
 
   jaegerschnitzel: [
     {
-      text: 'Die Schweineschnitzel flach klopfen, mit Salz, Pfeffer und Paprika würzen und mehlieren (dünn in Mehl wenden und überschüssiges Mehl abklopfen). Im heißen Butterschmalz 3 Minuten je Seite braten.',
+      text: 'Die Schweineschnitzel flach klopfen, mit Salz, Pfeffer und Paprikapulver würzen und mehlieren (dünn in Mehl wenden und überschüssiges Mehl abklopfen). Im heißen Butterschmalz 3 Minuten je Seite braten.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '6', minutes: 6, note: 'Pfanne vorheizen' }],
     },
     {
@@ -264,7 +264,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
 
   'koenigsberger-klopse': [
     {
-      text: 'Brötchen einweichen und gut ausdrücken. Mit Hack, Ei, fein gewürfelter Zwiebel, gehackten Sardellen, Salz und Pfeffer verkneten und 8 Klopse formen.',
+      text: 'Brötchen in etwa 150 ml lauwarmem Wasser 10 Minuten einweichen und gut ausdrücken. Mit Hack, Ei, fein gewürfelter Zwiebel, gehackten Sardellen, Salz und Pfeffer verkneten und 8 Klopse formen.',
     },
     {
       text: 'Für die Salzkartoffeln den Wasserbehälter des CombiSteamers füllen, die Kartoffeln schälen, halbieren, auf den gelochten Garbehälter legen, salzen und dämpfen, bis ein Messer leicht hineingleitet.',
@@ -292,11 +292,11 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
 
   frikadellen: [
     {
-      text: 'Brötchen einweichen und gut ausdrücken. Zwiebel fein würfeln, in wenig Butterschmalz glasig dünsten und kurz abkühlen lassen.',
+      text: 'Brötchen in etwa 150 ml lauwarmem Wasser 10 Minuten einweichen und gut ausdrücken. Zwiebel fein würfeln, in wenig Butterschmalz glasig dünsten und kurz abkühlen lassen.',
       settings: [{ device: 'bora', mode: 'Kochzone', level: '4', minutes: 4 }],
     },
     {
-      text: 'Mit Hack, Ei, Senf, Majoran, Salz, Pfeffer und Paprika verkneten und 6 flache Frikadellen formen.',
+      text: 'Mit Hack, Ei, Senf, Majoran, Salz, Pfeffer und Paprikapulver verkneten und 6 flache Frikadellen formen.',
     },
     {
       text: 'Kartoffeln schälen, in Stücke schneiden und im CombiSteamer weich dämpfen.',
@@ -759,7 +759,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
       text: 'Den Kohl kurz abkühlen lassen und 8 große Blätter vorsichtig vom Strunk her ablösen. Lösen sich die inneren Blätter noch schwer, den Kohl weitere 5 Minuten dämpfen. Bei jedem Blatt die dicke, harte Mittelrippe flach schneiden: das Blatt flach hinlegen und die Rippe mit einem Messer waagerecht abschneiden, bis sie so dünn ist wie das restliche Blatt – so lässt es sich aufrollen, ohne zu brechen.',
     },
     {
-      text: 'Das Brötchen 10 Minuten in Wasser einweichen, gut ausdrücken und zerpflücken. Die Zwiebel fein würfeln. Hackfleisch, Brötchen, Ei, Zwiebel, Salz, Pfeffer, Paprikapulver und Kümmel kräftig verkneten und in 8 Portionen teilen.',
+      text: 'Das Brötchen in etwa 150 ml lauwarmem Wasser 10 Minuten einweichen, gut ausdrücken und zerpflücken. Die Zwiebel fein würfeln. Hackfleisch, Brötchen, Ei, Zwiebel, Salz, Pfeffer, Paprikapulver und Kümmel kräftig verkneten und in 8 Portionen teilen.',
     },
     {
       text: 'Je eine Portion Füllung länglich auf das untere Ende eines Blattes legen, die Seiten einschlagen und von unten fest aufrollen. Mit Küchengarn wie ein Päckchen binden oder mit Rouladennadeln feststecken.',
@@ -815,7 +815,7 @@ export const DEVICE_STEPS: Record<string, DeviceStep[]> = {
 
   hackbraten: [
     {
-      text: 'Den Combair vorheizen. Das Brötchen in Wasser einweichen und gut ausdrücken, die Zwiebel fein würfeln. Hack mit Brötchen, rohem Ei, Zwiebel, Senf, Salz und Pfeffer verkneten.',
+      text: 'Den Combair vorheizen. Das Brötchen in etwa 150 ml lauwarmem Wasser 10 Minuten einweichen und gut ausdrücken, die Zwiebel fein würfeln. Hack mit Brötchen, rohem Ei, Zwiebel, Senf, Salz und Pfeffer verkneten.',
       settings: [{ device: 'combair', mode: 'Heißluft', temp: 160, note: 'vorheizen' }],
     },
     {

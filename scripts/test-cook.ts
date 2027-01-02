@@ -1,5 +1,5 @@
 // Logiktest Kochmodus (Zutaten je Schritt):  npx vite-node scripts/test-cook.ts
-import { BREAKFASTS, RECIPE_BY_ID, RECIPES } from '../src/data/recipes'
+import { BASICS, BREAKFASTS, RECIPE_BY_ID, RECIPES } from '../src/data/recipes'
 import { SIDES } from '../src/data/beilagen'
 import { ingredientsForStep, unmatched } from '../src/cookSteps'
 import { clearCookSteps, cookKey, loadCookSteps, saveCookSteps, type KV } from '../src/cookProgress'
@@ -22,6 +22,16 @@ ok(frikaSteps.some((s) => s.includes('Zwiebel')), 'Frikadellen: Zwiebel liegt in
 const puffer = RECIPE_BY_ID['kartoffelpuffer']
 ok(names(puffer, 0).includes('Kartoffeln mehligkochend'), 'Kartoffelpuffer Schritt 1 enthält Kartoffeln mehligkochend')
 ok(names(puffer, 0).includes('Zwiebel'), 'Kartoffelpuffer Schritt 1 enthält Zwiebel')
+
+// Kein Schritt lässt offen, worin und wie lange Brot, Brötchen, Nudeln oder Pilze einweichen
+const SOAK = /(Brot|brot|Brötchen|Paniermehl|Steinpilze|Mu-Err|nudeln|Nudeln|Rosinen)[^.]*\beinweichen/
+const openSoak = [...RECIPES, ...BREAKFASTS, ...BASICS].flatMap((r) => [...r.steps, ...(r.classicSteps ?? [])].flatMap((t) => t.split(/(?<=[.!?])\s+/))
+  .filter((t) => SOAK.test(t) && !/darin|Essig/.test(t) && !(/(Wasser|Milch|Brühe)/.test(t) && /\d+ Minuten/.test(t))).map((t) => `${r.id}: ${t}`))
+ok(openSoak.length === 0, `Einweichen nennt Flüssigkeit und Dauer ${openSoak.join(' | ')}`)
+// „Paprika“ beim Würzen heißt „Paprikapulver“, „Muskat“ findet die Muskatnuss: sonst fehlt das Gewürz im Kochmodus
+const rosenkohl = RECIPE_BY_ID['rahm-rosenkohl-frikadellen']
+ok(names(rosenkohl, 0).includes('Paprikapulver edelsüß'), 'Rahm-Rosenkohl Schritt 1 zeigt Paprikapulver')
+ok(names(rosenkohl, 2).includes('Muskatnuss'), 'Rahm-Rosenkohl Schritt 3 zeigt Muskatnuss')
 
 // Jede Zutat nur im ersten Schritt, der sie nennt
 const dupes = [...RECIPES, ...BREAKFASTS].filter((r) => {

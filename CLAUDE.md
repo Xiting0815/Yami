@@ -22,6 +22,7 @@ Die App heißt **Gusto** (früher „Yami“). Repo, URL (/Yami/) und interne Sc
 - Ein Push auf `main` veröffentlicht automatisch auf GitHub Pages (https://xiting0815.github.io/Yami/) – nur geprüften Stand pushen. Kein Force-Push, Pull Request nur auf Wunsch.
 - Das Repo ist öffentlich: keine Namen, Zugangsdaten oder persönlichen Daten hineinschreiben.
 - Rezepte/Zutaten: jede Zutat braucht Kategorie (`catalog.ts`), Produkt mit Packung/Preis/Haltbarkeit (`products.ts`) und Nährwerte (`nutrition.ts` – nur intern, z. B. Frühstücks-Sättigung; nie anzeigen).
+- Rezeptschritte müssen ohne Rückfrage kochbar sein (Wunsch 02.01.2027): Flüssigkeit mit Menge und Dauer nennen (z. B. Brötchen einweichen), Zutaten so nennen, wie sie in der Liste stehen („Paprikapulver“, nicht „Paprika“), sonst fehlen sie im Kochmodus beim Schritt.
 - Importierte Rezepte nachbearbeiten (Mengen, Schritte, Geräte): `src/data/recipe-fixes.ts` + `recipe-fixes-devices.ts`, Ablauf in `docs/importe.md`.
 - Fotos: `docs/fotos.md`. Neues festes Rezept → Fototext in `scripts/gemini-pakete.md`, prüfen mit `npx vite-node scripts/fotos-offen.ts`.
 - Zutatenbilder: selbst gezeichnet, `docs/zutatenbilder.md`. Neue Zutat → Bild, `scripts/test-zutatenbilder.ts` meldet fehlende. Neue Zutaten aus Importen ergänzt die tägliche Aufgabe.
